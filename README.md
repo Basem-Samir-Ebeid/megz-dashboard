@@ -7,7 +7,7 @@
    - انسخ `Client ID` و `Client Secret`.
    - في **Redirects** ضيف: `https://<دومينك>/api/auth/callback`
 2. **Vercel → Settings → Environment Variables**:
-   `DISCORD_CLIENT_ID` · `DISCORD_CLIENT_SECRET` · `DISCORD_BOT_TOKEN` · `DATABASE_URL` · `APP_URL`
+   `DISCORD_CLIENT_ID` · `DISCORD_CLIENT_SECRET` · `DISCORD_BOT_TOKEN` · `DATABASE_URL`
 3. ارفع الكود على GitHub وانشره على Vercel (أو `vercel --prod`).
 4. شغّل البوت (نسخة v2 اللي فيها heartbeat) — بعد 30 ثانية الداشبورد هتعرض "متصل".
 
