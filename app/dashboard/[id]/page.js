@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 import Topbar from '@/components/Topbar';
 import SettingsForm from '@/components/SettingsForm';
 import ChannelsForm from '@/components/ChannelsForm';
+import ServicesHub from '@/components/ServicesHub';
+import { SVC, CATEGORIES } from '@/lib/schema';
 import { SERVICES, ALL } from '@/lib/services';
 import { getSession } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
@@ -11,7 +13,7 @@ import { fmt, ago, uptime } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 
-const TABS = [['overview', '📊 نظرة عامة'], ['settings', '⚙️ الإعدادات'], ['channels', '📡 القنوات'], ['leaderboard', '🏆 المتصدرين'], ['warnings', '⚠️ التحذيرات']];
+const TABS = [['services', '🧩 الخدمات'], ['overview', '📊 نظرة عامة'], ['settings', '⚙️ الإعدادات'], ['channels', '📡 القنوات'], ['leaderboard', '🏆 المتصدرين'], ['warnings', '⚠️ التحذيرات']];
 
 function User({ u, id }) {
   return (
@@ -169,7 +171,7 @@ export default async function GuildPage({ params, searchParams }) {
   if (!g) redirect('/dashboard');
   await ensure();
   const { rows: [bg] } = await q('SELECT * FROM bot_guilds WHERE guild_id=$1', [g.id]);
-  const tab = TABS.some(([k]) => k === searchParams.tab) ? searchParams.tab : 'overview';
+  const tab = TABS.some(([k]) => k === searchParams.tab) ? searchParams.tab : 'services';
   const icon = iconUrl(g.id, g.icon, 128);
 
   return (
@@ -191,6 +193,7 @@ export default async function GuildPage({ params, searchParams }) {
             <nav className="tabs">
               {TABS.map(([k, l]) => <Link key={k} href={`/dashboard/${g.id}?tab=${k}`} className={`tab ${tab === k ? 'active' : ''}`}>{l}</Link>)}
             </nav>
+            {tab === 'services' && <ServicesHub guildId={g.id} categories={CATEGORIES} services={Object.entries(SVC).map(([key, v]) => ({ key, cat: v.cat, icon: v.icon, title: v.title, desc: v.desc, soon: !!v.soon }))} />}
             {tab === 'overview' && <Overview id={g.id} bg={bg} />}
             {tab === 'settings' && <Settings id={g.id} />}
             {tab === 'channels' && <Channels id={g.id} />}

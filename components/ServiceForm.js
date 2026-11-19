@@ -1,0 +1,167 @@
+'use client';
+import { useState } from 'react';
+
+const pick = (ctx, type) => ({ channel: ctx.text, voice: ctx.voice, category: ctx.categories, role: ctx.roles })[type] || [];
+const blank = (f) => f.def ?? (f.type === 'bool' ? false : f.type === 'number' ? (f.min ?? 0) : f.type === 'roles' ? [] : '');
+
+function Hint({ f }) { return f.hint ? <div className="hint">{f.hint}</div> : null; }
+
+function Field({ f, value, onChange, ctx, onItemAction, itemIndex }) {
+  switch (f.type) {
+    case 'hidden': return null;
+    case 'bool':
+      return (
+        <div className="row">
+          <div><b>{f.label}</b><Hint f={f} /></div>
+          <label className="switch"><input type="checkbox" checked={!!value} onChange={(e) => onChange(e.target.checked)} /><span /></label>
+        </div>
+      );
+    case 'channel': case 'voice': case 'category': case 'role':
+      return (
+        <div className="field">
+          <label className="lbl">{f.label}</label>
+          <select value={value || ''} onChange={(e) => onChange(e.target.value || null)}>
+            <option value="">— مش مفعّل —</option>
+            {pick(ctx, f.type).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+          </select>
+          <Hint f={f} />
+        </div>
+      );
+    case 'select':
+      return (
+        <div className="field"><label className="lbl">{f.label}</label>
+          <select value={value ?? f.def} onChange={(e) => onChange(e.target.value)}>
+            {f.options.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select></div>
+      );
+    case 'number':
+      return (
+        <div className="field"><label className="lbl">{f.label}</label>
+          <input type="number" min={f.min} max={f.max} value={value ?? ''} onChange={(e) => onChange(e.target.value === '' ? '' : Number(e.target.value))} /><Hint f={f} /></div>
+      );
+    case 'textarea':
+      return (
+        <div className="field"><label className="lbl">{f.label}</label>
+          <textarea maxLength={f.max} value={value || ''} onChange={(e) => onChange(e.target.value)} /><Hint f={f} /></div>
+      );
+    case 'roles': {
+      const cur = new Set(value || []);
+      const toggle = (id) => { const n = new Set(cur); n.has(id) ? n.delete(id) : n.add(id); onChange([...n]); };
+      return (
+        <div className="field"><label className="lbl">{f.label}</label>
+          <div className="chips">
+            {ctx.roles.map((r) => (
+              <label key={r.id} className={`chip ${cur.has(r.id) ? 'on' : ''}`}>
+                <input type="checkbox" checked={cur.has(r.id)} onChange={() => toggle(r.id)} />{r.name}
+              </label>
+            ))}
+          </div></div>
+      );
+    }
+    case 'list': {
+      const items = value || [];
+      const set = (i, k) => (v) => onChange(items.map((it, n) => (n === i ? { ...it, [k]: v } : it)));
+      return (
+        <div className="field">
+          <label className="lbl">{f.label}</label>
+          {items.map((it, i) => (
+            <div key={i} className="item">
+              <div className="item-grid">
+                {f.item.map((sub) => <Field key={sub.key} f={sub} value={it[sub.key]} onChange={set(i, sub.key)} ctx={ctx} />)}
+              </div>
+              <div className="item-actions">
+                {f.itemAction && <ItemAction act={f.itemAction} ctx={ctx} onRun={(ch) => onItemAction(f.itemAction.key, i, ch)} />}
+                <button className="btn sm ghost" onClick={() => onChange(items.filter((_, n) => n !== i))}>🗑️ حذف</button>
+              </div>
+            </div>
+          ))}
+          {items.length < (f.max || 20) && (
+            <button className="btn sm" onClick={() => onChange([...items, Object.fromEntries(f.item.map((s) => [s.key, s.type === 'hidden' ? '' : blank(s)]))])}>+ {f.addLabel || 'إضافة'}</button>
+          )}
+        </div>
+      );
+    }
+    default:
+      return (
+        <div className="field"><label className="lbl">{f.label}</label>
+          <input type="text" maxLength={f.max || 200} value={value || ''} onChange={(e) => onChange(e.target.value)} /><Hint f={f} /></div>
+      );
+  }
+}
+
+function ItemAction({ act, ctx, onRun }) {
+  const [ch, setCh] = useState('');
+  return (
+    <>
+      <select value={ch} onChange={(e) => setCh(e.target.value)} style={{ width: 'auto', minWidth: 140 }}>
+        <option value="">اختار روم…</option>
+        {ctx.text.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+      </select>
+      <button className="btn sm primary" disabled={!ch} onClick={() => onRun(ch)}>{act.label}</button>
+    </>
+  );
+}
+
+export default function ServiceForm({ guildId, service, svc, initial, ctx }) {
+  const [values, setValues] = useState(initial);
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const [act, setAct] = useState(() => Object.fromEntries((svc.actions || []).map((a) => [a.key, Object.fromEntries(a.fields.map((f) => [f.key, blank(f)]))])));
+  const [actMsg, setActMsg] = useState({});
+
+  async function post(url, body) {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    return r.ok ? { ok: true, t: j.message || 'تم ✅' } : { ok: false, t: j.error || 'حصل خطأ' };
+  }
+  async function save() {
+    setSaving(true); setMsg(null);
+    try {
+      const r = await post(`/api/guilds/${guildId}/config/${service}`, { values });
+      setMsg(r.ok ? { ok: true, t: 'تم الحفظ ✅ — بيتطبق على البوت خلال 30 ثانية.' } : r);
+    } catch { setMsg({ ok: false, t: 'مشكلة في الاتصال' }); }
+    setSaving(false);
+  }
+  async function run(key, payload, slot = key) {
+    setActMsg((m) => ({ ...m, [slot]: { ok: true, t: 'بينفّذ…' } }));
+    try { const r = await post(`/api/guilds/${guildId}/action/${service}/${key}`, { payload }); setActMsg((m) => ({ ...m, [slot]: r })); }
+    catch { setActMsg((m) => ({ ...m, [slot]: { ok: false, t: 'مشكلة في الاتصال' } })); }
+  }
+
+  return (
+    <>
+      {svc.fields.length > 0 && (
+        <div className="card">
+          {svc.fields.map((f) => (
+            <Field key={f.key} f={f} value={values[f.key]} ctx={ctx}
+              onChange={(v) => setValues((p) => ({ ...p, [f.key]: v }))}
+              onItemAction={(k, i, channel) => run(k, { index: i, channel }, `${f.key}-${i}`)} />
+          ))}
+          {svc.fields.filter((f) => f.itemAction).map((f) => (values[f.key] || []).map((_, i) => actMsg[`${f.key}-${i}`] && (
+            <div key={`${f.key}-${i}`} className={`msg ${actMsg[`${f.key}-${i}`].ok ? 'ok' : 'err'}`}>لوحة {i + 1}: {actMsg[`${f.key}-${i}`].t}</div>
+          )))}
+        </div>
+      )}
+
+      {(svc.actions || []).map((a) => (
+        <div key={a.key} className="card" style={{ marginTop: 16 }}>
+          <h2>{a.label}</h2>
+          {a.note && <p className="muted" style={{ fontSize: '.85rem', marginBottom: 10 }}>{a.note}</p>}
+          {a.fields.map((f) => (
+            <Field key={f.key} f={f} value={act[a.key][f.key]} ctx={ctx}
+              onChange={(v) => setAct((p) => ({ ...p, [a.key]: { ...p[a.key], [f.key]: v } }))} />
+          ))}
+          <button className="btn primary" onClick={() => run(a.key, act[a.key])}>{a.label}</button>
+          {actMsg[a.key] && <span className={`msg ${actMsg[a.key].ok ? 'ok' : 'err'}`} style={{ marginInlineStart: 12 }}>{actMsg[a.key].t}</span>}
+        </div>
+      ))}
+
+      {svc.fields.length > 0 && (
+        <div className="savebar">
+          <span className={`msg ${msg ? (msg.ok ? 'ok' : 'err') : ''}`}>{msg?.t || 'عدّل واضغط حفظ.'}</span>
+          <button className="btn primary" onClick={save} disabled={saving}>{saving ? 'بيحفظ…' : 'حفظ التغييرات'}</button>
+        </div>
+      )}
+    </>
+  );
+}

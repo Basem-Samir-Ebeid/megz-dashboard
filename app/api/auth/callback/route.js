@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
+import { getOrigin } from '@/lib/origin';
 import { createSession, COOKIE, TTL } from '@/lib/session';
 import { canManage } from '@/lib/discord';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req) {
-  const origin = process.env.APP_URL || new URL(req.url).origin;
+  const origin = getOrigin(req);
   const fail = () => NextResponse.redirect(`${origin}/?error=login`);
   const params = new URL(req.url).searchParams;
   const code = params.get('code');
