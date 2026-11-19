@@ -1,0 +1,204 @@
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import Topbar from '@/components/Topbar';
+import SettingsForm from '@/components/SettingsForm';
+import ChannelsForm from '@/components/ChannelsForm';
+import { SERVICES, ALL } from '@/lib/services';
+import { getSession } from '@/lib/session';
+import { q, ensure } from '@/lib/db';
+import { iconUrl, avatarOf, getChannels, getRoles, getUsers } from '@/lib/discord';
+import { fmt, ago, uptime } from '@/lib/format';
+
+export const dynamic = 'force-dynamic';
+
+const TABS = [['overview', '📊 نظرة عامة'], ['settings', '⚙️ الإعدادات'], ['channels', '📡 القنوات'], ['leaderboard', '🏆 المتصدرين'], ['warnings', '⚠️ التحذيرات']];
+
+function User({ u, id }) {
+  return (
+    <div className="ucell">
+      <img src={avatarOf(u)} alt="" />
+      <span>{u?.username || id}</span>
+    </div>
+  );
+}
+
+async function Overview({ id, bg }) {
+  const [users, warns, coins, gws, st, set] = await Promise.all([
+    q('SELECT COUNT(*)::int AS c FROM users WHERE guild_id=$1', [id]),
+    q('SELECT COUNT(*)::int AS c FROM warnings WHERE guild_id=$1', [id]),
+    q('SELECT COALESCE(SUM(balance),0)::text AS s FROM users WHERE guild_id=$1', [id]),
+    q('SELECT COUNT(*)::int AS c FROM giveaways WHERE guild_id=$1 AND ended=FALSE', [id]),
+    q('SELECT * FROM bot_status WHERE id=1'),
+    q('SELECT * FROM guild_settings WHERE guild_id=$1', [id]),
+  ]);
+  const b = st.rows[0];
+  const online = !!b && Date.now() - new Date(b.last_heartbeat).getTime() < 90000;
+  const s = set.rows[0] || {};
+  const checks = [
+    ['الترحيب', s.welcome_channel], ['روم اللوجات', s.log_channel], ['الرتبة التلقائية', s.autorole],
+    ['نظام التذاكر', s.ticket_category && s.ticket_role], ['الحماية التلقائية', s.automod_links || s.automod_spam || s.automod_words],
+  ];
+  const stats = [
+    ['👥 الأعضاء', fmt(bg.member_count)], ['💬 أعضاء متفاعلين', fmt(users.rows[0].c)],
+    ['⚠️ التحذيرات', fmt(warns.rows[0].c)], ['💰 العملات المتداولة', fmt(coins.rows[0].s)],
+  ];
+  return (
+    <>
+      <div className="grid g3">
+        {stats.map(([l, v]) => <div key={l} className="card stat"><div className="label">{l}</div><div className="value">{v}</div></div>)}
+        <div className="card stat"><div className="label">🎁 سحوبات شغالة</div><div className="value">{fmt(gws.rows[0].c)}</div></div>
+        <div className="card stat">
+          <div className="label">🤖 حالة البوت</div>
+          <div className="value" style={{ fontSize: '1.3rem' }}><span className={`badge ${online ? 'green' : 'red'}`}>{online ? 'متصل' : 'غير متصل'}</span></div>
+          <div className="sub">{online ? `${b.ping}ms · شغال من ${uptime(b.started_at)}` : b ? `آخر ظهور ${ago(b.last_heartbeat)}` : 'لسه مبعتش إشارة'}</div>
+        </div>
+      </div>
+      <div className="card" style={{ marginTop: 16 }}>
+        <h2>✅ حالة الإعداد</h2>
+        {checks.map(([l, v]) => (
+          <div key={l} className="check"><span>{l}</span><span className={`st badge ${v ? 'green' : ''}`}>{v ? 'مفعّل' : 'غير مفعّل'}</span></div>
+        ))}
+        <div style={{ marginTop: 14 }}><Link href={`/dashboard/${id}?tab=settings`} className="btn sm primary">فتح الإعدادات</Link></div>
+      </div>
+    </>
+  );
+}
+
+async function Settings({ id }) {
+  const [{ rows }, channels, roles] = await Promise.all([
+    q('SELECT * FROM guild_settings WHERE guild_id=$1', [id]), getChannels(id), getRoles(id),
+  ]);
+  const s = rows[0] || {};
+  const mapC = (c) => ({ id: c.id, name: `# ${c.name}` });
+  const textChannels = (channels || []).filter((c) => c.type === 0 || c.type === 5).sort((a, b) => a.position - b.position).map(mapC);
+  const categories = (channels || []).filter((c) => c.type === 4).sort((a, b) => a.position - b.position).map((c) => ({ id: c.id, name: c.name }));
+  const roleList = (roles || []).filter((r) => r.id !== id && !r.managed).sort((a, b) => b.position - a.position).map((r) => ({ id: r.id, name: `@${r.name}` }));
+  const initial = {
+    welcome_channel: s.welcome_channel || null, welcome_message: s.welcome_message || '', leave_channel: s.leave_channel || null,
+    log_channel: s.log_channel || null, autorole: s.autorole || null, ticket_category: s.ticket_category || null,
+    ticket_role: s.ticket_role || null, automod_links: !!s.automod_links, automod_spam: !!s.automod_spam, automod_words: s.automod_words || '',
+  };
+  return (
+    <>
+      {!channels && <div className="card" style={{ marginBottom: 16, borderColor: 'var(--red)' }}>مقدرتش أجيب الرومات والرتب — اتأكد من DISCORD_BOT_TOKEN في إعدادات الداشبورد.</div>}
+      <SettingsForm guildId={id} initial={initial} textChannels={textChannels} categories={categories} roles={roleList} />
+    </>
+  );
+}
+
+async function Channels({ id }) {
+  const [{ rows }, { rows: [st] }, chans] = await Promise.all([
+    q('SELECT channel_id, services FROM channel_rules WHERE guild_id=$1', [id]),
+    q('SELECT channels_default_off FROM guild_settings WHERE guild_id=$1', [id]),
+    getChannels(id),
+  ]);
+  if (!chans) return <div className="card" style={{ borderColor: 'var(--red)' }}>مقدرتش أجيب الرومات — اتأكد من DISCORD_BOT_TOKEN في إعدادات الداشبورد.</div>;
+  const defaultOff = !!st?.channels_default_off;
+  const saved = Object.fromEntries(rows.map((r) => [r.channel_id, r.services || []]));
+  const cats = Object.fromEntries(chans.filter((c) => c.type === 4).map((c) => [c.id, c]));
+  const text = chans.filter((c) => c.type === 0 || c.type === 5)
+    .map((c) => ({ id: c.id, name: c.name, category: cats[c.parent_id]?.name || '', cp: cats[c.parent_id]?.position ?? -1, pos: c.position }))
+    .sort((a, b) => a.cp - b.cp || a.pos - b.pos);
+  const initial = Object.fromEntries(text.map((c) => [c.id, saved[c.id] ?? (defaultOff ? [] : ALL)]));
+  return <ChannelsForm guildId={id} services={SERVICES} channels={text} initial={initial} defaultOff={defaultOff} />;
+}
+
+async function Leaderboard({ id }) {
+  const [lv, co] = await Promise.all([
+    q('SELECT user_id, level, xp FROM users WHERE guild_id=$1 ORDER BY level DESC, xp DESC LIMIT 20', [id]),
+    q('SELECT user_id, balance::text AS balance FROM users WHERE guild_id=$1 ORDER BY balance DESC LIMIT 10', [id]),
+  ]);
+  const names = await getUsers([...lv.rows, ...co.rows].map((r) => r.user_id));
+  const medal = (n) => ['🥇', '🥈', '🥉'][n] || n + 1;
+  return (
+    <div className="grid g2">
+      <div className="card">
+        <h2>⭐ أعلى المستويات</h2>
+        {!lv.rows.length ? <div className="empty">لسه مفيش نشاط.</div> : (
+          <div className="table-wrap"><table><tbody>
+            {lv.rows.map((r, n) => (
+              <tr key={r.user_id}><td className="rank">{medal(n)}</td><td><User u={names[r.user_id]} id={r.user_id} /></td><td>لفل <b>{r.level}</b></td><td className="muted">{fmt(r.xp)} XP</td></tr>
+            ))}
+          </tbody></table></div>
+        )}
+      </div>
+      <div className="card">
+        <h2>💰 أغنى الأعضاء</h2>
+        {!co.rows.length ? <div className="empty">لسه مفيش بيانات.</div> : (
+          <div className="table-wrap"><table><tbody>
+            {co.rows.map((r, n) => (
+              <tr key={r.user_id}><td className="rank">{medal(n)}</td><td><User u={names[r.user_id]} id={r.user_id} /></td><td><b>{fmt(r.balance)}</b></td></tr>
+            ))}
+          </tbody></table></div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+async function Warnings({ id }) {
+  const { rows } = await q('SELECT * FROM warnings WHERE guild_id=$1 ORDER BY id DESC LIMIT 50', [id]);
+  const names = await getUsers(rows.flatMap((r) => [r.user_id, r.mod_id]));
+  return (
+    <div className="card">
+      <h2>⚠️ آخر التحذيرات</h2>
+      {!rows.length ? <div className="empty">مفيش تحذيرات 🎉</div> : (
+        <div className="table-wrap"><table>
+          <thead><tr><th>#</th><th>العضو</th><th>السبب</th><th>المشرف</th><th>الوقت</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id}>
+                <td className="muted">{r.id}</td>
+                <td><User u={names[r.user_id]} id={r.user_id} /></td>
+                <td>{r.reason}</td>
+                <td><User u={names[r.mod_id]} id={r.mod_id} /></td>
+                <td className="muted">{ago(r.created_at)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table></div>
+      )}
+    </div>
+  );
+}
+
+export default async function GuildPage({ params, searchParams }) {
+  const s = await getSession();
+  if (!s) redirect('/api/auth/login');
+  const g = s.guilds.find((x) => x.id === params.id);
+  if (!g) redirect('/dashboard');
+  await ensure();
+  const { rows: [bg] } = await q('SELECT * FROM bot_guilds WHERE guild_id=$1', [g.id]);
+  const tab = TABS.some(([k]) => k === searchParams.tab) ? searchParams.tab : 'overview';
+  const icon = iconUrl(g.id, g.icon, 128);
+
+  return (
+    <>
+      <Topbar user={s.user} />
+      <main className="container">
+        <div className="guild-head">
+          {icon ? <img src={icon} alt="" /> : <div className="ph">{g.name[0]}</div>}
+          <div><h1>{g.name}</h1><span className="muted">{bg ? `${fmt(bg.member_count)} عضو` : 'البوت مش موجود في السيرفر'}</span></div>
+          <Link href="/dashboard" className="btn ghost sm">→ كل السيرفرات</Link>
+        </div>
+        {!bg ? (
+          <div className="card empty">
+            <p style={{ marginBottom: 14 }}>MeGz مش موجود في السيرفر ده لسه.</p>
+            <a className="btn primary" href={`/invite?guild_id=${g.id}`}>إضافة البوت</a>
+          </div>
+        ) : (
+          <>
+            <nav className="tabs">
+              {TABS.map(([k, l]) => <Link key={k} href={`/dashboard/${g.id}?tab=${k}`} className={`tab ${tab === k ? 'active' : ''}`}>{l}</Link>)}
+            </nav>
+            {tab === 'overview' && <Overview id={g.id} bg={bg} />}
+            {tab === 'settings' && <Settings id={g.id} />}
+            {tab === 'channels' && <Channels id={g.id} />}
+            {tab === 'leaderboard' && <Leaderboard id={g.id} />}
+            {tab === 'warnings' && <Warnings id={g.id} />}
+          </>
+        )}
+      </main>
+    </>
+  );
+}
