@@ -94,6 +94,7 @@ export default async function ServicePage({ params }) {
     categories: (chans || []).filter((c) => c.type === 4).sort(byPos).map((c) => ({ id: c.id, name: c.name })),
     roles: (roles || []).filter((r) => r.id !== g.id && !r.managed).sort((a, b) => b.position - a.position).map((r) => ({ id: r.id, name: r.name })),
     guildName: g.name,
+    guildId: g.id,
   };
   const commands = (svc.commands || []).map((c) => ({ label: c.replace(/^\//, ''), name: c.replace(/^\//, '').split(' ')[0] }))
     .filter((c, i, a) => a.findIndex((x) => x.name === c.name) === i);

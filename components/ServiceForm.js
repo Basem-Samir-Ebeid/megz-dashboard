@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import MessageEditor from './MessageEditor';
+import ImageUrlInput from './ImageUrlInput';
 import WelcomePreview from './WelcomePreview';
 
 const pick = (ctx, type) => ({ channel: ctx.text, voice: ctx.voice, category: ctx.categories, role: ctx.roles })[type] || [];
@@ -98,7 +99,7 @@ function Field({ f, value, onChange, ctx, all, onItemAction }) {
   switch (f.type) {
     case 'hidden': return null;
     case 'welcomepreview': return <WelcomePreview all={all} guildName={ctx.guildName} />;
-    case 'message': return <MessageEditor f={f} value={value} onChange={onChange} guildName={ctx.guildName} />;
+    case 'message': return <MessageEditor f={f} value={value} onChange={onChange} guildName={ctx.guildName} guildId={ctx.guildId} />;
     case 'bool':
       return (
         <div className="row">
@@ -143,6 +144,7 @@ function Field({ f, value, onChange, ctx, all, onItemAction }) {
     case 'channels': return <ChipsPicker f={f} value={value} onChange={onChange} items={ctx.text} />;
     case 'vchannels': return <ChipsPicker f={f} value={value} onChange={onChange} items={ctx.voice} />;
     case 'logevents': return <LogEvents f={f} value={value} onChange={onChange} ctx={ctx} />;
+    case 'imageurl': return <ImageUrlInput guildId={ctx.guildId} label={f.label} hint={f.hint} value={value} onChange={onChange} />;
     case 'image': return <ImagePicker f={f} value={value} onChange={onChange} />;
     case 'list': {
       const items = value || [];

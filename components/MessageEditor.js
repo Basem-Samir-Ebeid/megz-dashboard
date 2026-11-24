@@ -1,5 +1,6 @@
 'use client';
 import { useRef } from 'react';
+import ImageUrlInput from './ImageUrlInput';
 
 const SAMPLE = {
   user: '@Basem', userName: 'Basem', displayName: 'Basem', userCreatedDate: '1 يناير 2021', userCreatedDays: '1420', memberCount: '40',
@@ -36,7 +37,7 @@ function insertVar(name, root) {
   el.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
-export default function MessageEditor({ f, value, onChange, guildName }) {
+export default function MessageEditor({ f, value, onChange, guildName, guildId }) {
   const root = useRef(null);
   const m = value && typeof value === 'object' ? value : { content: '', embeds: [] };
   const embeds = m.embeds || [];
@@ -61,8 +62,8 @@ export default function MessageEditor({ f, value, onChange, guildName }) {
               <label className="mini">الوصف <span className="muted">{(e.description || '').length}/4000</span></label>
               <textarea maxLength={4000} value={e.description || ''} onChange={(ev) => setEmbed(i, 'description', ev.target.value)} />
               <div className="item-grid">
-                <input type="text" placeholder="رابط صورة كبيرة (https)" value={e.image || ''} onChange={(ev) => setEmbed(i, 'image', ev.target.value)} />
-                <input type="text" placeholder="رابط صورة مصغّرة (https)" value={e.thumbnail || ''} onChange={(ev) => setEmbed(i, 'thumbnail', ev.target.value)} />
+                <ImageUrlInput guildId={guildId} placeholder="رابط صورة كبيرة (https)" value={e.image || ''} onChange={(v) => setEmbed(i, 'image', v)} />
+                <ImageUrlInput guildId={guildId} placeholder="رابط صورة مصغّرة (https)" value={e.thumbnail || ''} onChange={(v) => setEmbed(i, 'thumbnail', v)} />
               </div>
               <input type="text" maxLength={200} placeholder="نص أسفل الأمبد (Footer)" value={e.footer || ''} onChange={(ev) => setEmbed(i, 'footer', ev.target.value)} />
             </div>
