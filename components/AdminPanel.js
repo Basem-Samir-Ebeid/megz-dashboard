@@ -176,7 +176,7 @@ function Codes({ codes, plans, call, newCodes, setNewCodes }) {
 }
 
 function Settings({ platform, call }) {
-  const [f, setF] = useState({ contact_link: platform.contact_link || '', contact_text: platform.contact_text || '', instapay_number: platform.instapay_number || '', instapay_name: platform.instapay_name || '', instapay_note: platform.instapay_note || '' });
+  const [f, setF] = useState({ contact_link: platform.contact_link || '', contact_text: platform.contact_text || '', instapay_number: platform.instapay_number || '', instapay_name: platform.instapay_name || '', instapay_note: platform.instapay_note || '', notify_user_id: platform.notify_user_id || '', notify_channel_id: platform.notify_channel_id || '' });
   return (
     <div className="card">
       <h2>الدفع عن طريق InstaPay</h2>
@@ -185,6 +185,12 @@ function Settings({ platform, call }) {
         <div className="field"><label className="lbl">اسم المستلم (اختياري)</label><input type="text" value={f.instapay_name} onChange={(e) => setF({ ...f, instapay_name: e.target.value })} /></div>
       </div>
       <div className="field"><label className="lbl">تعليمات تحت رقم الدفع (اختياري)</label><input type="text" placeholder="مثال: ابعت لقطة التحويل في خاص ..." value={f.instapay_note} onChange={(e) => setF({ ...f, instapay_note: e.target.value })} /></div>
+      <h2 style={{ marginTop: 16 }}>إشعارات طلبات الدفع (من البوت)</h2>
+      <div className="item-grid">
+        <div className="field"><label className="lbl">Discord ID بتاعك (رسالة خاصة)</label><input type="text" inputMode="numeric" value={f.notify_user_id} onChange={(e) => setF({ ...f, notify_user_id: e.target.value.replace(/\D/g, '') })} /></div>
+        <div className="field"><label className="lbl">ID روم للإشعار (اختياري)</label><input type="text" inputMode="numeric" value={f.notify_channel_id} onChange={(e) => setF({ ...f, notify_channel_id: e.target.value.replace(/\D/g, '') })} /></div>
+      </div>
+      <div className="hint">لما يجي طلب دفع جديد البوت بيبعتلك خاص و/أو في الروم (خلال دقيقة تقريبًا). لازم تفتح الخاص مع البوت.</div>
       <h2 style={{ marginTop: 16 }}>طريقة تواصل إضافية</h2>
       <div className="field"><label className="lbl">رابط التواصل / الدفع</label>
         <input type="text" placeholder="https://discord.gg/... أو رابط واتساب" value={f.contact_link} onChange={(e) => setF({ ...f, contact_link: e.target.value })} />
