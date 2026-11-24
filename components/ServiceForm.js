@@ -1,14 +1,104 @@
 'use client';
 import { useState } from 'react';
+import MessageEditor from './MessageEditor';
+import WelcomePreview from './WelcomePreview';
 
 const pick = (ctx, type) => ({ channel: ctx.text, voice: ctx.voice, category: ctx.categories, role: ctx.roles })[type] || [];
-const blank = (f) => f.def ?? (f.type === 'bool' ? false : f.type === 'number' ? (f.min ?? 0) : f.type === 'roles' ? [] : '');
+const blank = (f) => f.def ?? ({ bool: false, number: f.min ?? 0, roles: [], channels: [], vchannels: [], list: [], message: { content: '', embeds: [] }, color: '#7c5cff', image: '', hidden: '' }[f.type] ?? '');
 
 function Hint({ f }) { return f.hint ? <div className="hint">{f.hint}</div> : null; }
 
-function Field({ f, value, onChange, ctx, onItemAction, itemIndex }) {
+function ChipsPicker({ f, value, onChange, items }) {
+  const cur = new Set(value || []);
+  const toggle = (id) => { const n = new Set(cur); n.has(id) ? n.delete(id) : n.add(id); onChange([...n]); };
+  return (
+    <div className="field"><label className="lbl">{f.label}</label>
+      <div className="chips">
+        {items.map((r) => (
+          <label key={r.id} className={`chip ${cur.has(r.id) ? 'on' : ''}`}>
+            <input type="checkbox" checked={cur.has(r.id)} onChange={() => toggle(r.id)} />{r.name}
+          </label>
+        ))}
+        {!items.length && <span className="muted" style={{ fontSize: '.85rem' }}>مفيش عناصر متاحة.</span>}
+      </div><Hint f={f} /></div>
+  );
+}
+
+function ImagePicker({ f, value, onChange }) {
+  const [err, setErr] = useState('');
+  function onFile(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 1024 * 1024) { setErr('الصورة أكبر من 1MB'); return; }
+    setErr('');
+    const r = new FileReader();
+    r.onload = () => onChange(String(r.result));
+    r.readAsDataURL(file);
+  }
+  return (
+    <div className="field"><label className="lbl">{f.label}</label>
+      {value && <img src={value} alt="" className="img-prev" />}
+      <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 4 }}>
+        <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={onFile} />
+        {value && <button className="btn sm ghost" onClick={() => onChange('')}>إزالة</button>}
+      </div>
+      {err && <div className="msg err">{err}</div>}</div>
+  );
+}
+
+function LogEvents({ f, value, onChange, ctx }) {
+  const v = value || {};
+  const [bulk, setBulk] = useState('');
+  const get = (k) => ({ on: true, channel: null, color: '#8b43f9', ...(v[k] || {}) });
+  const set = (k, patch) => onChange({ ...v, [k]: { ...get(k), ...patch } });
+  const all = (patch) => { const n = { ...v }; for (const [, evs] of f.groups) for (const [k] of evs) n[k] = { ...get(k), ...patch }; onChange(n); };
+  return (
+    <div className="field">
+      <label className="lbl">{f.label}</label>
+      <div className="card" style={{ marginBottom: 12 }}>
+        <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 0 }}>
+          <b>تطبيق روم على كل الأحداث:</b>
+          <select value={bulk} onChange={(e) => setBulk(e.target.value)} style={{ width: 'auto', minWidth: 160 }}>
+            <option value="">اختار روم…</option>
+            {ctx.text.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+          </select>
+          <button className="btn sm primary" disabled={!bulk} onClick={() => all({ channel: bulk })}>تطبيق على الكل</button>
+          <button className="btn sm" onClick={() => all({ on: true })}>تفعيل الكل</button>
+          <button className="btn sm ghost" onClick={() => all({ on: false })}>إيقاف الكل</button>
+        </div>
+      </div>
+      {f.groups.map(([title, evs]) => (
+        <div key={title}>
+          <h3 className="sec">{title}</h3>
+          <div className="grid g3">
+            {evs.map(([k, l]) => {
+              const e = get(k);
+              return (
+                <div key={k} className="card log-ev">
+                  <div className="row" style={{ padding: 0 }}><b>{l}</b>
+                    <label className="switch"><input type="checkbox" checked={e.on} onChange={(ev) => set(k, { on: ev.target.checked })} /><span /></label></div>
+                  <select value={e.channel || ''} onChange={(ev) => set(k, { channel: ev.target.value || null })}>
+                    <option value="">الروم الافتراضي</option>
+                    {ctx.text.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                  </select>
+                  <input type="color" value={e.color} onChange={(ev) => set(k, { color: ev.target.value })} title="لون الأمبد" />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function optLabel(sub, val) { return sub?.type === 'select' ? (sub.options.find(([k]) => k === val)?.[1] ?? val) : val; }
+
+function Field({ f, value, onChange, ctx, all, onItemAction }) {
   switch (f.type) {
     case 'hidden': return null;
+    case 'welcomepreview': return <WelcomePreview all={all} guildName={ctx.guildName} />;
+    case 'message': return <MessageEditor f={f} value={value} onChange={onChange} guildName={ctx.guildName} />;
     case 'bool':
       return (
         <div className="row">
@@ -39,41 +129,39 @@ function Field({ f, value, onChange, ctx, onItemAction, itemIndex }) {
         <div className="field"><label className="lbl">{f.label}</label>
           <input type="number" min={f.min} max={f.max} value={value ?? ''} onChange={(e) => onChange(e.target.value === '' ? '' : Number(e.target.value))} /><Hint f={f} /></div>
       );
+    case 'color':
+      return (
+        <div className="field"><label className="lbl">{f.label}</label>
+          <input type="color" value={value || '#7c5cff'} onChange={(e) => onChange(e.target.value)} /></div>
+      );
     case 'textarea':
       return (
         <div className="field"><label className="lbl">{f.label}</label>
           <textarea maxLength={f.max} value={value || ''} onChange={(e) => onChange(e.target.value)} /><Hint f={f} /></div>
       );
-    case 'roles': {
-      const cur = new Set(value || []);
-      const toggle = (id) => { const n = new Set(cur); n.has(id) ? n.delete(id) : n.add(id); onChange([...n]); };
-      return (
-        <div className="field"><label className="lbl">{f.label}</label>
-          <div className="chips">
-            {ctx.roles.map((r) => (
-              <label key={r.id} className={`chip ${cur.has(r.id) ? 'on' : ''}`}>
-                <input type="checkbox" checked={cur.has(r.id)} onChange={() => toggle(r.id)} />{r.name}
-              </label>
-            ))}
-          </div></div>
-      );
-    }
+    case 'roles': return <ChipsPicker f={f} value={value} onChange={onChange} items={ctx.roles} />;
+    case 'channels': return <ChipsPicker f={f} value={value} onChange={onChange} items={ctx.text} />;
+    case 'vchannels': return <ChipsPicker f={f} value={value} onChange={onChange} items={ctx.voice} />;
+    case 'logevents': return <LogEvents f={f} value={value} onChange={onChange} ctx={ctx} />;
+    case 'image': return <ImagePicker f={f} value={value} onChange={onChange} />;
     case 'list': {
       const items = value || [];
       const set = (i, k) => (v) => onChange(items.map((it, n) => (n === i ? { ...it, [k]: v } : it)));
+      const titleSub = f.item.find((s) => s.key === f.itemTitle);
       return (
         <div className="field">
-          <label className="lbl">{f.label}</label>
+          <label className="lbl">{f.label} <span className="muted">({items.length}/{f.max || 20})</span></label>
           {items.map((it, i) => (
-            <div key={i} className="item">
+            <details key={i} className="item" open={items.length <= 2}>
+              <summary>{optLabel(titleSub, it[f.itemTitle]) || `#${i + 1}`}</summary>
               <div className="item-grid">
-                {f.item.map((sub) => <Field key={sub.key} f={sub} value={it[sub.key]} onChange={set(i, sub.key)} ctx={ctx} />)}
+                {f.item.map((sub) => <Field key={sub.key} f={sub} value={it[sub.key]} onChange={set(i, sub.key)} ctx={ctx} all={all} />)}
               </div>
               <div className="item-actions">
                 {f.itemAction && <ItemAction act={f.itemAction} ctx={ctx} onRun={(ch) => onItemAction(f.itemAction.key, i, ch)} />}
                 <button className="btn sm ghost" onClick={() => onChange(items.filter((_, n) => n !== i))}>🗑️ حذف</button>
               </div>
-            </div>
+            </details>
           ))}
           {items.length < (f.max || 20) && (
             <button className="btn sm" onClick={() => onChange([...items, Object.fromEntries(f.item.map((s) => [s.key, s.type === 'hidden' ? '' : blank(s)]))])}>+ {f.addLabel || 'إضافة'}</button>
@@ -133,12 +221,12 @@ export default function ServiceForm({ guildId, service, svc, initial, ctx }) {
       {svc.fields.length > 0 && (
         <div className="card">
           {svc.fields.map((f) => (
-            <Field key={f.key} f={f} value={values[f.key]} ctx={ctx}
+            <Field key={f.key} f={f} value={values[f.key]} ctx={ctx} all={values}
               onChange={(v) => setValues((p) => ({ ...p, [f.key]: v }))}
               onItemAction={(k, i, channel) => run(k, { index: i, channel }, `${f.key}-${i}`)} />
           ))}
           {svc.fields.filter((f) => f.itemAction).map((f) => (values[f.key] || []).map((_, i) => actMsg[`${f.key}-${i}`] && (
-            <div key={`${f.key}-${i}`} className={`msg ${actMsg[`${f.key}-${i}`].ok ? 'ok' : 'err'}`}>لوحة {i + 1}: {actMsg[`${f.key}-${i}`].t}</div>
+            <div key={`${f.key}-${i}`} className={`msg ${actMsg[`${f.key}-${i}`].ok ? 'ok' : 'err'}`}>#{i + 1}: {actMsg[`${f.key}-${i}`].t}</div>
           )))}
         </div>
       )}
@@ -148,7 +236,7 @@ export default function ServiceForm({ guildId, service, svc, initial, ctx }) {
           <h2>{a.label}</h2>
           {a.note && <p className="muted" style={{ fontSize: '.85rem', marginBottom: 10 }}>{a.note}</p>}
           {a.fields.map((f) => (
-            <Field key={f.key} f={f} value={act[a.key][f.key]} ctx={ctx}
+            <Field key={f.key} f={f} value={act[a.key][f.key]} ctx={ctx} all={act[a.key]}
               onChange={(v) => setAct((p) => ({ ...p, [a.key]: { ...p[a.key], [f.key]: v } }))} />
           ))}
           <button className="btn primary" onClick={() => run(a.key, act[a.key])}>{a.label}</button>

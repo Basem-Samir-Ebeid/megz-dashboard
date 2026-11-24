@@ -15,11 +15,13 @@ export default function ServicesHub({ guildId, categories, services }) {
 
   const match = (s) => !search || `${s.title} ${s.desc}`.includes(search);
   const Card = ({ s }) => (
-    <div className={`svc ${s.soon ? 'soon' : ''}`}>
+    <div className={`svc ${s.soon ? 'soon' : ''} ${s.locked ? 'locked' : ''}`}>
       <button className={`pin ${pins.includes(s.key) ? 'on' : ''}`} onClick={() => togglePin(s.key)} title="تثبيت">📌</button>
-      <div className="svc-head"><span className="svc-ico">{s.icon}</span><b>{s.title}</b></div>
+      <div className="svc-head"><span className="svc-ico">{s.icon}</span><b>{s.title}</b>{s.premium && <span className="crown">👑</span>}</div>
       <p>{s.desc}</p>
-      {s.soon ? <span className="badge">قريبًا</span> : <Link href={`/dashboard/${guildId}/s/${s.key}`} className="btn sm">إعدادات ‹</Link>}
+      {s.soon ? <span className="badge">قريبًا</span> : s.locked
+        ? <Link href={`/dashboard/${guildId}/subscription`} className="btn sm">🔒 اشتراك</Link>
+        : <Link href={`/dashboard/${guildId}/s/${s.key}`} className="btn sm">إعدادات ‹</Link>}
     </div>
   );
 

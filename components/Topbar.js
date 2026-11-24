@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-export default function Topbar({ user }) {
+export default function Topbar({ user, owner }) {
   const avatar = user?.avatar
     ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`
     : 'https://cdn.discordapp.com/embed/avatars/0.png';
@@ -10,6 +10,7 @@ export default function Topbar({ user }) {
         <Link href="/" className="brand"><span className="logo">M</span>MeGz</Link>
         {user ? (
           <div className="user">
+            {owner && <Link href="/admin" className="btn sm">👑 لوحة المالك</Link>}
             <img src={avatar} alt="" />
             <span>{user.name}</span>
             <a href="/api/auth/logout" className="btn sm ghost">خروج</a>

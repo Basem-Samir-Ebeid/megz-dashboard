@@ -4,6 +4,7 @@ import Topbar from '@/components/Topbar';
 import SettingsForm from '@/components/SettingsForm';
 import ChannelsForm from '@/components/ChannelsForm';
 import ServicesHub from '@/components/ServicesHub';
+import { getPlatform, getSub, isPremium, allowed } from '@/lib/platform';
 import { SVC, CATEGORIES } from '@/lib/schema';
 import { SERVICES, ALL } from '@/lib/services';
 import { getSession } from '@/lib/session';
@@ -173,11 +174,11 @@ export default async function GuildPage({ params, searchParams }) {
   const { rows: [bg] } = await q('SELECT * FROM bot_guilds WHERE guild_id=$1', [g.id]);
   const tab = TABS.some(([k]) => k === searchParams.tab) ? searchParams.tab : 'services';
   const icon = iconUrl(g.id, g.icon, 128);
+  const [plat, sub] = tab === 'services' ? await Promise.all([getPlatform(), getSub(g.id)]) : [null, null];
 
   return (
     <>
-      <Topbar user={s.user} />
-      <main className="container">
+      <div>
         <div className="guild-head">
           {icon ? <img src={icon} alt="" /> : <div className="ph">{g.name[0]}</div>}
           <div><h1>{g.name}</h1><span className="muted">{bg ? `${fmt(bg.member_count)} عضو` : 'البوت مش موجود في السيرفر'}</span></div>
@@ -193,7 +194,7 @@ export default async function GuildPage({ params, searchParams }) {
             <nav className="tabs">
               {TABS.map(([k, l]) => <Link key={k} href={`/dashboard/${g.id}?tab=${k}`} className={`tab ${tab === k ? 'active' : ''}`}>{l}</Link>)}
             </nav>
-            {tab === 'services' && <ServicesHub guildId={g.id} categories={CATEGORIES} services={Object.entries(SVC).map(([key, v]) => ({ key, cat: v.cat, icon: v.icon, title: v.title, desc: v.desc, soon: !!v.soon }))} />}
+            {tab === 'services' && <ServicesHub guildId={g.id} categories={CATEGORIES} services={Object.entries(SVC).map(([key, v]) => ({ key, cat: v.cat, icon: v.icon, title: v.title, desc: v.desc, soon: !!v.soon, premium: !!plat && isPremium(plat, key), locked: !!plat && isPremium(plat, key) && !allowed(plat, sub, key) }))} />}
             {tab === 'overview' && <Overview id={g.id} bg={bg} />}
             {tab === 'settings' && <Settings id={g.id} />}
             {tab === 'channels' && <Channels id={g.id} />}
@@ -201,7 +202,7 @@ export default async function GuildPage({ params, searchParams }) {
             {tab === 'warnings' && <Warnings id={g.id} />}
           </>
         )}
-      </main>
+      </div>
     </>
   );
 }

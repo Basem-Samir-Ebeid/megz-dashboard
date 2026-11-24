@@ -4,6 +4,7 @@ import Topbar from '@/components/Topbar';
 import { getSession } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { iconUrl } from '@/lib/discord';
+import { isOwner } from '@/lib/platform';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,7 +18,7 @@ export default async function Servers() {
 
   return (
     <>
-      <Topbar user={s.user} />
+      <Topbar user={s.user} owner={isOwner(s.user.id)} />
       <main className="container">
         <h1>سيرفراتك</h1>
         <p className="muted" style={{ margin: '4px 0 22px' }}>السيرفرات اللي عندك فيها صلاحية «إدارة السيرفر».</p>

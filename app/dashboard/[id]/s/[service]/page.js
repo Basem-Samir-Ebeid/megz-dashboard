@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
-import Topbar from '@/components/Topbar';
 import ServiceForm from '@/components/ServiceForm';
+import StateControls from '@/components/StateControls';
 import { getSession } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { SVC } from '@/lib/schema';
 import { readValues } from '@/lib/config';
-import { getChannels, getRoles } from '@/lib/discord';
+import { getChannels, getRoles, getUsers } from '@/lib/discord';
+import { getPlatform, getSub, getStates, isPremium, allowed } from '@/lib/platform';
 import { ago } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
@@ -44,6 +45,26 @@ async function Giveaways({ id }) {
   );
 }
 
+async function Reports({ id }) {
+  const { rows } = await q('SELECT id, reporter_id, target_id, status, created_at FROM reports WHERE guild_id=$1 ORDER BY id DESC LIMIT 20', [id]);
+  const names = await getUsers(rows.flatMap((r) => [r.reporter_id, r.target_id]));
+  const label = { pending: ['بانتظار المراجعة', ''], accepted: ['مقبول', 'green'], rejected: ['مرفوض', 'red'] };
+  return (
+    <div className="card" style={{ marginTop: 16 }}>
+      <h2>🚨 آخر البلاغات</h2>
+      {!rows.length ? <div className="empty">مفيش بلاغات لسه.</div> : (
+        <div className="table-wrap"><table>
+          <thead><tr><th>#</th><th>المُبلِّغ</th><th>المُبلَّغ عنه</th><th>الحالة</th><th>الوقت</th></tr></thead>
+          <tbody>{rows.map((r) => (
+            <tr key={r.id}><td>{r.id}</td><td>{names[r.reporter_id]?.username || r.reporter_id}</td><td>{names[r.target_id]?.username || r.target_id}</td>
+              <td><span className={`badge ${label[r.status]?.[1] || ''}`}>{label[r.status]?.[0] || r.status}</span></td><td className="muted">{ago(r.created_at)}</td></tr>
+          ))}</tbody>
+        </table></div>
+      )}
+    </div>
+  );
+}
+
 export default async function ServicePage({ params }) {
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
@@ -55,9 +76,14 @@ export default async function ServicePage({ params }) {
   const { rowCount } = await q('SELECT 1 FROM bot_guilds WHERE guild_id=$1', [g.id]);
   if (!rowCount) redirect(`/dashboard/${g.id}`);
 
-  const needsDiscord = svc.fields.some((f) => /channel|voice|category|role|list/.test(f.type)) || (svc.actions || []).length > 0;
+  const [plat, sub, states] = await Promise.all([getPlatform(), getSub(g.id), getStates(g.id)]);
+  const premium = isPremium(plat, params.service);
+  const locked = premium && !allowed(plat, sub, params.service);
+  const st = states[params.service];
+
+  const needsDiscord = !locked && (svc.fields.some((f) => /channel|voice|category|role|list/.test(f.type)) || (svc.actions || []).length > 0);
   const [initial, chans, roles] = await Promise.all([
-    readValues(g.id, params.service),
+    locked ? {} : readValues(g.id, params.service),
     needsDiscord ? getChannels(g.id) : [],
     needsDiscord ? getRoles(g.id) : [],
   ]);
@@ -67,30 +93,38 @@ export default async function ServicePage({ params }) {
     voice: (chans || []).filter((c) => c.type === 2 || c.type === 13).sort(byPos).map((c) => ({ id: c.id, name: `🔊 ${c.name}` })),
     categories: (chans || []).filter((c) => c.type === 4).sort(byPos).map((c) => ({ id: c.id, name: c.name })),
     roles: (roles || []).filter((r) => r.id !== g.id && !r.managed).sort((a, b) => b.position - a.position).map((r) => ({ id: r.id, name: r.name })),
+    guildName: g.name,
   };
+  const commands = (svc.commands || []).map((c) => ({ label: c.replace(/^\//, ''), name: c.replace(/^\//, '').split(' ')[0] }))
+    .filter((c, i, a) => a.findIndex((x) => x.name === c.name) === i);
 
   return (
-    <>
-      <Topbar user={s.user} />
-      <main className="container">
-        <div className="guild-head">
-          <div className="svc-ico big">{svc.icon}</div>
-          <div><h1>{svc.title}</h1><span className="muted">{svc.desc}</span></div>
-          <Link href={`/dashboard/${g.id}`} className="btn ghost sm">→ كل الخدمات</Link>
+    <div>
+      <div className="guild-head">
+        <div className="svc-ico big">{svc.icon}</div>
+        <div><h1>{svc.title} {premium && '👑'}</h1><span className="muted">{svc.desc}</span></div>
+        <Link href={`/dashboard/${g.id}?tab=services`} className="btn ghost sm">→ كل الخدمات</Link>
+      </div>
+
+      {locked ? (
+        <div className="card empty">
+          <div style={{ fontSize: '2.2rem' }}>🔒</div>
+          <h2 style={{ marginTop: 8 }}>الخدمة دي للمشتركين</h2>
+          <p className="muted" style={{ marginBottom: 14 }}>فعّل اشتراك على السيرفر عشان تفتح «{svc.title}» وباقي الخدمات المميزة.</p>
+          <Link href={`/dashboard/${g.id}/subscription`} className="btn primary">عرض الخطط والاشتراك</Link>
         </div>
-        {needsDiscord && !chans && <div className="card" style={{ marginBottom: 16, borderColor: 'var(--red)' }}>مقدرتش أجيب الرومات والرتب — اتأكد من DISCORD_BOT_TOKEN في Vercel.</div>}
-        {svc.note && <div className="card" style={{ marginBottom: 16 }}>ℹ️ {svc.note}</div>}
-        {svc.commands && (
-          <div className="card" style={{ marginBottom: 16 }}>
-            <h2>الأوامر</h2>
-            <div className="chips">{svc.commands.map((c) => <code key={c} className="chip on">{c}</code>)}</div>
-            <p className="muted" style={{ fontSize: '.85rem', marginTop: 10 }}>تقدر تحدد الرومات اللي الخدمة دي تشتغل فيها من تبويب «📡 القنوات».</p>
-          </div>
-        )}
-        <ServiceForm guildId={g.id} service={params.service} svc={svc} initial={initial} ctx={ctx} />
-        {svc.extra === 'backups' && <Backups id={g.id} />}
-        {svc.extra === 'giveaways' && <Giveaways id={g.id} />}
-      </main>
-    </>
+      ) : (
+        <>
+          {needsDiscord && !chans && <div className="card" style={{ marginBottom: 16, borderColor: 'var(--red)' }}>مقدرتش أجيب الرومات والرتب — اتأكد من DISCORD_BOT_TOKEN في Vercel.</div>}
+          {svc.note && <div className="card" style={{ marginBottom: 16 }}>ℹ️ {svc.note}</div>}
+          <StateControls guildId={g.id} service={params.service} enabled={st?.enabled !== false} commands={commands} disabledCommands={st?.disabled_commands || []} />
+          <ServiceForm guildId={g.id} service={params.service} svc={svc} initial={initial} ctx={ctx} />
+          {svc.extra === 'backups' && <Backups id={g.id} />}
+          {svc.extra === 'giveaways' && <Giveaways id={g.id} />}
+          {svc.extra === 'reports' && <Reports id={g.id} />}
+          {svc.extra === 'eventlog' && <div className="card" style={{ marginTop: 16 }}><h2>🧾 سجل الأحداث</h2><p className="muted" style={{ marginBottom: 10 }}>جدول بكل الأحداث المسجّلة (آخر 30 يوم) مع بحث وفلتر.</p><Link href={`/dashboard/${g.id}/logs`} className="btn primary">فتح سجل الأحداث</Link></div>}
+        </>
+      )}
+    </div>
   );
 }
