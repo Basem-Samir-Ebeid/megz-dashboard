@@ -4,6 +4,7 @@ import { getSession } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { isOwner } from '@/lib/platform';
 import { SVC } from '@/lib/schema';
+import { activate } from '@/lib/subs';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,8 +41,39 @@ export async function POST(req) {
       break;
     }
     case 'save_settings':
-      await q("INSERT INTO platform_settings(key,value) VALUES('contact_link',$1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [JSON.stringify(str(b.contact_link, 300))]);
-      await q("INSERT INTO platform_settings(key,value) VALUES('contact_text',$1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [JSON.stringify(str(b.contact_text, 200))]);
+      for (const [k, max] of [['contact_link', 300], ['contact_text', 200], ['instapay_number', 40], ['instapay_name', 80], ['instapay_note', 300]]) {
+        if (b[k] === undefined) continue;
+        await q('INSERT INTO platform_settings(key,value) VALUES($1,$2) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value', [k, JSON.stringify(str(b[k], max))]);
+      }
+      break;
+    case 'approve_payment': {
+      const { rows: [r] } = await q("SELECT * FROM payment_requests WHERE id=$1 AND status='pending'", [Number(b.id)]);
+      if (!r) return bad('الطلب مش موجود أو اتراجع قبل كده');
+      const days = int(b.days, 1, 3650, r.days || 30);
+      if (!(await q('SELECT 1 FROM plans WHERE id=$1', [r.plan_id])).rowCount) return bad('الخطة اتحذفت');
+      await activate(r.guild_id, r.plan_id, days, `instapay:${r.id}:${s.user.id}`);
+      await q("UPDATE payment_requests SET status='approved', decided_at=NOW(), decided_by=$2, days=$3, note=$4 WHERE id=$1", [r.id, s.user.id, days, str(b.note, 200)]);
+      break;
+    }
+    case 'reject_payment':
+      await q("UPDATE payment_requests SET status='rejected', decided_at=NOW(), decided_by=$2, note=$3 WHERE id=$1 AND status='pending'", [Number(b.id), s.user.id, str(b.note, 200)]);
+      break;
+    case 'grant_user': {
+      const uid = str(b.user_id, 25);
+      if (!/^\d{17,20}$/.test(uid)) return bad('ID المستخدم غلط');
+      const mode = b.mode === 'deny' ? 'deny' : 'allow';
+      const list = (Array.isArray(b.services) ? b.services : []).filter((f) => f === '*' || KEYS.includes(f));
+      const services = list.length ? list : ['*'];
+      const days = b.days === '' || b.days == null ? null : int(b.days, 1, 3650, 30);
+      await q(
+        `INSERT INTO user_grants(user_id,mode,services,expires_at,note,granted_by)
+         VALUES($1,$2,$3,CASE WHEN $4::int IS NULL THEN NULL ELSE NOW()+make_interval(days => $4::int) END,$5,$6)
+         ON CONFLICT (user_id) DO UPDATE SET mode=EXCLUDED.mode, services=EXCLUDED.services, expires_at=EXCLUDED.expires_at, note=EXCLUDED.note, granted_by=EXCLUDED.granted_by`,
+        [uid, mode, services, days, str(b.note, 120), s.user.id]);
+      break;
+    }
+    case 'revoke_user':
+      await q('DELETE FROM user_grants WHERE user_id=$1', [str(b.user_id, 25)]);
       break;
     case 'grant': {
       const gid = str(b.guild_id, 25);

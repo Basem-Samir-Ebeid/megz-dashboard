@@ -15,18 +15,21 @@ export default async function Admin() {
     return (
       <>
         <Topbar user={s.user} />
-        <main className="container"><div className="card empty">🔒 الصفحة دي لمالك البوت بس.<br /><span className="muted" style={{ fontSize: '.85rem' }}>ضيف ID حسابك في متغير OWNER_IDS على Vercel وأعد النشر.</span></div></main>
+        <main className="container"><div className="card empty">🔒 الصفحة دي لمالك البوت بس.<br /><span className="muted" style={{ fontSize: '.85rem' }}>لو إنت المالك: ضيف الـ ID بتاعك في متغير OWNER_IDS على Vercel وأعد النشر.</span><div style={{ marginTop: 12 }}>الـ ID بتاع حسابك على ديسكورد:<br /><code style={{ fontSize: '1.1rem', userSelect: 'all' }}>{s.user.id}</code></div></div></main>
       </>
     );
   }
   await ensure();
-  const [plans, subs, codes, guilds, platform] = await Promise.all([
+  const [plans, subs, codes, guilds, platform, pays, grants] = await Promise.all([
     q('SELECT * FROM plans ORDER BY sort, id'),
     q(`SELECT s.guild_id, s.expires_at, p.name AS plan_name, g.name AS guild_name FROM subscriptions s
        LEFT JOIN plans p ON p.id=s.plan_id LEFT JOIN bot_guilds g ON g.guild_id=s.guild_id WHERE s.expires_at > NOW() ORDER BY s.expires_at`),
     q('SELECT c.code, c.days, c.used_by_guild, p.name AS plan_name FROM codes c LEFT JOIN plans p ON p.id=c.plan_id ORDER BY c.created_at DESC LIMIT 60'),
     q('SELECT guild_id, name FROM bot_guilds ORDER BY name'),
     getPlatform(),
+    q(`SELECT r.id, r.guild_id, r.user_id, r.user_name, r.plan_id, r.days, r.amount_text, r.reference, r.status, r.note, r.created_at, p.name AS plan_name, g.name AS guild_name
+       FROM payment_requests r LEFT JOIN plans p ON p.id=r.plan_id LEFT JOIN bot_guilds g ON g.guild_id=r.guild_id ORDER BY (r.status='pending') DESC, r.id DESC LIMIT 60`),
+    q('SELECT user_id, mode, services, expires_at, note FROM user_grants ORDER BY created_at DESC'),
   ]);
   const services = Object.entries(SVC).filter(([, v]) => !v.soon).map(([key, v]) => ({ key, icon: v.icon, title: v.title }));
   return (
@@ -35,7 +38,7 @@ export default async function Admin() {
       <main className="container">
         <h1>👑 لوحة المالك</h1>
         <p className="muted" style={{ margin: '4px 0 20px' }}>الخطط، والخدمات اللي بإشتراك، والاشتراكات والأكواد.</p>
-        <AdminPanel plans={plans.rows} services={services} platform={platform} subs={subs.rows} codes={codes.rows} guilds={guilds.rows} />
+        <AdminPanel plans={plans.rows} services={services} platform={platform} subs={subs.rows} codes={codes.rows} guilds={guilds.rows} pays={pays.rows} grants={grants.rows} />
       </main>
     </>
   );

@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import RedeemForm from '@/components/RedeemForm';
+import PaymentForm from '@/components/PaymentForm';
 import { getSession } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { getPlatform, getSub, isPremium } from '@/lib/platform';
@@ -12,7 +13,7 @@ export default async function Subscription({ params }) {
   if (!s) redirect('/api/auth/login');
   if (!s.guilds.some((g) => g.id === params.id)) redirect('/dashboard');
   await ensure();
-  const [p, sub, { rows: plans }] = await Promise.all([getPlatform(), getSub(params.id), q('SELECT * FROM plans WHERE active ORDER BY sort, id')]);
+  const [p, sub, { rows: plans }, { rows: [pending] }] = await Promise.all([getPlatform(), getSub(params.id), q('SELECT * FROM plans WHERE active ORDER BY sort, id'), q("SELECT id FROM payment_requests WHERE guild_id=$1 AND status='pending' LIMIT 1", [params.id])]);
   const premium = Object.entries(SVC).filter(([k, v]) => !v.soon && isPremium(p, k));
   const days = sub ? Math.ceil((new Date(sub.expires_at) - Date.now()) / 864e5) : 0;
   const titleOf = (k) => (k === '*' ? 'كل الخدمات المدفوعة' : `${SVC[k]?.icon || ''} ${SVC[k]?.title || k}`);
@@ -48,6 +49,10 @@ export default async function Subscription({ params }) {
             <p className="muted" style={{ fontSize: '.85rem', marginTop: 10 }}>مدة الخطة: {pl.duration_days} يوم</p>
           </div>
         ))}
+      </div>
+      <div className="card" style={{ marginTop: 16 }}>
+        <h2>💳 الدفع عن طريق InstaPay</h2>
+        <PaymentForm guildId={params.id} plans={plans.map((x) => ({ id: x.id, name: x.name, price: x.price, duration_days: x.duration_days }))} instapay={{ number: p.instapay_number, name: p.instapay_name, note: p.instapay_note }} pending={pending || null} />
       </div>
       {p.contact_link && (
         <div className="card" style={{ marginTop: 16, textAlign: 'center' }}>
