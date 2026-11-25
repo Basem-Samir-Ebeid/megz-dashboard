@@ -26,6 +26,7 @@ export default async function GuildLayout({ children, params }) {
     { label: 'رسائل مجدولة', icon: '⏰', path: `${base}/scheduled` },
     { label: 'إرسال رسالة', icon: '📣', path: `${base}/send` },
     { label: 'الأوامر', icon: '⌨️', path: `${base}/commands` },
+    { label: 'الإشراف والتذاكر', icon: '🛡️', path: `${base}/moderation` },
     { label: 'سجل الأحداث', icon: '🧾', path: `${base}/logs` },
     { label: 'سجل نشاط لوحة التحكم', icon: '📜', path: `${base}/activity` },
   ];
