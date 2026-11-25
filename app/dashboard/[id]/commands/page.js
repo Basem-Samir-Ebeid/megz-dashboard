@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import StateControls from '@/components/StateControls';
-import { getSession } from '@/lib/session';
+import { getSession, hasGuild } from '@/lib/session';
 import { getStates } from '@/lib/platform';
 import { SVC } from '@/lib/schema';
 
@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export default async function Commands({ params }) {
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
-  if (!s.guilds.some((g) => g.id === params.id)) redirect('/dashboard');
+  if (!hasGuild(s, params.id, 'commands')) redirect('/dashboard');
   const states = await getStates(params.id);
   const list = Object.entries(SVC).filter(([, v]) => !v.soon && v.commands?.length);
   return (

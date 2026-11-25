@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
-import { getSession } from '@/lib/session';
+import { getSession, hasGuild } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req, { params }) {
   const s = await getSession();
-  if (!s || !s.guilds.some((g) => g.id === params.id)) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+  if (!s || !hasGuild(s, params.id)) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   await ensure();
   const { rows } = await q('SELECT * FROM backups WHERE id=$1 AND guild_id=$2', [Number(params.bid) || 0, params.id]);
   if (!rows[0]) return NextResponse.json({ error: 'not found' }, { status: 404 });

@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 // جسر الداشبورد ← البوت: بنسجل أمر في bot_commands والبوت بينفّذه (خلال ثواني).
 export async function POST(req, { params }) {
-  const g = await guard(req, params.id);
+  const g = await guard(req, params.id, undefined, 'send');
   if (g.res) return g.res;
   let b;
   try { b = await req.json(); } catch { return bad('بيانات غير صالحة'); }
@@ -33,7 +33,7 @@ export async function POST(req, { params }) {
 }
 
 export async function GET(req, { params }) {
-  const g = await guard(req, params.id);
+  const g = await guard(req, params.id, undefined, 'send');
   if (g.res) return g.res;
   const { rows } = await q('SELECT id, kind, status, result, created_at, done_at FROM bot_commands WHERE guild_id=$1 ORDER BY id DESC LIMIT 15', [params.id]);
   return NextResponse.json({ ok: true, commands: rows });

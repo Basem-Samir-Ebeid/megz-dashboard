@@ -7,14 +7,14 @@ import { logActivity } from '@/lib/platform';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req, { params }) {
-  const g = await guard(req, params.id);
+  const g = await guard(req, params.id, undefined, 'scheduled');
   if (g.res) return g.res;
   const { rows } = await q("SELECT id, channel_id, content, embed, run_at, repeat, status, result, last_run FROM scheduled_messages WHERE guild_id=$1 AND status <> 'deleted' ORDER BY (status='active') DESC, run_at DESC LIMIT 60", [params.id]);
   return NextResponse.json({ ok: true, items: rows });
 }
 
 export async function POST(req, { params }) {
-  const g = await guard(req, params.id);
+  const g = await guard(req, params.id, undefined, 'scheduled');
   if (g.res) return g.res;
   let b;
   try { b = await req.json(); } catch { return bad('بيانات غير صالحة'); }

@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { getSession } from '@/lib/session';
+import { getSession, hasGuild } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { ago } from '@/lib/format';
 import { SVC } from '@/lib/schema';
@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export default async function Activity({ params }) {
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
-  if (!s.guilds.some((g) => g.id === params.id)) redirect('/dashboard');
+  if (!hasGuild(s, params.id, 'activity')) redirect('/dashboard');
   await ensure();
   const { rows } = await q('SELECT * FROM audit_log WHERE guild_id=$1 ORDER BY id DESC LIMIT 100', [params.id]);
   return (

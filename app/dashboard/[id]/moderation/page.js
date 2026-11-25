@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { getSession } from '@/lib/session';
+import { getSession, hasGuild } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { getUsers } from '@/lib/discord';
 import { fmt, ago } from '@/lib/format';
@@ -13,7 +13,7 @@ const dur = (ms) => { const m = Math.round(ms / 60000); return m < 60 ? `${m} د
 export default async function Moderation({ params }) {
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
-  if (!s.guilds.some((g) => g.id === params.id)) redirect('/dashboard');
+  if (!hasGuild(s, params.id, 'moderation')) redirect('/dashboard');
   await ensure();
   const id = params.id;
   const safe = (p) => p.catch(() => ({ rows: [] }));

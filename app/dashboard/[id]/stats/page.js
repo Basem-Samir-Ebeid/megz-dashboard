@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import Bars from '@/components/Bars';
-import { getSession } from '@/lib/session';
+import { getSession, hasGuild } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { getChannels, getUsers, avatarOf } from '@/lib/discord';
 import Link from 'next/link';
@@ -14,7 +14,7 @@ export default async function StatsPage({ params, searchParams }) {
   const DAYS = [7, 30, 90].includes(Number(searchParams?.range)) ? Number(searchParams.range) : 30;
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
-  if (!s.guilds.some((g) => g.id === params.id)) redirect('/dashboard');
+  if (!hasGuild(s, params.id, 'stats')) redirect('/dashboard');
   await ensure();
   const id = params.id;
   const [daily, topCh, topUsers, bg, chans] = await Promise.all([

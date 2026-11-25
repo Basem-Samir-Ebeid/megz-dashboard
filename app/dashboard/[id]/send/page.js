@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import SendForm from '@/components/SendForm';
-import { getSession } from '@/lib/session';
+import { getSession, hasGuild } from '@/lib/session';
 import { ensure } from '@/lib/db';
 import { getChannels } from '@/lib/discord';
 
@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export default async function Send({ params }) {
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
-  if (!s.guilds.some((g) => g.id === params.id)) redirect('/dashboard');
+  if (!hasGuild(s, params.id, 'send')) redirect('/dashboard');
   await ensure();
   const chans = ((await getChannels(params.id)) || []).filter((c) => c.type === 0 || c.type === 5);
   return (

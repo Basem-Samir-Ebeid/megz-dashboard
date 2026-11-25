@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 const ACTIONS = ['pause', 'resume', 'skip', 'prev', 'stop', 'shuffle', 'volume', 'loop', 'play', 'clear', 'remove'];
 
 export async function GET(req, { params }) {
-  const g = await guard(req, params.id, 'music');
+  const g = await guard(req, params.id, 'music', 'music');
   if (g.res) return g.res;
   const [{ rows: [st] }, { rows: cmds }] = await Promise.all([
     q("SELECT state FROM music_state WHERE guild_id=$1 AND updated_at > NOW() - interval '25 seconds'", [params.id]),
@@ -19,7 +19,7 @@ export async function GET(req, { params }) {
 }
 
 export async function POST(req, { params }) {
-  const g = await guard(req, params.id, 'music');
+  const g = await guard(req, params.id, 'music', 'music');
   if (g.res) return g.res;
   let b;
   try { b = await req.json(); } catch { return bad('بيانات غير صالحة'); }

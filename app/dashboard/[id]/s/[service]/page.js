@@ -75,7 +75,7 @@ export default async function ServicePage({ params }) {
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
   const g = s.guilds.find((x) => x.id === params.id);
-  if (!g) redirect('/dashboard');
+  if (!g || g.staff) redirect('/dashboard');
   const svc = SVC[params.service];
   if (!svc || svc.soon) notFound();
   await ensure();

@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import RedeemForm from '@/components/RedeemForm';
 import PaymentForm from '@/components/PaymentForm';
-import { getSession } from '@/lib/session';
+import { getSession, hasGuild } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { getPlatform, getSub, isPremium } from '@/lib/platform';
 import { SVC } from '@/lib/schema';
@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export default async function Subscription({ params }) {
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
-  if (!s.guilds.some((g) => g.id === params.id)) redirect('/dashboard');
+  if (!hasGuild(s, params.id)) redirect('/dashboard');
   await ensure();
   const [p, sub, { rows: plans }, { rows: [pending] }] = await Promise.all([getPlatform(), getSub(params.id), q('SELECT * FROM plans WHERE active ORDER BY sort, id'), q("SELECT id FROM payment_requests WHERE guild_id=$1 AND status='pending' LIMIT 1", [params.id])]);
   const premium = Object.entries(SVC).filter(([k, v]) => !v.soon && isPremium(p, k));

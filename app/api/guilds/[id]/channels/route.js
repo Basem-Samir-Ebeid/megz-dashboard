@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getSession } from '@/lib/session';
+import { getSession, hasGuild } from '@/lib/session';
 import { getChannels } from '@/lib/discord';
 import { q, ensure } from '@/lib/db';
 import { ALL } from '@/lib/services';
@@ -17,7 +17,7 @@ export async function POST(req, { params }) {
   const s = await getSession();
   if (!s) return bad('سجّل دخولك الأول', 401);
   const id = params.id;
-  if (!s.guilds.some((g) => g.id === id)) return bad('مش مسموحلك تعدّل السيرفر ده', 403);
+  if (!hasGuild(s, id)) return bad('مش مسموحلك تعدّل السيرفر ده', 403);
   await ensure();
   if (!(await q('SELECT 1 FROM bot_guilds WHERE guild_id=$1', [id])).rowCount) return bad('البوت مش موجود في السيرفر ده', 404);
 

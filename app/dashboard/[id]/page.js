@@ -170,6 +170,7 @@ export default async function GuildPage({ params, searchParams }) {
   if (!s) redirect('/api/auth/login');
   const g = s.guilds.find((x) => x.id === params.id);
   if (!g) redirect('/dashboard');
+  if (g.staff) redirect(`/dashboard/${params.id}/${g.sections?.[0] === 'music' ? 'music' : g.sections?.[0] || 'stats'}`);
   await ensure();
   const { rows: [bg] } = await q('SELECT * FROM bot_guilds WHERE guild_id=$1', [g.id]);
   const tab = TABS.some(([k]) => k === searchParams.tab) ? searchParams.tab : 'services';

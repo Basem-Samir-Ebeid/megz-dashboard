@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { getSession } from '@/lib/session';
+import { getSession, hasGuild } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { getUsers } from '@/lib/discord';
 import { ago } from '@/lib/format';
@@ -12,7 +12,7 @@ const KINDS = Object.fromEntries(LOG_GROUPS.flatMap(([, evs]) => evs));
 export default async function Logs({ params, searchParams }) {
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
-  if (!s.guilds.some((g) => g.id === params.id)) redirect('/dashboard');
+  if (!hasGuild(s, params.id, 'logs')) redirect('/dashboard');
   await ensure();
   const kind = KINDS[searchParams.kind] ? searchParams.kind : null;
   const term = String(searchParams.q || '').slice(0, 60);

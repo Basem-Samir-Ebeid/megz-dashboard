@@ -10,27 +10,30 @@ export const dynamic = 'force-dynamic';
 export default async function GuildLayout({ children, params }) {
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
-  if (!s.guilds.some((g) => g.id === params.id)) redirect('/dashboard');
+  const me = s.guilds.find((g) => g.id === params.id);
+  if (!me) redirect('/dashboard');
   const [p, sub, st] = await Promise.all([getPlatform(), getSub(params.id), getStates(params.id)]);
   const base = `/dashboard/${params.id}`;
 
   const general = [
     { label: 'كل الخدمات', icon: '🧩', path: base, tab: 'services' },
     { label: 'نظرة عامة', icon: '📊', path: base, tab: 'overview' },
-    { label: 'الإحصائيات', icon: '📈', path: `${base}/stats` },
+    { label: 'الإحصائيات', sec: 'stats', icon: '📈', path: `${base}/stats` },
     { label: 'إدارة الاشتراك', icon: '👑', path: `${base}/subscription`, crown: true },
     { label: 'القنوات', icon: '📡', path: base, tab: 'channels' },
     { label: 'المتصدرين', icon: '🏆', path: base, tab: 'leaderboard' },
     { label: 'التحذيرات', icon: '⚠️', path: base, tab: 'warnings' },
-    { label: 'تحكم الموسيقى', icon: '🎛️', path: `${base}/music`, crown: isPremium(p, 'music'), locked: isPremium(p, 'music') && !allowed(p, sub, 'music') },
-    { label: 'رسائل مجدولة', icon: '⏰', path: `${base}/scheduled` },
-    { label: 'إرسال رسالة', icon: '📣', path: `${base}/send` },
-    { label: 'الأوامر', icon: '⌨️', path: `${base}/commands` },
-    { label: 'الإشراف والتذاكر', icon: '🛡️', path: `${base}/moderation` },
-    { label: 'سجل الأحداث', icon: '🧾', path: `${base}/logs` },
-    { label: 'سجل نشاط لوحة التحكم', icon: '📜', path: `${base}/activity` },
+    { label: 'تحكم الموسيقى', sec: 'music', icon: '🎛️', path: `${base}/music`, crown: isPremium(p, 'music'), locked: isPremium(p, 'music') && !allowed(p, sub, 'music') },
+    { label: 'طاقم الداشبورد', icon: '🧑‍💼', path: `${base}/staff`, sec: 'staff' },
+    { label: 'رسائل مجدولة', sec: 'scheduled', icon: '⏰', path: `${base}/scheduled` },
+    { label: 'إرسال رسالة', sec: 'send', icon: '📣', path: `${base}/send` },
+    { label: 'الأوامر', sec: 'commands', icon: '⌨️', path: `${base}/commands` },
+    { label: 'الإشراف والتذاكر', sec: 'moderation', icon: '🛡️', path: `${base}/moderation` },
+    { label: 'سجل الأحداث', sec: 'logs', icon: '🧾', path: `${base}/logs` },
+    { label: 'سجل نشاط لوحة التحكم', sec: 'activity', icon: '📜', path: `${base}/activity` },
   ];
-  const groups = CATEGORIES.map(([ck, cl]) => ({
+  let navGeneral = me.staff ? general.filter((it) => it.sec && (me.sections || []).includes(it.sec)) : general.filter((it) => it.sec !== 'staff' || true);
+  const groups0 = CATEGORIES.map(([ck, cl]) => ({
     title: cl,
     items: Object.entries(SVC).filter(([, v]) => v.cat === ck).map(([key, v]) => ({
       label: v.title, icon: v.icon, path: `${base}/s/${key}`, soon: !!v.soon,
@@ -39,11 +42,12 @@ export default async function GuildLayout({ children, params }) {
     })),
   }));
 
+  const groups = me.staff ? [] : groups0;
   return (
     <>
       <Topbar user={s.user} owner={isOwner(s.user.id)} />
       <div className="shell">
-        <Sidebar general={general} groups={groups} />
+        <Sidebar general={navGeneral} groups={groups} />
         <div className="content">{children}</div>
       </div>
     </>
