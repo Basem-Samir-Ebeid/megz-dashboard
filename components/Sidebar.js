@@ -1,38 +1,76 @@
 'use client';
 import Link from 'next/link';
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 
-function Nav({ general, groups, onNavigate }) {
+const COLORS = ['#7c5cff', '#2ea8ff', '#ffb84d', '#ff5c7a', '#2ecc71', '#c26bff', '#19c9b8', '#ff8a4d', '#6c7bff', '#e056a0'];
+
+function Chevron() {
+  return <svg className="sec-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>;
+}
+
+function Nav({ groups, onNavigate }) {
   const path = usePathname();
   const tab = useSearchParams().get('tab');
   const active = (it) => path === it.path && (!it.tab || (tab || 'services') === it.tab);
-  const Item = ({ it }) => (
-    <Link href={it.tab ? `${it.path}?tab=${it.tab}` : it.path} onClick={onNavigate}
-      className={`nav-item ${active(it) ? 'active' : ''} ${it.soon ? 'soon' : ''}`}>
-      <span className="nav-ico">{it.icon}</span>
-      <span className="nav-label">{it.label}</span>
-      {it.crown && <span className={`nav-crown ${it.locked ? 'locked' : ''}`} title={it.locked ? 'للمشتركين' : 'مميزة'}>👑</span>}
-      {it.dot && <span className={`nav-dot ${it.dot}`} />}
-    </Link>
-  );
+  const [open, setOpen] = useState({});
+  const [ready, setReady] = useState(false);
+  const activeTitle = groups.find((g) => g.items.some(active))?.title;
+
+  useEffect(() => {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem('megz_side_open') || '{}'); } catch { /* ignore */ }
+    const init = {};
+    groups.forEach((g, i) => { init[g.title] = saved[g.title] ?? i === 0; });
+    if (activeTitle) init[activeTitle] = true;
+    setOpen(init); setReady(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTitle]);
+
+  const toggle = (title) => setOpen((o) => {
+    const n = { ...o, [title]: !o[title] };
+    try { localStorage.setItem('megz_side_open', JSON.stringify(n)); } catch { /* ignore */ }
+    return n;
+  });
+
   return (
     <>
-      <div className="nav-group"><div className="nav-title">عام</div>{general.map((it) => <Item key={it.label} it={it} />)}</div>
-      {groups.map((g) => (
-        <div key={g.title} className="nav-group"><div className="nav-title">{g.title}</div>{g.items.map((it) => <Item key={it.label} it={it} />)}</div>
-      ))}
+      {groups.map((g, gi) => {
+        const isOpen = !!open[g.title];
+        return (
+          <div key={g.title} className={`nav-sec ${isOpen ? 'open' : ''} ${ready ? 'ready' : ''}`} style={{ '--c': COLORS[gi % COLORS.length] }}>
+            <button type="button" className="nav-sec-head" onClick={() => toggle(g.title)} aria-expanded={isOpen}>
+              <span className="sec-dot" />
+              <span className="sec-title">{g.title}</span>
+              <span className="sec-count">{g.items.length}</span>
+              <Chevron />
+            </button>
+            <div className="nav-sec-body"><div className="nav-sec-inner">
+              {g.items.map((it) => (
+                <Link key={it.label} href={it.tab ? `${it.path}?tab=${it.tab}` : it.path} onClick={onNavigate}
+                  className={`nav-item ${active(it) ? 'active' : ''} ${it.soon ? 'soon' : ''}`}>
+                  <span className="nav-ico">{it.icon}</span>
+                  <span className="nav-label">{it.label}</span>
+                  {it.crown && <span className={`nav-crown ${it.locked ? 'locked' : ''}`} title={it.locked ? 'للمشتركين' : 'مميزة'}>👑</span>}
+                  {it.dot && <span className={`nav-dot ${it.dot}`} />}
+                </Link>
+              ))}
+            </div></div>
+          </div>
+        );
+      })}
     </>
   );
 }
 
-export default function Sidebar(props) {
+export default function Sidebar({ general = [], groups = [] }) {
   const [open, setOpen] = useState(false);
+  const all = general.length ? [{ title: 'عام', items: general }, ...groups] : groups;
   return (
     <aside className={`sidebar ${open ? 'open' : ''}`}>
       <button className="btn sm side-toggle" onClick={() => setOpen(!open)}>☰ القائمة</button>
       <div className="side-body">
-        <Suspense fallback={null}><Nav {...props} onNavigate={() => setOpen(false)} /></Suspense>
+        <Suspense fallback={null}><Nav groups={all} onNavigate={() => setOpen(false)} /></Suspense>
       </div>
     </aside>
   );

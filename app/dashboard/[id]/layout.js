@@ -21,6 +21,7 @@ export default async function GuildLayout({ children, params }) {
     { label: 'الإحصائيات', sec: 'stats', icon: '📈', path: `${base}/stats` },
     { label: 'إدارة الاشتراك', icon: '👑', path: `${base}/subscription`, crown: true },
     { label: 'القنوات', icon: '📡', path: base, tab: 'channels' },
+    { label: 'الإعدادات', icon: '⚙️', path: base, tab: 'settings' },
     { label: 'المتصدرين', icon: '🏆', path: base, tab: 'leaderboard' },
     { label: 'التحذيرات', icon: '⚠️', path: base, tab: 'warnings' },
     { label: 'تحكم الموسيقى', sec: 'music', icon: '🎛️', path: `${base}/music`, crown: isPremium(p, 'music'), locked: isPremium(p, 'music') && !allowed(p, sub, 'music') },
@@ -46,11 +47,12 @@ export default async function GuildLayout({ children, params }) {
   }));
 
   const groups = me.staff ? [] : groups0;
+  const MAIN_N = me.staff ? 0 : 7;
   return (
     <>
       <Topbar user={s.user} owner={isOwner(s.user.id)} />
       <div className="shell">
-        <Sidebar general={navGeneral} groups={groups} />
+        <Sidebar general={[]} groups={[{ title: 'عام', items: navGeneral.slice(0, MAIN_N) }, { title: 'أدوات الإدارة', items: navGeneral.slice(MAIN_N) }, ...groups].filter((g) => g.items.length)} />
         <div className="content">{children}</div>
       </div>
     </>

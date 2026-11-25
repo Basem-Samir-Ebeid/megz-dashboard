@@ -192,9 +192,6 @@ export default async function GuildPage({ params, searchParams }) {
           </div>
         ) : (
           <>
-            <nav className="tabs">
-              {TABS.map(([k, l]) => <Link key={k} href={`/dashboard/${g.id}?tab=${k}`} className={`tab ${tab === k ? 'active' : ''}`}>{l}</Link>)}
-            </nav>
             {tab === 'services' && <ServicesHub guildId={g.id} categories={CATEGORIES} services={Object.entries(SVC).map(([key, v]) => ({ key, cat: v.cat, icon: v.icon, title: v.title, desc: v.desc, soon: !!v.soon, premium: !!plat && isPremium(plat, key), locked: !!plat && isPremium(plat, key) && !allowed(plat, sub, key) }))} />}
             {tab === 'overview' && <Overview id={g.id} bg={bg} />}
             {tab === 'settings' && <Settings id={g.id} />}
