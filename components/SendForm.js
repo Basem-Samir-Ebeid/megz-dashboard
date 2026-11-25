@@ -1,0 +1,66 @@
+'use client';
+import { useEffect, useState } from 'react';
+
+const ST = { pending: ['بانتظار البوت', ''], running: ['بيتنفّذ', ''], done: ['اتنفّذ', 'green'], error: ['فشل', 'red'] };
+const KIND = { send_message: 'رسالة' };
+
+export default function SendForm({ guildId, channels }) {
+  const [f, setF] = useState({ channel_id: channels[0]?.id || '', content: '', title: '', description: '', color: '#6c63ff' });
+  const [msg, setMsg] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [list, setList] = useState([]);
+
+  async function load() {
+    try { const r = await fetch(`/api/guilds/${guildId}/send`); const j = await r.json(); if (j.commands) setList(j.commands); } catch {}
+  }
+  useEffect(() => { load(); const t = setInterval(load, 5000); return () => clearInterval(t); }, []);
+
+  async function send() {
+    setBusy(true); setMsg(null);
+    try {
+      const r = await fetch(`/api/guilds/${guildId}/send`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ channel_id: f.channel_id, content: f.content, embed: { title: f.title, description: f.description, color: f.color } }) });
+      const j = await r.json().catch(() => ({}));
+      setMsg(r.ok ? { ok: true, t: 'اتبعت للبوت، هينزل في الروم خلال ثواني ✅' } : { ok: false, t: j.error || 'حصل خطأ' });
+      if (r.ok) { setF({ ...f, content: '', title: '', description: '' }); load(); }
+    } catch { setMsg({ ok: false, t: 'مشكلة في الاتصال' }); }
+    setBusy(false);
+  }
+
+  return (
+    <>
+      <div className="card" style={{ marginBottom: 16 }}>
+        <h2>إرسال رسالة من البوت</h2>
+        <div className="field"><label className="lbl">الروم</label>
+          <select value={f.channel_id} onChange={(e) => setF({ ...f, channel_id: e.target.value })}>
+            {channels.map((c) => <option key={c.id} value={c.id}>#{c.name}</option>)}
+          </select></div>
+        <div className="field"><label className="lbl">نص الرسالة</label>
+          <textarea maxLength={1900} value={f.content} onChange={(e) => setF({ ...f, content: e.target.value })} /></div>
+        <h3 className="sec">إمبد (اختياري)</h3>
+        <div className="item-grid">
+          <div className="field"><label className="lbl">العنوان</label><input type="text" maxLength={250} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
+          <div className="field"><label className="lbl">اللون</label><input type="color" value={f.color} onChange={(e) => setF({ ...f, color: e.target.value })} /></div>
+        </div>
+        <div className="field"><label className="lbl">الوصف</label>
+          <textarea maxLength={3500} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></div>
+        <div className="hint">المنشن (@everyone و@here والرتب) بيتعطّل في الرسايل دي.</div>
+        <button className="btn primary" disabled={busy || !f.channel_id} onClick={send}>{busy ? 'بيبعت…' : 'إرسال'}</button>
+        {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 8 }}>{msg.t}</div>}
+      </div>
+      <div className="card">
+        <h2>آخر الأوامر</h2>
+        {!list.length ? <div className="empty">مفيش أوامر لسه.</div> : (
+          <div className="table-wrap"><table>
+            <thead><tr><th>#</th><th>النوع</th><th>الحالة</th><th>النتيجة</th><th>الوقت</th></tr></thead>
+            <tbody>{list.map((c) => (
+              <tr key={c.id}><td>{c.id}</td><td>{KIND[c.kind] || c.kind}</td>
+                <td><span className={`badge ${ST[c.status]?.[1] || ''}`}>{ST[c.status]?.[0] || c.status}</span></td>
+                <td>{c.result}</td><td>{new Date(c.created_at).toLocaleString('ar-EG')}</td></tr>
+            ))}</tbody>
+          </table></div>
+        )}
+      </div>
+    </>
+  );
+}
