@@ -68,6 +68,25 @@ export default function Effects() {
     const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
     if (fine && !reduce()) document.addEventListener('pointermove', onMove, { passive: true });
 
+    // تولتيب مخصصة بدل تولتيب المتصفح
+    let tip = null, tipEl = null;
+    const hideTip = () => { if (tip) tip.style.opacity = '0'; tipEl = null; };
+    const showTip = (el, text) => {
+      if (!tip) { tip = document.createElement('div'); tip.className = 'tip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
+      tip.textContent = text; tip.style.opacity = '0'; tip.style.left = '0px'; tip.style.top = '0px';
+      const r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+      let x = r.left + r.width / 2 - tw / 2; x = Math.max(8, Math.min(innerWidth - tw - 8, x));
+      let y = r.top - th - 8; if (y < 8) y = r.bottom + 8;
+      tip.style.left = `${x}px`; tip.style.top = `${y}px`; tip.style.opacity = '1'; tipEl = el;
+    };
+    const onOver = (e) => {
+      const el = e.target.closest?.('[title],[data-tip]'); if (!el) return;
+      if (el.hasAttribute('title')) { const t = el.getAttribute('title'); el.removeAttribute('title'); if (t) { el.dataset.tip = t; if (!el.getAttribute('aria-label') && !el.textContent.trim()) el.setAttribute('aria-label', t); } }
+      if (el.dataset.tip) showTip(el, el.dataset.tip);
+    };
+    const onOut = (e) => { if (tipEl && !tipEl.contains(e.relatedTarget)) hideTip(); };
+    if (fine) { document.addEventListener('pointerover', onOver); document.addEventListener('pointerout', onOut); document.addEventListener('pointerdown', hideTip); addEventListener('scroll', hideTip, { passive: true, capture: true }); }
+
     // مراقبة DOM: كونفيتي عند رسالة «تم الحفظ» + عدّاد للأرقام
     const seen = new WeakSet(); let timer = 0;
     const scan = () => {
@@ -77,7 +96,7 @@ export default function Effects() {
     scan();
     const mo = new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(scan, 60); });
     mo.observe(document.body, { childList: true, subtree: true, characterData: true });
-    return () => { document.removeEventListener('pointermove', onMove); mo.disconnect(); clearTimeout(timer); };
+    return () => { document.removeEventListener('pointermove', onMove); document.removeEventListener('pointerover', onOver); document.removeEventListener('pointerout', onOut); document.removeEventListener('pointerdown', hideTip); removeEventListener('scroll', hideTip, true); tip?.remove(); mo.disconnect(); clearTimeout(timer); };
   }, []);
   return null;
 }

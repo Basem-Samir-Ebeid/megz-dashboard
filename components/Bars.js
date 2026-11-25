@@ -5,7 +5,7 @@ export default function Bars({ data, color = 'var(--accent)', unit = '' }) {
     <div className="bars">
       {data.map((d, i) => (
         <div key={i} className="bar-col" title={`${d.label}: ${d.value}${unit}`}>
-          <div className="bar" style={{ height: `${Math.max(2, (d.value / max) * 100)}%`, background: color }} />
+          <div className="bar" style={{ '--i': i, height: `${Math.max(2, (d.value / max) * 100)}%`, background: color }} />
           {(i % 5 === 0 || i === data.length - 1) && <span className="bar-lbl">{d.label.slice(5)}</span>}
         </div>
       ))}
