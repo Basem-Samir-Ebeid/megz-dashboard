@@ -5,6 +5,7 @@ import { q, ensure } from '@/lib/db';
 import { isOwner } from '@/lib/platform';
 import { SVC } from '@/lib/schema';
 import { activate, queueSubRole } from '@/lib/subs';
+import { gateOk } from '@/lib/adminGate';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,6 +19,7 @@ export async function POST(req) {
   if (origin && new URL(origin).host !== req.headers.get('host')) return bad('forbidden', 403);
   const s = await getSession();
   if (!s || !isOwner(s.user.id)) return bad('للمالك فقط', 403);
+  if (!gateOk(s.id)) return bad('سجّل دخول لوحة المالك الأول', 401);
   let b;
   try { b = await req.json(); } catch { return bad('بيانات غير صالحة'); }
   await ensure();

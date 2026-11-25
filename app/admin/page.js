@@ -6,6 +6,8 @@ import { q, ensure } from '@/lib/db';
 import { isOwner, getPlatform } from '@/lib/platform';
 import { getRoles, getOwnerIds, getUsers, iconUrl } from '@/lib/discord';
 import { SVC } from '@/lib/schema';
+import { gateOk } from '@/lib/adminGate';
+import AdminLogin from '@/components/AdminLogin';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +19,14 @@ export default async function Admin() {
       <>
         <Topbar user={s.user} />
         <main className="container"><div className="card empty">🔒 الصفحة دي لمالك البوت بس.<br /><span className="muted" style={{ fontSize: '.85rem' }}>لو إنت المالك: ضيف الـ ID بتاعك في متغير OWNER_IDS على Vercel وأعد النشر.</span><div style={{ marginTop: 12 }}>الـ ID بتاع حسابك على ديسكورد:<br /><code style={{ fontSize: '1.1rem', userSelect: 'all' }}>{s.user.id}</code></div></div></main>
+      </>
+    );
+  }
+  if (!gateOk(s.id)) {
+    return (
+      <>
+        <Topbar user={s.user} />
+        <main className="container"><AdminLogin /></main>
       </>
     );
   }

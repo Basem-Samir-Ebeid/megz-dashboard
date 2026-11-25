@@ -15,7 +15,7 @@ const EMO = '\\p{Extended_Pictographic}(?:\\uFE0F|\\u200D\\p{Extended_Pictograph
 const EMOJI_START = new RegExp('^\\s*' + EMO + '\\s*', 'u');
 const EMOJI_END = new RegExp('\\s*' + EMO + '\\s*$', 'u');
 const EMOJI_EDGE = new RegExp('^\\s*(' + EMO + ')\\s|\\s(' + EMO + ')\\s*$', 'u');
-const SKIP_CARD = '.feature, .svc, .server, .card-ico-done';
+const SKIP_CARD = '.feature, .svc, .server, .card-ico-done, .gate';
 
 // بنعدّل في الـDOM بس بعد ما React يخلّص الـhydration للعنصر (وإلا بيطلع Hydration error)
 const hydrated = (el) => Object.keys(el).some((k) => k.startsWith('__reactFiber') || k.startsWith('__reactProps'));
