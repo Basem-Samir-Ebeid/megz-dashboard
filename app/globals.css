@@ -460,3 +460,33 @@ body { transition: none; }
 .gate .dlg-ico { margin-bottom: 10px; }
 .gate .field { text-align: start; }
 .gate p { margin-bottom: 16px; }
+
+/* ===== تأثيرات: خلفية متحركة، زجاج، انتقال صفحات، توهج الماوس، 404 ===== */
+:root { --blob1: rgba(124,92,255,.20); --blob2: rgba(79,140,255,.16); --blob3: rgba(52,211,238,.10); }
+[data-theme="light"] { --blob1: rgba(124,92,255,.16); --blob2: rgba(79,140,255,.14); --blob3: rgba(52,211,238,.12); }
+body::before { content: ''; position: fixed; inset: -20%; z-index: -1; pointer-events: none; will-change: transform;
+  background: radial-gradient(38% 34% at 18% 24%, var(--blob1), transparent 70%), radial-gradient(34% 40% at 82% 18%, var(--blob2), transparent 70%), radial-gradient(40% 38% at 62% 86%, var(--blob3), transparent 70%);
+  animation: bg-drift 30s ease-in-out infinite alternate; }
+@keyframes bg-drift { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(3%, -2%, 0) scale(1.08); } 100% { transform: translate3d(-3%, 3%, 0) scale(1.04); } }
+
+/* كروت زجاجية: شفافية + blur خفيف، من غير ظلال */
+.card, .svc, .server, .plan, .sidebar { background-color: color-mix(in srgb, var(--panel) 68%, transparent); -webkit-backdrop-filter: blur(10px) saturate(1.15); backdrop-filter: blur(10px) saturate(1.15); }
+[data-theme="light"] .card, [data-theme="light"] .svc, [data-theme="light"] .server, [data-theme="light"] .plan, [data-theme="light"] .sidebar { background-color: color-mix(in srgb, var(--panel) 72%, transparent); }
+.card:hover, .svc:hover, .server:hover, .plan:hover { background-image: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 18%, transparent), transparent 65%); }
+
+/* انتقال ناعم بين الصفحات */
+.page-in { display: flex; flex-direction: column; flex: 1 0 auto; animation: page-in .38s cubic-bezier(.22,.8,.3,1) backwards; }
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* إحصائيات الرئيسية */
+.home-stats { margin-bottom: 14px; }
+.home-stats .stat { text-align: center; }
+.home-stats .stat .value { font-size: 2.1rem; }
+
+/* 404 */
+.nf { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; padding-block: 72px 80px; }
+.nf-logo { width: 96px; height: 96px; border-radius: var(--r-lg); animation: nf-float 3.2s ease-in-out infinite; }
+.nf-code { font-size: clamp(5rem, 22vw, 9rem); font-weight: 900; line-height: 1; letter-spacing: .04em; }
+.nf-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+@keyframes nf-float { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { body::before, .page-in, .nf-logo { animation: none; } }

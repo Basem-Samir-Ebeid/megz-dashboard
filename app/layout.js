@@ -3,6 +3,7 @@ import Footer from '@/components/Footer';
 import LangDom from '@/components/LangDom';
 import CardIcons from '@/components/CardIcons';
 import DialogHost from '@/components/Dialog';
+import Effects from '@/components/Effects';
 import { getLang } from '@/lib/lang';
 
 export const metadata = {
@@ -28,6 +29,7 @@ export default function RootLayout({ children }) {
         <LangDom lang={lang} />
         <CardIcons />
         <DialogHost />
+        <Effects />
       </body>
     </html>
   );

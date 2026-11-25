@@ -5,6 +5,7 @@ import { q, ensure } from '@/lib/db';
 import { fmt } from '@/lib/format';
 import { getLang } from '@/lib/lang';
 import { tr } from '@/lib/en';
+import { SVC } from '@/lib/schema';
 
 export const dynamic = 'force-dynamic';
 
@@ -53,6 +54,11 @@ export default async function Home({ searchParams }) {
               ? <Link href="/dashboard" className="btn primary">{t('فتح لوحة التحكم')}</Link>
               : <a href="/api/auth/login" className="btn primary">{en ? 'Sign in with Discord' : 'الدخول باستخدام Discord'}</a>}
           </div>
+        </section>
+        <section className="grid g3 home-stats">
+          <div className="card stat"><div className="label">{en ? 'Servers' : 'السيرفرات'}</div><div className="value">{fmt(st.guilds)}</div></div>
+          <div className="card stat"><div className="label">{en ? 'Services' : 'الخدمات'}</div><div className="value">{fmt(Object.keys(SVC).length)}</div></div>
+          <div className="card stat"><div className="label">{en ? 'Ping (ms)' : 'سرعة الاستجابة (ms)'}</div><div className="value">{st.ping ? fmt(Math.round(st.ping)) : '—'}</div></div>
         </section>
         <section className="grid home-grid">
           {FEATURES.map(([i, ti, d]) => (
