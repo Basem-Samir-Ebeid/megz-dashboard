@@ -20,7 +20,7 @@ export default async function Admin() {
     );
   }
   await ensure();
-  const [plans, subs, codes, guilds, platform, pays, grants, monthly] = await Promise.all([
+  const [plans, subs, codes, guilds, platform, pays, grants, roleGrants, monthly] = await Promise.all([
     q('SELECT * FROM plans ORDER BY sort, id'),
     q(`SELECT s.guild_id, s.expires_at, p.name AS plan_name, g.name AS guild_name FROM subscriptions s
        LEFT JOIN plans p ON p.id=s.plan_id LEFT JOIN bot_guilds g ON g.guild_id=s.guild_id WHERE s.expires_at > NOW() ORDER BY s.expires_at`),
@@ -30,6 +30,7 @@ export default async function Admin() {
     q(`SELECT r.id, r.guild_id, r.user_id, r.user_name, r.plan_id, r.days, r.amount_text, r.amount_num, r.reference, r.status, r.note, r.created_at, r.decided_at, p.name AS plan_name, g.name AS guild_name
        FROM payment_requests r LEFT JOIN plans p ON p.id=r.plan_id LEFT JOIN bot_guilds g ON g.guild_id=r.guild_id ORDER BY (r.status='pending') DESC, r.id DESC LIMIT 500`),
     q('SELECT user_id, mode, services, expires_at, note FROM user_grants ORDER BY created_at DESC'),
+    q(`SELECT user_id, sub_guild_id, role_id, status, note, updated_at FROM member_sub_roles ORDER BY updated_at DESC LIMIT 20`),
     q(`SELECT to_char(decided_at AT TIME ZONE 'Africa/Cairo','YYYY-MM') AS month, COUNT(*)::int AS n, COALESCE(SUM(amount_num),0)::float AS total
        FROM payment_requests WHERE status='approved' AND decided_at IS NOT NULL GROUP BY 1 ORDER BY 1 DESC LIMIT 12`),
   ]);
@@ -40,7 +41,7 @@ export default async function Admin() {
       <main className="container">
         <h1>👑 لوحة المالك</h1>
         <p className="muted" style={{ margin: '4px 0 20px' }}>الخطط، والخدمات اللي بإشتراك، والاشتراكات والأكواد.</p>
-        <AdminPanel plans={plans.rows} services={services} platform={platform} subs={subs.rows} codes={codes.rows} guilds={guilds.rows} pays={pays.rows} grants={grants.rows} monthly={monthly.rows} />
+        <AdminPanel plans={plans.rows} services={services} platform={platform} subs={subs.rows} codes={codes.rows} guilds={guilds.rows} pays={pays.rows} grants={grants.rows} monthly={monthly.rows} roleGrants={roleGrants.rows} />
       </main>
     </>
   );

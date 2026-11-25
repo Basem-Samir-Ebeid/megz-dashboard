@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 
 const TABS = [['pays', '💰 طلبات الدفع'], ['revenue', '📊 الإيرادات'], ['plans', '💳 الخطط'], ['services', '🔒 الخدمات'], ['subs', '👥 الاشتراكات'], ['users', '🧑 المستخدمين'], ['codes', '🎟️ الأكواد'], ['settings', '⚙️ الإعدادات']];
 
-export default function AdminPanel({ plans, services, platform, subs, codes, guilds, pays = [], grants = [], monthly = [] }) {
+export default function AdminPanel({ plans, services, platform, subs, codes, guilds, pays = [], grants = [], monthly = [], roleGrants = [] }) {
   const router = useRouter();
   const [tab, setTab] = useState(pays.some((x) => x.status === 'pending') ? 'pays' : 'plans');
   const [msg, setMsg] = useState(null);
@@ -30,7 +30,7 @@ export default function AdminPanel({ plans, services, platform, subs, codes, gui
       {tab === 'services' && <Services services={services} platform={platform} call={call} />}
       {tab === 'subs' && <Subs subs={subs} plans={plans} guilds={guilds} call={call} />}
       {tab === 'codes' && <Codes codes={codes} plans={plans} call={call} newCodes={newCodes} setNewCodes={setNewCodes} />}
-      {tab === 'settings' && <Settings platform={platform} call={call} />}
+      {tab === 'settings' && <Settings platform={platform} call={call} roleGrants={roleGrants} />}
     </>
   );
 }
@@ -180,8 +180,8 @@ function Codes({ codes, plans, call, newCodes, setNewCodes }) {
   );
 }
 
-function Settings({ platform, call }) {
-  const [f, setF] = useState({ contact_link: platform.contact_link || '', contact_text: platform.contact_text || '', instapay_number: platform.instapay_number || '', instapay_name: platform.instapay_name || '', instapay_note: platform.instapay_note || '', notify_user_id: platform.notify_user_id || '', notify_channel_id: platform.notify_channel_id || '', reminder_channel_id: platform.reminder_channel_id || '' });
+function Settings({ platform, call, roleGrants = [] }) {
+  const [f, setF] = useState({ contact_link: platform.contact_link || '', contact_text: platform.contact_text || '', instapay_number: platform.instapay_number || '', instapay_name: platform.instapay_name || '', instapay_note: platform.instapay_note || '', notify_user_id: platform.notify_user_id || '', notify_channel_id: platform.notify_channel_id || '', reminder_channel_id: platform.reminder_channel_id || '', support_guild_id: platform.support_guild_id || '', subscriber_role_id: platform.subscriber_role_id || '' });
   return (
     <div className="card">
       <h2>الدفع عن طريق InstaPay</h2>
@@ -196,6 +196,22 @@ function Settings({ platform, call }) {
         <div className="field"><label className="lbl">ID روم للإشعار (اختياري)</label><input type="text" inputMode="numeric" value={f.notify_channel_id} onChange={(e) => setF({ ...f, notify_channel_id: e.target.value.replace(/\D/g, '') })} /></div>
       </div>
       <div className="hint">لما يجي طلب دفع جديد البوت بيبعتلك خاص و/أو في الروم (خلال دقيقة تقريبًا). لازم تفتح الخاص مع البوت.</div>
+      <h2 style={{ marginTop: 16 }}>رتبة «مشترك» أوتوماتيك</h2>
+      <div className="item-grid">
+        <div className="field"><label className="lbl">ID سيرفر الدعم (اللي فيه الرتبة)</label><input type="text" inputMode="numeric" value={f.support_guild_id} onChange={(e) => setF({ ...f, support_guild_id: e.target.value.replace(/\D/g, '') })} /></div>
+        <div className="field"><label className="lbl">ID رتبة «مشترك»</label><input type="text" inputMode="numeric" value={f.subscriber_role_id} onChange={(e) => setF({ ...f, subscriber_role_id: e.target.value.replace(/\D/g, '') })} /></div>
+      </div>
+      <div className="hint">لما تقبل طلب دفع أو حد يفعّل كود، البوت بيدّي صاحب الطلب الرتبة دي في سيرفر الدعم (لازم يكون عضو فيه)، ويشيلها لما اشتراك السيرفر يخلص أو يتلغي. لازم رتبة البوت تكون أعلى منها. فاضي = متوقف.</div>
+      {roleGrants.length > 0 && (
+        <div className="table-wrap" style={{ marginTop: 8 }}><table>
+          <thead><tr><th>المستخدم</th><th>السيرفر المشترك</th><th>الحالة</th><th /></tr></thead>
+          <tbody>{roleGrants.map((r, i) => (
+            <tr key={i}><td><code>{r.user_id}</code></td><td><code>{r.sub_guild_id}</code></td>
+              <td><span className={`badge ${r.status === 'active' ? 'green' : r.status === 'failed' ? 'red' : ''}`}>{{ pending: 'بانتظار البوت', active: 'معطاة', removed: 'اتشالت', failed: 'فشلت' }[r.status] || r.status}</span></td>
+              <td className="muted" style={{ fontSize: '.75rem' }}>{r.note}</td></tr>
+          ))}</tbody>
+        </table></div>
+      )}
       <h2 style={{ marginTop: 16 }}>تذكير انتهاء الاشتراك</h2>
       <div className="field"><label className="lbl">ID روم للتذكيرات (اختياري)</label><input type="text" inputMode="numeric" value={f.reminder_channel_id} onChange={(e) => setF({ ...f, reminder_channel_id: e.target.value.replace(/\D/g, '') })} /></div>
       <div className="hint">قبل انتهاء أي اشتراك بـ 3 أيام البوت بيبعتلك خاص (على الـ ID فوق) وفي الروم ده لو محدده. وأول كل شهر بيبعتلك تقرير الإيرادات.</div>

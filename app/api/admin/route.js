@@ -4,7 +4,7 @@ import { getSession } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { isOwner } from '@/lib/platform';
 import { SVC } from '@/lib/schema';
-import { activate } from '@/lib/subs';
+import { activate, queueSubRole } from '@/lib/subs';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,7 +41,7 @@ export async function POST(req) {
       break;
     }
     case 'save_settings':
-      for (const [k, max] of [['contact_link', 300], ['contact_text', 200], ['instapay_number', 40], ['instapay_name', 80], ['instapay_note', 300], ['notify_user_id', 30], ['notify_channel_id', 30], ['reminder_channel_id', 30]]) {
+      for (const [k, max] of [['contact_link', 300], ['contact_text', 200], ['instapay_number', 40], ['instapay_name', 80], ['instapay_note', 300], ['notify_user_id', 30], ['notify_channel_id', 30], ['reminder_channel_id', 30], ['support_guild_id', 30], ['subscriber_role_id', 30]]) {
         if (b[k] === undefined) continue;
         await q('INSERT INTO platform_settings(key,value) VALUES($1,$2) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value', [k, JSON.stringify(str(b[k], max))]);
       }
@@ -52,6 +52,7 @@ export async function POST(req) {
       const days = int(b.days, 1, 3650, r.days || 30);
       if (!(await q('SELECT 1 FROM plans WHERE id=$1', [r.plan_id])).rowCount) return bad('الخطة اتحذفت');
       await activate(r.guild_id, r.plan_id, days, `instapay:${r.id}:${s.user.id}`);
+      await queueSubRole(r.user_id, r.guild_id);
       const parsed = parseFloat(String(r.amount_text || '').replace(/[^\d.]/g, ''));
       const amt = b.amount === '' || b.amount == null ? (Number.isFinite(parsed) ? parsed : null) : Math.max(0, Math.min(1e7, Number(b.amount) || 0));
       await q("UPDATE payment_requests SET status='approved', decided_at=NOW(), decided_by=$2, days=$3, note=$4, amount_num=$5 WHERE id=$1", [r.id, s.user.id, days, str(b.note, 200), amt]);
