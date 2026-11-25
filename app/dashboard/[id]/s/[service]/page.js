@@ -1,3 +1,4 @@
+import BackupRestore from '@/components/BackupRestore';
 import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
 import ServiceForm from '@/components/ServiceForm';
@@ -27,6 +28,11 @@ async function Backups({ id }) {
       )}
     </div>
   );
+}
+
+async function BackupRestoreBox({ id }) {
+  const { rows } = await q('SELECT id, created_at FROM backups WHERE guild_id=$1 ORDER BY id DESC LIMIT 10', [id]);
+  return <BackupRestore guildId={id} backups={rows.map((r) => ({ id: r.id, created_at: r.created_at.toISOString ? r.created_at.toISOString() : r.created_at }))} />;
 }
 
 async function Giveaways({ id }) {
@@ -120,7 +126,7 @@ export default async function ServicePage({ params }) {
           {svc.note && <div className="card" style={{ marginBottom: 16 }}>ℹ️ {svc.note}</div>}
           <StateControls guildId={g.id} service={params.service} enabled={st?.enabled !== false} commands={commands} disabledCommands={st?.disabled_commands || []} />
           <ServiceForm guildId={g.id} service={params.service} svc={svc} initial={initial} ctx={ctx} />
-          {svc.extra === 'backups' && <Backups id={g.id} />}
+          {svc.extra === 'backups' && <><Backups id={g.id} /><BackupRestoreBox id={g.id} /></>}
           {svc.extra === 'giveaways' && <Giveaways id={g.id} />}
           {svc.extra === 'reports' && <Reports id={g.id} />}
           {svc.extra === 'eventlog' && <div className="card" style={{ marginTop: 16 }}><h2>🧾 سجل الأحداث</h2><p className="muted" style={{ marginBottom: 10 }}>جدول بكل الأحداث المسجّلة (آخر 30 يوم) مع بحث وفلتر.</p><Link href={`/dashboard/${g.id}/logs`} className="btn primary">فتح سجل الأحداث</Link></div>}
