@@ -1,0 +1,49 @@
+import { NextResponse } from 'next/server';
+import { guard, bad } from '@/lib/guard';
+import { q } from '@/lib/db';
+import { getChannels, getRoles } from '@/lib/discord';
+import { logActivity } from '@/lib/platform';
+
+export const dynamic = 'force-dynamic';
+
+const SNOW = /^\d{17,20}$/;
+
+export async function GET(req, { params }) {
+  const g = await guard(req, params.id, 'reactionroles');
+  if (g.res) return g.res;
+  const { rows: [cmd] } = await q("SELECT id, status, result FROM bot_commands WHERE guild_id=$1 AND kind='reactionrole_bind' ORDER BY id DESC LIMIT 1", [params.id]);
+  return NextResponse.json({ ok: true, last: cmd || null });
+}
+
+export async function POST(req, { params }) {
+  const g = await guard(req, params.id, 'reactionroles');
+  if (g.res) return g.res;
+  let b;
+  try { b = await req.json(); } catch { return bad('بيانات غير صالحة'); }
+  if (b.action === 'delete') {
+    await q('DELETE FROM reaction_roles WHERE id=$1 AND guild_id=$2', [Number(b.id), params.id]);
+    return NextResponse.json({ ok: true });
+  }
+  const channel = String(b.channel_id || ''), message = String(b.message_id || '').trim(), role = String(b.role_id || '');
+  if (!SNOW.test(channel)) return bad('اختار الروم');
+  if (!SNOW.test(message)) return bad('ID الرسالة غلط (كليك يمين على الرسالة > Copy Message ID)');
+  if (!SNOW.test(role)) return bad('اختار الرتبة');
+  const raw = String(b.emoji || '').trim().slice(0, 64);
+  if (!raw) return bad('اكتب الإيموجي');
+  const m = raw.match(/^<a?:(\w+):(\d{17,20})>$/);
+  const key = m ? m[2] : raw;
+  if (!m && raw.length > 16) return bad('الإيموجي غلط');
+  const mode = b.mode === 'add_only' ? 'add_only' : 'toggle';
+  const [chans, roles] = await Promise.all([getChannels(params.id), getRoles(params.id)]);
+  if (chans && !chans.some((c) => c.id === channel && (c.type === 0 || c.type === 5))) return bad('الروم ده مش تابع للسيرفر');
+  if (roles && !roles.some((r) => r.id === role && r.id !== params.id && !r.managed)) return bad('الرتبة دي مش متاحة');
+  const { rows: [c] } = await q('SELECT COUNT(*)::int AS n FROM reaction_roles WHERE guild_id=$1', [params.id]);
+  if (c.n >= 100) return bad('وصلت الحد الأقصى (100 ربط).');
+  if ((await q('SELECT 1 FROM reaction_roles WHERE guild_id=$1 AND message_id=$2 AND emoji=$3 AND role_id=$4', [params.id, message, key, role])).rowCount) return bad('الربط ده موجود بالفعل.');
+  const payload = { channel_id: channel, message_id: message, emoji_raw: m ? `${m[1]}:${m[2]}` : raw, role_id: role };
+  await q('INSERT INTO reaction_roles(guild_id,channel_id,message_id,emoji,emoji_raw,role_id,mode,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',
+    [params.id, channel, message, key, payload.emoji_raw, role, mode, g.session.user.id]);
+  await q("INSERT INTO bot_commands(guild_id,kind,payload,created_by,created_by_name) VALUES($1,'reactionrole_bind',$2,$3,$4)", [params.id, JSON.stringify(payload), g.session.user.id, g.session.user.name || null]);
+  await logActivity(params.id, g.session.user, 'reactionroles', 'إضافة ريأكشن رول');
+  return NextResponse.json({ ok: true });
+}

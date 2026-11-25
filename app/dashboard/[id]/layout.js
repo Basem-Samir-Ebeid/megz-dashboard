@@ -25,6 +25,7 @@ export default async function GuildLayout({ children, params }) {
     { label: 'التحذيرات', icon: '⚠️', path: base, tab: 'warnings' },
     { label: 'تحكم الموسيقى', sec: 'music', icon: '🎛️', path: `${base}/music`, crown: isPremium(p, 'music'), locked: isPremium(p, 'music') && !allowed(p, sub, 'music') },
     { label: 'طاقم الداشبورد', icon: '🧑‍💼', path: `${base}/staff`, sec: 'staff' },
+    { label: 'ريأكشن رولز (إيموجي)', icon: '😀', path: `${base}/reactionroles` },
     { label: 'رسائل مجدولة', sec: 'scheduled', icon: '⏰', path: `${base}/scheduled` },
     { label: 'إرسال رسالة', sec: 'send', icon: '📣', path: `${base}/send` },
     { label: 'الأوامر', sec: 'commands', icon: '⌨️', path: `${base}/commands` },
