@@ -61,6 +61,13 @@ export async function POST(req) {
     case 'reject_payment':
       await q("UPDATE payment_requests SET status='rejected', decided_at=NOW(), decided_by=$2, note=$3 WHERE id=$1 AND status='pending'", [Number(b.id), s.user.id, str(b.note, 200)]);
       break;
+    case 'clear_payments':
+      await q('DELETE FROM payment_requests');
+      break;
+    case 'reset_revenue':
+      // بنصفّر المبالغ بس (0 مش NULL عشان الـ backfill في ensure ما يرجّعهاش)
+      await q("UPDATE payment_requests SET amount_num=0 WHERE status='approved'");
+      break;
     case 'grant_user': {
       const uid = str(b.user_id, 25);
       if (!/^\d{17,20}$/.test(uid)) return bad('ID المستخدم غلط');

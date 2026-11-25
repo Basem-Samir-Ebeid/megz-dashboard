@@ -241,6 +241,10 @@ function Pays({ pays, call }) {
   return (
     <div className="card">
       <h2>طلبات الدفع (InstaPay)</h2>
+      <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 0, marginBottom: 10 }}>
+        <button className="btn sm ghost" onClick={() => confirm('⚠️ مسح كل طلبات الدفع (المعلّقة والمقبولة والمرفوضة) نهائيًا؟\nمش هيتلغي أي اشتراك شغّال. التراجع مش ممكن.') && confirm('تأكيد أخير: مسح كل طلبات الدفع؟') && call('clear_payments')}>🗑️ مسح طلبات الدفع</button>
+        <button className="btn sm ghost" onClick={() => confirm('⚠️ تصفير كل أرقام الإيرادات؟\nالطلبات والاشتراكات هتفضل، بس المبالغ هتتصفّر. التراجع مش ممكن.') && confirm('تأكيد أخير: ريسيت للإيرادات؟') && call('reset_revenue')}>♻️ ريسيت للإيرادات</button>
+      </div>
       <p className="muted" style={{ marginBottom: 10 }}>اتأكد إن التحويل وصلك على InstaPay قبل الموافقة. الموافقة بتفعّل الاشتراك للسيرفر فورًا.</p>
       {!pays.length ? <div className="empty">مفيش طلبات.</div> : (
         <div className="table-wrap"><table>
