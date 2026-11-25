@@ -13,8 +13,13 @@ export async function POST(req, { params }) {
   const code = String(body.code || '').trim().toUpperCase().slice(0, 40);
   if (!code) return bad('اكتب الكود');
 
+  const { rows: [pre] } = await q('SELECT kind, expires_at, used_by_guild FROM codes WHERE code=$1', [code]);
+  if (pre && !pre.used_by_guild) {
+    if (pre.expires_at && new Date(pre.expires_at) < new Date()) return bad('الكود ده انتهت صلاحيته');
+    if (pre.kind === 'trial' && (await q("SELECT 1 FROM codes WHERE kind='trial' AND used_by_guild=$1", [params.id])).rowCount) return bad('السيرفر ده استخدم كود تجريبي قبل كده');
+  }
   const { rows } = await q(
-    'UPDATE codes SET used_by_guild=$1, used_at=NOW() WHERE code=$2 AND used_by_guild IS NULL RETURNING plan_id, days', [params.id, code]);
+    'UPDATE codes SET used_by_guild=$1, used_at=NOW() WHERE code=$2 AND used_by_guild IS NULL AND (expires_at IS NULL OR expires_at > NOW()) RETURNING plan_id, days', [params.id, code]);
   if (!rows[0]) return bad('الكود غير صالح أو مستخدم قبل كده');
   const { plan_id, days } = rows[0];
   await q(

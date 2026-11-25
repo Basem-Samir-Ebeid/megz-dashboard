@@ -2,9 +2,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-const TABS = [['pays', '💰 طلبات الدفع'], ['plans', '💳 الخطط'], ['services', '🔒 الخدمات'], ['subs', '👥 الاشتراكات'], ['users', '🧑 المستخدمين'], ['codes', '🎟️ الأكواد'], ['settings', '⚙️ الإعدادات']];
+const TABS = [['pays', '💰 طلبات الدفع'], ['revenue', '📊 الإيرادات'], ['plans', '💳 الخطط'], ['services', '🔒 الخدمات'], ['subs', '👥 الاشتراكات'], ['users', '🧑 المستخدمين'], ['codes', '🎟️ الأكواد'], ['settings', '⚙️ الإعدادات']];
 
-export default function AdminPanel({ plans, services, platform, subs, codes, guilds, pays = [], grants = [] }) {
+export default function AdminPanel({ plans, services, platform, subs, codes, guilds, pays = [], grants = [], monthly = [] }) {
   const router = useRouter();
   const [tab, setTab] = useState(pays.some((x) => x.status === 'pending') ? 'pays' : 'plans');
   const [msg, setMsg] = useState(null);
@@ -24,6 +24,7 @@ export default function AdminPanel({ plans, services, platform, subs, codes, gui
       <nav className="tabs">{TABS.map(([k, l]) => <button key={k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)}>{l}</button>)}</nav>
       {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginBottom: 12 }}>{msg.t}</div>}
       {tab === 'pays' && <Pays pays={pays} call={call} />}
+      {tab === 'revenue' && <Revenue pays={pays} monthly={monthly} />}
       {tab === 'users' && <UserGrants grants={grants} services={services} call={call} />}
       {tab === 'plans' && <Plans plans={plans} services={services} call={call} />}
       {tab === 'services' && <Services services={services} platform={platform} call={call} />}
@@ -143,7 +144,7 @@ function Subs({ subs, plans, guilds, call }) {
 }
 
 function Codes({ codes, plans, call, newCodes, setNewCodes }) {
-  const [g, setG] = useState({ plan_id: plans[0]?.id || '', days: 30, count: 5 });
+  const [g, setG] = useState({ plan_id: plans[0]?.id || '', days: 30, count: 5, kind: 'paid', note: '', expires_days: '' });
   async function gen() { const j = await call('gen_codes', g); if (j?.codes) setNewCodes(j.codes); }
   return (
     <>
@@ -153,6 +154,10 @@ function Codes({ codes, plans, call, newCodes, setNewCodes }) {
           <div className="field"><label className="lbl">الخطة</label>
             <select value={g.plan_id} onChange={(e) => setG({ ...g, plan_id: e.target.value })}>{plans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
           <div className="field"><label className="lbl">المدة (أيام)</label><input type="number" min="1" value={g.days} onChange={(e) => setG({ ...g, days: e.target.value })} /></div>
+          <div className="field"><label className="lbl">النوع</label>
+            <select value={g.kind} onChange={(e) => setG({ ...g, kind: e.target.value, days: e.target.value === 'trial' && g.days === 30 ? 7 : g.days })}><option value="paid">كود اشتراك / كوبون</option><option value="trial">كود تجريبي (مرة لكل سيرفر)</option></select></div>
+          <div className="field"><label className="lbl">ملاحظة (اختياري)</label><input type="text" maxLength={80} value={g.note} onChange={(e) => setG({ ...g, note: e.target.value })} /></div>
+          <div className="field"><label className="lbl">صلاحية الكود (أيام، فاضي = بلا انتهاء)</label><input type="number" min="1" value={g.expires_days} onChange={(e) => setG({ ...g, expires_days: e.target.value })} /></div>
           <div className="field"><label className="lbl">عدد الأكواد (حتى 50)</label><input type="number" min="1" max="50" value={g.count} onChange={(e) => setG({ ...g, count: e.target.value })} /></div>
         </div>
         <button className="btn primary" onClick={gen}>إنشاء</button>
@@ -162,9 +167,9 @@ function Codes({ codes, plans, call, newCodes, setNewCodes }) {
         <h2>آخر الأكواد</h2>
         {!codes.length ? <div className="empty">مفيش أكواد.</div> : (
           <div className="table-wrap"><table>
-            <thead><tr><th>الكود</th><th>الخطة</th><th>الأيام</th><th>الحالة</th><th /></tr></thead>
+            <thead><tr><th>الكود</th><th>النوع</th><th>الخطة</th><th>الأيام</th><th>ينتهي</th><th>الحالة</th><th /></tr></thead>
             <tbody>{codes.map((c) => (
-              <tr key={c.code}><td><code>{c.code}</code></td><td>{c.plan_name}</td><td>{c.days}</td>
+              <tr key={c.code}><td><code>{c.code}</code>{c.note ? <div className="muted" style={{ fontSize: '.75rem' }}>{c.note}</div> : null}</td><td>{c.kind === 'trial' ? 'تجريبي' : 'اشتراك'}</td><td>{c.plan_name}</td><td>{c.days}</td><td>{c.expires_at ? new Date(c.expires_at).toLocaleDateString('ar-EG') : '—'}</td>
                 <td><span className={`badge ${c.used_by_guild ? '' : 'green'}`}>{c.used_by_guild ? 'مستخدم' : 'متاح'}</span></td>
                 <td><button className="btn sm ghost" onClick={() => call('delete_code', { code: c.code })}>🗑️</button></td></tr>
             ))}</tbody>
@@ -176,7 +181,7 @@ function Codes({ codes, plans, call, newCodes, setNewCodes }) {
 }
 
 function Settings({ platform, call }) {
-  const [f, setF] = useState({ contact_link: platform.contact_link || '', contact_text: platform.contact_text || '', instapay_number: platform.instapay_number || '', instapay_name: platform.instapay_name || '', instapay_note: platform.instapay_note || '', notify_user_id: platform.notify_user_id || '', notify_channel_id: platform.notify_channel_id || '' });
+  const [f, setF] = useState({ contact_link: platform.contact_link || '', contact_text: platform.contact_text || '', instapay_number: platform.instapay_number || '', instapay_name: platform.instapay_name || '', instapay_note: platform.instapay_note || '', notify_user_id: platform.notify_user_id || '', notify_channel_id: platform.notify_channel_id || '', reminder_channel_id: platform.reminder_channel_id || '' });
   return (
     <div className="card">
       <h2>الدفع عن طريق InstaPay</h2>
@@ -191,6 +196,9 @@ function Settings({ platform, call }) {
         <div className="field"><label className="lbl">ID روم للإشعار (اختياري)</label><input type="text" inputMode="numeric" value={f.notify_channel_id} onChange={(e) => setF({ ...f, notify_channel_id: e.target.value.replace(/\D/g, '') })} /></div>
       </div>
       <div className="hint">لما يجي طلب دفع جديد البوت بيبعتلك خاص و/أو في الروم (خلال دقيقة تقريبًا). لازم تفتح الخاص مع البوت.</div>
+      <h2 style={{ marginTop: 16 }}>تذكير انتهاء الاشتراك</h2>
+      <div className="field"><label className="lbl">ID روم للتذكيرات (اختياري)</label><input type="text" inputMode="numeric" value={f.reminder_channel_id} onChange={(e) => setF({ ...f, reminder_channel_id: e.target.value.replace(/\D/g, '') })} /></div>
+      <div className="hint">قبل انتهاء أي اشتراك بـ 3 أيام البوت بيبعتلك خاص (على الـ ID فوق) وفي الروم ده لو محدده. وأول كل شهر بيبعتلك تقرير الإيرادات.</div>
       <h2 style={{ marginTop: 16 }}>طريقة تواصل إضافية</h2>
       <div className="field"><label className="lbl">رابط التواصل / الدفع</label>
         <input type="text" placeholder="https://discord.gg/... أو رابط واتساب" value={f.contact_link} onChange={(e) => setF({ ...f, contact_link: e.target.value })} />
@@ -205,6 +213,7 @@ function Settings({ platform, call }) {
 function Pays({ pays, call }) {
   const [notes, setNotes] = useState({});
   const [days, setDays] = useState({});
+  const [amts, setAmts] = useState({});
   const label = { pending: ['بانتظار المراجعة', ''], approved: ['اتفعّل', 'green'], rejected: ['مرفوض', 'red'] };
   return (
     <div className="card">
@@ -220,8 +229,9 @@ function Pays({ pays, call }) {
               <td>{r.status === 'pending' && (
                 <div className="item-actions" style={{ marginTop: 0, flexWrap: 'wrap' }}>
                   <input type="number" min="1" style={{ width: 80 }} placeholder={String(r.days || 30)} value={days[r.id] || ''} onChange={(e) => setDays({ ...days, [r.id]: e.target.value })} title="عدد الأيام" />
+                  <input type="number" min="0" style={{ width: 90 }} placeholder="المبلغ (ج)" value={amts[r.id] ?? ''} onChange={(e) => setAmts({ ...amts, [r.id]: e.target.value })} title="المبلغ المستلم بالجنيه (لو فاضي بيتاخد من الخطة)" />
                   <input type="text" style={{ width: 140 }} placeholder="ملاحظة" value={notes[r.id] || ''} onChange={(e) => setNotes({ ...notes, [r.id]: e.target.value })} />
-                  <button className="btn sm primary" onClick={() => confirm('أكدت وصول التحويل؟') && call('approve_payment', { id: r.id, days: days[r.id] || r.days, note: notes[r.id] })}>✅ موافقة</button>
+                  <button className="btn sm primary" onClick={() => confirm('أكدت وصول التحويل؟') && call('approve_payment', { id: r.id, days: days[r.id] || r.days, amount: amts[r.id], note: notes[r.id] })}>✅ موافقة</button>
                   <button className="btn sm ghost" onClick={() => call('reject_payment', { id: r.id, note: notes[r.id] })}>رفض</button>
                 </div>)}</td>
             </tr>
@@ -266,6 +276,60 @@ function UserGrants({ grants, services, call }) {
                 <td className="muted">{u.expires_at ? new Date(u.expires_at).toLocaleDateString('ar-EG') : 'دايم'}</td>
                 <td className="muted">{u.note}</td>
                 <td><button className="btn sm ghost" onClick={() => call('revoke_user', { user_id: u.user_id })}>حذف</button></td></tr>
+            ))}</tbody>
+          </table></div>
+        )}
+      </div>
+    </>
+  );
+}
+
+function Revenue({ pays, monthly }) {
+  const [month, setMonth] = useState('');
+  const [status, setStatus] = useState('all');
+  const fmt = (n) => Number(n || 0).toLocaleString('ar-EG');
+  const approved = pays.filter((x) => x.status === 'approved');
+  const total = monthly.reduce((a, m) => a + m.total, 0);
+  const cur = monthly[0];
+  const monthOf = (d) => (d ? new Date(d).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }).slice(0, 7) : '');
+  const rows = pays.filter((x) => x.status !== 'pending' && (status === 'all' || x.status === status) && (!month || monthOf(x.decided_at) === month));
+  const sum = rows.filter((x) => x.status === 'approved').reduce((a, x) => a + Number(x.amount_num || 0), 0);
+  const max = Math.max(1, ...monthly.map((m) => m.total));
+  const label = { approved: ['اتفعّل', 'green'], rejected: ['مرفوض', 'red'] };
+  return (
+    <>
+      <div className="grid g2" style={{ marginBottom: 16 }}>
+        <div className="card stat"><div className="label">إجمالي الإيرادات (آخر 12 شهر)</div><div className="value">{fmt(total)} ج</div><div className="sub">{approved.length} عملية مقبولة</div></div>
+        <div className="card stat"><div className="label">الشهر الحالي</div><div className="value">{fmt(cur?.total)} ج</div><div className="sub">{cur ? `${cur.month} · ${cur.n} عملية` : 'مفيش عمليات'}</div></div>
+      </div>
+      <div className="card" style={{ marginBottom: 16 }}>
+        <h2>تقرير الإيرادات الشهري</h2>
+        {!monthly.length ? <div className="empty">مفيش مدفوعات مقبولة لسه.</div> : (
+          <div className="table-wrap"><table>
+            <thead><tr><th>الشهر</th><th>عدد العمليات</th><th>الإيراد (ج)</th><th /></tr></thead>
+            <tbody>{monthly.map((m) => (
+              <tr key={m.month}><td>{m.month}</td><td>{m.n}</td><td><b>{fmt(m.total)}</b></td>
+                <td style={{ width: '40%' }}><div style={{ height: 8, borderRadius: 4, background: 'var(--accent)', width: `${Math.max(3, (m.total / max) * 100)}%` }} /></td></tr>
+            ))}</tbody>
+          </table></div>
+        )}
+      </div>
+      <div className="card">
+        <h2>سجل المدفوعات</h2>
+        <div className="item-grid">
+          <div className="field"><label className="lbl">الشهر</label>
+            <select value={month} onChange={(e) => setMonth(e.target.value)}><option value="">الكل</option>{monthly.map((m) => <option key={m.month} value={m.month}>{m.month}</option>)}</select></div>
+          <div className="field"><label className="lbl">الحالة</label>
+            <select value={status} onChange={(e) => setStatus(e.target.value)}><option value="all">الكل</option><option value="approved">مقبول</option><option value="rejected">مرفوض</option></select></div>
+        </div>
+        <p className="muted" style={{ marginBottom: 10 }}>المجموع المعروض (المقبول): <b>{fmt(sum)} ج</b></p>
+        {!rows.length ? <div className="empty">مفيش سجلات.</div> : (
+          <div className="table-wrap"><table>
+            <thead><tr><th>#</th><th>التاريخ</th><th>السيرفر</th><th>مقدّم الطلب</th><th>الخطة</th><th>المبلغ</th><th>المرجع</th><th>الحالة</th></tr></thead>
+            <tbody>{rows.map((r) => (
+              <tr key={r.id}><td>{r.id}</td><td>{r.decided_at ? new Date(r.decided_at).toLocaleDateString('ar-EG') : ''}</td><td>{r.guild_name || r.guild_id}</td><td>{r.user_name || r.user_id}</td><td>{r.plan_name}</td>
+                <td>{r.amount_num != null ? `${fmt(r.amount_num)} ج` : r.amount_text}</td><td>{r.reference}</td>
+                <td><span className={`badge ${label[r.status]?.[1] || ''}`}>{label[r.status]?.[0] || r.status}</span></td></tr>
             ))}</tbody>
           </table></div>
         )}

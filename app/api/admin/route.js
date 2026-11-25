@@ -41,7 +41,7 @@ export async function POST(req) {
       break;
     }
     case 'save_settings':
-      for (const [k, max] of [['contact_link', 300], ['contact_text', 200], ['instapay_number', 40], ['instapay_name', 80], ['instapay_note', 300], ['notify_user_id', 30], ['notify_channel_id', 30]]) {
+      for (const [k, max] of [['contact_link', 300], ['contact_text', 200], ['instapay_number', 40], ['instapay_name', 80], ['instapay_note', 300], ['notify_user_id', 30], ['notify_channel_id', 30], ['reminder_channel_id', 30]]) {
         if (b[k] === undefined) continue;
         await q('INSERT INTO platform_settings(key,value) VALUES($1,$2) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value', [k, JSON.stringify(str(b[k], max))]);
       }
@@ -52,7 +52,9 @@ export async function POST(req) {
       const days = int(b.days, 1, 3650, r.days || 30);
       if (!(await q('SELECT 1 FROM plans WHERE id=$1', [r.plan_id])).rowCount) return bad('الخطة اتحذفت');
       await activate(r.guild_id, r.plan_id, days, `instapay:${r.id}:${s.user.id}`);
-      await q("UPDATE payment_requests SET status='approved', decided_at=NOW(), decided_by=$2, days=$3, note=$4 WHERE id=$1", [r.id, s.user.id, days, str(b.note, 200)]);
+      const parsed = parseFloat(String(r.amount_text || '').replace(/[^\d.]/g, ''));
+      const amt = b.amount === '' || b.amount == null ? (Number.isFinite(parsed) ? parsed : null) : Math.max(0, Math.min(1e7, Number(b.amount) || 0));
+      await q("UPDATE payment_requests SET status='approved', decided_at=NOW(), decided_by=$2, days=$3, note=$4, amount_num=$5 WHERE id=$1", [r.id, s.user.id, days, str(b.note, 200), amt]);
       break;
     }
     case 'reject_payment':
@@ -91,11 +93,14 @@ export async function POST(req) {
       break;
     case 'gen_codes': {
       const n = int(b.count, 1, 50, 1), days = int(b.days, 1, 3650, 30);
+      const trial = b.kind === 'trial';
+      const cexp = b.expires_days === '' || b.expires_days == null ? null : int(b.expires_days, 1, 3650, 30);
+      const cnote = str(b.note, 80);
       if (!(await q('SELECT 1 FROM plans WHERE id=$1', [Number(b.plan_id)])).rowCount) return bad('الخطة مش موجودة');
       const codes = [];
       for (let i = 0; i < n; i++) {
         const c = `MEGZ-${crypto.randomBytes(2).toString('hex')}-${crypto.randomBytes(2).toString('hex')}-${crypto.randomBytes(2).toString('hex')}`.toUpperCase();
-        await q('INSERT INTO codes(code,plan_id,days) VALUES($1,$2,$3)', [c, Number(b.plan_id), days]);
+        await q("INSERT INTO codes(code,plan_id,days,kind,note,expires_at) VALUES($1,$2,$3,$4,$5,CASE WHEN $6::int IS NULL THEN NULL ELSE NOW()+make_interval(days => $6::int) END)", [c, Number(b.plan_id), days, trial ? 'trial' : 'paid', cnote, cexp]);
         codes.push(c);
       }
       return NextResponse.json({ ok: true, codes });
