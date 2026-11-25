@@ -3,6 +3,8 @@ import Topbar from '@/components/Topbar';
 import { getSession } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { fmt } from '@/lib/format';
+import { getLang } from '@/lib/lang';
+import { tr } from '@/lib/en';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,34 +29,36 @@ async function getStatus() {
 }
 
 export default async function Home({ searchParams }) {
+  const lang = getLang();
+  const t = (x) => tr(lang, x);
+  const en = lang === 'en';
   const [session, st] = await Promise.all([getSession().catch(() => null), getStatus()]);
   return (
     <>
       <Topbar user={session?.user} />
       <main className="container">
         <section className="hero">
-          <span className="pill"><span className={`dot ${st.online ? 'on' : ''}`} />{st.online ? `البوت متصل · ${fmt(st.guilds)} سيرفر` : 'البوت غير متصل حاليًا'}</span>
-          <h1>كل شيء.<br /><span className="grad">تحت سيطرتك.</span></h1>
-          <p>إدارة أذكى، مجتمع أقوى. مرحبًا بك في مركز قيادة MeGz.</p>
-          {searchParams.error && <p style={{ color: 'var(--red)' }}>فشل تسجيل الدخول، حاول تاني.</p>}
+          <span className="pill"><span className={`dot ${st.online ? 'on' : ''}`} />{st.online ? (en ? `Bot online · ${fmt(st.guilds)} servers` : `البوت متصل · ${fmt(st.guilds)} سيرفر`) : t('البوت غير متصل حاليًا')}</span>
+          <h1>{en ? <>Everything.<br /><span className="grad">Under your control.</span></> : <>كل شيء.<br /><span className="grad">تحت سيطرتك.</span></>}</h1>
+          <p>{en ? 'Smarter management, stronger community. Welcome to the MeGz command center.' : 'إدارة أذكى، مجتمع أقوى. مرحبًا بك في مركز قيادة MeGz.'}</p>
+          {searchParams.error && <p style={{ color: 'var(--red)' }}>{en ? 'Sign-in failed, try again.' : 'فشل تسجيل الدخول، حاول تاني.'}</p>}
           <div className="cta-add">
             <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" className="btn-add">
-              <span className="btn-add-ico">➕</span> أضف البوت لسيرفرك
+              <span className="btn-add-ico">➕</span> {t('أضف البوت لسيرفرك')}
             </a>
-            <span className="muted">مجانًا · بيفتح صفحة ديسكورد في تاب جديد</span>
+            <span className="muted">{t('مجانًا · بيفتح صفحة ديسكورد في تاب جديد')}</span>
           </div>
           <div className="cta">
             {session
-              ? <Link href="/dashboard" className="btn primary">فتح لوحة التحكم</Link>
-              : <a href="/api/auth/login" className="btn primary">الدخول باستخدام Discord</a>}
+              ? <Link href="/dashboard" className="btn primary">{t('فتح لوحة التحكم')}</Link>
+              : <a href="/api/auth/login" className="btn primary">{en ? 'Sign in with Discord' : 'الدخول باستخدام Discord'}</a>}
           </div>
         </section>
-        <section className="grid g3">
-          {FEATURES.map(([i, t, d]) => (
-            <div key={t} className="card feature"><div className="ico">{i}</div><h3>{t}</h3><p>{d}</p></div>
+        <section className="grid home-grid">
+          {FEATURES.map(([i, ti, d]) => (
+            <div key={ti} className="card feature"><div className="ico">{i}</div><h3>{t(ti)}</h3><p>{t(d)}</p></div>
           ))}
         </section>
-        <footer>MeGz · صُنع لمجتمعك · تحكم آمن عبر Discord</footer>
       </main>
     </>
   );
