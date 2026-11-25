@@ -395,3 +395,17 @@ select:focus, input:focus, textarea:focus { border-color: var(--accent); }
 .card::before { opacity: .55; background: linear-gradient(115deg, transparent 35%, var(--card-grad) 50%, transparent 65%); background-size: 260% 100%; animation: card-sheen 7s ease-in-out infinite; }
 .feature:hover::before, .svc:hover::before, .server:hover::before, .stat:hover::before, .plan:hover::before, .card:hover::before { opacity: 1; animation-duration: 2.4s; }
 @media (prefers-reduced-motion: reduce) { .card, .svc, .item, .card::before { animation: none; } }
+
+/* ===== perf pass: no always-running paint animations ===== */
+.card, .item { animation: none; }
+.feature, .svc, .stat, .plan, .server { animation: card-in .4s ease backwards; }
+.card::before { animation: none; opacity: 0; background: linear-gradient(115deg, transparent 35%, var(--card-grad) 50%, transparent 65%); background-size: 260% 100%; background-position: 160% 0;
+  transition: opacity .25s ease, background-position .9s ease; }
+.feature:hover::before, .svc:hover::before, .server:hover::before, .stat:hover::before, .plan:hover::before, .card:hover::before { opacity: 1; animation: none; background-position: -60% 0; }
+*::-webkit-scrollbar-thumb { animation: none; background-size: 100% 100%; }
+*::-webkit-scrollbar-thumb:hover { animation: sb-flow 1.6s linear infinite; background-size: 100% 300%; }
+.svc { content-visibility: auto; contain-intrinsic-size: auto 190px; }
+.topbar, .savebar { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.topbar { background: var(--panel); }
+.savebar { background: var(--panel); }
+body { transition: none; }

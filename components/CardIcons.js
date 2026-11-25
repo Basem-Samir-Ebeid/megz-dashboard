@@ -14,6 +14,7 @@ const MAP = [
 const SKIP_CARD = '.feature, .svc, .server, .card-ico-done';
 
 function decorate() {
+  if (!document.querySelector('.card:not(.card-ico-done)')) return;
   document.querySelectorAll('.card').forEach((card) => {
     if (card.matches(SKIP_CARD) || card.querySelector(':scope > .ico, .card-ico')) return;
     const h = card.querySelector('h1, h2, h3, h4, .label, summary');
@@ -33,9 +34,9 @@ export default function CardIcons() {
     let t = null;
     const run = () => { t = null; decorate(); };
     run();
-    const mo = new MutationObserver(() => { if (!t) t = requestAnimationFrame(run); });
+    const mo = new MutationObserver(() => { if (!t) t = setTimeout(run, 250); });
     mo.observe(document.body, { childList: true, subtree: true });
-    return () => { mo.disconnect(); if (t) cancelAnimationFrame(t); };
+    return () => { mo.disconnect(); if (t) clearTimeout(t); };
   }, [path]);
   return null;
 }
