@@ -4,7 +4,7 @@ import AdminPanel from '@/components/AdminPanel';
 import { getSession } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { isOwner, getPlatform } from '@/lib/platform';
-import { getRoles } from '@/lib/discord';
+import { getRoles, getOwnerIds, getUsers, iconUrl } from '@/lib/discord';
 import { SVC } from '@/lib/schema';
 
 export const dynamic = 'force-dynamic';
@@ -37,6 +37,11 @@ export default async function Admin() {
   ]);
   const sg = String(platform?.support_guild_id || '').trim();
   const supportRoles = /^\d{17,20}$/.test(sg) ? ((await getRoles(sg)) || []).filter((r) => r.id !== sg && !r.managed).sort((a, b) => b.position - a.position).map((r) => ({ id: r.id, name: r.name })) : [];
+  const { rows: gl } = await q(`SELECT g.guild_id, g.name, g.icon, g.member_count, g.first_seen, g.updated_at, p.name AS plan_name, s.expires_at
+    FROM bot_guilds g LEFT JOIN subscriptions s ON s.guild_id=g.guild_id AND s.expires_at > NOW() LEFT JOIN plans p ON p.id=s.plan_id ORDER BY g.first_seen DESC NULLS LAST LIMIT 300`);
+  const owners = await getOwnerIds(gl.slice(0, 100).map((g) => g.guild_id)).catch(() => ({}));
+  const ownerUsers = await getUsers(Object.values(owners).filter(Boolean)).catch(() => ({}));
+  const botGuilds = gl.map((g) => ({ id: g.guild_id, name: g.name, icon: iconUrl(g.guild_id, g.icon, 64), members: g.member_count, first_seen: g.first_seen, updated_at: g.updated_at, plan: g.plan_name, expires_at: g.expires_at, owner_id: owners[g.guild_id] || null, owner_name: ownerUsers[owners[g.guild_id]]?.username || null }));
   const services = Object.entries(SVC).filter(([, v]) => !v.soon).map(([key, v]) => ({ key, icon: v.icon, title: v.title }));
   return (
     <>
@@ -44,7 +49,7 @@ export default async function Admin() {
       <main className="container">
         <h1>👑 لوحة المالك</h1>
         <p className="muted" style={{ margin: '4px 0 20px' }}>الخطط، والخدمات اللي بإشتراك، والاشتراكات والأكواد.</p>
-        <AdminPanel plans={plans.rows} services={services} platform={platform} subs={subs.rows} codes={codes.rows} guilds={guilds.rows} pays={pays.rows} grants={grants.rows} monthly={monthly.rows} roleGrants={roleGrants.rows} supportRoles={supportRoles} />
+        <AdminPanel plans={plans.rows} services={services} platform={platform} subs={subs.rows} codes={codes.rows} guilds={guilds.rows} pays={pays.rows} grants={grants.rows} monthly={monthly.rows} roleGrants={roleGrants.rows} supportRoles={supportRoles} botGuilds={botGuilds} />
       </main>
     </>
   );

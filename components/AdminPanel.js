@@ -2,9 +2,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-const TABS = [['pays', '💰 طلبات الدفع'], ['revenue', '📊 الإيرادات'], ['plans', '💳 الخطط'], ['services', '🔒 الخدمات'], ['subs', '👥 الاشتراكات'], ['users', '🧑 المستخدمين'], ['codes', '🎟️ الأكواد'], ['settings', '⚙️ الإعدادات']];
+const TABS = [['pays', '💰 طلبات الدفع'], ['revenue', '📊 الإيرادات'], ['plans', '💳 الخطط'], ['services', '🔒 الخدمات'], ['subs', '👥 الاشتراكات'], ['users', '🧑 المستخدمين'], ['codes', '🎟️ الأكواد'], ['guilds', '🌐 السيرفرات'], ['settings', '⚙️ الإعدادات']];
 
-export default function AdminPanel({ plans, services, platform, subs, codes, guilds, pays = [], grants = [], monthly = [], roleGrants = [], supportRoles = [] }) {
+export default function AdminPanel({ plans, services, platform, subs, codes, guilds, pays = [], grants = [], monthly = [], roleGrants = [], supportRoles = [], botGuilds = [] }) {
   const router = useRouter();
   const [tab, setTab] = useState(pays.some((x) => x.status === 'pending') ? 'pays' : 'plans');
   const [msg, setMsg] = useState(null);
@@ -30,6 +30,7 @@ export default function AdminPanel({ plans, services, platform, subs, codes, gui
       {tab === 'services' && <Services services={services} platform={platform} call={call} />}
       {tab === 'subs' && <Subs subs={subs} plans={plans} guilds={guilds} call={call} />}
       {tab === 'codes' && <Codes codes={codes} plans={plans} call={call} newCodes={newCodes} setNewCodes={setNewCodes} />}
+      {tab === 'guilds' && <BotGuilds list={botGuilds} />}
       {tab === 'settings' && <Settings platform={platform} call={call} roleGrants={roleGrants} />}
     </>
   );
@@ -357,5 +358,38 @@ function Revenue({ pays, monthly }) {
         )}
       </div>
     </>
+  );
+}
+
+function BotGuilds({ list }) {
+  const day = 864e5;
+  const total = list.reduce((a, g) => a + (g.members || 0), 0);
+  const fresh = list.filter((g) => g.first_seen && Date.now() - new Date(g.first_seen).getTime() < 7 * day).length;
+  const subscribed = list.filter((g) => g.plan).length;
+  const d = (x) => (x ? new Date(x).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }) : '—');
+  return (
+    <div className="card">
+      <h2>🌐 السيرفرات اللي البوت فيها ({list.length})</h2>
+      <div className="chips" style={{ marginBottom: 12 }}>
+        <span className="chip on">إجمالي الأعضاء: {total.toLocaleString()}</span>
+        <span className="chip on">جداد آخر 7 أيام: {fresh}</span>
+        <span className="chip on">مشتركين: {subscribed}</span>
+      </div>
+      {!list.length ? <div className="empty">البوت مش في أي سيرفر دلوقتي (أو لسه ما بعتش البيانات).</div> : (
+        <div className="table-wrap"><table>
+          <thead><tr><th>السيرفر</th><th>الأعضاء</th><th>المالك</th><th>الاشتراك</th><th>أول ظهور</th></tr></thead>
+          <tbody>{list.map((g) => (
+            <tr key={g.id}>
+              <td><div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{g.icon ? <img src={g.icon} alt="" width="28" height="28" style={{ borderRadius: 8 }} /> : <span>🏠</span>}<div><b>{g.name}</b><div className="muted" dir="ltr" style={{ fontSize: '.72rem' }}>{g.id}</div></div></div></td>
+              <td>{g.members != null ? g.members.toLocaleString() : '—'}</td>
+              <td>{g.owner_id ? <>{g.owner_name || '—'}<div className="muted" dir="ltr" style={{ fontSize: '.72rem' }}>{g.owner_id}</div></> : '—'}</td>
+              <td>{g.plan ? <span className="badge green">{g.plan}</span> : <span className="muted">مجاني</span>}{g.plan && g.expires_at ? <div className="muted" style={{ fontSize: '.72rem' }}>لحد {new Date(g.expires_at).toLocaleDateString('ar-EG')}</div> : null}</td>
+              <td>{d(g.first_seen)}</td>
+            </tr>
+          ))}</tbody>
+        </table></div>
+      )}
+      <div className="hint" style={{ marginTop: 10 }}>البيانات من نبض البوت (بتتحدث كل شوية). "أول ظهور" للسيرفرات اللي كانت موجودة قبل التحديث ده = وقت تفعيل الصفحة، وللجداد بعده = وقت دخول البوت فعلًا. المالك بيتجاب من ديسكورد مباشرة (أول 100 سيرفر).</div>
+    </div>
   );
 }
