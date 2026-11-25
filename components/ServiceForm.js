@@ -17,7 +17,7 @@ function ChipsPicker({ f, value, onChange, items }) {
       <div className="chips">
         {items.map((r) => (
           <label key={r.id} className={`chip ${cur.has(r.id) ? 'on' : ''}`}>
-            <input type="checkbox" checked={cur.has(r.id)} onChange={() => toggle(r.id)} />{r.name}
+            <input type="checkbox" checked={cur.has(r.id)} onChange={() => toggle(r.id)} />{cur.has(r.id) ? "✓ " : ""}{r.name}
           </label>
         ))}
         {!items.length && <span className="muted" style={{ fontSize: '.85rem' }}>مفيش عناصر متاحة.</span>}
@@ -205,12 +205,24 @@ export default function ServiceForm({ guildId, service, svc, initial, ctx }) {
     return r.ok ? { ok: true, t: j.message || 'تم ✅' } : { ok: false, t: j.error || 'حصل خطأ' };
   }
   async function save() {
-    setSaving(true); setMsg(null);
+    setSaving(true); setMsg(null); setActMsg({});
     try {
       const r = await post(`/api/guilds/${guildId}/config/${service}`, { values });
       setMsg(r.ok ? { ok: true, t: 'تم الحفظ ✅ — بيتطبق على البوت خلال 30 ثانية.' } : r);
     } catch { setMsg({ ok: false, t: 'مشكلة في الاتصال' }); }
     setSaving(false);
+  }
+  async function runItem(f, key, i, channel) {
+    const slot = `${f.key}-${i}`;
+    const item = (values[f.key] || [])[i] || {};
+    if (Array.isArray(item.roles) && !item.roles.length) { setActMsg((m) => ({ ...m, [slot]: { ok: false, t: 'اختار رتبة واحدة على الأقل من القايمة فوق (اضغط عليها لتتلوّن) قبل الإرسال.' } })); return; }
+    setActMsg((m) => ({ ...m, [slot]: { ok: true, t: 'بيحفظ ثم بيرسل…' } }));
+    try {
+      const sv = await post(`/api/guilds/${guildId}/config/${service}`, { values });
+      if (!sv.ok) { setActMsg((m) => ({ ...m, [slot]: sv })); return; }
+      setMsg({ ok: true, t: 'تم الحفظ ✅ — بيتطبق على البوت خلال 30 ثانية.' });
+    } catch { setActMsg((m) => ({ ...m, [slot]: { ok: false, t: 'مشكلة في الاتصال' } })); return; }
+    await run(key, { index: i, channel }, slot);
   }
   async function run(key, payload, slot = key) {
     setActMsg((m) => ({ ...m, [slot]: { ok: true, t: 'بينفّذ…' } }));
@@ -225,7 +237,7 @@ export default function ServiceForm({ guildId, service, svc, initial, ctx }) {
           {svc.fields.map((f) => (
             <Field key={f.key} f={f} value={values[f.key]} ctx={ctx} all={values}
               onChange={(v) => setValues((p) => ({ ...p, [f.key]: v }))}
-              onItemAction={(k, i, channel) => run(k, { index: i, channel }, `${f.key}-${i}`)} />
+              onItemAction={(k, i, channel) => runItem(f, k, i, channel)} />
           ))}
           {svc.fields.filter((f) => f.itemAction).map((f) => (values[f.key] || []).map((_, i) => actMsg[`${f.key}-${i}`] && (
             <div key={`${f.key}-${i}`} className={`msg ${actMsg[`${f.key}-${i}`].ok ? 'ok' : 'err'}`}>#{i + 1}: {actMsg[`${f.key}-${i}`].t}</div>

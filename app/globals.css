@@ -162,7 +162,7 @@ input[type=number] { width: 100%; padding: 10px 12px; border-radius: var(--r-sm)
 input[type=number]:focus { border-color: var(--accent); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; border: 1px solid var(--border); background: var(--panel2); font-size: .85rem; cursor: pointer; }
-.chip.on { border-color: var(--accent); background: rgba(124,92,255,.18); }
+.chip.on { border-color: var(--accent); background: rgba(124,92,255,.28); font-weight: 600; }
 .chip input { display: none; }
 .item { border: 1px solid var(--border); border-radius: var(--r-md); padding: 14px; margin-bottom: 12px; background: var(--tint); }
 .item-grid { display: grid; gap: 4px 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
