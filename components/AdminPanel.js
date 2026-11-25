@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 
 const TABS = [['pays', '💰 طلبات الدفع'], ['revenue', '📊 الإيرادات'], ['plans', '💳 الخطط'], ['services', '🔒 الخدمات'], ['subs', '👥 الاشتراكات'], ['users', '🧑 المستخدمين'], ['codes', '🎟️ الأكواد'], ['settings', '⚙️ الإعدادات']];
 
-export default function AdminPanel({ plans, services, platform, subs, codes, guilds, pays = [], grants = [], monthly = [], roleGrants = [] }) {
+export default function AdminPanel({ plans, services, platform, subs, codes, guilds, pays = [], grants = [], monthly = [], roleGrants = [], supportRoles = [] }) {
   const router = useRouter();
   const [tab, setTab] = useState(pays.some((x) => x.status === 'pending') ? 'pays' : 'plans');
   const [msg, setMsg] = useState(null);
@@ -26,7 +26,7 @@ export default function AdminPanel({ plans, services, platform, subs, codes, gui
       {tab === 'pays' && <Pays pays={pays} call={call} />}
       {tab === 'revenue' && <Revenue pays={pays} monthly={monthly} />}
       {tab === 'users' && <UserGrants grants={grants} services={services} call={call} />}
-      {tab === 'plans' && <Plans plans={plans} services={services} call={call} />}
+      {tab === 'plans' && <Plans plans={plans} services={services} call={call} supportRoles={supportRoles} />}
       {tab === 'services' && <Services services={services} platform={platform} call={call} />}
       {tab === 'subs' && <Subs subs={subs} plans={plans} guilds={guilds} call={call} />}
       {tab === 'codes' && <Codes codes={codes} plans={plans} call={call} newCodes={newCodes} setNewCodes={setNewCodes} />}
@@ -35,16 +35,16 @@ export default function AdminPanel({ plans, services, platform, subs, codes, gui
   );
 }
 
-function Plans({ plans, services, call }) {
+function Plans({ plans, services, call, supportRoles = [] }) {
   const blank = { name: '', description: '', price: '', duration_days: 30, features: ['*'], sort: 0, active: true };
   return (
     <div className="grid g2">
-      {[...plans, blank].map((p) => <PlanCard key={p.id || 'new'} plan={p} services={services} call={call} />)}
+      {[...plans, blank].map((p) => <PlanCard key={p.id || 'new'} plan={p} services={services} call={call} supportRoles={supportRoles} />)}
     </div>
   );
 }
 
-function PlanCard({ plan, services, call }) {
+function PlanCard({ plan, services, call, supportRoles = [] }) {
   const [f, setF] = useState({ ...plan, features: plan.features || [] });
   const set = (k) => (v) => setF((p) => ({ ...p, [k]: v }));
   const all = f.features.includes('*');
@@ -58,6 +58,12 @@ function PlanCard({ plan, services, call }) {
         <div className="field"><label className="lbl">السعر (نص حر)</label><input type="text" placeholder="مثال: 5$ / شهر" value={f.price} onChange={(e) => set('price')(e.target.value)} /></div>
         <div className="field"><label className="lbl">المدة الافتراضية (أيام)</label><input type="number" min="1" value={f.duration_days} onChange={(e) => set('duration_days')(e.target.value)} /></div>
       </div>
+      <div className="field"><label className="lbl">رتبة الخطة في سيرفر الدعم (اختياري، فاضي = رتبة المشترك العامة)</label>
+        {supportRoles.length ? (
+          <select value={f.role_id || ''} onChange={(e) => set('role_id')(e.target.value)}><option value="">— الرتبة العامة —</option>{supportRoles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
+        ) : (
+          <input type="text" dir="ltr" placeholder="ID الرتبة (حدد سيرفر الدعم في الإعدادات الأول)" value={f.role_id || ''} onChange={(e) => set('role_id')(e.target.value)} />
+        )}</div>
       <div className="row"><b>تشمل كل الخدمات المدفوعة</b><label className="switch"><input type="checkbox" checked={all} onChange={(e) => set('features')(e.target.checked ? ['*'] : [])} /><span /></label></div>
       {!all && (
         <div className="field"><label className="lbl">الخدمات المشمولة</label>

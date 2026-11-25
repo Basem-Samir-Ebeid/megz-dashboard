@@ -25,9 +25,9 @@ export async function POST(req) {
   switch (b.op) {
     case 'save_plan': {
       const features = (Array.isArray(b.features) ? b.features : []).filter((f) => f === '*' || KEYS.includes(f));
-      const vals = [str(b.name, 60) || 'خطة', str(b.description, 300), str(b.price, 60), int(b.duration_days, 1, 3650, 30), features, int(b.sort, 0, 999, 0), b.active !== false];
-      if (b.id) await q('UPDATE plans SET name=$2,description=$3,price=$4,duration_days=$5,features=$6,sort=$7,active=$8 WHERE id=$1', [Number(b.id), ...vals]);
-      else await q('INSERT INTO plans(name,description,price,duration_days,features,sort,active) VALUES($1,$2,$3,$4,$5,$6,$7)', vals);
+      const vals = [str(b.name, 60) || 'خطة', str(b.description, 300), str(b.price, 60), int(b.duration_days, 1, 3650, 30), features, int(b.sort, 0, 999, 0), b.active !== false, /^\d{17,20}$/.test(String(b.role_id || '')) ? String(b.role_id) : ''];
+      if (b.id) await q('UPDATE plans SET name=$2,description=$3,price=$4,duration_days=$5,features=$6,sort=$7,active=$8,role_id=$9 WHERE id=$1', [Number(b.id), ...vals]);
+      else await q('INSERT INTO plans(name,description,price,duration_days,features,sort,active,role_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8)', vals);
       break;
     }
     case 'delete_plan':
@@ -52,7 +52,7 @@ export async function POST(req) {
       const days = int(b.days, 1, 3650, r.days || 30);
       if (!(await q('SELECT 1 FROM plans WHERE id=$1', [r.plan_id])).rowCount) return bad('الخطة اتحذفت');
       await activate(r.guild_id, r.plan_id, days, `instapay:${r.id}:${s.user.id}`);
-      await queueSubRole(r.user_id, r.guild_id);
+      await queueSubRole(r.user_id, r.guild_id, r.plan_id);
       const parsed = parseFloat(String(r.amount_text || '').replace(/[^\d.]/g, ''));
       const amt = b.amount === '' || b.amount == null ? (Number.isFinite(parsed) ? parsed : null) : Math.max(0, Math.min(1e7, Number(b.amount) || 0));
       await q("UPDATE payment_requests SET status='approved', decided_at=NOW(), decided_by=$2, days=$3, note=$4, amount_num=$5 WHERE id=$1", [r.id, s.user.id, days, str(b.note, 200), amt]);

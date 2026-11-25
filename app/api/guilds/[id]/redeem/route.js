@@ -29,7 +29,7 @@ export async function POST(req, { params }) {
        expires_at = CASE WHEN subscriptions.plan_id=EXCLUDED.plan_id AND subscriptions.expires_at > NOW()
                          THEN subscriptions.expires_at + make_interval(days => $3) ELSE NOW() + make_interval(days => $3) END`,
     [params.id, plan_id, days, `code:${code}`]);
-  await queueSubRole(g.session.user.id, params.id);
+  await queueSubRole(g.session.user.id, params.id, plan_id);
   await logActivity(params.id, g.session.user, 'subscription', `تفعيل كود اشتراك (${days} يوم)`);
   return NextResponse.json({ ok: true, message: `تم تفعيل الاشتراك لمدة ${days} يوم 🎉` });
 }

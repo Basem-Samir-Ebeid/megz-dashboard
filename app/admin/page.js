@@ -4,6 +4,7 @@ import AdminPanel from '@/components/AdminPanel';
 import { getSession } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { isOwner, getPlatform } from '@/lib/platform';
+import { getRoles } from '@/lib/discord';
 import { SVC } from '@/lib/schema';
 
 export const dynamic = 'force-dynamic';
@@ -34,6 +35,8 @@ export default async function Admin() {
     q(`SELECT to_char(decided_at AT TIME ZONE 'Africa/Cairo','YYYY-MM') AS month, COUNT(*)::int AS n, COALESCE(SUM(amount_num),0)::float AS total
        FROM payment_requests WHERE status='approved' AND decided_at IS NOT NULL GROUP BY 1 ORDER BY 1 DESC LIMIT 12`),
   ]);
+  const sg = String(platform?.support_guild_id || '').trim();
+  const supportRoles = /^\d{17,20}$/.test(sg) ? ((await getRoles(sg)) || []).filter((r) => r.id !== sg && !r.managed).sort((a, b) => b.position - a.position).map((r) => ({ id: r.id, name: r.name })) : [];
   const services = Object.entries(SVC).filter(([, v]) => !v.soon).map(([key, v]) => ({ key, icon: v.icon, title: v.title }));
   return (
     <>
@@ -41,7 +44,7 @@ export default async function Admin() {
       <main className="container">
         <h1>👑 لوحة المالك</h1>
         <p className="muted" style={{ margin: '4px 0 20px' }}>الخطط، والخدمات اللي بإشتراك، والاشتراكات والأكواد.</p>
-        <AdminPanel plans={plans.rows} services={services} platform={platform} subs={subs.rows} codes={codes.rows} guilds={guilds.rows} pays={pays.rows} grants={grants.rows} monthly={monthly.rows} roleGrants={roleGrants.rows} />
+        <AdminPanel plans={plans.rows} services={services} platform={platform} subs={subs.rows} codes={codes.rows} guilds={guilds.rows} pays={pays.rows} grants={grants.rows} monthly={monthly.rows} roleGrants={roleGrants.rows} supportRoles={supportRoles} />
       </main>
     </>
   );
