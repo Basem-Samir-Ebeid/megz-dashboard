@@ -6,6 +6,8 @@ import { fmt } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 
+const INVITE_URL = 'https://discord.com/oauth2/authorize?client_id=1572890309623283842&scope=bot%20applications.commands&permissions=1100337245430';
+
 const FEATURES = [
   ['🛡️', 'إدارة وإشراف', 'حظر، طرد، تايم أوت، تحذيرات تلقائية وسجل كامل لكل إجراء.'],
   ['🤖', 'حماية تلقائية', 'منع الروابط والسبام والكلمات الممنوعة بدون تدخل منك.'],
@@ -35,11 +37,16 @@ export default async function Home({ searchParams }) {
           <h1>كل شيء.<br /><span className="grad">تحت سيطرتك.</span></h1>
           <p>إدارة أذكى، مجتمع أقوى. مرحبًا بك في مركز قيادة MeGz.</p>
           {searchParams.error && <p style={{ color: 'var(--red)' }}>فشل تسجيل الدخول، حاول تاني.</p>}
+          <div className="cta-add">
+            <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" className="btn-add">
+              <span className="btn-add-ico">➕</span> أضف البوت لسيرفرك
+            </a>
+            <span className="muted">مجانًا · بيفتح صفحة ديسكورد في تاب جديد</span>
+          </div>
           <div className="cta">
             {session
               ? <Link href="/dashboard" className="btn primary">فتح لوحة التحكم</Link>
               : <a href="/api/auth/login" className="btn primary">الدخول باستخدام Discord</a>}
-            <a href="/invite" className="btn">أضف MeGz إلى سيرفرك</a>
           </div>
         </section>
         <section className="grid g3">

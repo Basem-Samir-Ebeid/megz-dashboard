@@ -235,3 +235,11 @@ input[type=file] { font-family: inherit; font-size: .85rem; color: var(--muted);
 /* log events */
 .log-ev { display: flex; flex-direction: column; gap: 8px; padding: 14px; }
 .log-ev input[type=color] { width: 100%; height: 30px; }
+
+.cta-add { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 26px 0 14px; }
+.btn-add { display: inline-flex; align-items: center; gap: 12px; padding: 16px 38px; border-radius: 16px; font-size: 1.25rem; font-weight: 800;
+  color: #fff; text-decoration: none; background: linear-gradient(135deg, #5865f2, #7c5cff 55%, #4f8cff); box-shadow: 0 10px 36px rgba(88,101,242,.55);
+  transition: transform .15s, box-shadow .15s, filter .15s; }
+.btn-add:hover { transform: translateY(-2px) scale(1.03); filter: brightness(1.1); box-shadow: 0 14px 44px rgba(88,101,242,.7); }
+.btn-add-ico { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.2); font-size: 1rem; }
+.cta-add .muted { font-size: .85rem; }
