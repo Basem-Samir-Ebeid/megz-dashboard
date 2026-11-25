@@ -47,7 +47,7 @@ function Nav({ groups, onNavigate }) {
             </button>
             <div className="nav-sec-body"><div className="nav-sec-inner">
               {g.items.map((it) => (
-                <Link key={it.label} href={it.tab ? `${it.path}?tab=${it.tab}` : it.path} onClick={onNavigate}
+                <Link key={it.label} prefetch={false} href={it.tab ? `${it.path}?tab=${it.tab}` : it.path} onClick={onNavigate}
                   className={`nav-item ${active(it) ? 'active' : ''} ${it.soon ? 'soon' : ''}`}>
                   <span className="nav-ico">{it.icon}</span>
                   <span className="nav-label">{it.label}</span>

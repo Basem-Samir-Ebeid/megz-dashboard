@@ -409,3 +409,10 @@ select:focus, input:focus, textarea:focus { border-color: var(--accent); }
 .topbar { background: var(--panel); }
 .savebar { background: var(--panel); }
 body { transition: none; }
+
+/* loading skeleton (instant feedback on navigation) */
+@keyframes skel { 0% { opacity: .55; } 50% { opacity: 1; } 100% { opacity: .55; } }
+.skel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-md); animation: skel 1.2s ease-in-out infinite; }
+.skel-title { height: 44px; width: 40%; margin-bottom: 20px; }
+.skel-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.skel-card { height: 150px; }
