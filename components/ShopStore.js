@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { ask } from './Dialog';
 
 export default function ShopStore({ guildId, user }) {
   const [d, setD] = useState(null);
@@ -10,7 +11,7 @@ export default function ShopStore({ guildId, user }) {
   useEffect(() => { load(); }, []);
 
   async function buy(i) {
-    if (!confirm(`شراء "${i.name}" بـ ${i.price.toLocaleString()} نقطة؟`)) return;
+    if (!(await ask(`شراء "${i.name}" بـ ${i.price.toLocaleString()} نقطة؟`))) return;
     setBusy(true); setMsg({ ok: true, t: 'جاري الشراء…' });
     try {
       const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ item_id: i.id }) });

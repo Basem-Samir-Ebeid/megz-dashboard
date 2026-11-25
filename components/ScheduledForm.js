@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { ask } from './Dialog';
 
 const REP = { none: 'مرة واحدة', daily: 'يوميًا', weekly: 'أسبوعيًا' };
 const ST = { active: ['مجدولة', ''], running: ['بتتبعت', ''], done: ['اتبعتت', 'green'], error: ['فشلت', 'red'] };
@@ -61,7 +62,7 @@ export default function ScheduledForm({ guildId, channels }) {
                 <td style={{ maxWidth: 260 }}>{(r.content || r.embed?.title || r.embed?.description || '').slice(0, 80)}</td>
                 <td>{new Date(r.run_at).toLocaleString('ar-EG')}</td><td>{REP[r.repeat] || r.repeat}</td>
                 <td><span className={`badge ${ST[r.status]?.[1] || ''}`}>{ST[r.status]?.[0] || r.status}</span>{r.result && r.status !== 'active' ? <div className="muted" style={{ fontSize: '.75rem' }}>{r.result}</div> : null}</td>
-                <td>{r.status === 'active' && <button className="btn sm ghost" onClick={() => confirm('إلغاء الرسالة؟') && post({ action: 'cancel', id: r.id }).then(load)}>🗑️</button>}</td></tr>
+                <td>{r.status === 'active' && <button className="btn sm ghost" onClick={async () => (await ask('إلغاء الرسالة؟')) && post({ action: 'cancel', id: r.id }).then(load)}>🗑️</button>}</td></tr>
             ))}</tbody>
           </table></div>
         )}

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { ask } from './Dialog';
 
 const ST = { pending: 'بانتظار البوت…', running: 'بيتنفّذ…', done: 'تمت', error: 'فشلت' };
 
@@ -12,7 +13,7 @@ export default function BackupRestore({ guildId, backups }) {
   useEffect(() => { load(); const t = setInterval(load, 3000); return () => clearInterval(t); }, []);
 
   async function go(action, id) {
-    if (action === 'restore' && !confirm('هيرجّع الرتب والرومات الناقصة بس (مفيش حاجة هتتحذف أو تتعدّل). متأكد؟')) return;
+    if (action === 'restore' && !(await ask('هيرجّع الرتب والرومات الناقصة بس (مفيش حاجة هتتحذف أو تتعدّل). متأكد؟'))) return;
     setBusy(true); setErr(null);
     try {
       const r = await fetch(`/api/guilds/${guildId}/backups`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, backup_id: id }) });

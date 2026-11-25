@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { ask } from './Dialog';
 
 const EMPTY = { id: null, name: '', description: '', price: 500, kind: 'role', role_id: '', duration_days: 0, stock: '', max_per_user: 0, active: true };
 const ST = { done: 'تم', pending: 'محتاج تسليم', active: 'شغال', expired: 'انتهى', failed: 'فشل' };
@@ -65,7 +66,7 @@ export default function ShopAdmin({ guildId, channels, roles }) {
                 <td><div className="item-actions" style={{ marginTop: 0 }}>
                   <button className="btn sm" onClick={() => edit(i)}>تعديل</button>
                   <button className="btn sm ghost" disabled={busy} onClick={() => post({ action: 'toggle', id: i.id }).then(() => setBusy(false))}>{i.active ? 'إيقاف' : 'تشغيل'}</button>
-                  <button className="btn sm ghost" disabled={busy} onClick={() => confirm('حذف العرض؟') && post({ action: 'delete', id: i.id }).then(() => setBusy(false))}>حذف</button>
+                  <button className="btn sm ghost" disabled={busy} onClick={async () => (await ask('حذف العرض؟')) && post({ action: 'delete', id: i.id }).then(() => setBusy(false))}>حذف</button>
                 </div></td></tr>
             ))}</tbody>
           </table></div>

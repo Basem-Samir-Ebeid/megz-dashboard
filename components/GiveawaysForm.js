@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { ask } from './Dialog';
 
 const ST = { pending: 'بانتظار البوت…', running: 'بيتنفّذ…', done: 'تم', error: 'فشل' };
 
@@ -58,8 +59,8 @@ export default function GiveawaysForm({ guildId, channels }) {
               <tr key={g.id}><td>{g.id}</td><td>{g.prize}</td><td>#{chName(g.channel_id)}</td><td>{g.entries}</td><td>{g.winners}</td>
                 <td><span className={`badge ${state(g)[1]}`}>{state(g)[0]}</span><div className="muted" style={{ fontSize: '.75rem' }}>{g.ended ? (g.winners_list || '') : new Date(g.ends_at).toLocaleString('ar-EG')}</div></td>
                 <td><div className="item-actions" style={{ marginTop: 0 }}>
-                  {!g.ended && <button className="btn sm primary" disabled={busy} onClick={() => confirm('إنهاء السحب واختيار الفايزين دلوقتي؟') && post({ action: 'end', id: g.id })}>إنهاء الآن</button>}
-                  {!g.ended && <button className="btn sm ghost" disabled={busy} onClick={() => confirm('إلغاء السحب من غير فايزين؟') && post({ action: 'cancel', id: g.id })}>إلغاء</button>}
+                  {!g.ended && <button className="btn sm primary" disabled={busy} onClick={async () => (await ask('إنهاء السحب واختيار الفايزين دلوقتي؟')) && post({ action: 'end', id: g.id })}>إنهاء الآن</button>}
+                  {!g.ended && <button className="btn sm ghost" disabled={busy} onClick={async () => (await ask('إلغاء السحب من غير فايزين؟')) && post({ action: 'cancel', id: g.id })}>إلغاء</button>}
                   {g.ended && !g.cancelled && <button className="btn sm" disabled={busy} onClick={() => post({ action: 'reroll', id: g.id })}>🔄 فايز جديد</button>}
                 </div></td></tr>
             ))}</tbody>

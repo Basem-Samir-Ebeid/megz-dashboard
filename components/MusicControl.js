@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { ask } from './Dialog';
 
 const fmt = (ms) => { const s = Math.max(0, Math.floor((ms || 0) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
@@ -53,7 +54,7 @@ export default function MusicControl({ guildId }) {
               <button className="btn primary" onClick={() => act(st.paused ? 'resume' : 'pause')}>{st.paused ? '▶️ كمّل' : '⏸️ إيقاف مؤقت'}</button>
               <button className="btn" onClick={() => act('skip')}>⏭️ تخطي</button>
               <button className="btn" onClick={() => act('shuffle')}>🔀</button>
-              <button className="btn ghost" onClick={() => confirm('إيقاف الموسيقى ومسح القائمة؟') && act('stop')}>⏹️ إيقاف</button>
+              <button className="btn ghost" onClick={async () => (await ask('إيقاف الموسيقى ومسح القائمة؟')) && act('stop')}>⏹️ إيقاف</button>
             </div>
             <div className="item-grid" style={{ marginTop: 14 }}>
               <div className="field"><label className="lbl">الصوت: {volume}%</label>
@@ -87,7 +88,7 @@ export default function MusicControl({ guildId }) {
               ))}</tbody>
             </table></div>
           )}
-          {st.size > 0 && <button className="btn sm ghost" style={{ marginTop: 8 }} onClick={() => confirm('مسح القائمة؟') && act('clear')}>مسح القائمة</button>}
+          {st.size > 0 && <button className="btn sm ghost" style={{ marginTop: 8 }} onClick={async () => (await ask('مسح القائمة؟')) && act('clear')}>مسح القائمة</button>}
         </div>
       )}
       {err && <div className="msg err">{err}</div>}

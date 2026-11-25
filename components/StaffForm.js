@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { ask } from './Dialog';
 
 export default function StaffForm({ guildId, sections, staff }) {
   const router = useRouter();
@@ -45,7 +46,7 @@ export default function StaffForm({ guildId, sections, staff }) {
                 <td>{(s.sections || []).map((k) => label[k] || k).join('، ')}</td>
                 <td><div className="item-actions" style={{ marginTop: 0 }}>
                   <button className="btn sm" onClick={() => setF({ user_id: s.user_id, note: s.note || '', sections: s.sections || [] })}>تعديل</button>
-                  <button className="btn sm ghost" disabled={busy} onClick={() => confirm('إزالة الصلاحيات؟') && call({ action: 'remove', user_id: s.user_id })}>إزالة</button></div></td></tr>
+                  <button className="btn sm ghost" disabled={busy} onClick={async () => (await ask('إزالة الصلاحيات؟')) && call({ action: 'remove', user_id: s.user_id })}>إزالة</button></div></td></tr>
             ))}</tbody>
           </table></div>
         )}

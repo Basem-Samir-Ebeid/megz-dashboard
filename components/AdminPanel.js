@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { ask } from './Dialog';
 
 const TABS = [['pays', '💰 طلبات الدفع'], ['revenue', '📊 الإيرادات'], ['plans', '💳 الخطط'], ['services', '🔒 الخدمات'], ['subs', '👥 الاشتراكات'], ['users', '🧑 المستخدمين'], ['codes', '🎟️ الأكواد'], ['guilds', '🌐 السيرفرات'], ['settings', '⚙️ الإعدادات']];
 
@@ -75,7 +76,7 @@ function PlanCard({ plan, services, call, supportRoles = [] }) {
       <div className="row"><b>الخطة ظاهرة للمستخدمين</b><label className="switch"><input type="checkbox" checked={f.active !== false} onChange={(e) => set('active')(e.target.checked)} /><span /></label></div>
       <div className="item-actions" style={{ justifyContent: 'flex-start' }}>
         <button className="btn primary sm" onClick={() => call('save_plan', f)}>{plan.id ? 'حفظ' : 'إضافة'}</button>
-        {plan.id && <button className="btn sm ghost" onClick={() => confirm('تحذف الخطة وكل الاشتراكات عليها؟') && call('delete_plan', { id: plan.id })}>🗑️ حذف</button>}
+        {plan.id && <button className="btn sm ghost" onClick={async () => (await ask('تحذف الخطة وكل الاشتراكات عليها؟')) && call('delete_plan', { id: plan.id })}>🗑️ حذف</button>}
       </div>
     </div>
   );
@@ -242,8 +243,8 @@ function Pays({ pays, call }) {
     <div className="card">
       <h2>طلبات الدفع (InstaPay)</h2>
       <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 0, marginBottom: 10 }}>
-        <button className="btn sm ghost" onClick={() => confirm('⚠️ مسح كل طلبات الدفع (المعلّقة والمقبولة والمرفوضة) نهائيًا؟\nمش هيتلغي أي اشتراك شغّال. التراجع مش ممكن.') && confirm('تأكيد أخير: مسح كل طلبات الدفع؟') && call('clear_payments')}>🗑️ مسح طلبات الدفع</button>
-        <button className="btn sm ghost" onClick={() => confirm('⚠️ تصفير كل أرقام الإيرادات؟\nالطلبات والاشتراكات هتفضل، بس المبالغ هتتصفّر. التراجع مش ممكن.') && confirm('تأكيد أخير: ريسيت للإيرادات؟') && call('reset_revenue')}>♻️ ريسيت للإيرادات</button>
+        <button className="btn sm ghost" onClick={async () => (await ask('⚠️ مسح كل طلبات الدفع (المعلّقة والمقبولة والمرفوضة) نهائيًا؟\nمش هيتلغي أي اشتراك شغّال. التراجع مش ممكن.')) && (await ask('تأكيد أخير: مسح كل طلبات الدفع؟')) && call('clear_payments')}>🗑️ مسح طلبات الدفع</button>
+        <button className="btn sm ghost" onClick={async () => (await ask('⚠️ تصفير كل أرقام الإيرادات؟\nالطلبات والاشتراكات هتفضل، بس المبالغ هتتصفّر. التراجع مش ممكن.')) && (await ask('تأكيد أخير: ريسيت للإيرادات؟')) && call('reset_revenue')}>♻️ ريسيت للإيرادات</button>
       </div>
       <p className="muted" style={{ marginBottom: 10 }}>اتأكد إن التحويل وصلك على InstaPay قبل الموافقة. الموافقة بتفعّل الاشتراك للسيرفر فورًا.</p>
       {!pays.length ? <div className="empty">مفيش طلبات.</div> : (
@@ -258,7 +259,7 @@ function Pays({ pays, call }) {
                   <input type="number" min="1" style={{ width: 80 }} placeholder={String(r.days || 30)} value={days[r.id] || ''} onChange={(e) => setDays({ ...days, [r.id]: e.target.value })} title="عدد الأيام" />
                   <input type="number" min="0" style={{ width: 90 }} placeholder="المبلغ (ج)" value={amts[r.id] ?? ''} onChange={(e) => setAmts({ ...amts, [r.id]: e.target.value })} title="المبلغ المستلم بالجنيه (لو فاضي بيتاخد من الخطة)" />
                   <input type="text" style={{ width: 140 }} placeholder="ملاحظة" value={notes[r.id] || ''} onChange={(e) => setNotes({ ...notes, [r.id]: e.target.value })} />
-                  <button className="btn sm primary" onClick={() => confirm('أكدت وصول التحويل؟') && call('approve_payment', { id: r.id, days: days[r.id] || r.days, amount: amts[r.id], note: notes[r.id] })}>✅ موافقة</button>
+                  <button className="btn sm primary" onClick={async () => (await ask('أكدت وصول التحويل؟')) && call('approve_payment', { id: r.id, days: days[r.id] || r.days, amount: amts[r.id], note: notes[r.id] })}>✅ موافقة</button>
                   <button className="btn sm ghost" onClick={() => call('reject_payment', { id: r.id, note: notes[r.id] })}>رفض</button>
                 </div>)}</td>
             </tr>

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { ask } from './Dialog';
 
 const ST = { pending: 'بانتظار البوت…', running: 'بيتنفّذ…', done: 'تم', error: 'فشل' };
 
@@ -53,7 +54,7 @@ export default function ReactionRolesForm({ guildId, channels, roles, items }) {
             <tbody>{items.map((r) => (
               <tr key={r.id}><td style={{ fontSize: '1.2rem' }}>{r.emoji_raw && r.emoji_raw.includes(':') ? r.emoji_raw : r.emoji}</td><td>{rName(r.role_id)}</td><td>#{chName(r.channel_id)}</td>
                 <td><code>{r.message_id}</code></td><td>{r.mode === 'add_only' ? 'إضافة فقط' : 'تبديل'}</td>
-                <td><button className="btn sm ghost" disabled={busy} onClick={() => confirm('حذف الربط؟ (الريأكشن هتفضل على الرسالة)') && call({ action: 'delete', id: r.id })}>🗑️</button></td></tr>
+                <td><button className="btn sm ghost" disabled={busy} onClick={async () => (await ask('حذف الربط؟ (الريأكشن هتفضل على الرسالة)')) && call({ action: 'delete', id: r.id })}>🗑️</button></td></tr>
             ))}</tbody>
           </table></div>
         )}
