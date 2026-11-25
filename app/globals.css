@@ -320,3 +320,25 @@ select, input[type=text], input[type=number], textarea, .btn, .chip, .item, .emb
 .card, .sidebar, .savebar, .svc, .server { border-radius: var(--r-md); }
 select:focus, input:focus, textarea:focus { border-color: var(--accent); }
 .dc { background: #313338; }
+
+/* home cards: icon only, content pops up on hover/focus */
+.home-grid .feature { min-height: 210px; display: grid; place-items: center; padding: 0; outline: none; cursor: pointer; }
+.home-grid .feature .ico { width: 92px; height: 92px; font-size: 2.8rem; margin: 0; border-radius: var(--r-lg); transition: transform .35s cubic-bezier(.34,1.56,.64,1), opacity .25s; }
+.home-grid .feature .fc { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 8px; padding: 22px;
+  background: var(--panel); opacity: 0; transform: scale(.82) translateY(14px); pointer-events: none;
+  transition: opacity .25s ease, transform .4s cubic-bezier(.34,1.56,.64,1); }
+.home-grid .feature .fc h3 { font-size: 1.15rem; }
+.home-grid .feature:hover .fc, .home-grid .feature:focus-visible .fc, .home-grid .feature:focus-within .fc, .home-grid .feature:focus .fc { opacity: 1; transform: scale(1) translateY(0); }
+.home-grid .feature:hover .ico, .home-grid .feature:focus .ico { transform: scale(.6); opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .home-grid .feature .fc, .home-grid .feature .ico { transition: opacity .1s; } }
+
+/* footer v2: logical alignment, works in RTL and LTR */
+.footer-in { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 20px; padding: 36px 0 22px; text-align: start; }
+.footer-brand { align-items: flex-start; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-start; }
+.flink { display: inline-flex; align-items: center; gap: 9px; padding: 9px 16px; border-radius: 99px; border: 1px solid var(--border); background: var(--panel2);
+  color: var(--text); font-weight: 700; font-size: .92rem; white-space: nowrap; transition: border-color .18s, color .18s, transform .18s, background .18s; }
+.flink svg { flex: none; color: var(--accent-text); transition: transform .2s; }
+.flink:hover { border-color: var(--accent); color: var(--accent-text); transform: translateY(-2px); }
+.flink:hover svg { transform: scale(1.15); }
+.footer-bottom { justify-content: space-between; }

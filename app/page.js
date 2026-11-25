@@ -56,7 +56,7 @@ export default async function Home({ searchParams }) {
         </section>
         <section className="grid home-grid">
           {FEATURES.map(([i, ti, d]) => (
-            <div key={ti} className="card feature"><div className="ico">{i}</div><h3>{t(ti)}</h3><p>{t(d)}</p></div>
+            <div key={ti} className="card feature" tabIndex={0}><div className="ico">{i}</div><div className="fc"><h3>{t(ti)}</h3><p>{t(d)}</p></div></div>
           ))}
         </section>
       </main>

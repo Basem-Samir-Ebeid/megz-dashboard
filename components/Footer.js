@@ -4,6 +4,15 @@ import { tr } from '@/lib/en';
 
 const INVITE_URL = 'https://discord.com/oauth2/authorize?client_id=1572890309623283842&scope=bot%20applications.commands&permissions=1100337245430';
 
+const I = {
+  home: <path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h4.5v-5h4v5h4.5V10" />,
+  dash: <><rect x="3" y="3" width="7.5" height="7.5" rx="2" /><rect x="13.5" y="3" width="7.5" height="7.5" rx="2" /><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" /><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" /></>,
+  plus: <><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></>,
+};
+function Ico({ d }) {
+  return <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{I[d]}</svg>;
+}
+
 export default function Footer() {
   const lang = getLang();
   const t = (s) => tr(lang, s);
@@ -14,11 +23,10 @@ export default function Footer() {
           <div className="brand"><img src="/logo.png" alt="" className="logo" width="40" height="40" />MeGz</div>
           <p>{t('عدّل كل إعدادات السيرفر من الداشبورد بدون أوامر.')}</p>
         </div>
-        <nav className="footer-col">
-          <h4>{t('روابط')}</h4>
-          <Link href="/"><span>🏠</span>{t('الرئيسية')}</Link>
-          <Link href="/dashboard"><span>🧭</span>{t('لوحة التحكم')}</Link>
-          <a href={INVITE_URL} target="_blank" rel="noopener noreferrer"><span>➕</span>{t('إضافة البوت')}</a>
+        <nav className="footer-links" aria-label="footer">
+          <Link href="/" className="flink"><Ico d="home" /><span>{t('الرئيسية')}</span></Link>
+          <Link href="/dashboard" className="flink"><Ico d="dash" /><span>{t('لوحة التحكم')}</span></Link>
+          <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" className="flink"><Ico d="plus" /><span>{t('إضافة البوت')}</span></a>
         </nav>
       </div>
       <div className="footer-bottom">
