@@ -16,6 +16,8 @@ export function GET(req) {
     state,
   }).toString();
   const res = NextResponse.redirect(url);
+  const next = new URL(req.url).searchParams.get('next') || '';
+  if (/^\/shop\/\d{17,20}$/.test(next)) res.cookies.set('megz_next', next, { httpOnly: true, secure: true, sameSite: 'lax', maxAge: 600, path: '/' });
   res.cookies.set('megz_state', state, { httpOnly: true, secure: true, sameSite: 'lax', maxAge: 600, path: '/' });
   return res;
 }

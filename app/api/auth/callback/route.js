@@ -40,7 +40,9 @@ export async function GET(req) {
     const sid = await createSession(
       { id: me.id, name: me.global_name || me.username, avatar: me.avatar }, manageable);
 
-    const res = NextResponse.redirect(`${origin}/dashboard`);
+    const nx = req.cookies.get('megz_next')?.value || '';
+    const res = NextResponse.redirect(`${origin}${/^\/shop\/\d{17,20}$/.test(nx) ? nx : '/dashboard'}`);
+    res.cookies.set('megz_next', '', { maxAge: 0, path: '/' });
     res.cookies.set(COOKIE, sid, { httpOnly: true, secure: true, sameSite: 'lax', maxAge: TTL / 1000, path: '/' });
     res.cookies.set('megz_state', '', { maxAge: 0, path: '/' });
     return res;

@@ -27,6 +27,7 @@ export default async function GuildLayout({ children, params }) {
     { label: 'طاقم الداشبورد', icon: '🧑‍💼', path: `${base}/staff`, sec: 'staff' },
     { label: 'ريأكشن رولز (إيموجي)', icon: '😀', path: `${base}/reactionroles` },
     { label: 'السحوبات (قيف أواي)', sec: 'giveaways', icon: '🎁', path: `${base}/giveaways` },
+    { label: 'متجر النقاط', icon: '🛒', path: `${base}/shop` },
     { label: 'رسائل مجدولة', sec: 'scheduled', icon: '⏰', path: `${base}/scheduled` },
     { label: 'إرسال رسالة', sec: 'send', icon: '📣', path: `${base}/send` },
     { label: 'الأوامر', sec: 'commands', icon: '⌨️', path: `${base}/commands` },
