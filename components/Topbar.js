@@ -7,7 +7,7 @@ export default function Topbar({ user, owner }) {
   return (
     <header className="topbar">
       <div className="topbar-in">
-        <Link href="/" className="brand"><span className="logo">M</span>MeGz</Link>
+        <Link href="/" className="brand"><img src="/logo.png" alt="" className="logo" width="40" height="40" />MeGz</Link>
         {user ? (
           <div className="user">
             {owner && <Link href="/admin" className="btn sm">👑 لوحة المالك</Link>}
