@@ -1,0 +1,97 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+
+const fmt = (ms) => { const s = Math.max(0, Math.floor((ms || 0) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+export default function MusicControl({ guildId }) {
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState(null);
+  const [query, setQuery] = useState('');
+  const [vol, setVol] = useState(null);
+  const volTimer = useRef(null);
+
+  async function load() {
+    try { const r = await fetch(`/api/guilds/${guildId}/music`); const j = await r.json(); if (r.ok) setData(j); else setErr(j.error || 'حصل خطأ'); } catch {}
+  }
+  useEffect(() => { load(); const t = setInterval(load, 3000); return () => clearInterval(t); }, []);
+
+  async function act(action, extra = {}) {
+    setErr(null);
+    try {
+      const r = await fetch(`/api/guilds/${guildId}/music`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...extra }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) setErr(j.error || 'حصل خطأ');
+      else setTimeout(load, 2500);
+    } catch { setErr('مشكلة في الاتصال'); }
+  }
+
+  const st = data?.state;
+  const last = data?.commands?.[0];
+  const volume = vol ?? st?.volume ?? 50;
+  return (
+    <>
+      {data && !data.online && <div className="msg err" style={{ marginBottom: 12 }}>البوت أوفلاين دلوقتي، الأوامر مش هتتنفّذ.</div>}
+      <div className="card" style={{ marginBottom: 16 }}>
+        {!st ? (
+          <div className="empty">مفيش حاجة شغالة دلوقتي. شغّل أغنية من تحت (لازم تكون في روم صوتي، أو البوت يكون في روم).</div>
+        ) : (
+          <>
+            <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+              {st.thumbnail && <img src={st.thumbnail} alt="" style={{ width: 90, height: 90, borderRadius: 10, objectFit: 'cover' }} />}
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div className="muted" style={{ fontSize: '.8rem' }}>{st.paused ? '⏸️ متوقفة مؤقتًا' : '🎶 شغالة دلوقتي'}{st.channel ? ` · 🔊 ${st.channel}` : ''}</div>
+                <h2 style={{ margin: '2px 0' }}>{st.url ? <a href={st.url} target="_blank" rel="noreferrer">{st.title}</a> : st.title}</h2>
+                <div className="muted">{st.author}</div>
+              </div>
+            </div>
+            <div style={{ margin: '14px 0 6px', height: 8, borderRadius: 4, background: 'var(--panel2)', overflow: 'hidden' }}>
+              <div style={{ height: '100%', width: `${Math.min(100, st.progress || 0)}%`, background: 'var(--accent)' }} />
+            </div>
+            <div className="muted" style={{ fontSize: '.8rem', display: 'flex', justifyContent: 'space-between' }}><span>{fmt(st.current)}</span><span>{fmt(st.total)}</span></div>
+            <div className="item-actions" style={{ flexWrap: 'wrap', justifyContent: 'center', marginTop: 12 }}>
+              <button className="btn" onClick={() => act('prev')}>⏮️</button>
+              <button className="btn primary" onClick={() => act(st.paused ? 'resume' : 'pause')}>{st.paused ? '▶️ كمّل' : '⏸️ إيقاف مؤقت'}</button>
+              <button className="btn" onClick={() => act('skip')}>⏭️ تخطي</button>
+              <button className="btn" onClick={() => act('shuffle')}>🔀</button>
+              <button className="btn ghost" onClick={() => confirm('إيقاف الموسيقى ومسح القائمة؟') && act('stop')}>⏹️ إيقاف</button>
+            </div>
+            <div className="item-grid" style={{ marginTop: 14 }}>
+              <div className="field"><label className="lbl">الصوت: {volume}%</label>
+                <input type="range" min="1" max="100" value={volume}
+                  onChange={(e) => { const v = Number(e.target.value); setVol(v); clearTimeout(volTimer.current); volTimer.current = setTimeout(() => { act('volume', { value: v }); setTimeout(() => setVol(null), 4000); }, 500); }} /></div>
+              <div className="field"><label className="lbl">التكرار</label>
+                <select value={st.repeat ?? 0} onChange={(e) => act('loop', { value: ['off', 'track', 'queue'][Number(e.target.value)] })}>
+                  <option value={0}>مقفول</option><option value={1}>الأغنية</option><option value={2}>القائمة</option></select></div>
+            </div>
+          </>
+        )}
+      </div>
+      <div className="card" style={{ marginBottom: 16 }}>
+        <h2>إضافة أغنية</h2>
+        <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 0 }}>
+          <input type="text" placeholder="اسم الأغنية أو رابط YouTube / SoundCloud / Spotify" maxLength={300} value={query} onChange={(e) => setQuery(e.target.value)} style={{ flex: 1 }}
+            onKeyDown={(e) => { if (e.key === 'Enter' && query.trim()) { act('play', { query }); setQuery(''); } }} />
+          <button className="btn primary" disabled={!query.trim()} onClick={() => { act('play', { query }); setQuery(''); }}>تشغيل</button>
+        </div>
+        <div className="hint">لو البوت مش في روم صوتي، بيدخل الروم اللي إنت فيه حاليًا على ديسكورد.</div>
+      </div>
+      {st && (
+        <div className="card" style={{ marginBottom: 16 }}>
+          <h2>القائمة ({st.size || 0})</h2>
+          {!st.queue?.length ? <div className="empty">مفيش مقاطع تانية.</div> : (
+            <div className="table-wrap"><table>
+              <thead><tr><th>#</th><th>المقطع</th><th>المدة</th><th /></tr></thead>
+              <tbody>{st.queue.map((t, i) => (
+                <tr key={i}><td>{i + 1}</td><td>{t.title}</td><td>{t.duration}</td>
+                  <td><button className="btn sm ghost" onClick={() => act('remove', { index: i })}>🗑️</button></td></tr>
+              ))}</tbody>
+            </table></div>
+          )}
+          {st.size > 0 && <button className="btn sm ghost" style={{ marginTop: 8 }} onClick={() => confirm('مسح القائمة؟') && act('clear')}>مسح القائمة</button>}
+        </div>
+      )}
+      {err && <div className="msg err">{err}</div>}
+      {last && last.status === 'error' && <div className="msg err">آخر أمر ({last.kind.replace('music_', '')}) فشل: {last.result}</div>}
+    </>
+  );
+}

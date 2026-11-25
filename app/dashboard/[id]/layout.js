@@ -22,6 +22,7 @@ export default async function GuildLayout({ children, params }) {
     { label: 'القنوات', icon: '📡', path: base, tab: 'channels' },
     { label: 'المتصدرين', icon: '🏆', path: base, tab: 'leaderboard' },
     { label: 'التحذيرات', icon: '⚠️', path: base, tab: 'warnings' },
+    { label: 'تحكم الموسيقى', icon: '🎛️', path: `${base}/music`, crown: isPremium(p, 'music'), locked: isPremium(p, 'music') && !allowed(p, sub, 'music') },
     { label: 'إرسال رسالة', icon: '📣', path: `${base}/send` },
     { label: 'الأوامر', icon: '⌨️', path: `${base}/commands` },
     { label: 'سجل الأحداث', icon: '🧾', path: `${base}/logs` },
