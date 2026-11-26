@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import MessagePreview from './MessagePreview';
 
 const ST = { pending: ['بانتظار البوت', ''], running: ['بيتنفّذ', ''], done: ['اتنفّذ', 'green'], error: ['فشل', 'red'] };
 const KIND = { send_message: 'رسالة' };
@@ -7,6 +8,7 @@ const KIND = { send_message: 'رسالة' };
 export default function SendForm({ guildId, channels }) {
   const [f, setF] = useState({ channel_id: channels[0]?.id || '', content: '', title: '', description: '', color: '#6c63ff' });
   const [msg, setMsg] = useState(null);
+  const chName = (id) => channels.find((c) => c.id === id)?.name || '';
   const [busy, setBusy] = useState(false);
   const [list, setList] = useState([]);
 
@@ -45,6 +47,7 @@ export default function SendForm({ guildId, channels }) {
         <div className="field"><label className="lbl">الوصف</label>
           <textarea maxLength={3500} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></div>
         <div className="hint">المنشن (@everyone و@here والرتب) بيتعطّل في الرسايل دي.</div>
+        <MessagePreview content={f.content} title={f.title} description={f.description} color={f.color} channel={chName(f.channel_id)} />
         <button className="btn primary" disabled={busy || !f.channel_id} onClick={send}>{busy ? 'بيبعت…' : 'إرسال'}</button>
         {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 8 }}>{msg.t}</div>}
       </div>

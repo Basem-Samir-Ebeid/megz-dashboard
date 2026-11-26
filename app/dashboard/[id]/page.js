@@ -9,7 +9,8 @@ import { SVC, CATEGORIES } from '@/lib/schema';
 import { SERVICES, ALL } from '@/lib/services';
 import { getSession } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
-import { iconUrl, avatarOf, getChannels, getRoles, getUsers } from '@/lib/discord';
+import { iconUrl, avatarOf, getChannels, getRoles, getUsers, getGuildInfo } from '@/lib/discord';
+import Bars from '@/components/Bars';
 import { fmt, ago, uptime } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
@@ -21,6 +22,35 @@ function User({ u, id }) {
     <div className="ucell">
       <img src={avatarOf(u)} alt="" />
       <span>{u?.username || id}</span>
+    </div>
+  );
+}
+
+async function LiveStats({ id, bg }) {
+  const [info, today, topCh, week, chans] = await Promise.all([
+    getGuildInfo(id),
+    q('SELECT messages, joins, leaves FROM daily_stats WHERE guild_id=$1 AND day=CURRENT_DATE', [id]),
+    q('SELECT channel_id, SUM(messages)::int AS m FROM channel_stats WHERE guild_id=$1 AND day=CURRENT_DATE GROUP BY channel_id ORDER BY m DESC LIMIT 1', [id]),
+    q("SELECT to_char(day,'YYYY-MM-DD') AS d, messages FROM daily_stats WHERE guild_id=$1 AND day >= CURRENT_DATE - 6", [id]),
+    getChannels(id),
+  ]);
+  const online = info.ok ? info.data?.approximate_presence_count : null;
+  const t = today.rows[0] || {};
+  const top = topCh.rows[0];
+  const chName = top ? (chans || []).find((c) => c.id === top.channel_id)?.name || top.channel_id : null;
+  const map = Object.fromEntries(week.rows.map((r) => [r.d, Number(r.messages)]));
+  const series = Array.from({ length: 7 }, (_, i) => { const d = new Date(Date.now() - (6 - i) * 864e5).toISOString().slice(0, 10); return { label: d, value: map[d] || 0 }; });
+  return (
+    <div className="card" style={{ marginBottom: 16 }}>
+      <h2>🔴 مباشر الآن</h2>
+      <div className="grid g3">
+        <div className="card stat"><div className="label">🟢 أونلاين دلوقتي</div><div className="value">{online != null ? fmt(online) : '—'}</div><div className="sub">من {fmt(info.ok ? info.data?.approximate_member_count : bg.member_count)} عضو</div></div>
+        <div className="card stat"><div className="label">💬 رسائل النهاردة</div><div className="value">{fmt(t.messages || 0)}</div><div className="sub">دخول {fmt(t.joins || 0)} · خروج {fmt(t.leaves || 0)}</div></div>
+        <div className="card stat"><div className="label">🔥 أنشط روم النهاردة</div><div className="value" style={{ fontSize: '1.3rem' }}>{chName ? `#${chName}` : '—'}</div><div className="sub">{top ? `${fmt(top.m)} رسالة` : 'لسه مفيش نشاط'}</div></div>
+      </div>
+      <h3 style={{ margin: '16px 0 8px' }}>💬 الرسائل آخر 7 أيام</h3>
+      <Bars data={series} />
+      <div style={{ marginTop: 10 }}><Link href={`/dashboard/${id}/stats`} className="btn sm ghost">كل الإحصائيات ←</Link></div>
     </div>
   );
 }
@@ -47,6 +77,7 @@ async function Overview({ id, bg }) {
   ];
   return (
     <>
+      <LiveStats id={id} bg={bg} />
       <div className="grid g3">
         {stats.map(([l, v]) => <div key={l} className="card stat"><div className="label">{l}</div><div className="value">{v}</div></div>)}
         <div className="card stat"><div className="label">🎁 سحوبات شغالة</div><div className="value">{fmt(gws.rows[0].c)}</div></div>

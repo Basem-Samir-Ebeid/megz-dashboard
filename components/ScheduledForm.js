@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { ask } from './Dialog';
+import MessagePreview from './MessagePreview';
 
 const REP = { none: 'مرة واحدة', daily: 'يوميًا', weekly: 'أسبوعيًا' };
 const ST = { active: ['مجدولة', ''], running: ['بتتبعت', ''], done: ['اتبعتت', 'green'], error: ['فشلت', 'red'] };
@@ -49,6 +50,7 @@ export default function ScheduledForm({ guildId, channels }) {
         </div>
         <div className="field"><label className="lbl">الوصف</label><textarea maxLength={3500} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></div>
         <div className="hint">المنشن (@everyone والرتب) متعطّل. البوت بيفحص كل 20 ثانية تقريبًا، فالإرسال ممكن يتأخر لحد نص دقيقة.</div>
+        <MessagePreview content={f.content} title={f.title} description={f.description} color={f.color} channel={chName(f.channel_id)} />
         <button className="btn primary" disabled={busy || !f.channel_id} onClick={add}>{busy ? 'بيحفظ…' : 'جدولة'}</button>
         {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 8 }}>{msg.t}</div>}
       </div>

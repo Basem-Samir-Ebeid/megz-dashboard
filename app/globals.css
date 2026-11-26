@@ -557,3 +557,14 @@ body::before { content: ''; position: fixed; inset: -20%; z-index: -1; pointer-e
 .hero { position: relative; isolation: isolate; border-radius: 24px; overflow: hidden; margin-top: 12px; padding-left: 20px; padding-right: 20px; background: url('/banner.jpg') center 30% / cover no-repeat; }
 .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 62%, transparent), color-mix(in srgb, var(--bg) 88%, transparent)); }
 .hero p { color: var(--text); opacity: .85; }
+
+/* message preview */
+.mp-msg { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: var(--r-sm); background: var(--panel2); }
+.mp-av { border-radius: 50%; flex: none; object-fit: cover; }
+.mp-body { min-width: 0; flex: 1; }
+.mp-head { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
+.mp-bot { background: var(--accent); color: #fff; font-size: .62rem; font-weight: 800; padding: 1px 5px; border-radius: 4px; }
+.mp-text, .mp-desc { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.mp-embed { margin-top: 8px; max-width: 520px; padding: 10px 14px; border-radius: 6px; background: var(--panel); border: 1px solid var(--border); border-inline-start: 4px solid var(--mp-c, var(--accent)); }
+.mp-title { font-weight: 800; margin-bottom: 4px; overflow-wrap: anywhere; }
+.mp-code { font-family: ui-monospace, Consolas, monospace; background: var(--panel2); padding: 1px 5px; border-radius: 4px; }
