@@ -115,6 +115,16 @@ export async function POST(req) {
       }
       return NextResponse.json({ ok: true, codes });
     }
+    case 'leave_guild': {
+      const gid = str(b.guild_id, 25);
+      if (!/^\d{17,20}$/.test(gid)) return bad('ID السيرفر غلط');
+      const { rows: [g] } = await q('SELECT name FROM bot_guilds WHERE guild_id=$1', [gid]);
+      if (!g) return bad('البوت مش في السيرفر ده');
+      if ((await q("SELECT 1 FROM guild_leave_requests WHERE guild_id=$1 AND status IN ('pending','running')", [gid])).rowCount) return bad('في طلب خروج لسه بيتنفّذ للسيرفر ده');
+      await q('INSERT INTO guild_leave_requests(guild_id,guild_name,requested_by) VALUES($1,$2,$3)', [gid, g.name, s.user.id]);
+      await q("INSERT INTO audit_log(guild_id,user_id,service,action) VALUES($1,$2,'owner',$3)", [gid, s.user.id, 'leave_guild']).catch(() => {});
+      break;
+    }
     case 'delete_code':
       await q('DELETE FROM codes WHERE code=$1', [str(b.code, 40)]);
       break;
