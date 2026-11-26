@@ -553,7 +553,7 @@ body::before { content: ''; position: fixed; inset: -20%; z-index: -1; pointer-e
 
 @media (prefers-reduced-motion: reduce) { .splash { animation-duration: .01s; animation-delay: .2s; } .splash img, .splash i, .nav-item.active::after, .bar, .hbar-t div, .page-in h1, .page-in .item-actions, .page-in .grid > .card, .page-in .grid > .stat { animation: none; } }
 
-/* hero banner */
-.hero-banner { max-width: 760px; margin: 0 auto 28px; border-radius: 22px; overflow: hidden; border: 1px solid var(--border); background: var(--panel); }
-.hero-banner img { display: block; width: 100%; height: auto; }
-@media (max-width: 640px) { .hero-banner { border-radius: 16px; margin-bottom: 20px; } }
+/* hero banner as background with overlay */
+.hero { position: relative; isolation: isolate; border-radius: 24px; overflow: hidden; margin-top: 12px; padding-left: 20px; padding-right: 20px; background: url('/banner.jpg') center 30% / cover no-repeat; }
+.hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 62%, transparent), color-mix(in srgb, var(--bg) 88%, transparent)); }
+.hero p { color: var(--text); opacity: .85; }
