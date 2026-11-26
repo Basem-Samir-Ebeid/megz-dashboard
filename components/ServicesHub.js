@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import IslamicSetup from './IslamicSetup';
 
 export default function ServicesHub({ guildId, categories, services }) {
   const key = `megz_pins_${guildId}`;
@@ -35,7 +36,7 @@ export default function ServicesHub({ guildId, categories, services }) {
       {categories.map(([ck, cl]) => {
         const list = services.filter((s) => s.cat === ck && match(s));
         return list.length ? (
-          <section key={ck}><h3 className="sec">{cl}</h3><div className="svc-grid">{list.map((s) => <Card key={s.key} s={s} />)}</div></section>
+          <section key={ck}><h3 className="sec">{cl}</h3>{ck === 'islamic' && <IslamicSetup guildId={guildId} />}<div className="svc-grid">{list.map((s) => <Card key={s.key} s={s} />)}</div></section>
         ) : null;
       })}
     </>
