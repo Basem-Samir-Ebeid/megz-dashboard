@@ -39,6 +39,7 @@ export default async function Home({ searchParams }) {
       <Topbar user={session?.user} />
       <main className="container">
         <section className="hero">
+          <div className="hero-banner"><img src="/banner.jpg" alt="MeGz Discord Server Bot" width="1448" height="1086" fetchPriority="high" /></div>
           <span className="pill"><span className={`dot ${st.online ? 'on' : ''}`} />{st.online ? (en ? `Bot online · ${fmt(st.guilds)} servers` : `البوت متصل · ${fmt(st.guilds)} سيرفر`) : t('البوت غير متصل حاليًا')}</span>
           <h1>{en ? <>Everything.<br /><span className="grad">Under your control.</span></> : <>كل شيء.<br /><span className="grad">تحت سيطرتك.</span></>}</h1>
           <p>{en ? 'Smarter management, stronger community. Welcome to the MeGz command center.' : 'إدارة أذكى، مجتمع أقوى. مرحبًا بك في مركز قيادة MeGz.'}</p>
