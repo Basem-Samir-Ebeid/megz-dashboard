@@ -252,7 +252,7 @@ function Pays({ pays, call }) {
           <thead><tr><th>#</th><th>السيرفر</th><th>مقدّم الطلب</th><th>الخطة</th><th>المبلغ</th><th>المرجع</th><th>الحالة</th><th /></tr></thead>
           <tbody>{pays.map((r) => (
             <tr key={r.id}>
-              <td>{r.id}</td><td>{r.guild_name || r.guild_id}</td><td>{r.user_name || r.user_id}</td><td>{r.plan_name}</td><td>{r.amount_text}</td><td>{r.reference}</td>
+              <td>{r.id}</td><td>{r.guild_name || r.guild_id}</td><td>{r.user_name || r.user_id}</td><td>{r.plan_name}</td><td>{r.amount_text}</td><td>{r.reference}{r.has_receipt && <> <a href={`/api/admin/receipt/${r.id}`} target="_blank" rel="noreferrer" className="badge">🧾 الإيصال</a></>}</td>
               <td><span className={`badge ${label[r.status]?.[1] || ''}`}>{label[r.status]?.[0] || r.status}</span>{r.note ? <div className="muted" style={{ fontSize: '.75rem' }}>{r.note}</div> : null}</td>
               <td>{r.status === 'pending' && (
                 <div className="item-actions" style={{ marginTop: 0, flexWrap: 'wrap' }}>

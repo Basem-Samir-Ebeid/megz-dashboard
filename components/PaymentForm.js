@@ -8,15 +8,30 @@ export default function PaymentForm({ guildId, plans, instapay, pending }) {
   const [ref, setRef] = useState('');
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [file, setFile] = useState(null);      // { dataUrl, name }
+  const [done, setDone] = useState(false);
   const cur = plans.find((p) => String(p.id) === String(plan));
 
+  const ready = !!plan && ref.trim().length >= 3 && !!file;
+  function pick(e) {
+    const f = e.target.files?.[0];
+    setMsg(null);
+    if (!f) { setFile(null); return; }
+    if (!/^image\/(png|jpe?g|webp)$/.test(f.type)) { setFile(null); setMsg({ ok: false, t: 'الإيصال لازم يكون صورة PNG أو JPG أو WEBP.' }); e.target.value = ''; return; }
+    if (f.size > 2 * 1024 * 1024) { setFile(null); setMsg({ ok: false, t: 'صورة الإيصال أكبر من 2MB.' }); e.target.value = ''; return; }
+    const rd = new FileReader();
+    rd.onload = () => setFile({ dataUrl: String(rd.result), name: f.name });
+    rd.readAsDataURL(f);
+  }
+
   async function send() {
+    if (!ready) return;
     setBusy(true); setMsg(null);
     try {
-      const r = await fetch(`/api/guilds/${guildId}/payment`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan_id: plan, reference: ref }) });
+      const r = await fetch(`/api/guilds/${guildId}/payment`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan_id: plan, reference: ref, receipt: file.dataUrl }) });
       const j = await r.json().catch(() => ({}));
-      setMsg(r.ok ? { ok: true, t: j.message } : { ok: false, t: j.error || 'حصل خطأ' });
-      if (r.ok) router.refresh();
+      if (r.ok) { setDone(true); router.refresh(); }
+      else setMsg({ ok: false, t: j.error || 'حصل خطأ' });
     } catch { setMsg({ ok: false, t: 'مشكلة في الاتصال' }); }
     setBusy(false);
   }
@@ -30,8 +45,13 @@ export default function PaymentForm({ guildId, plans, instapay, pending }) {
         {instapay.name && <div className="muted">باسم: {instapay.name}</div>}
         {instapay.note && <p className="muted" style={{ marginTop: 6 }}>{instapay.note}</p>}
       </div>
-      {pending ? (
-        <p><span className="badge">بانتظار المراجعة</span> طلبك (#{pending.id}) اتبعت وهيتفعّل أول ما المالك يأكد التحويل.</p>
+      {done || pending ? (
+        <div className="card" style={{ textAlign: 'center', padding: '22px 16px' }}>
+          <div style={{ fontSize: '2.2rem' }}>✅</div>
+          <h3 style={{ margin: '8px 0 4px' }}>تم الإرسال بنجاح</h3>
+          <p className="muted" style={{ margin: 0 }}>استلمنا بيانات التحويل وإيصاله{pending ? ` (طلب #${pending.id})` : ''}. انتظر التفعيل، هيتم بعد مراجعة التحويل وهيوصلك إشعار أول ما الاشتراك يشتغل.</p>
+          <p style={{ marginTop: 10 }}><span className="badge">بانتظار التفعيل</span></p>
+        </div>
       ) : (
         <>
           <div className="item-grid">
@@ -39,11 +59,15 @@ export default function PaymentForm({ guildId, plans, instapay, pending }) {
               <select value={plan} onChange={(e) => setPlan(e.target.value)}>
                 {plans.map((p) => <option key={p.id} value={p.id}>{p.name}{p.price ? ` — ${p.price}` : ''} ({p.duration_days} يوم)</option>)}
               </select></div>
-            <div className="field"><label className="lbl">رقم العملية أو اسم المحوّل (اختياري)</label>
+            <div className="field"><label className="lbl">رقم العملية (مطلوب)</label>
               <input type="text" maxLength={120} value={ref} onChange={(e) => setRef(e.target.value)} /></div>
+            <div className="field"><label className="lbl">صورة إيصال التحويل (مطلوبة)</label>
+              <input type="file" accept="image/png,image/jpeg,image/webp" onChange={pick} />
+              {file && <img src={file.dataUrl} alt="الإيصال" style={{ marginTop: 8, maxWidth: '100%', maxHeight: 180, borderRadius: 10, border: '1px solid var(--border, #444)' }} />}</div>
           </div>
           {cur?.price && <p className="muted">المبلغ المطلوب: <b>{cur.price}</b></p>}
-          <button className="btn primary" disabled={busy || !plan} onClick={send}>{busy ? 'بيبعت…' : 'حوّلت، فعّلوا الاشتراك'}</button>
+          <button className="btn primary" disabled={busy || !ready} onClick={send}>{busy ? 'بيبعت…' : 'حوّلت، فعّلوا الاشتراك'}</button>
+          {!ready && <p className="muted" style={{ fontSize: '.8rem', marginTop: 6 }}>الزر هيتفعّل أول ما تكتب رقم العملية وترفق صورة الإيصال.</p>}
         </>
       )}
       {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 8 }}>{msg.t}</div>}

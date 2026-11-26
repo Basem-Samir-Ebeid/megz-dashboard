@@ -5,6 +5,14 @@ import { logActivity } from '@/lib/platform';
 
 export const dynamic = 'force-dynamic';
 
+const MAX_BYTES = 2 * 1024 * 1024;
+function sniff(b) {
+  if (b.length > 12 && b[0] === 0x89 && b.toString('latin1', 1, 4) === 'PNG') return 'image/png';
+  if (b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+  if (b.length > 12 && b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP') return 'image/webp';
+  return null;
+}
+
 // طلب اشتراك بعد تحويل InstaPay يدوي. التفعيل بيتم بس بموافقة المالك من /admin.
 export async function POST(req, { params }) {
   const g = await guard(req, params.id);
@@ -15,11 +23,18 @@ export async function POST(req, { params }) {
   const { rows: [plan] } = await q('SELECT id, name, price, duration_days FROM plans WHERE id=$1 AND active', [planId]);
   if (!plan) return bad('الخطة مش موجودة');
   const reference = String(body.reference || '').trim().slice(0, 120);
+  if (reference.length < 3) return bad('اكتب رقم العملية الأول.');
+  const m = /^data:image\/(?:png|jpe?g|webp);base64,([A-Za-z0-9+/=]+)$/.exec(body.receipt || '');
+  if (!m) return bad('ارفق صورة إيصال التحويل (PNG أو JPG أو WEBP).');
+  const buf = Buffer.from(m[1], 'base64');
+  if (!buf.length || buf.length > MAX_BYTES) return bad('صورة الإيصال أكبر من 2MB.');
+  const mime = sniff(buf);
+  if (!mime) return bad('ملف الصورة غير صالح.');
   const { rowCount } = await q("SELECT 1 FROM payment_requests WHERE guild_id=$1 AND status='pending'", [params.id]);
   if (rowCount) return bad('عندك طلب بانتظار المراجعة بالفعل.');
   await q(
-    'INSERT INTO payment_requests(guild_id,user_id,user_name,plan_id,days,amount_text,reference) VALUES($1,$2,$3,$4,$5,$6,$7)',
-    [params.id, g.session.user.id, g.session.user.name || null, plan.id, plan.duration_days, plan.price || '', reference]);
+    'INSERT INTO payment_requests(guild_id,user_id,user_name,plan_id,days,amount_text,reference,receipt,receipt_mime) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',
+    [params.id, g.session.user.id, g.session.user.name || null, plan.id, plan.duration_days, plan.price || '', reference, buf, mime]);
   await logActivity(params.id, g.session.user, 'subscription', `طلب اشتراك (${plan.name}) بانتظار الموافقة`);
-  return NextResponse.json({ ok: true, message: 'تم إرسال طلبك ✅ هيتفعّل أول ما المالك يأكد التحويل.' });
+  return NextResponse.json({ ok: true, message: 'تم الإرسال بنجاح. انتظر التفعيل، هيتم بعد مراجعة التحويل.' });
 }
