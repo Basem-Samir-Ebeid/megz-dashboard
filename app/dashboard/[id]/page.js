@@ -192,7 +192,7 @@ export default async function GuildPage({ params, searchParams }) {
           </div>
         ) : (
           <>
-            {tab === 'services' && <ServicesHub guildId={g.id} categories={CATEGORIES} services={Object.entries(SVC).filter(([, v]) => !v.only || v.only.includes(g.id)).map(([key, v]) => ({ key, cat: v.cat, icon: v.icon, title: v.title, desc: v.desc, soon: !!v.soon, premium: !!plat && isPremium(plat, key), locked: !!plat && isPremium(plat, key) && !allowed(plat, sub, key) }))} />}
+            {tab === 'services' && <ServicesHub guildId={g.id} categories={[...CATEGORIES, ['premium', '👑 خدمات الاشتراك']]} services={Object.entries(SVC).filter(([, v]) => !v.only || v.only.includes(g.id)).map(([key, v]) => ({ key, cat: !!plat && !v.soon && isPremium(plat, key) ? 'premium' : v.cat, icon: v.icon, title: v.title, desc: v.desc, soon: !!v.soon, premium: !!plat && isPremium(plat, key), locked: !!plat && isPremium(plat, key) && !allowed(plat, sub, key) }))} />}
             {tab === 'overview' && <Overview id={g.id} bg={bg} />}
             {tab === 'settings' && <Settings id={g.id} />}
             {tab === 'channels' && <Channels id={g.id} />}
