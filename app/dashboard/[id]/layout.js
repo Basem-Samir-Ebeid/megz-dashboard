@@ -50,6 +50,8 @@ export default async function GuildLayout({ children, params }) {
     })),
   }));
 
+  const isl = groups0.find((g) => g.title === '🕌 الخدمات الإسلامية');
+  if (isl) isl.items.unshift({ label: 'إعداد سريع (إنشاء الرومات)', icon: '⚡', path: `${base}/islamic-setup` });
   const groups = me.staff ? [] : groups0;
   const MAIN_N = me.staff ? 0 : 7;
   return (
