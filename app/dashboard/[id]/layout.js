@@ -39,7 +39,7 @@ export default async function GuildLayout({ children, params }) {
   let navGeneral = me.staff ? general.filter((it) => it.sec && (me.sections || []).includes(it.sec)) : general.filter((it) => it.sec !== 'staff' || true);
   const groups0 = CATEGORIES.map(([ck, cl]) => ({
     title: cl,
-    items: Object.entries(SVC).filter(([, v]) => v.cat === ck).map(([key, v]) => ({
+    items: Object.entries(SVC).filter(([, v]) => v.cat === ck && (!v.only || v.only.includes(params.id))).map(([key, v]) => ({
       label: v.title, icon: v.icon, path: `${base}/s/${key}`, soon: !!v.soon,
       dot: v.soon ? null : st[key]?.enabled === false ? 'off' : 'on',
       crown: isPremium(p, key), locked: isPremium(p, key) && !allowed(p, sub, key),

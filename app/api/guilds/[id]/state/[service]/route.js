@@ -11,6 +11,7 @@ export async function POST(req, { params }) {
   if (g.res) return g.res;
   const svc = SVC[params.service];
   if (!svc || svc.soon) return bad('خدمة غير معروفة');
+  if (svc.only && !svc.only.includes(params.id)) return bad('الخدمة دي مش متاحة للسيرفر ده', 403);
   let body;
   try { body = await req.json(); } catch { return bad('بيانات غير صالحة'); }
 

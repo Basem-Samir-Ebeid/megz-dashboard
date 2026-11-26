@@ -77,6 +77,7 @@ export default async function ServicePage({ params }) {
   const g = s.guilds.find((x) => x.id === params.id);
   if (!g || g.staff) redirect('/dashboard');
   const svc = SVC[params.service];
+  if (svc?.only && !svc.only.includes(params.id)) notFound();
   if (!svc || svc.soon) notFound();
   await ensure();
   const { rowCount } = await q('SELECT 1 FROM bot_guilds WHERE guild_id=$1', [g.id]);
