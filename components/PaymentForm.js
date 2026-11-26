@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-export default function PaymentForm({ guildId, plans, instapay, pending }) {
+export default function PaymentForm({ guildId, plans, instapay, pending, rejected }) {
   const router = useRouter();
   const [plan, setPlan] = useState(plans[0]?.id || '');
   const [ref, setRef] = useState('');
@@ -45,6 +45,14 @@ export default function PaymentForm({ guildId, plans, instapay, pending }) {
         {instapay.name && <div className="muted">باسم: {instapay.name}</div>}
         {instapay.note && <p className="muted" style={{ marginTop: 6 }}>{instapay.note}</p>}
       </div>
+      {rejected && !done && !pending && (
+        <div className="card" style={{ textAlign: 'center', padding: '20px 16px', marginBottom: 12, borderColor: 'var(--danger, #e5484d)' }}>
+          <div style={{ fontSize: '2rem' }}>❌</div>
+          <h3 style={{ margin: '8px 0 4px' }}>تم الرفض</h3>
+          <p className="muted" style={{ margin: 0 }}>الرجاء التأكد من التحويل والإيصال المرفق، ثم أعد إرسال الطلب برقم العملية وصورة الإيصال الصحيحين.</p>
+          {rejected.note ? <p style={{ marginTop: 8, fontSize: '.9rem' }}>ملاحظة المراجعة: {rejected.note}</p> : null}
+        </div>
+      )}
       {done || pending ? (
         <div className="card" style={{ textAlign: 'center', padding: '22px 16px' }}>
           <div style={{ fontSize: '2.2rem' }}>✅</div>
