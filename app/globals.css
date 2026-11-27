@@ -624,3 +624,28 @@ body::before { content: ''; position: fixed; inset: -20%; z-index: -1; pointer-e
 @media (max-width: 640px) { .guild-head { padding: 12px 14px; gap: 12px; } .guild-head .btn { margin-inline-start: auto; } }
 .guild-head > div:nth-child(2) { flex: 1 1 200px; min-width: 0; }
 @media (max-width: 640px) { .guild-head h1 { font-size: 1.35rem; } .guild-head .svc-ico.big { width: 52px; height: 52px; } .guild-head .btn { order: 3; width: 100%; } }
+
+/* ===== custom admin pages: same card style (visual only, generic) ===== */
+.content .card:not(.fcard):not(.stat):not(.empty):not(.gate) { overflow: hidden; }
+.content .card:not(.fcard):not(.stat) > h2:first-child,
+.content .card:not(.fcard):not(.stat) > h3:first-child { display: flex; align-items: center; gap: 10px; margin: -20px -20px 18px; padding: 14px 20px; font-size: 1rem; font-weight: 800; line-height: 1.3;
+  border-bottom: 1px solid var(--border); border-inline-start: 3px solid var(--accent); background: var(--tint); }
+.content .card:not(.fcard):not(.stat) > h2:first-child .card-ico,
+.content .card:not(.fcard):not(.stat) > h3:first-child .card-ico { margin: 0; width: 36px; height: 36px; flex: none; }
+.content .card:not(.stat):hover { transform: none; }
+.content > div > h1:first-child { padding-inline-start: 12px; border-inline-start: 4px solid var(--accent); line-height: 1.3; }
+.content > div > h1:first-child + p.muted { padding-inline-start: 16px; }
+.content .card .field label.lbl { font-size: .85rem; color: var(--muted); font-weight: 700; }
+.content .card select, .content .card input[type=text], .content .card input[type=number], .content .card input[type=password], .content .card textarea { padding: 11px 13px; }
+.content .table-wrap { border: 1px solid var(--border); border-radius: var(--r-sm); overflow: auto; }
+.content .table-wrap table { margin: 0; }
+.content .table-wrap th { background: var(--tint); font-size: .8rem; color: var(--muted); }
+@media (max-width: 640px) {
+  .content .card:not(.fcard):not(.stat) > h2:first-child, .content .card:not(.fcard):not(.stat) > h3:first-child { margin: -16px -16px 14px; padding: 12px 14px; }
+  .content > div > h1:first-child { font-size: 1.35rem; }
+}
+.content .card > .btn, .content .card > form > .btn:last-child { margin-top: 8px; }
+.content .card > p.muted, .content .card > .hint { margin: 4px 0 14px; font-size: .85rem; line-height: 1.7; }
+.content .card > .empty { padding: 22px 0; }
+.content .row.cmd, .content .card .row { gap: 12px; }
+.content > div > .grid { margin-bottom: 16px; }
