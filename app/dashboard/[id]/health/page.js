@@ -13,7 +13,7 @@ const NEED = [[4, 'Manage Channels', 'إنشاء وتعديل الرومات'], 
 
 function Row({ ok, warn, label, note }) {
   return (
-    <div className="check"><span>{label}{note && <span className="muted" style={{ fontSize: '.8rem' }}> · {note}</span>}</span><span className={`st badge ${ok ? 'green' : warn ? '' : 'red'}`}>{ok ? 'تمام' : warn ? 'تنبيه' : 'مشكلة'}</span></div>
+    <div className="check"><span style={{ minWidth: 0 }}>{label}{note && <span className="muted" style={{ display: 'block', fontSize: '.8rem', lineHeight: 1.5 }}>{note}</span>}</span><span className={`st badge ${ok ? 'green' : warn ? '' : 'red'}`}>{ok ? 'تمام' : warn ? 'تنبيه' : 'مشكلة'}</span></div>
   );
 }
 
