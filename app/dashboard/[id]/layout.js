@@ -38,6 +38,7 @@ export default async function GuildLayout({ children, params }) {
     { label: 'الإشراف والتذاكر', sec: 'moderation', icon: '🛡️', path: `${base}/moderation` },
     { label: 'سجل الأحداث', sec: 'logs', icon: '🧾', path: `${base}/logs` },
     { label: 'سجل نشاط لوحة التحكم', sec: 'activity', icon: '📜', path: `${base}/activity` },
+    { label: 'صحة البوت', icon: '🩺', path: `${base}/health` },
   ];
   let navGeneral = me.staff ? general.filter((it) => it.sec && (me.sections || []).includes(it.sec)) : general.filter((it) => it.sec !== 'staff' || true);
   const PREMIUM_CAT = ['premium', '👑 خدمات الاشتراك'];
