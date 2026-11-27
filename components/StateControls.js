@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import FCard from './FCard';
 
 export default function StateControls({ guildId, service, enabled, commands, disabledCommands }) {
   const [on, setOn] = useState(enabled);
@@ -19,14 +20,14 @@ export default function StateControls({ guildId, service, enabled, commands, dis
   const toggleCmd = (name) => { const n = dis.includes(name) ? dis.filter((x) => x !== name) : [...dis, name]; setDis(n); save(on, n); };
 
   return (
-    <div className="card" style={{ marginBottom: 16 }}>
-      <div className="row" style={{ paddingTop: 0 }}>
+    <FCard icon="⚡" title="التفعيل والأوامر" style={{ marginBottom: 16 }}>
+      <div className="row state-row">
         <div><b>تفعيل الخدمة</b><div className="muted" style={{ fontSize: '.8rem' }}>لو اتقفلت، البوت بيتجاهل الخدمة دي بالكامل في السيرفر.</div></div>
         <label className="switch"><input type="checkbox" checked={on} onChange={(e) => toggleService(e.target.checked)} /><span /></label>
       </div>
       {commands?.length > 0 && (
         <>
-          <h2 style={{ marginTop: 10 }}>الأوامر</h2>
+          <div className="mini" style={{ margin: "14px 0 4px" }}>الأوامر</div>
           {commands.map((c) => (
             <div key={c.name} className="row cmd">
               <code>/{c.label}</code>
@@ -37,6 +38,6 @@ export default function StateControls({ guildId, service, enabled, commands, dis
         </>
       )}
       {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 8 }}>{msg.t}</div>}
-    </div>
+    </FCard>
   );
 }

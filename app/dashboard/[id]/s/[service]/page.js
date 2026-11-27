@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
 import ServiceForm from '@/components/ServiceForm';
 import StateControls from '@/components/StateControls';
+import FCard from '@/components/FCard';
 import { getSession } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { SVC } from '@/lib/schema';
@@ -16,8 +17,7 @@ export const dynamic = 'force-dynamic';
 async function Backups({ id }) {
   const { rows } = await q('SELECT id, kind, created_at FROM backups WHERE guild_id=$1 ORDER BY id DESC LIMIT 15', [id]);
   return (
-    <div className="card" style={{ marginTop: 16 }}>
-      <h2>📦 النسخ المحفوظة</h2>
+    <FCard icon="📦" title="النسخ المحفوظة" style={{ marginTop: 16 }}>
       {!rows.length ? <div className="empty">مفيش نسخ لسه.</div> : (
         <div className="table-wrap"><table><tbody>
           {rows.map((r) => (
@@ -26,7 +26,7 @@ async function Backups({ id }) {
           ))}
         </tbody></table></div>
       )}
-    </div>
+    </FCard>
   );
 }
 
@@ -38,8 +38,7 @@ async function BackupRestoreBox({ id }) {
 async function Giveaways({ id }) {
   const { rows } = await q('SELECT id, prize, ends_at, ended FROM giveaways WHERE guild_id=$1 ORDER BY id DESC LIMIT 10', [id]);
   return (
-    <div className="card" style={{ marginTop: 16 }}>
-      <h2>🎁 آخر السحوبات</h2>
+    <FCard icon="🎁" title="آخر السحوبات" style={{ marginTop: 16 }}>
       {!rows.length ? <div className="empty">مفيش سحوبات لسه.</div> : (
         <div className="table-wrap"><table><tbody>
           {rows.map((r) => (
@@ -47,7 +46,7 @@ async function Giveaways({ id }) {
           ))}
         </tbody></table></div>
       )}
-    </div>
+    </FCard>
   );
 }
 
@@ -56,8 +55,7 @@ async function Reports({ id }) {
   const names = await getUsers(rows.flatMap((r) => [r.reporter_id, r.target_id]));
   const label = { pending: ['بانتظار المراجعة', ''], accepted: ['مقبول', 'green'], rejected: ['مرفوض', 'red'] };
   return (
-    <div className="card" style={{ marginTop: 16 }}>
-      <h2>🚨 آخر البلاغات</h2>
+    <FCard icon="🚨" title="آخر البلاغات" style={{ marginTop: 16 }}>
       {!rows.length ? <div className="empty">مفيش بلاغات لسه.</div> : (
         <div className="table-wrap"><table>
           <thead><tr><th>#</th><th>المُبلِّغ</th><th>المُبلَّغ عنه</th><th>الحالة</th><th>الوقت</th></tr></thead>
@@ -67,7 +65,7 @@ async function Reports({ id }) {
           ))}</tbody>
         </table></div>
       )}
-    </div>
+    </FCard>
   );
 }
 
@@ -130,7 +128,7 @@ export default async function ServicePage({ params }) {
           {svc.extra === 'backups' && <><Backups id={g.id} /><BackupRestoreBox id={g.id} /></>}
           {svc.extra === 'giveaways' && <Giveaways id={g.id} />}
           {svc.extra === 'reports' && <Reports id={g.id} />}
-          {svc.extra === 'eventlog' && <div className="card" style={{ marginTop: 16 }}><h2>🧾 سجل الأحداث</h2><p className="muted" style={{ marginBottom: 10 }}>جدول بكل الأحداث المسجّلة (آخر 30 يوم) مع بحث وفلتر.</p><Link href={`/dashboard/${g.id}/logs`} className="btn primary">فتح سجل الأحداث</Link></div>}
+          {svc.extra === 'eventlog' && <FCard icon="🧾" title="سجل الأحداث" sub="جدول بكل الأحداث المسجّلة (آخر 30 يوم) مع بحث وفلتر." style={{ marginTop: 16 }}><Link href={`/dashboard/${g.id}/logs`} className="btn primary" style={{ marginBottom: 14 }}>فتح سجل الأحداث</Link></FCard>}
         </>
       )}
     </div>

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import MessageEditor from './MessageEditor';
 import ImageUrlInput from './ImageUrlInput';
 import WelcomePreview from './WelcomePreview';
+import FCard from './FCard';
 
 const pick = (ctx, type) => ({ channel: ctx.text, voice: ctx.voice, category: ctx.categories, role: ctx.roles })[type] || [];
 const blank = (f) => f.def ?? ({ bool: false, number: f.min ?? 0, roles: [], channels: [], vchannels: [], list: [], message: { content: '', embeds: [] }, color: '#7c5cff', image: '', hidden: '' }[f.type] ?? '');
@@ -275,16 +276,16 @@ export default function ServiceForm({ guildId, service, svc, initial, ctx }) {
       )}
 
       {(svc.actions || []).map((a) => (
-        <div key={a.key} className="card" style={{ marginTop: 16 }}>
-          <h2>{a.label}</h2>
-          {a.note && <p className="muted" style={{ fontSize: '.85rem', marginBottom: 10 }}>{a.note}</p>}
+        <FCard key={a.key} icon="🚀" title={a.label} sub={a.note} body="is-grid" style={{ marginTop: 16 }}>
           {a.fields.map((f) => (
             <Field key={f.key} f={f} value={act[a.key][f.key]} ctx={ctx} all={act[a.key]}
               onChange={(v) => setAct((p) => ({ ...p, [a.key]: { ...p[a.key], [f.key]: v } }))} />
           ))}
-          <button className="btn primary" onClick={() => run(a.key, act[a.key])}>{a.label}</button>
-          {actMsg[a.key] && <span className={`msg ${actMsg[a.key].ok ? 'ok' : 'err'}`} style={{ marginInlineStart: 12 }}>{actMsg[a.key].t}</span>}
-        </div>
+          <div className="act-foot">
+            <button className="btn primary" onClick={() => run(a.key, act[a.key])}>{a.label}</button>
+            {actMsg[a.key] && <span className={`msg ${actMsg[a.key].ok ? 'ok' : 'err'}`}>{actMsg[a.key].t}</span>}
+          </div>
+        </FCard>
       ))}
 
       {svc.fields.length > 0 && (

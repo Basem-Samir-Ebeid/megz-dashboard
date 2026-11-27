@@ -614,3 +614,13 @@ body::before { content: ''; position: fixed; inset: -20%; z-index: -1; pointer-e
   .savebar { bottom: 10px; padding: 10px 12px; flex-wrap: wrap; }
   .savebar .btn { flex: 1; }
 }
+.fcard-head { border-inline-start: 3px solid var(--accent); }
+.fcard-body { padding-bottom: 8px; }
+.fcard-body .table-wrap { margin-bottom: 10px; }
+.state-row { padding: 4px 0 8px; }
+.fcard-body .row.cmd { padding: 8px 0; }
+.act-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 2px 0 12px; }
+.guild-head { padding: 16px 20px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--panel); }
+@media (max-width: 640px) { .guild-head { padding: 12px 14px; gap: 12px; } .guild-head .btn { margin-inline-start: auto; } }
+.guild-head > div:nth-child(2) { flex: 1 1 200px; min-width: 0; }
+@media (max-width: 640px) { .guild-head h1 { font-size: 1.35rem; } .guild-head .svc-ico.big { width: 52px; height: 52px; } .guild-head .btn { order: 3; width: 100%; } }
