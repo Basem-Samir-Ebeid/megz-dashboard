@@ -92,7 +92,7 @@ async function Overview({ id, bg }) {
         {checks.map(([l, v]) => (
           <div key={l} className="check"><span>{l}</span><span className={`st badge ${v ? 'green' : ''}`}>{v ? 'مفعّل' : 'غير مفعّل'}</span></div>
         ))}
-        <div style={{ marginTop: 14 }}><Link href={`/dashboard/${id}?tab=settings`} className="btn sm primary">فتح الإعدادات</Link></div>
+        <div style={{ marginTop: 14, display: 'flex', gap: 8, flexWrap: 'wrap' }}><Link href={`/dashboard/${id}/setup`} className="btn sm primary">🚀 الإعداد السريع</Link><Link href={`/dashboard/${id}?tab=settings`} className="btn sm">فتح الإعدادات</Link></div>
       </div>
     </>
   );

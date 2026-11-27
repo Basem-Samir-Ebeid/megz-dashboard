@@ -17,6 +17,7 @@ export default async function GuildLayout({ children, params }) {
 
   const general = [
     { label: 'كل الخدمات', icon: '🧩', path: base, tab: 'services' },
+    { label: 'الإعداد السريع', icon: '🚀', path: `${base}/setup` },
     { label: 'نظرة عامة', icon: '📊', path: base, tab: 'overview' },
     { label: 'الإحصائيات', sec: 'stats', icon: '📈', path: `${base}/stats` },
     { label: 'تصدير واستيراد', icon: '📦', path: `${base}/transfer` },
@@ -54,7 +55,7 @@ export default async function GuildLayout({ children, params }) {
   const isl = groups0.find((g) => g.title === '🕌 الخدمات الإسلامية');
   if (isl) isl.items.unshift({ label: 'إعداد سريع (إنشاء الرومات)', icon: '⚡', path: `${base}/islamic-setup` });
   const groups = me.staff ? [] : groups0;
-  const MAIN_N = me.staff ? 0 : 7;
+  const MAIN_N = me.staff ? 0 : 8;
   return (
     <>
       <Topbar user={s.user} owner={isOwner(s.user.id)} />

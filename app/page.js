@@ -6,6 +6,8 @@ import { fmt } from '@/lib/format';
 import { getLang } from '@/lib/lang';
 import { tr } from '@/lib/en';
 import { SVC } from '@/lib/schema';
+import { getPlatform, isPremium } from '@/lib/platform';
+import PricingSection from '@/components/PricingSection';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,11 +31,20 @@ async function getStatus() {
   } catch { return { online: false, guilds: 0 }; }
 }
 
+async function getPricing() {
+  try {
+    await ensure();
+    const [{ rows }, p] = await Promise.all([q('SELECT id, name, description, price, duration_days, features FROM plans WHERE active ORDER BY sort, id'), getPlatform()]);
+    const free = p.all_premium ? 0 : Object.entries(SVC).filter(([k, v]) => !v.soon && !v.only && !isPremium(p, k) && v.fields?.length !== undefined).length;
+    return { plans: rows, free };
+  } catch { return { plans: [], free: 0 }; }
+}
+
 export default async function Home({ searchParams }) {
   const lang = getLang();
   const t = (x) => tr(lang, x);
   const en = lang === 'en';
-  const [session, st] = await Promise.all([getSession().catch(() => null), getStatus()]);
+  const [session, st, pricing] = await Promise.all([getSession().catch(() => null), getStatus(), getPricing()]);
   return (
     <>
       <Topbar user={session?.user} />
@@ -65,6 +76,7 @@ export default async function Home({ searchParams }) {
             <div key={ti} className="card feature" tabIndex={0}><div className="ico">{i}</div><div className="fc"><h3>{t(ti)}</h3><p>{t(d)}</p></div></div>
           ))}
         </section>
+        <PricingSection plans={pricing.plans} freeCount={pricing.free} en={en} signedIn={!!session} />
       </main>
     </>
   );

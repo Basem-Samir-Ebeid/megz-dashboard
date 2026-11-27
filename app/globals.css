@@ -673,3 +673,14 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 .guild-head > img, .guild-head > .ph { border: 1px solid var(--border); object-fit: cover; }
 @media (max-width: 640px) { .server { padding: 12px 14px; } .server img, .server .ph { width: 48px; height: 48px; } .stat .value { font-size: 1.6rem; } .tabs .tab, a.tab { padding: 7px 13px; font-size: .88rem; } }
 @media (max-width: 640px) { .grid.g3:has(> .stat) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .stat { padding: 12px 14px; } .stat .label { font-size: .78rem; } }
+
+/* landing: pricing */
+.pricing { margin-top: 48px; }
+.pricing .sec { font-size: 1.3rem; margin-bottom: 16px; }
+.pricing .plan { display: flex; flex-direction: column; gap: 2px; padding: 22px; }
+.pricing .plan h3 { font-size: 1.1rem; font-weight: 800; }
+.pricing .plan .price { font-size: 1.8rem; margin: 2px 0 4px; }
+.pricing .plan .btn { align-self: flex-start; margin-top: auto; }
+.pricing .plan .chips { flex: 1; align-content: flex-start; }
+.plan-list { list-style: none; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.plan-list li::before { content: '✓'; color: var(--green); font-weight: 900; margin-inline-end: 8px; }
