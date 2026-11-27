@@ -45,11 +45,9 @@ export default function MessageEditor({ f, value, onChange, guildName, guildId }
 
   return (
     <div className="field" ref={root}>
-      <label className="lbl">{f.label}</label>
-      {f.hint && <div className="hint" style={{ marginBottom: 6 }}>{f.hint}</div>}
       <div className="msg-ed">
         <div className="msg-form">
-          <label className="mini">المحتوى <span className="muted">{(m.content || '').length}/2000</span></label>
+          <label className="mini">نص الرسالة <span className="muted">{(m.content || '').length}/2000</span></label>
           <textarea maxLength={2000} value={m.content || ''} onChange={(e) => onChange({ ...m, content: e.target.value })} placeholder="نص الرسالة (اختياري)" />
           {embeds.map((e, i) => (
             <div key={i} className="embed-form">
@@ -73,10 +71,10 @@ export default function MessageEditor({ f, value, onChange, guildName, guildId }
           )}
           {f.vars?.length > 0 && (
             <div className="vars">
-              <div className="mini">المتغيرات (اضغط لإدراجها في الحقل اللي واقف فيه)</div>
-              <div className="chips">
+              <div className="mini">المتغيرات · اضغط لإدراج المتغير في الحقل اللي واقف فيه</div>
+              <div className="chips vchips">
                 {f.vars.map(([k, l]) => (
-                  <button key={k} type="button" className="chip" onMouseDown={(e) => e.preventDefault()} onClick={() => insertVar(k, root)}><code>[{k}]</code> {l}</button>
+                  <button key={k} type="button" className="chip" onMouseDown={(e) => e.preventDefault()} onClick={() => insertVar(k, root)} title={`[${k}]`}>{l}</button>
                 ))}
               </div>
             </div>

@@ -93,6 +93,25 @@ function LogEvents({ f, value, onChange, ctx }) {
   );
 }
 
+
+// تجميع الحقول في كروت حسب النوع (شكل فقط، من غير تغيير في البيانات)
+const KIND = { channel: 'target', voice: 'target', category: 'target', role: 'target', roles: 'target', channels: 'target', vchannels: 'target',
+  imageurl: 'image', image: 'image', color: 'image', welcomepreview: 'image', message: 'message', list: 'list', logevents: 'bare', hidden: 'hidden' };
+const META = { target: ['📍', 'الروم والرتب'], image: ['🖼️', 'الصورة والألوان'], other: ['⚙️', 'الإعدادات'], list: ['🗂️', ''], message: ['✉️', ''] };
+function groupFields(fields) {
+  const out = [];
+  for (const f of fields) {
+    let k = KIND[f.type] || 'other';
+    if (k === 'other' && /^image_/.test(f.key)) k = 'image';
+    if (k === 'hidden') continue;
+    const last = out[out.length - 1];
+    if (last && last.kind === k && k !== 'message' && k !== 'list' && k !== 'bare') { last.fields.push(f); continue; }
+    const m = META[k] || [];
+    out.push({ kind: k, fields: [f], icon: m[0], title: k === "message" || k === "list" ? f.label : m[1], sub: k === 'message' ? f.hint : null });
+  }
+  return out;
+}
+
 function optLabel(sub, val) { return sub?.type === 'select' ? (sub.options.find(([k]) => k === val)?.[1] ?? val) : val; }
 
 function Field({ f, value, onChange, ctx, all, onItemAction }) {
@@ -233,12 +252,22 @@ export default function ServiceForm({ guildId, service, svc, initial, ctx }) {
   return (
     <>
       {svc.fields.length > 0 && (
-        <div className="card">
-          {svc.fields.map((f) => (
-            <Field key={f.key} f={f} value={values[f.key]} ctx={ctx} all={values}
-              onChange={(v) => setValues((p) => ({ ...p, [f.key]: v }))}
-              onItemAction={(k, i, channel) => runItem(f, k, i, channel)} />
-          ))}
+        <div className="fstack">
+          {groupFields(svc.fields).map((g, gi) => {
+            const body = g.fields.map((f) => (
+              <Field key={f.key} f={f} value={values[f.key]} ctx={ctx} all={values}
+                onChange={(v) => setValues((p) => ({ ...p, [f.key]: v }))}
+                onItemAction={(k, i, channel) => runItem(f, k, i, channel)} />
+            ));
+            if (g.kind === 'bare') return <div key={gi}>{body}</div>;
+            const hasPrev = g.fields.some((f) => f.type === 'welcomepreview');
+            return (
+              <section key={gi} className="card fcard">
+                <header className="fcard-head"><span className="card-ico fcard-ico">{g.icon}</span><div><h3>{g.fields.length === 1 ? g.fields[0].label : g.title}</h3>{g.sub && <p>{g.sub}</p>}</div></header>
+                <div className={`fcard-body ${g.kind === 'message' ? 'is-msg' : hasPrev ? 'is-split' : 'is-grid'}`}>{body}</div>
+              </section>
+            );
+          })}
           {svc.fields.filter((f) => f.itemAction).map((f) => (values[f.key] || []).map((_, i) => actMsg[`${f.key}-${i}`] && (
             <div key={`${f.key}-${i}`} className={`msg ${actMsg[`${f.key}-${i}`].ok ? 'ok' : 'err'}`}>#{i + 1}: {actMsg[`${f.key}-${i}`].t}</div>
           )))}

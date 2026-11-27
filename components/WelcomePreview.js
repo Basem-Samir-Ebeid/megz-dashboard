@@ -6,7 +6,7 @@ export default function WelcomePreview({ all, guildName }) {
   const accent = all.image_accent || '#7c5cff', color = all.image_text_color || '#fff';
   const show = all.image_avatar !== false;
   return (
-    <div className="field">
+    <div className="field wp-field">
       <label className="lbl">معاينة صورة الترحيب</label>
       <div className="wp" style={{ background: bg }}>
         <div className="wp-shade" />
