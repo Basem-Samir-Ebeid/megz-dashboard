@@ -133,7 +133,7 @@ function Field({ f, value, onChange, ctx, all, onItemAction }) {
           <label className="lbl">{f.label}</label>
           <select value={value || ''} onChange={(e) => onChange(e.target.value || null)}>
             <option value="">— مش مفعّل —</option>
-            {pick(ctx, f.type).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+            {pick(ctx, f.type).map((o) => { const lock = f.safe && (o.risky || o.high) && o.id !== value; return <option key={o.id} value={o.id} disabled={lock}>{lock ? `⛔ ${o.name} (${o.risky ? 'صلاحيات إدارية' : 'أعلى من رتبة البوت'})` : o.name}</option>; })}
           </select>
           <Hint f={f} />
         </div>

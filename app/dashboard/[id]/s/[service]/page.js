@@ -8,7 +8,7 @@ import { getSession } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { SVC } from '@/lib/schema';
 import { readValues } from '@/lib/config';
-import { getChannels, getRoles, getUsers } from '@/lib/discord';
+import { getChannels, getRoles, getUsers, botRaw, isRiskyRole } from '@/lib/discord';
 import { getPlatform, getSub, getStates, isPremium, allowed } from '@/lib/platform';
 import { ago } from '@/lib/format';
 
@@ -93,11 +93,18 @@ export default async function ServicePage({ params }) {
     needsDiscord ? getRoles(g.id) : [],
   ]);
   const byPos = (a, b) => a.position - b.position;
+  let botTop = null;
+  if (needsDiscord && svc.fields.some((f) => f.safe) && Array.isArray(roles)) {
+    try {
+      const me = await botRaw('GET', `/guilds/${g.id}/members/${process.env.DISCORD_CLIENT_ID}`);
+      if (me.ok) botTop = Math.max(0, ...roles.filter((r) => (me.data?.roles || []).includes(r.id)).map((r) => r.position));
+    } catch { /* ignore */ }
+  }
   const ctx = {
     text: (chans || []).filter((c) => c.type === 0 || c.type === 5).sort(byPos).map((c) => ({ id: c.id, name: `# ${c.name}` })),
     voice: (chans || []).filter((c) => c.type === 2 || c.type === 13).sort(byPos).map((c) => ({ id: c.id, name: `🔊 ${c.name}` })),
     categories: (chans || []).filter((c) => c.type === 4).sort(byPos).map((c) => ({ id: c.id, name: c.name })),
-    roles: (roles || []).filter((r) => r.id !== g.id && !r.managed).sort((a, b) => b.position - a.position).map((r) => ({ id: r.id, name: r.name })),
+    roles: (roles || []).filter((r) => r.id !== g.id && !r.managed).sort((a, b) => b.position - a.position).map((r) => ({ id: r.id, name: r.name, risky: isRiskyRole(r), high: botTop != null && r.position >= botTop })),
     guildName: g.name,
     guildId: g.id,
   };
