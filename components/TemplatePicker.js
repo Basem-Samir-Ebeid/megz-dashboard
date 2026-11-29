@@ -3,7 +3,7 @@ import { useState } from 'react';
 import WT from '../lib/welcomeTemplates.js';
 import TemplateCanvas from './TemplateCanvas';
 
-const TABS = [['all', 'الكل'], ['glass', 'زجاجي'], ['free', 'مجاني'], ['standard', 'Standard'], ['premium', 'Premium'], ['exclusive', 'Exclusive']];
+const TABS = [['all', 'الكل'], ['glass', 'زجاجي'], ['pb', 'بانر منحني'], ['free', 'مجاني'], ['standard', 'Standard'], ['premium', 'Premium'], ['exclusive', 'Exclusive']];
 const TIER_LABEL = { free: 'مجاني', standard: 'Standard', premium: 'Premium', exclusive: 'Exclusive' };
 const PER = 24;
 
@@ -13,7 +13,7 @@ export default function TemplatePicker({ f, value, onChange, unlocked = [], open
   const [open, setOpen] = useState(openByDefault);
   const [tab, setTab] = useState('all');
   const [page, setPage] = useState(0);
-  const ids = []; for (let i = 0; i < WT.COUNT; i++) if (tab === 'all' || (tab === 'glass' ? i >= WT.CLASSIC : WT.tierOf(i) === tab)) ids.push(i);
+  const ids = []; for (let i = 0; i < WT.COUNT; i++) if (tab === 'all' || (tab === 'glass' ? (i >= WT.CLASSIC && i < WT.PB0) : tab === 'pb' ? i >= WT.PB0 : WT.tierOf(i) === tab)) ids.push(i);
   const pages = Math.max(1, Math.ceil(ids.length / PER));
   const show = ids.slice(page * PER, page * PER + PER);
   const can = (i) => WT.tierOf(i) === 'free' || unlocked.includes(i);
@@ -50,7 +50,7 @@ export default function TemplatePicker({ f, value, onChange, unlocked = [], open
             <span>{page + 1} / {pages}</span>
             <button type="button" className="btn ghost" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>التالي</button>
           </div>
-          <div className="hint">القوالب المدفوعة بتتفتح بالعملات (جاي في الخطوة الجاية). المجانية متاحة دلوقتي.</div>
+          <div className="hint">القوالب المدفوعة بتتفتح بالعملات من صفحة معرض القوالب. المجانية متاحة دلوقتي.</div>
         </div>
       )}
       {f.hint && <div className="hint">{f.hint}</div>}
