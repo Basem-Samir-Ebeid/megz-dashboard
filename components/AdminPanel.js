@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ask } from './Dialog';
+import { bizStats } from '@/lib/bizstats';
 
 const TABS = [['pays', '💰 طلبات الدفع'], ['revenue', '📊 الإيرادات'], ['plans', '💳 الخطط'], ['services', '🔒 الخدمات'], ['subs', '👥 الاشتراكات'], ['users', '🧑 المستخدمين'], ['codes', '🎟️ الأكواد'], ['coupons', '🏷️ الخصومات'], ['guilds', '🌐 السيرفرات'], ['settings', '⚙️ الإعدادات']];
 
@@ -25,7 +26,7 @@ export default function AdminPanel({ plans, services, platform, subs, codes, gui
       <nav className="tabs">{TABS.map(([k, l]) => <button key={k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)}>{l}</button>)}</nav>
       {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginBottom: 12 }}>{msg.t}</div>}
       {tab === 'pays' && <Pays pays={pays} call={call} />}
-      {tab === 'revenue' && <Revenue pays={pays} monthly={monthly} />}
+      {tab === 'revenue' && <Revenue pays={pays} monthly={monthly} subs={subs} />}
       {tab === 'users' && <UserGrants grants={grants} services={services} call={call} />}
       {tab === 'plans' && <Plans plans={plans} services={services} call={call} supportRoles={supportRoles} platform={platform} goServices={() => setTab('services')} />}
       {tab === 'services' && <Services services={services} platform={platform} call={call} />}
@@ -367,7 +368,51 @@ function UserGrants({ grants, services, call }) {
   );
 }
 
-function Revenue({ pays, monthly }) {
+function Insights({ pays, subs }) {
+  const b = bizStats(pays, subs);
+  const fmt = (n) => Number(n || 0).toLocaleString('ar-EG');
+  if (!b.fresh && !b.renew && !b.soon.length) return null;
+  const mx = Math.max(1, ...b.plans.map((x) => x.n));
+  return (
+    <>
+      <div className="grid g2" style={{ marginBottom: 16 }}>
+        <div className="card stat"><div className="label">نسبة التجديد</div><div className="value">{b.renewRate}%</div><div className="sub">{b.renew} تجديد · {b.fresh} عميل جديد</div></div>
+        <div className="card stat"><div className="label">متوسط الدفعة</div><div className="value">{fmt(b.avg)} ج</div><div className="sub">{b.disc ? `${b.disc} عملية بكود خصم` : 'مفيش خصومات مستخدمة'}</div></div>
+      </div>
+      <div className="grid g2" style={{ marginBottom: 16 }}>
+        <div className="card">
+          <h2>أكتر خطة مبيعًا</h2>
+          {!b.plans.length ? <div className="empty">مفيش بيانات.</div> : b.plans.map((x) => (
+            <div key={x.name} style={{ marginBottom: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>{x.name}</span><span className="muted">{x.n} عملية · {fmt(x.total)} ج</span></div>
+              <div style={{ height: 8, borderRadius: 4, background: 'var(--accent)', width: `${Math.max(4, (x.n / mx) * 100)}%` }} />
+            </div>
+          ))}
+        </div>
+        <div className="card">
+          <h2>⏰ بتنتهي خلال 14 يوم</h2>
+          {!b.soon.length ? <div className="empty">مفيش اشتراكات قربت تخلص.</div> : (
+            <div className="table-wrap"><table>
+              <thead><tr><th>السيرفر</th><th>الخطة</th><th>باقي</th></tr></thead>
+              <tbody>{b.soon.map((s) => <tr key={s.guild_id}><td>{s.name || s.guild_id}</td><td>{s.plan}</td><td><span className={`badge ${s.days <= 3 ? 'red' : ''}`}>{s.days} يوم</span></td></tr>)}</tbody>
+            </table></div>
+          )}
+        </div>
+      </div>
+      {b.months.length > 0 && (
+        <div className="card" style={{ marginBottom: 16 }}>
+          <h2>عملاء جدد مقابل تجديدات (شهريًا)</h2>
+          <div className="table-wrap"><table>
+            <thead><tr><th>الشهر</th><th>جدد</th><th>تجديدات</th></tr></thead>
+            <tbody>{b.months.map((m) => <tr key={m.month}><td>{m.month}</td><td>{m.fresh}</td><td>{m.renew}</td></tr>)}</tbody>
+          </table></div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function Revenue({ pays, monthly, subs = [] }) {
   const [month, setMonth] = useState('');
   const [status, setStatus] = useState('all');
   const fmt = (n) => Number(n || 0).toLocaleString('ar-EG');
@@ -385,6 +430,7 @@ function Revenue({ pays, monthly }) {
         <div className="card stat"><div className="label">إجمالي الإيرادات (آخر 12 شهر)</div><div className="value">{fmt(total)} ج</div><div className="sub">{approved.length} عملية مقبولة</div></div>
         <div className="card stat"><div className="label">الشهر الحالي</div><div className="value">{fmt(cur?.total)} ج</div><div className="sub">{cur ? `${cur.month} · ${cur.n} عملية` : 'مفيش عمليات'}</div></div>
       </div>
+      <Insights pays={pays} subs={subs} />
       <div className="card" style={{ marginBottom: 16 }}>
         <h2>تقرير الإيرادات الشهري</h2>
         {!monthly.length ? <div className="empty">مفيش مدفوعات مقبولة لسه.</div> : (
