@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { guard, bad } from '@/lib/guard';
 import { q } from '@/lib/db';
-import { getRoles } from '@/lib/discord';
+import { getRoles, isRiskyRole } from '@/lib/discord';
 import { logActivity } from '@/lib/platform';
 
 export const dynamic = 'force-dynamic';
@@ -62,6 +62,7 @@ export async function POST(req, { params }) {
     const r = roles?.find((x) => x.id === roleId);
     if (!r) return bad('اختار رتبة صحيحة');
     if (r.id === gid || r.managed) return bad('الرتبة دي مينفعش تتباع');
+    if (isRiskyRole(r)) return bad('الرتبة دي فيها صلاحيات إدارية، مينفعش تتباع. اختار رتبة عادية.');
   }
   const f = [gid, name, String(b.description || '').slice(0, 200), price, kind, roleId, kind === 'role' ? days : 0, stock, maxPer, b.active !== false];
   if (b.id) {

@@ -6,7 +6,7 @@ const EMPTY = { id: null, name: '', description: '', price: 500, kind: 'role', r
 const ST = { done: 'تم', pending: 'محتاج تسليم', active: 'شغال', expired: 'انتهى', failed: 'فشل' };
 
 export default function ShopAdmin({ guildId, channels, roles }) {
-  const [f, setF] = useState({ ...EMPTY, role_id: roles[0]?.id || '' });
+  const [f, setF] = useState({ ...EMPTY, role_id: (roles.find((r) => !r.risky) || {}).id || '' });
   const [data, setData] = useState({ items: [], purchases: [], log_channel: '' });
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -26,8 +26,8 @@ export default function ShopAdmin({ guildId, channels, roles }) {
     } catch { setMsg({ ok: false, t: 'مشكلة في الاتصال' }); }
     setBusy(false); return false;
   }
-  async function save() { if (await post({ action: 'save', ...f }, 'اتحفظ ✅')) setF({ ...EMPTY, role_id: roles[0]?.id || '' }); setBusy(false); }
-  const edit = (i) => { setF({ id: i.id, name: i.name, description: i.description || '', price: i.price, kind: i.kind, role_id: i.role_id || roles[0]?.id || '', duration_days: i.duration_days, stock: i.stock < 0 ? '' : i.stock, max_per_user: i.max_per_user, active: i.active }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  async function save() { if (await post({ action: 'save', ...f }, 'اتحفظ ✅')) setF({ ...EMPTY, role_id: (roles.find((r) => !r.risky) || {}).id || '' }); setBusy(false); }
+  const edit = (i) => { setF({ id: i.id, name: i.name, description: i.description || '', price: i.price, kind: i.kind, role_id: i.role_id || (roles.find((r) => !r.risky) || {}).id || '', duration_days: i.duration_days, stock: i.stock < 0 ? '' : i.stock, max_per_user: i.max_per_user, active: i.active }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const link = typeof window !== 'undefined' ? `${window.location.origin}/shop/${guildId}` : '';
 
   return (
@@ -40,7 +40,7 @@ export default function ShopAdmin({ guildId, channels, roles }) {
           <div className="field"><label className="lbl">النوع</label>
             <select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}><option value="role">رتبة (بتتدّي أوتوماتيك)</option><option value="perk">ميزة (تسليم يدوي)</option></select></div>
           {f.kind === 'role' && <div className="field"><label className="lbl">الرتبة</label>
-            <select value={f.role_id} onChange={(e) => setF({ ...f, role_id: e.target.value })}>{roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></div>}
+            <select value={f.role_id} onChange={(e) => setF({ ...f, role_id: e.target.value })}>{roles.map((r) => <option key={r.id} value={r.id} disabled={r.risky && r.id !== f.role_id}>{r.risky ? `⛔ ${r.name} (صلاحيات إدارية)` : r.name}</option>)}</select></div>}
           {f.kind === 'role' && <div className="field"><label className="lbl">المدة بالأيام (0 = دائمة)</label><input type="number" min="0" value={f.duration_days} onChange={(e) => setF({ ...f, duration_days: e.target.value })} /></div>}
           <div className="field"><label className="lbl">الكمية (فاضي = غير محدود)</label><input type="number" min="0" value={f.stock} onChange={(e) => setF({ ...f, stock: e.target.value })} /></div>
           <div className="field"><label className="lbl">أقصى شراء لكل عضو (0 = بلا حد)</label><input type="number" min="0" value={f.max_per_user} onChange={(e) => setF({ ...f, max_per_user: e.target.value })} /></div>
@@ -49,7 +49,7 @@ export default function ShopAdmin({ guildId, channels, roles }) {
         <div className="hint">لازم رتبة البوت تكون أعلى من الرتبة المباعة. الصرف مش بيقلل مستوى العضو، النقاط = إجمالي XP اللي كسبه ناقص اللي صرفه.</div>
         <div className="item-actions">
           <button className="btn primary" disabled={busy || !f.name || (f.kind === 'role' && !f.role_id)} onClick={save}>{f.id ? 'حفظ التعديل' : 'إضافة'}</button>
-          {f.id && <button className="btn ghost" onClick={() => setF({ ...EMPTY, role_id: roles[0]?.id || '' })}>إلغاء التعديل</button>}
+          {f.id && <button className="btn ghost" onClick={() => setF({ ...EMPTY, role_id: (roles.find((r) => !r.risky) || {}).id || '' })}>إلغاء التعديل</button>}
         </div>
         {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 8 }}>{msg.t}</div>}
       </div>

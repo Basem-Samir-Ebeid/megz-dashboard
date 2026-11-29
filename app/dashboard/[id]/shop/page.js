@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import ShopAdmin from '@/components/ShopAdmin';
 import { getSession, hasGuild } from '@/lib/session';
 import { ensure } from '@/lib/db';
-import { getChannels, getRoles } from '@/lib/discord';
+import { getChannels, getRoles, isRiskyRole } from '@/lib/discord';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +18,7 @@ export default async function Shop({ params }) {
       <p className="muted" style={{ margin: '4px 0 20px' }}>الأعضاء يشتروا رتب أو مميزات بنقاط التفاعل (XP الكتابة والصوت).</p>
       <ShopAdmin guildId={params.id}
         channels={(chans || []).filter((c) => c.type === 0 || c.type === 5).map((c) => ({ id: c.id, name: c.name }))}
-        roles={(roles || []).filter((r) => r.id !== params.id && !r.managed).sort((a, b) => b.position - a.position).map((r) => ({ id: r.id, name: r.name }))} />
+        roles={(roles || []).filter((r) => r.id !== params.id && !r.managed).sort((a, b) => b.position - a.position).map((r) => ({ id: r.id, name: r.name, risky: isRiskyRole(r) }))} />
     </div>
   );
 }
