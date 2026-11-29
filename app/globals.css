@@ -706,3 +706,11 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 .plans-note p { margin-top: 4px; }
 .plan-free { margin-top: 12px; font-size: .88rem; }
 .plan-free summary { cursor: pointer; color: var(--muted); }
+
+/* bot status banner */
+.botbanner { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 16px; border-radius: var(--r-md); border: 1px solid var(--border); background: var(--panel); }
+.botbanner > div { flex: 1; min-width: 0; font-size: .92rem; line-height: 1.6; }
+.botbanner .ic { font-size: 1.2rem; flex: none; }
+.botbanner.bad { border-color: var(--red); background: rgba(255,92,122,.1); }
+.botbanner.warn { border-color: var(--yellow); background: rgba(255,184,77,.1); }
+@media (max-width: 640px) { .botbanner { flex-wrap: wrap; } .botbanner .btn { width: 100%; justify-content: center; } }
