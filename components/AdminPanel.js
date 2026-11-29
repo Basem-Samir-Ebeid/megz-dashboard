@@ -3,9 +3,9 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ask } from './Dialog';
 
-const TABS = [['pays', '💰 طلبات الدفع'], ['revenue', '📊 الإيرادات'], ['plans', '💳 الخطط'], ['services', '🔒 الخدمات'], ['subs', '👥 الاشتراكات'], ['users', '🧑 المستخدمين'], ['codes', '🎟️ الأكواد'], ['guilds', '🌐 السيرفرات'], ['settings', '⚙️ الإعدادات']];
+const TABS = [['pays', '💰 طلبات الدفع'], ['revenue', '📊 الإيرادات'], ['plans', '💳 الخطط'], ['services', '🔒 الخدمات'], ['subs', '👥 الاشتراكات'], ['users', '🧑 المستخدمين'], ['codes', '🎟️ الأكواد'], ['coupons', '🏷️ الخصومات'], ['guilds', '🌐 السيرفرات'], ['settings', '⚙️ الإعدادات']];
 
-export default function AdminPanel({ plans, services, platform, subs, codes, guilds, pays = [], grants = [], monthly = [], roleGrants = [], supportRoles = [], botGuilds = [] }) {
+export default function AdminPanel({ plans, services, platform, subs, codes, guilds, coupons = [], pays = [], grants = [], monthly = [], roleGrants = [], supportRoles = [], botGuilds = [] }) {
   const router = useRouter();
   const [tab, setTab] = useState(pays.some((x) => x.status === 'pending') ? 'pays' : 'plans');
   const [msg, setMsg] = useState(null);
@@ -31,6 +31,7 @@ export default function AdminPanel({ plans, services, platform, subs, codes, gui
       {tab === 'services' && <Services services={services} platform={platform} call={call} />}
       {tab === 'subs' && <Subs subs={subs} plans={plans} guilds={guilds} call={call} />}
       {tab === 'codes' && <Codes codes={codes} plans={plans} call={call} newCodes={newCodes} setNewCodes={setNewCodes} />}
+      {tab === 'coupons' && <Coupons coupons={coupons} plans={plans} call={call} />}
       {tab === 'guilds' && <BotGuilds list={botGuilds} call={call} />}
       {tab === 'settings' && <Settings platform={platform} call={call} roleGrants={roleGrants} />}
     </>
@@ -207,6 +208,41 @@ function Codes({ codes, plans, call, newCodes, setNewCodes }) {
   );
 }
 
+function Coupons({ coupons, plans, call }) {
+  const [g, setG] = useState({ code: '', percent: 20, plan_id: '', max_uses: '', expires_days: '', note: '' });
+  return (
+    <>
+      <div className="card" style={{ marginBottom: 16 }}>
+        <h2>إنشاء كود خصم</h2>
+        <p className="muted" style={{ marginBottom: 10 }}>العميل بيكتب الكود في صفحة الاشتراك والسعر بيتخصم قبل التحويل. الاستخدام بيتحسب لما تعمل موافقة على الطلب.</p>
+        <div className="item-grid">
+          <div className="field"><label className="lbl">الكود (حروف إنجليزي وأرقام)</label><input type="text" dir="ltr" maxLength={30} value={g.code} onChange={(e) => setG({ ...g, code: e.target.value })} /></div>
+          <div className="field"><label className="lbl">نسبة الخصم %</label><input type="number" min="1" max="100" value={g.percent} onChange={(e) => setG({ ...g, percent: e.target.value })} /></div>
+          <div className="field"><label className="lbl">الخطة</label>
+            <select value={g.plan_id} onChange={(e) => setG({ ...g, plan_id: e.target.value })}><option value="">كل الخطط</option>{plans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
+          <div className="field"><label className="lbl">أقصى عدد استخدامات (فاضي = بلا حد)</label><input type="number" min="1" value={g.max_uses} onChange={(e) => setG({ ...g, max_uses: e.target.value })} /></div>
+          <div className="field"><label className="lbl">صلاحية (أيام، فاضي = بلا انتهاء)</label><input type="number" min="1" value={g.expires_days} onChange={(e) => setG({ ...g, expires_days: e.target.value })} /></div>
+          <div className="field"><label className="lbl">ملاحظة (اختياري)</label><input type="text" maxLength={80} value={g.note} onChange={(e) => setG({ ...g, note: e.target.value })} /></div>
+        </div>
+        <button className="btn primary" onClick={async () => { const j = await call('save_coupon', g); if (j) setG({ ...g, code: '' }); }}>إنشاء</button>
+      </div>
+      <div className="card">
+        <h2>أكواد الخصم</h2>
+        {!coupons.length ? <div className="empty">مفيش أكواد خصم.</div> : (
+          <div className="table-wrap"><table>
+            <thead><tr><th>الكود</th><th>الخصم</th><th>الخطة</th><th>الاستخدام</th><th>ينتهي</th><th>الحالة</th><th /></tr></thead>
+            <tbody>{coupons.map((c) => (
+              <tr key={c.code}><td><code>{c.code}</code>{c.note ? <div className="muted" style={{ fontSize: '.75rem' }}>{c.note}</div> : null}</td><td>{c.percent}%</td><td>{c.plan_name || 'الكل'}</td><td>{c.used_count}{c.max_uses != null ? ` / ${c.max_uses}` : ''}</td><td>{c.expires_at ? new Date(c.expires_at).toLocaleDateString('ar-EG') : '—'}</td>
+                <td><span className={`badge ${c.active ? 'green' : ''}`}>{c.active ? 'شغّال' : 'موقوف'}</span></td>
+                <td><button className="btn sm ghost" onClick={() => call('toggle_coupon', { code: c.code })}>{c.active ? 'إيقاف' : 'تشغيل'}</button> <button className="btn sm ghost" onClick={() => call('delete_coupon', { code: c.code })}>🗑️</button></td></tr>
+            ))}</tbody>
+          </table></div>
+        )}
+      </div>
+    </>
+  );
+}
+
 function Settings({ platform, call, roleGrants = [] }) {
   const [f, setF] = useState({ contact_link: platform.contact_link || '', contact_text: platform.contact_text || '', instapay_number: platform.instapay_number || '', instapay_name: platform.instapay_name || '', instapay_note: platform.instapay_note || '', notify_user_id: platform.notify_user_id || '', notify_channel_id: platform.notify_channel_id || '', reminder_channel_id: platform.reminder_channel_id || '', support_guild_id: platform.support_guild_id || '', subscriber_role_id: platform.subscriber_role_id || '' });
   return (
@@ -271,7 +307,7 @@ function Pays({ pays, call }) {
           <thead><tr><th>#</th><th>السيرفر</th><th>مقدّم الطلب</th><th>الخطة</th><th>المبلغ</th><th>المرجع</th><th>الحالة</th><th /></tr></thead>
           <tbody>{pays.map((r) => (
             <tr key={r.id}>
-              <td>{r.id}</td><td>{r.guild_name || r.guild_id}</td><td>{r.user_name || r.user_id}</td><td>{r.plan_name}</td><td>{r.amount_text}</td><td>{r.reference}{r.has_receipt && <> <a href={`/api/admin/receipt/${r.id}`} target="_blank" rel="noreferrer" className="badge">🧾 الإيصال</a></>}</td>
+              <td>{r.id}</td><td>{r.guild_name || r.guild_id}</td><td>{r.user_name || r.user_id}</td><td>{r.plan_name}</td><td>{r.amount_text}{r.coupon_code && <div><span className="badge green">🏷️ {r.coupon_code} (-{r.discount_pct}%)</span></div>}</td><td>{r.reference}{r.has_receipt && <> <a href={`/api/admin/receipt/${r.id}`} target="_blank" rel="noreferrer" className="badge">🧾 الإيصال</a></>}</td>
               <td><span className={`badge ${label[r.status]?.[1] || ''}`}>{label[r.status]?.[0] || r.status}</span>{r.note ? <div className="muted" style={{ fontSize: '.75rem' }}>{r.note}</div> : null}</td>
               <td>{r.status === 'pending' && (
                 <div className="item-actions" style={{ marginTop: 0, flexWrap: 'wrap' }}>

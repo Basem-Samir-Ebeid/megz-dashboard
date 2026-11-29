@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { guard, bad } from '@/lib/guard';
 import { q } from '@/lib/db';
 import { logActivity } from '@/lib/platform';
+import { checkCoupon } from '@/lib/coupons';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,11 +31,13 @@ export async function POST(req, { params }) {
   if (!buf.length || buf.length > MAX_BYTES) return bad('صورة الإيصال أكبر من 2MB.');
   const mime = sniff(buf);
   if (!mime) return bad('ملف الصورة غير صالح.');
+  let cp = null;
+  if (body.coupon) { cp = await checkCoupon(body.coupon, plan.id); if (!cp.ok) return bad(cp.error); }
   const { rowCount } = await q("SELECT 1 FROM payment_requests WHERE guild_id=$1 AND status='pending'", [params.id]);
   if (rowCount) return bad('عندك طلب بانتظار المراجعة بالفعل.');
   await q(
-    'INSERT INTO payment_requests(guild_id,user_id,user_name,plan_id,days,amount_text,reference,receipt,receipt_mime) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',
-    [params.id, g.session.user.id, g.session.user.name || null, plan.id, plan.duration_days, plan.price || '', reference, buf, mime]);
+    'INSERT INTO payment_requests(guild_id,user_id,user_name,plan_id,days,amount_text,reference,receipt,receipt_mime,coupon_code,discount_pct) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)',
+    [params.id, g.session.user.id, g.session.user.name || null, plan.id, plan.duration_days, cp ? cp.price : (plan.price || ''), reference, buf, mime, cp ? cp.code : null, cp ? cp.percent : null]);
   await logActivity(params.id, g.session.user, 'subscription', `طلب اشتراك (${plan.name}) بانتظار الموافقة`);
   return NextResponse.json({ ok: true, message: 'تم الإرسال بنجاح. انتظر التفعيل، هيتم بعد مراجعة التحويل.' });
 }

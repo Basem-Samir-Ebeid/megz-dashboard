@@ -10,6 +10,8 @@ export default function PaymentForm({ guildId, plans, instapay, pending, rejecte
   const [busy, setBusy] = useState(false);
   const [file, setFile] = useState(null);      // { dataUrl, name }
   const [done, setDone] = useState(false);
+  const [coupon, setCoupon] = useState('');
+  const [cp, setCp] = useState(null);          // { code, percent, price, old }
   const cur = plans.find((p) => String(p.id) === String(plan));
 
   const ready = !!plan && ref.trim().length >= 3 && !!file;
@@ -24,11 +26,20 @@ export default function PaymentForm({ guildId, plans, instapay, pending, rejecte
     rd.readAsDataURL(f);
   }
 
+  async function applyCoupon() {
+    setMsg(null);
+    try {
+      const r = await fetch(`/api/guilds/${guildId}/coupon`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan_id: plan, code: coupon }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) setCp(j); else { setCp(null); setMsg({ ok: false, t: j.error || 'كود غير صحيح' }); }
+    } catch { setMsg({ ok: false, t: 'مشكلة في الاتصال' }); }
+  }
+
   async function send() {
     if (!ready) return;
     setBusy(true); setMsg(null);
     try {
-      const r = await fetch(`/api/guilds/${guildId}/payment`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan_id: plan, reference: ref, receipt: file.dataUrl }) });
+      const r = await fetch(`/api/guilds/${guildId}/payment`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan_id: plan, reference: ref, receipt: file.dataUrl, coupon: cp?.code || '' }) });
       const j = await r.json().catch(() => ({}));
       if (r.ok) { setDone(true); router.refresh(); }
       else setMsg({ ok: false, t: j.error || 'حصل خطأ' });
@@ -64,16 +75,21 @@ export default function PaymentForm({ guildId, plans, instapay, pending, rejecte
         <>
           <div className="item-grid">
             <div className="field"><label className="lbl">الخطة</label>
-              <select value={plan} onChange={(e) => setPlan(e.target.value)}>
+              <select value={plan} onChange={(e) => { setPlan(e.target.value); setCp(null); }}>
                 {plans.map((p) => <option key={p.id} value={p.id}>{p.name}{p.price ? ` — ${p.price}` : ''} ({p.duration_days} يوم)</option>)}
               </select></div>
+            <div className="field"><label className="lbl">كود خصم (اختياري)</label>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input type="text" dir="ltr" maxLength={30} value={coupon} onChange={(e) => { setCoupon(e.target.value); setCp(null); }} />
+                <button type="button" className="btn sm" disabled={!coupon.trim()} onClick={applyCoupon}>تطبيق</button>
+              </div></div>
             <div className="field"><label className="lbl">رقم العملية (مطلوب)</label>
               <input type="text" maxLength={120} value={ref} onChange={(e) => setRef(e.target.value)} /></div>
             <div className="field"><label className="lbl">صورة إيصال التحويل (مطلوبة)</label>
               <input type="file" accept="image/png,image/jpeg,image/webp" onChange={pick} />
               {file && <img src={file.dataUrl} alt="الإيصال" style={{ marginTop: 8, maxWidth: '100%', maxHeight: 180, borderRadius: 10, border: '1px solid var(--border, #444)' }} />}</div>
           </div>
-          {cur?.price && <p className="muted">المبلغ المطلوب: <b>{cur.price}</b></p>}
+          {cp ? <p className="muted">خصم {cp.percent}% 🏷️ المبلغ المطلوب: <b>{cp.price}</b> <s style={{ opacity: .6 }}>{cp.old}</s></p> : cur?.price && <p className="muted">المبلغ المطلوب: <b>{cur.price}</b></p>}
           <button className="btn primary" disabled={busy || !ready} onClick={send}>{busy ? 'بيبعت…' : 'حوّلت، فعّلوا الاشتراك'}</button>
           {!ready && <p className="muted" style={{ fontSize: '.8rem', marginTop: 6 }}>الزر هيتفعّل أول ما تكتب رقم العملية وترفق صورة الإيصال.</p>}
         </>

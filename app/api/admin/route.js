@@ -6,6 +6,7 @@ import { isOwner } from '@/lib/platform';
 import { SVC } from '@/lib/schema';
 import { activate, queueSubRole, dmCustomer } from '@/lib/subs';
 import { gateOk } from '@/lib/adminGate';
+import { normCode } from '@/lib/coupons';
 import { botRaw } from '@/lib/discord';
 
 export const dynamic = 'force-dynamic';
@@ -59,6 +60,7 @@ export async function POST(req) {
       const parsed = parseFloat(String(r.amount_text || '').replace(/[^\d.]/g, ''));
       const amt = b.amount === '' || b.amount == null ? (Number.isFinite(parsed) ? parsed : null) : Math.max(0, Math.min(1e7, Number(b.amount) || 0));
       await q("UPDATE payment_requests SET status='approved', decided_at=NOW(), decided_by=$2, days=$3, note=$4, amount_num=$5 WHERE id=$1", [r.id, s.user.id, days, str(b.note, 200), amt]);
+      if (r.coupon_code) await q('UPDATE coupons SET used_count = used_count + 1 WHERE code=$1', [r.coupon_code]).catch(() => {});
       // رسالة خاصة للعميل (لو الخاص مقفول منتجاهل بهدوء)
       try {
         const { rows: [ex] } = await q('SELECT s.expires_at, p.name AS plan_name FROM subscriptions s LEFT JOIN plans p ON p.id=s.plan_id WHERE s.guild_id=$1', [r.guild_id]);
@@ -143,6 +145,24 @@ export async function POST(req) {
       await q("INSERT INTO audit_log(guild_id,user_id,service,action) VALUES($1,$2,'owner',$3)", [gid, s.user.id, 'leave_guild']).catch(() => {});
       break;
     }
+    case 'save_coupon': {
+      const code = normCode(b.code);
+      if (code.length < 3) return bad('الكود لازم 3 حروف/أرقام على الأقل');
+      const pct = int(b.percent, 1, 100, 0);
+      if (!pct) return bad('نسبة الخصم من 1 لـ 100');
+      const pid = b.plan_id === '' || b.plan_id == null ? null : Number(b.plan_id);
+      const mx = b.max_uses === '' || b.max_uses == null ? null : int(b.max_uses, 1, 1000000, 1);
+      const ed = b.expires_days === '' || b.expires_days == null ? null : int(b.expires_days, 1, 3650, 30);
+      if ((await q('SELECT 1 FROM coupons WHERE code=$1', [code])).rowCount) return bad('الكود موجود بالفعل');
+      await q("INSERT INTO coupons(code,percent,plan_id,max_uses,expires_at,note) VALUES($1,$2,$3,$4,CASE WHEN $5::int IS NULL THEN NULL ELSE NOW()+make_interval(days => $5::int) END,$6)", [code, pct, pid, mx, ed, str(b.note, 80)]);
+      break;
+    }
+    case 'toggle_coupon':
+      await q('UPDATE coupons SET active = NOT active WHERE code=$1', [normCode(b.code)]);
+      break;
+    case 'delete_coupon':
+      await q('DELETE FROM coupons WHERE code=$1', [normCode(b.code)]);
+      break;
     case 'delete_code':
       await q('DELETE FROM codes WHERE code=$1', [str(b.code, 40)]);
       break;
