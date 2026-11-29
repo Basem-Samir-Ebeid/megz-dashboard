@@ -3,6 +3,7 @@ import { useState } from 'react';
 import MessageEditor from './MessageEditor';
 import ImageUrlInput from './ImageUrlInput';
 import WelcomePreview from './WelcomePreview';
+import TemplatePicker from './TemplatePicker';
 import FCard from './FCard';
 
 const pick = (ctx, type) => ({ channel: ctx.text, voice: ctx.voice, category: ctx.categories, role: ctx.roles })[type] || [];
@@ -97,7 +98,7 @@ function LogEvents({ f, value, onChange, ctx }) {
 
 // تجميع الحقول في كروت حسب النوع (شكل فقط، من غير تغيير في البيانات)
 const KIND = { channel: 'target', voice: 'target', category: 'target', role: 'target', roles: 'target', channels: 'target', vchannels: 'target',
-  imageurl: 'image', image: 'image', color: 'image', welcomepreview: 'image', message: 'message', list: 'list', logevents: 'bare', hidden: 'hidden' };
+  imageurl: 'image', image: 'image', color: 'image', welcomepreview: 'image', template: 'image', message: 'message', list: 'list', logevents: 'bare', hidden: 'hidden' };
 const META = { target: ['📍', 'الروم والرتب'], image: ['🖼️', 'الصورة والألوان'], other: ['⚙️', 'الإعدادات'], list: ['🗂️', ''], message: ['✉️', ''] };
 function groupFields(fields) {
   const out = [];
@@ -118,6 +119,7 @@ function optLabel(sub, val) { return sub?.type === 'select' ? (sub.options.find(
 function Field({ f, value, onChange, ctx, all, onItemAction }) {
   switch (f.type) {
     case 'hidden': return null;
+    case 'template': return <TemplatePicker f={f} value={value} onChange={onChange} />;
     case 'welcomepreview': return <WelcomePreview all={all} guildName={ctx.guildName} />;
     case 'message': return <MessageEditor f={f} value={value} onChange={onChange} guildName={ctx.guildName} guildId={ctx.guildId} />;
     case 'bool':
