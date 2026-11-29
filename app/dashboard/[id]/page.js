@@ -68,10 +68,20 @@ async function Overview({ id, bg }) {
   const b = st.rows[0];
   const online = !!b && Date.now() - new Date(b.last_heartbeat).getTime() < 90000;
   const s = set.rows[0] || {};
+  const on = new Set((await q("SELECT service FROM service_config WHERE guild_id=$1 AND config::jsonb->>'enabled'='true'", [id])).rows.map((r) => r.service));
+  const S = `/dashboard/${id}`;
   const checks = [
-    ['الترحيب', s.welcome_channel], ['روم اللوجات', s.log_channel], ['الرتبة التلقائية', s.autorole],
-    ['نظام التذاكر', s.ticket_category && s.ticket_role], ['الحماية التلقائية', s.automod_links || s.automod_spam || s.automod_words],
+    ['الترحيب', s.welcome_channel, `${S}?tab=settings`, 'حدد روم الترحيب'],
+    ['روم اللوجات', s.log_channel, `${S}?tab=settings`, 'سجّل أحداث السيرفر'],
+    ['الرتبة التلقائية', s.autorole, `${S}?tab=settings`, 'رتبة للأعضاء الجداد'],
+    ['نظام التذاكر', s.ticket_category && s.ticket_role, `${S}?tab=settings`, 'كاتيجوري ورتبة الدعم'],
+    ['الحماية التلقائية', s.automod_links || s.automod_spam || s.automod_words, `${S}?tab=settings`, 'روابط وسبام وكلمات'],
+    ['المستويات', on.has('levels'), `${S}/s/levels`, 'نقاط خبرة ومستويات'],
+    ['حماية السيرفر', on.has('protection'), `${S}/s/protection`, 'ضد التخريب والبوتات'],
+    ['التحقق من الأعضاء', on.has('verify'), `${S}/s/verify`, 'زرار تحقق للجداد'],
+    ['سجلات الأحداث', on.has('logs'), `${S}/s/logs`, 'تفاصيل التعديل والحذف'],
   ];
+  const doneN = checks.filter((c) => c[1]).length;
   const stats = [
     ['👥 الأعضاء', fmt(bg.member_count)], ['💬 أعضاء متفاعلين', fmt(users.rows[0].c)],
     ['⚠️ التحذيرات', fmt(warns.rows[0].c)], ['💰 العملات المتداولة', fmt(coins.rows[0].s)],
@@ -89,9 +99,10 @@ async function Overview({ id, bg }) {
         </div>
       </div>
       <div className="card" style={{ marginTop: 16 }}>
-        <h2>✅ حالة الإعداد</h2>
-        {checks.map(([l, v]) => (
-          <div key={l} className="check"><span>{l}</span><span className={`st badge ${v ? 'green' : ''}`}>{v ? 'مفعّل' : 'غير مفعّل'}</span></div>
+        <h2>✅ حالة الإعداد <span className="sub" style={{ fontSize: '.8rem', fontWeight: 400 }}>{doneN} من {checks.length}</span></h2>
+        <div style={{ height: 6, borderRadius: 3, background: 'var(--panel2)', overflow: 'hidden', margin: '4px 0 8px' }}><div style={{ height: '100%', width: `${Math.round((doneN / checks.length) * 100)}%`, background: 'linear-gradient(90deg,var(--accent),var(--accent2))' }} /></div>
+        {checks.map(([l, v, href, hint]) => (
+          <div key={l} className="check"><span>{v ? '✅' : '⬜'} {l}{!v && hint ? <span className="sub" style={{ marginInlineStart: 8 }}>{hint}</span> : null}</span>{v ? <span className="st badge green">مفعّل</span> : <Link href={href} className="st btn sm">إعداد</Link>}</div>
         ))}
         <div style={{ marginTop: 14, display: 'flex', gap: 8, flexWrap: 'wrap' }}><Link href={`/dashboard/${id}/setup`} className="btn sm primary">🚀 الإعداد السريع</Link><Link href={`/dashboard/${id}?tab=settings`} className="btn sm">فتح الإعدادات</Link></div>
       </div>
