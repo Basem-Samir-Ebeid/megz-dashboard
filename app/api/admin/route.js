@@ -6,6 +6,7 @@ import { isOwner } from '@/lib/platform';
 import { SVC } from '@/lib/schema';
 import { activate, queueSubRole } from '@/lib/subs';
 import { gateOk } from '@/lib/adminGate';
+import { botRaw } from '@/lib/discord';
 
 export const dynamic = 'force-dynamic';
 
@@ -58,6 +59,18 @@ export async function POST(req) {
       const parsed = parseFloat(String(r.amount_text || '').replace(/[^\d.]/g, ''));
       const amt = b.amount === '' || b.amount == null ? (Number.isFinite(parsed) ? parsed : null) : Math.max(0, Math.min(1e7, Number(b.amount) || 0));
       await q("UPDATE payment_requests SET status='approved', decided_at=NOW(), decided_by=$2, days=$3, note=$4, amount_num=$5 WHERE id=$1", [r.id, s.user.id, days, str(b.note, 200), amt]);
+      // رسالة خاصة للعميل (لو الخاص مقفول منتجاهل بهدوء)
+      try {
+        const { rows: [ex] } = await q('SELECT s.expires_at, p.name AS plan_name FROM subscriptions s LEFT JOIN plans p ON p.id=s.plan_id WHERE s.guild_id=$1', [r.guild_id]);
+        if (ex && /^\d{17,20}$/.test(String(r.user_id))) {
+          const dm = await botRaw('POST', '/users/@me/channels', { recipient_id: String(r.user_id) });
+          if (dm.ok && dm.data?.id) {
+            const end = new Date(ex.expires_at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Cairo' });
+            const content = `🎉 اشتراكك اتفعّل! شكراً ليك 💜\nالخطة: **${ex.plan_name || '—'}**\nمستمر لحد: **${end}**\nلو احتجت أي مساعدة كلّمنا في أي وقت.`;
+            await botRaw('POST', `/channels/${dm.data.id}/messages`, { content });
+          }
+        }
+      } catch {}
       break;
     }
     case 'reject_payment':
