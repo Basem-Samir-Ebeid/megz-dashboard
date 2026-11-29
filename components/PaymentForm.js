@@ -2,9 +2,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-export default function PaymentForm({ guildId, plans, instapay, pending, rejected }) {
+export default function PaymentForm({ guildId, plans, instapay, pending, rejected, initialPlan }) {
   const router = useRouter();
-  const [plan, setPlan] = useState(plans[0]?.id || '');
+  const [plan, setPlan] = useState(plans.find((p) => String(p.id) === String(initialPlan))?.id || plans[0]?.id || '');
   const [ref, setRef] = useState('');
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);

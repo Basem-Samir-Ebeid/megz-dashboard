@@ -684,3 +684,19 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 .pricing .plan .chips { flex: 1; align-content: flex-start; }
 .plan-list { list-style: none; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
 .plan-list li::before { content: '✓'; color: var(--green); font-weight: 900; margin-inline-end: 8px; }
+
+/* my subscriptions */
+.badge.amber { background: rgba(255,184,77,.16); color: var(--yellow); }
+.mysub { display: flex; flex-direction: column; gap: 14px; padding: 18px; }
+.mysub-head { display: flex; align-items: center; gap: 12px; }
+.mysub-head img, .mysub-head .ph { width: 48px; height: 48px; border-radius: var(--r-md); flex: none; object-fit: cover; }
+.mysub-head .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mysub-head .info b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mysub-bar { height: 6px; border-radius: 99px; background: var(--panel2); overflow: hidden; }
+.mysub-bar span { display: block; height: 100%; border-radius: 99px; background: var(--green); }
+.mysub.soon .mysub-bar span { background: var(--yellow); }
+.mysub.expired .mysub-bar span { background: var(--red); }
+.mysub-meta { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.mysub-meta > div { display: flex; flex-direction: column; gap: 2px; font-size: .9rem; }
+.mysub-meta .muted { font-size: .78rem; }
+.mysub > .btn, .mysub > .badge { align-self: flex-start; }

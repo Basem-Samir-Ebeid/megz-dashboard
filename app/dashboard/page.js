@@ -20,7 +20,7 @@ export default async function Servers() {
     <>
       <Topbar user={s.user} owner={isOwner(s.user.id)} />
       <main className="container">
-        <h1>سيرفراتك</h1>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}><h1>سيرفراتك</h1><Link href="/dashboard/subscriptions" className="btn sm">👑 اشتراكاتي</Link></div>
         <p className="muted" style={{ margin: '4px 0 22px' }}>السيرفرات اللي عندك فيها صلاحية «إدارة السيرفر».</p>
         {!list.length ? (
           <div className="card empty">مفيش سيرفرات بصلاحية إدارة على حسابك.</div>

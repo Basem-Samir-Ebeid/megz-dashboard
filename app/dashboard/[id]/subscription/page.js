@@ -8,7 +8,7 @@ import { SVC } from '@/lib/schema';
 
 export const dynamic = 'force-dynamic';
 
-export default async function Subscription({ params }) {
+export default async function Subscription({ params, searchParams }) {
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
   if (!hasGuild(s, params.id)) redirect('/dashboard');
@@ -28,6 +28,7 @@ export default async function Subscription({ params }) {
         {sub ? (
           <p><span className="badge green">فعّال</span> خطة <b>{sub.name}</b> — بتنتهي بعد <b>{days}</b> يوم ({new Date(sub.expires_at).toLocaleDateString('ar-EG')})</p>
         ) : <p><span className="badge">مفيش اشتراك</span> <span className="muted">السيرفر على النسخة المجانية.</span></p>}
+        <p style={{ marginTop: 10 }}><a href="/dashboard/subscriptions" className="linkbtn">كل اشتراكاتي ←</a></p>
         <div style={{ marginTop: 14 }}><RedeemForm guildId={params.id} /></div>
       </div>
 
@@ -50,9 +51,9 @@ export default async function Subscription({ params }) {
           </div>
         ))}
       </div>
-      <div className="card" style={{ marginTop: 16 }}>
+      <div className="card" id="pay" style={{ marginTop: 16, scrollMarginTop: 80 }}>
         <h2>💳 الدفع عن طريق InstaPay</h2>
-        <PaymentForm guildId={params.id} plans={plans.map((x) => ({ id: x.id, name: x.name, price: x.price, duration_days: x.duration_days }))} instapay={{ number: p.instapay_number, name: p.instapay_name, note: p.instapay_note }} pending={pending || null} rejected={lastReq?.status === 'rejected' ? { id: lastReq.id, note: lastReq.note || '' } : null} />
+        <PaymentForm guildId={params.id} initialPlan={searchParams?.renew} plans={plans.map((x) => ({ id: x.id, name: x.name, price: x.price, duration_days: x.duration_days }))} instapay={{ number: p.instapay_number, name: p.instapay_name, note: p.instapay_note }} pending={pending || null} rejected={lastReq?.status === 'rejected' ? { id: lastReq.id, note: lastReq.note || '' } : null} />
       </div>
       {p.contact_link && (
         <div className="card" style={{ marginTop: 16, textAlign: 'center' }}>
