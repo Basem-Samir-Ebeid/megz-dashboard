@@ -746,3 +746,9 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 .wl-led { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .wl-led td { padding: 8px 6px; border-bottom: 1px solid rgba(127,127,127,.18); }
 .wl-pos { color: #2fbf71; font-weight: 700; } .wl-neg { color: #e5484d; font-weight: 700; }
+.cu-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; max-height: 520px; overflow: auto; }
+.cu-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(127,127,127,.25); background: transparent; color: inherit; cursor: pointer; text-align: start; font: inherit; }
+.cu-item:hover, .cu-item.on { border-color: #7c5cff; background: rgba(124,92,255,.08); }
+.cu-item img { border-radius: 50%; flex: none; }
+.cu-n { display: grid; min-width: 0; flex: 1; } .cu-n .muted { font-size: .72rem; overflow: hidden; text-overflow: ellipsis; }
+.cu-b { font-weight: 700; white-space: nowrap; }

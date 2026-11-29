@@ -167,6 +167,18 @@ export async function POST(req) {
     case 'delete_code':
       await q('DELETE FROM codes WHERE code=$1', [str(b.code, 40)]);
       break;
+    case 'coins_users': {
+      const { rows } = await q(`SELECT u.user_id, u.name, u.avatar, COALESCE(w.balance,0) AS balance, COALESCE(w.frozen,false) AS frozen, (w.user_id IS NOT NULL) AS has_wallet
+        FROM (SELECT user_id, name, avatar FROM dashboard_users UNION ALL SELECT user_id, NULL, NULL FROM coin_wallets WHERE user_id NOT IN (SELECT user_id FROM dashboard_users)) u
+        LEFT JOIN coin_wallets w ON w.user_id=u.user_id ORDER BY COALESCE(w.balance,0) DESC, u.name LIMIT 500`);
+      const need = rows.filter((r) => !r.name).slice(0, 40).map((r) => r.user_id);
+      const us = need.length ? await getUsers(need).catch(() => ({})) : {};
+      const out = rows.map((r) => {
+        const d = us[r.user_id]; const name = r.name || d?.username || ''; const av = r.avatar || d?.avatar || null;
+        return { id: r.user_id, name, balance: Number(r.balance), frozen: r.frozen, has_wallet: r.has_wallet, avatar: av ? `https://cdn.discordapp.com/avatars/${r.user_id}/${av}.png?size=64` : `https://cdn.discordapp.com/embed/avatars/${Number((BigInt(r.user_id) >> 22n) % 6n)}.png` };
+      });
+      return NextResponse.json({ ok: true, rows: out });
+    }
     case 'coins_top': {
       const { rows } = await q('SELECT user_id, balance, earned, spent, frozen FROM coin_wallets ORDER BY balance DESC LIMIT 20');
       const us = await getUsers(rows.map((r) => r.user_id)).catch(() => ({}));

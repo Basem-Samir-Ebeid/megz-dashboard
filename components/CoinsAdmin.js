@@ -6,11 +6,13 @@ import { ask } from './Dialog';
 export default function CoinsAdmin({ call }) {
   const [uid, setUid] = useState('');
   const [data, setData] = useState(null);
-  const [top, setTop] = useState([]);
+  
   const [mode, setMode] = useState('add');
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
-  const loadTop = async () => { const r = await call('coins_top'); if (r?.rows) setTop(r.rows); };
+  const [users, setUsers] = useState([]);
+  const [fq, setFq] = useState('');
+  const loadTop = async () => { const r = await call('coins_users'); if (r?.rows) setUsers(r.rows); };
   useEffect(() => { loadTop(); }, []); // eslint-disable-line
   const look = async (id = uid) => { const r = await call('coins_lookup', { user_id: id.trim() }); if (r) { setData(r); setUid(id.trim()); } };
   async function apply() {
@@ -55,16 +57,18 @@ export default function CoinsAdmin({ call }) {
           </tbody></table>
         </div>
       )}
-      <h4 style={{ marginTop: 16 }}>أعلى المحافظ</h4>
-      {top.length === 0 ? <div className="muted">مفيش محافظ لسه.</div> : (
-        <table className="wl-led"><tbody>
-          {top.map((t) => (
-            <tr key={t.user_id} style={{ cursor: 'pointer' }} onClick={() => look(t.user_id)}>
-              <td><b>{t.name || t.user_id}</b><div className="muted" style={{ fontSize: '.8rem' }}>{t.user_id}</div></td>
-              <td>🪙 {t.balance}</td><td className="muted">{t.frozen ? '🧊' : ''}</td>
-            </tr>
+      <h4 style={{ marginTop: 16 }}>المستخدمين ({users.length})</h4>
+      <input placeholder="دوّر بالاسم أو الـID" value={fq} onChange={(e) => setFq(e.target.value)} style={{ maxWidth: 320, marginBottom: 8 }} />
+      {users.length === 0 ? <div className="muted">مفيش مستخدمين لسه. أي حد يدخل الداشبورد أو يكسب عملات هيظهر هنا.</div> : (
+        <div className="cu-list">
+          {users.filter((u) => !fq.trim() || (u.name || '').toLowerCase().includes(fq.trim().toLowerCase()) || u.id.includes(fq.trim())).map((u) => (
+            <button type="button" key={u.id} className={`cu-item ${data?.wallet?.user_id === u.id ? 'on' : ''}`} onClick={() => { look(u.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+              <img src={u.avatar} alt="" width="36" height="36" />
+              <span className="cu-n"><b>{u.name || 'مستخدم'}</b><span className="muted">{u.id}</span></span>
+              <span className="cu-b">🪙 {u.balance}{u.frozen ? ' 🧊' : ''}</span>
+            </button>
           ))}
-        </tbody></table>
+        </div>
       )}
     </div>
   );
