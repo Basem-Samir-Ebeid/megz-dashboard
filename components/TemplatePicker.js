@@ -3,7 +3,7 @@ import { useState } from 'react';
 import WT from '../lib/welcomeTemplates.js';
 import TemplateCanvas from './TemplateCanvas';
 
-const TABS = [['all', 'الكل'], ['free', 'مجاني'], ['standard', 'Standard'], ['premium', 'Premium'], ['exclusive', 'Exclusive']];
+const TABS = [['all', 'الكل'], ['glass', 'زجاجي'], ['free', 'مجاني'], ['standard', 'Standard'], ['premium', 'Premium'], ['exclusive', 'Exclusive']];
 const TIER_LABEL = { free: 'مجاني', standard: 'Standard', premium: 'Premium', exclusive: 'Exclusive' };
 const PER = 24;
 
@@ -13,7 +13,7 @@ export default function TemplatePicker({ f, value, onChange, unlocked = [] }) {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState('all');
   const [page, setPage] = useState(0);
-  const ids = []; for (let i = 0; i < WT.COUNT; i++) if (tab === 'all' || WT.tierOf(i) === tab) ids.push(i);
+  const ids = []; for (let i = 0; i < WT.COUNT; i++) if (tab === 'all' || (tab === 'glass' ? i >= WT.CLASSIC : WT.tierOf(i) === tab)) ids.push(i);
   const pages = Math.max(1, Math.ceil(ids.length / PER));
   const show = ids.slice(page * PER, page * PER + PER);
   const can = (i) => WT.tierOf(i) === 'free' || unlocked.includes(i);
