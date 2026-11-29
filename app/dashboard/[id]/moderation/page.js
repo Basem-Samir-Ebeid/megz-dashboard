@@ -3,6 +3,7 @@ import { getSession, hasGuild } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { getUsers } from '@/lib/discord';
 import { fmt, ago } from '@/lib/format';
+import WarningsLog from '@/components/WarningsLog';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,7 +18,7 @@ export default async function Moderation({ params }) {
   await ensure();
   const id = params.id;
   const safe = (p) => p.catch(() => ({ rows: [] }));
-  const [kinds, warns30, topWarned, topMods, tk, tickets, reports, actions] = await Promise.all([
+  const [kinds, warns30, topWarned, topMods, tk, tickets, reports, actions, warnList, warnCounts] = await Promise.all([
     safe(q("SELECT kind, COUNT(*)::int AS n FROM event_log WHERE guild_id=$1 AND kind = ANY($2) AND created_at > NOW() - interval '30 days' GROUP BY kind", [id, MOD_KINDS])),
     safe(q("SELECT COUNT(*)::int AS n FROM warnings WHERE guild_id=$1 AND created_at > NOW() - interval '30 days'", [id])),
     safe(q('SELECT user_id, COUNT(*)::int AS n FROM warnings WHERE guild_id=$1 GROUP BY user_id ORDER BY n DESC LIMIT 5', [id])),
@@ -28,12 +29,14 @@ export default async function Moderation({ params }) {
     safe(q('SELECT number, owner_id, claimed_by, reason, status, created_at, closed_at FROM tickets WHERE guild_id=$1 ORDER BY id DESC LIMIT 30', [id])),
     safe(q("SELECT COUNT(*) FILTER (WHERE status='pending')::int AS pending, COUNT(*)::int AS total FROM reports WHERE guild_id=$1", [id])),
     safe(q("SELECT kind, actor_id, target_id, summary, created_at FROM event_log WHERE guild_id=$1 AND kind = ANY($2) ORDER BY id DESC LIMIT 40", [id, MOD_KINDS])),
+    safe(q('SELECT id, user_id, mod_id, reason, created_at FROM warnings WHERE guild_id=$1 ORDER BY id DESC LIMIT 100', [id])),
+    safe(q('SELECT user_id, COUNT(*)::int AS n FROM warnings WHERE guild_id=$1 GROUP BY user_id', [id])),
   ]);
   const k = Object.fromEntries(kinds.rows.map((r) => [r.kind, r.n]));
   const t = tk.rows[0] || {};
   const r0 = reports.rows[0] || {};
-  const ids = [...topWarned.rows.map((r) => r.user_id), ...topMods.rows.map((r) => r.mod_id), ...tickets.rows.flatMap((r) => [r.owner_id, r.claimed_by]), ...actions.rows.flatMap((r) => [r.actor_id, r.target_id])];
-  const names = await getUsers(ids.slice(0, 80));
+  const ids = [...topWarned.rows.map((r) => r.user_id), ...topMods.rows.map((r) => r.mod_id), ...tickets.rows.flatMap((r) => [r.owner_id, r.claimed_by]), ...actions.rows.flatMap((r) => [r.actor_id, r.target_id]), ...warnList.rows.flatMap((r) => [r.user_id, r.mod_id])];
+  const names = await getUsers([...new Set(ids.filter(Boolean))].slice(0, 100));
   const who = (x) => (x ? names[x]?.username || x : '—');
   const cards = [
     ['⚠️ تحذيرات (30 يوم)', fmt(warns30.rows[0]?.n || 0)],
@@ -71,6 +74,9 @@ export default async function Moderation({ params }) {
           {!topMods.rows.length ? <div className="empty">مفيش بيانات.</div> : topMods.rows.map((r) => <div key={r.mod_id} className="hbar"><span>{who(r.mod_id)}</span><div className="hbar-t"><div style={{ width: `${(r.n / topMods.rows[0].n) * 100}%` }} /></div><b>{r.n}</b></div>)}
         </div>
       </div>
+
+      <WarningsLog guildId={id} counts={Object.fromEntries(warnCounts.rows.map((r) => [r.user_id, r.n]))}
+        rows={warnList.rows.map((r) => ({ id: r.id, user_id: r.user_id, user_name: who(r.user_id), mod_name: who(r.mod_id), reason: r.reason, ago: ago(r.created_at) }))} />
 
       <div className="card" style={{ marginTop: 16 }}>
         <h2>🔨 آخر إجراءات الإشراف</h2>
