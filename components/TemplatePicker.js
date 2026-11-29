@@ -8,9 +8,9 @@ const TIER_LABEL = { free: 'مجاني', standard: 'Standard', premium: 'Premium
 const PER = 24;
 
 // معرض القوالب: بيختار رقم القالب (-1 = الشكل الكلاسيك). القوالب المدفوعة مقفولة لحد ما يتفتح الشراء بالعملات.
-export default function TemplatePicker({ f, value, onChange, unlocked = [] }) {
+export default function TemplatePicker({ f, value, onChange, unlocked = [], openByDefault = false, hideCurrent = false, previewLocked = false }) {
   const cur = Number.isInteger(Number(value)) ? Number(value) : -1;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(openByDefault);
   const [tab, setTab] = useState('all');
   const [page, setPage] = useState(0);
   const ids = []; for (let i = 0; i < WT.COUNT; i++) if (tab === 'all' || (tab === 'glass' ? i >= WT.CLASSIC : WT.tierOf(i) === tab)) ids.push(i);
@@ -21,7 +21,7 @@ export default function TemplatePicker({ f, value, onChange, unlocked = [] }) {
   return (
     <div className="field">
       <label className="lbl">{f.label}</label>
-      <div className="tp-cur">
+      {!hideCurrent && <div className="tp-cur">
         {cur >= 0 ? <div className="tp-curcv"><TemplateCanvas opts={{ ...base, template: cur }} scale={0.3} /></div> : <div className="tp-none">الشكل الكلاسيك</div>}
         <div className="tp-meta">
           <b>{cur >= 0 ? `قالب #${cur + 1} · ${TIER_LABEL[WT.tierOf(cur)]}` : 'من غير قالب'}</b>
@@ -30,7 +30,7 @@ export default function TemplatePicker({ f, value, onChange, unlocked = [] }) {
             {cur >= 0 && <button type="button" className="btn ghost" onClick={() => onChange(-1)}>رجوع للكلاسيك</button>}
           </div>
         </div>
-      </div>
+      </div>}
       {open && (
         <div className="tp-gal">
           <div className="tp-tabs">{TABS.map(([k, l]) => <button type="button" key={k} className={`tp-tab ${tab === k ? 'on' : ''}`} onClick={() => { setTab(k); setPage(0); }}>{l}</button>)}</div>
@@ -38,7 +38,7 @@ export default function TemplatePicker({ f, value, onChange, unlocked = [] }) {
             {show.map((i) => {
               const t = WT.tierOf(i), ok = can(i);
               return (
-                <button type="button" key={i} className={`tp-item ${cur === i ? 'sel' : ''} ${ok ? '' : 'lock'}`} onClick={() => ok && onChange(i)} title={ok ? 'اختيار' : `مقفول: ${WT.PRICE[t]} عملة`}>
+                <button type="button" key={i} className={`tp-item ${cur === i ? 'sel' : ''} ${ok ? '' : 'lock'}`} onClick={() => (ok || previewLocked) && onChange(i)} title={ok ? 'اختيار' : `مقفول: ${WT.PRICE[t]} عملة`}>
                   <TemplateCanvas opts={{ ...base, template: i }} scale={0.3} />
                   <span className={`tp-badge t-${t}`}>{ok ? (cur === i ? '✓ مختار' : TIER_LABEL[t]) : `🔒 ${WT.PRICE[t]} 🪙`}</span>
                 </button>

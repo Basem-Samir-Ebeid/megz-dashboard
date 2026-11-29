@@ -104,7 +104,7 @@ function groupFields(fields) {
   const out = [];
   for (const f of fields) {
     let k = KIND[f.type] || 'other';
-    if (k === 'other' && /^image_/.test(f.key)) k = 'image';
+    if (k === 'other' && /^(\w+_)?image_/.test(f.key)) k = 'image';
     if (k === 'hidden') continue;
     const last = out[out.length - 1];
     if (last && last.kind === k && k !== 'message' && k !== 'list' && k !== 'bare') { last.fields.push(f); continue; }
@@ -120,7 +120,7 @@ function Field({ f, value, onChange, ctx, all, onItemAction }) {
   switch (f.type) {
     case 'hidden': return null;
     case 'template': return <TemplatePicker f={f} value={value} onChange={onChange} />;
-    case 'welcomepreview': return <WelcomePreview all={all} guildName={ctx.guildName} />;
+    case 'welcomepreview': return <WelcomePreview all={all} guildName={ctx.guildName} prefix={f.prefix} kind={f.kind} />;
     case 'message': return <MessageEditor f={f} value={value} onChange={onChange} guildName={ctx.guildName} guildId={ctx.guildId} />;
     case 'bool':
       return (

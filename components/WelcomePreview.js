@@ -3,16 +3,17 @@ import { fillSample } from './MessageEditor';
 import TemplateCanvas from './TemplateCanvas';
 
 // معاينة صورة الترحيب. لو فيه قالب مختار بترسم بنفس كود البوت بالظبط، وإلا المعاينة التقريبية للشكل الكلاسيك.
-export default function WelcomePreview({ all, guildName }) {
-  const tpl = Number(all.image_template);
+export default function WelcomePreview({ all, guildName, prefix = 'image_', kind = 'welcome' }) {
+  const g = (k) => all[prefix + k];
+  const tpl = Number(g('template'));
   if (Number.isInteger(tpl) && tpl >= 0) {
-    const bg = all.image_bg_file || (/^https?:\/\//.test(all.image_bg || '') ? all.image_bg : '');
+    const bg = g('bg_file') || (prefix === 'image_' && kind === 'welcome' && /^https?:\/\//.test(all.image_bg || '') ? all.image_bg : '');
     const opts = {
-      template: tpl, kind: 'welcome',
-      title: fillSample(all.image_title || '', guildName).split('{userName}').join('Basem'), subtitle: fillSample(all.image_subtitle || '', guildName),
+      template: tpl, kind,
+      title: fillSample(g('title') || '', guildName).split('{userName}').join('Basem').split('{boostCount}').join('7').split('{level}').join('5'), subtitle: fillSample(g('subtitle') || '', guildName).split('{boostCount}').join('7').split('{level}').join('5'),
       username: 'Basem', serverName: guildName || 'MeGz', memberCount: 1234,
-      accent: all.image_accent_custom ? all.image_accent : '', textColor: all.image_accent_custom ? all.image_text_color : '',
-      showAvatar: all.image_avatar !== false, avatarShape: all.image_shape, bgUrl: bg,
+      accent: g('accent_custom') ? g('accent') : '', textColor: g('accent_custom') ? g('text_color') : '',
+      showAvatar: g('avatar') !== false, avatarShape: g('shape'), bgUrl: bg,
     };
     return (
       <div className="field wp-field">
@@ -22,6 +23,7 @@ export default function WelcomePreview({ all, guildName }) {
       </div>
     );
   }
+  if (kind !== 'welcome') return <div className="field wp-field"><label className="lbl">معاينة الكارت</label><div className="hint">اختار قالب من المعرض عشان تظهر المعاينة.</div></div>;
   const bg = /^https?:\/\//.test(all.image_bg || '') ? `url(${all.image_bg}) center/cover` : `linear-gradient(135deg,#12082e,#2a1470 60%,${all.image_accent || '#7c5cff'})`;
   const accent = all.image_accent || '#7c5cff', color = all.image_text_color || '#fff';
   const show = all.image_avatar !== false;

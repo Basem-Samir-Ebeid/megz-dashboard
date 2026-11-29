@@ -19,6 +19,7 @@ export default async function GuildLayout({ children, params }) {
   const general = [
     { label: 'كل الخدمات', icon: '🧩', path: base, tab: 'services' },
     { label: 'الإعداد السريع', icon: '🚀', path: `${base}/setup` },
+    { label: 'معرض القوالب', icon: '🎨', path: `${base}/templates` },
     { label: 'نظرة عامة', icon: '📊', path: base, tab: 'overview' },
     { label: 'الإحصائيات', sec: 'stats', icon: '📈', path: `${base}/stats` },
     { label: 'تصدير واستيراد', icon: '📦', path: `${base}/transfer` },

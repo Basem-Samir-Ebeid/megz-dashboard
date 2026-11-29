@@ -736,3 +736,6 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 .tp-badge.t-exclusive { background: #b45309; }
 .tp-badge.t-premium { background: #6d28d9; }
 .tp-pager { display: flex; gap: 12px; align-items: center; justify-content: center; margin-top: 12px; }
+.ts-prev { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; margin: 4px 0 16px; }
+.ts-prev .wp-cv { width: 640px; max-width: 100%; }
+.ts-side { display: grid; gap: 8px; min-width: 220px; flex: 1; }
