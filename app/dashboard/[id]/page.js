@@ -12,6 +12,7 @@ import { q, ensure } from '@/lib/db';
 import { iconUrl, avatarOf, getChannels, getRoles, getUsers, getGuildInfo } from '@/lib/discord';
 import Bars from '@/components/Bars';
 import { fmt, ago, uptime } from '@/lib/format';
+import { readValues } from '@/lib/config';
 
 export const dynamic = 'force-dynamic';
 
@@ -138,6 +139,7 @@ async function Channels({ id }) {
 }
 
 async function Leaderboard({ id }) {
+  const pub = await readValues(id, 'levels').then((v) => !!v.public_page).catch(() => false);
   const [lv, co] = await Promise.all([
     q('SELECT user_id, level, xp FROM users WHERE guild_id=$1 ORDER BY level DESC, xp DESC LIMIT 20', [id]),
     q('SELECT user_id, balance::text AS balance FROM users WHERE guild_id=$1 ORDER BY balance DESC LIMIT 10', [id]),
@@ -145,6 +147,11 @@ async function Leaderboard({ id }) {
   const names = await getUsers([...lv.rows, ...co.rows].map((r) => r.user_id));
   const medal = (n) => ['🥇', '🥈', '🥉'][n] || n + 1;
   return (
+    <>
+    <div className="card" style={{ marginBottom: 14 }}>
+      <b>🔗 الصفحة العامة للمتصدرين</b>
+      <div className="muted" style={{ marginTop: 4 }}>{pub ? <>مفعّلة. اللينك: <a href={`/lb/${id}`} target="_blank" rel="noreferrer"><code>{`/lb/${id}`}</code></a> (ضيف دومين الموقع قبله وشاركه).</> : <>مقفولة. فعّلها من <a href={`/dashboard/${id}/s/levels`}>إعدادات المستويات</a> (خيار «صفحة المتصدرين العامة»).</>}</div>
+    </div>
     <div className="grid g2">
       <div className="card">
         <h2>⭐ أعلى المستويات</h2>
@@ -167,6 +174,7 @@ async function Leaderboard({ id }) {
         )}
       </div>
     </div>
+    </>
   );
 }
 

@@ -1,0 +1,53 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { q } from '@/lib/db';
+import { getUsers, avatarOf, iconUrl } from '@/lib/discord';
+import { publicGuild } from '@/lib/publicpage';
+import { fmt } from '@/lib/format';
+
+export const dynamic = 'force-dynamic';
+export async function generateMetadata({ params }) {
+  const g = await publicGuild(params.id);
+  return { title: g ? `المتصدرين — ${g.name}` : 'MeGz', description: g ? `قائمة المتصدرين في ${g.name}` : '' };
+}
+const TABS = [['level', '⭐ المستويات'], ['games', '🎮 الألعاب'], ['money', '💰 الاقتصاد']];
+
+export default async function PublicBoard({ params, searchParams }) {
+  const g = await publicGuild(params.id);
+  if (!g) notFound();
+  const by = TABS.some(([k]) => k === searchParams?.by) ? searchParams.by : 'level';
+  const rows = (by === 'level'
+    ? await q('SELECT user_id, level, xp FROM users WHERE guild_id=$1 AND (level>0 OR xp>0) ORDER BY level DESC, xp DESC LIMIT 50', [g.id])
+    : by === 'games'
+      ? await q('SELECT user_id, points FROM game_points WHERE guild_id=$1 AND points>0 ORDER BY points DESC LIMIT 50', [g.id])
+      : await q('SELECT user_id, balance::text AS balance FROM users WHERE guild_id=$1 AND balance>0 ORDER BY balance DESC LIMIT 50', [g.id])).rows;
+  const names = await getUsers(rows.map((r) => r.user_id));
+  const medal = (n) => ['🥇', '🥈', '🥉'][n] || n + 1;
+  const icon = iconUrl(g.id, g.icon, 128);
+  return (
+    <div style={{ maxWidth: 760, margin: '0 auto', padding: '24px 14px' }}>
+      <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 14 }}>
+        {icon && <img src={icon} alt="" style={{ width: 56, height: 56, borderRadius: 16 }} />}
+        <div><h1 style={{ fontSize: '1.4rem' }}>{g.name}</h1><div className="muted">قائمة المتصدرين</div></div>
+      </div>
+      <div className="tp-tabs" style={{ marginBottom: 12 }}>
+        {TABS.map(([k, l]) => <Link key={k} href={`/lb/${g.id}?by=${k}`} className={`tp-tab ${by === k ? 'on' : ''}`}>{l}</Link>)}
+      </div>
+      <div className="card">
+        {!rows.length ? <div className="empty">لسه مفيش نشاط.</div> : (
+          <div className="table-wrap"><table><tbody>
+            {rows.map((r, n) => (
+              <tr key={r.user_id}>
+                <td className="rank">{medal(n)}</td>
+                <td><Link href={`/lb/${g.id}/${r.user_id}`} className="ucell"><img src={avatarOf(names[r.user_id])} alt="" /><span>{names[r.user_id]?.username || r.user_id}</span></Link></td>
+                <td>{by === 'level' ? <>لفل <b>{r.level}</b></> : by === 'games' ? <b>{fmt(r.points)} نقطة</b> : <b>{fmt(r.balance)}</b>}</td>
+                {by === 'level' && <td className="muted">{fmt(r.xp)} XP</td>}
+              </tr>
+            ))}
+          </tbody></table></div>
+        )}
+      </div>
+      <div className="hint" style={{ textAlign: 'center', marginTop: 12 }}>صفحة عامة من بوت MeGz</div>
+    </div>
+  );
+}
