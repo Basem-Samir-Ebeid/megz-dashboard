@@ -9,6 +9,7 @@ import { q, ensure } from '@/lib/db';
 import { SVC } from '@/lib/schema';
 import { readValues } from '@/lib/config';
 import { getChannels, getRoles, getUsers, botRaw, isRiskyRole } from '@/lib/discord';
+import { getUnlocks } from '@/lib/coins';
 import { getPlatform, getSub, getStates, isPremium, allowed } from '@/lib/platform';
 import { ago } from '@/lib/format';
 
@@ -107,6 +108,7 @@ export default async function ServicePage({ params }) {
     roles: (roles || []).filter((r) => r.id !== g.id && !r.managed).sort((a, b) => b.position - a.position).map((r) => ({ id: r.id, name: r.name, risky: isRiskyRole(r), high: botTop != null && r.position >= botTop })),
     guildName: g.name,
     guildId: g.id,
+    unlocked: svc.fields.some((f) => f.type === 'template') ? await getUnlocks(g.id).catch(() => []) : [],
   };
   const commands = (svc.commands || []).map((c) => ({ label: c.replace(/^\//, ''), name: c.replace(/^\//, '').split(' ')[0] }))
     .filter((c, i, a) => a.findIndex((x) => x.name === c.name) === i);

@@ -119,7 +119,7 @@ function optLabel(sub, val) { return sub?.type === 'select' ? (sub.options.find(
 function Field({ f, value, onChange, ctx, all, onItemAction }) {
   switch (f.type) {
     case 'hidden': return null;
-    case 'template': return <TemplatePicker f={f} value={value} onChange={onChange} />;
+    case 'template': return <TemplatePicker f={f} value={value} onChange={onChange} unlocked={ctx.unlocked || []} />;
     case 'welcomepreview': return <WelcomePreview all={all} guildName={ctx.guildName} prefix={f.prefix} kind={f.kind} />;
     case 'message': return <MessageEditor f={f} value={value} onChange={onChange} guildName={ctx.guildName} guildId={ctx.guildId} />;
     case 'bool':

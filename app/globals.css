@@ -739,3 +739,10 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 .ts-prev { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; margin: 4px 0 16px; }
 .ts-prev .wp-cv { width: 640px; max-width: 100%; }
 .ts-side { display: grid; gap: 8px; min-width: 220px; flex: 1; }
+.coin-badge { font-weight: 700; }
+.wl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 14px 0; }
+.wl-stat { padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border, rgba(127,127,127,.25)); background: var(--card, rgba(127,127,127,.06)); }
+.wl-stat b { display: block; font-size: 1.6rem; }
+.wl-led { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.wl-led td { padding: 8px 6px; border-bottom: 1px solid rgba(127,127,127,.18); }
+.wl-pos { color: #2fbf71; font-weight: 700; } .wl-neg { color: #e5484d; font-weight: 700; }

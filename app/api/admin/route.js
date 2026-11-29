@@ -7,7 +7,8 @@ import { SVC } from '@/lib/schema';
 import { activate, queueSubRole, dmCustomer } from '@/lib/subs';
 import { gateOk } from '@/lib/adminGate';
 import { normCode } from '@/lib/coupons';
-import { botRaw } from '@/lib/discord';
+import { botRaw, getUsers } from '@/lib/discord';
+import { credit, getWallet, ledger, reversePurchase } from '@/lib/coins';
 
 export const dynamic = 'force-dynamic';
 
@@ -166,6 +167,44 @@ export async function POST(req) {
     case 'delete_code':
       await q('DELETE FROM codes WHERE code=$1', [str(b.code, 40)]);
       break;
+    case 'coins_top': {
+      const { rows } = await q('SELECT user_id, balance, earned, spent, frozen FROM coin_wallets ORDER BY balance DESC LIMIT 20');
+      const us = await getUsers(rows.map((r) => r.user_id)).catch(() => ({}));
+      return NextResponse.json({ ok: true, rows: rows.map((r) => ({ ...r, balance: Number(r.balance), earned: Number(r.earned), spent: Number(r.spent), name: us[r.user_id]?.username || '' })) });
+    }
+    case 'coins_lookup': {
+      const uid = str(b.user_id, 30);
+      if (!/^\d{17,20}$/.test(uid)) return bad('اكتب Discord ID صحيح (17 إلى 20 رقم)');
+      const [w, led, us] = await Promise.all([getWallet(uid), ledger(uid, 30), getUsers([uid]).catch(() => ({}))]);
+      return NextResponse.json({ ok: true, wallet: { ...w, earned: Number(w.earned), spent: Number(w.spent) }, name: us[uid]?.username || '', ledger: led.map((l) => ({ ...l, created_at: new Date(l.created_at).toISOString() })) });
+    }
+    case 'coins_adjust': {
+      const uid = str(b.user_id, 30);
+      if (!/^\d{17,20}$/.test(uid)) return bad('اكتب Discord ID صحيح (17 إلى 20 رقم)');
+      const mode = ['add', 'deduct', 'set'].includes(b.mode) ? b.mode : null;
+      const amt = Math.round(Number(b.amount));
+      if (!mode || !Number.isFinite(amt) || amt < 0 || amt > 1e9) return bad('الكمية غير صالحة');
+      const note = str(b.note, 150) || 'تعديل من المالك';
+      const w = await getWallet(uid);
+      const delta = mode === 'add' ? amt : mode === 'deduct' ? -amt : amt - w.balance;
+      if (delta === 0) return bad('مفيش تغيير');
+      const r = await credit(uid, delta, 'admin', { note: `${mode === 'set' ? 'ضبط الرصيد' : mode === 'add' ? 'إضافة' : 'خصم'}: ${note}`, actor: s.user.id, force: true, clamp: mode === 'deduct' });
+      if (!r.ok) return bad('مقدرتش أنفّذ العملية');
+      await q("INSERT INTO audit_log(guild_id,user_id,user_name,service,action) VALUES(NULL,$1,$2,'coins',$3)", [s.user.id, s.user.name || null, `coins ${mode} ${amt} -> ${uid}: ${note}`]).catch(() => {});
+      return NextResponse.json({ ok: true, balance: r.balance, amount: r.amount });
+    }
+    case 'coins_freeze': {
+      const uid = str(b.user_id, 30);
+      if (!/^\d{17,20}$/.test(uid)) return bad('Discord ID غير صالح');
+      await q('INSERT INTO coin_wallets(user_id) VALUES($1) ON CONFLICT DO NOTHING', [uid]);
+      await q('UPDATE coin_wallets SET frozen=$2 WHERE user_id=$1', [uid, !!b.frozen]);
+      break;
+    }
+    case 'coins_reverse': {
+      const r = await reversePurchase(Number(b.ledger_id), s.user.id);
+      if (!r.ok) return bad(r.error);
+      break;
+    }
     default: return bad('عملية غير معروفة');
   }
   return NextResponse.json({ ok: true });

@@ -3,6 +3,7 @@ import Prefs from '@/components/Prefs';
 import BackButton from '@/components/BackButton';
 import { getLang } from '@/lib/lang';
 import { tr } from '@/lib/en';
+import CoinBadge from '@/components/CoinBadge';
 
 export default function Topbar({ user, owner }) {
   const lang = getLang();
@@ -18,6 +19,7 @@ export default function Topbar({ user, owner }) {
           <Prefs lang={lang} />
           {user ? (
             <div className="user">
+              <CoinBadge userId={user.id} />
               {owner && <Link href="/admin" className="btn sm">{t('👑 لوحة المالك')}</Link>}
               <img src={avatar} alt="" />
               <span>{user.name}</span>

@@ -3,6 +3,7 @@ import { guard, bad } from '@/lib/guard';
 import { readValues, saveValues } from '@/lib/config';
 import { logActivity } from '@/lib/platform';
 import WT from '@/lib/welcomeTemplates.js';
+import { getUnlocks } from '@/lib/coins';
 
 export const dynamic = 'force-dynamic';
 // kind -> [الخدمة، بادئة المفاتيح]
@@ -17,7 +18,7 @@ export async function POST(req, { params }) {
   if (g.res) return g.res;
   const t = Number(body.template);
   if (!Number.isInteger(t) || t < -1 || t >= WT.COUNT) return bad('قالب غير صالح');
-  if (t >= 0 && WT.tierOf(t) !== 'free') return bad('القالب ده مقفول. القوالب المدفوعة بتتفتح بالعملات.', 403);
+  if (t >= 0 && WT.tierOf(t) !== 'free' && !(await getUnlocks(params.id)).includes(t)) return bad('القالب ده مقفول. افتحه بالعملات الأول.', 403);
   const values = await readValues(params.id, m[0]);
   values[m[1] + 'template'] = t;
   if (t >= 0 && body.enable) values[m[1] + 'enabled'] = true;

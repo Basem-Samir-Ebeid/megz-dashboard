@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import TemplatePicker from './TemplatePicker';
+import { ask } from './Dialog';
 import TemplateCanvas from './TemplateCanvas';
 import WT from '../lib/welcomeTemplates.js';
 
@@ -8,7 +9,9 @@ const KINDS = [['welcome', '👋 الترحيب', 'الترحيب'], ['leave', '
 const SUB = { welcome: 'أنت العضو رقم 1234', leave: 'نتمنى نشوفك قريب', boost: 'ساعدتنا نكبر', rank: 'وصلت للفل 5' };
 const TITLE = { welcome: 'أهلاً بك', leave: 'وداعًا', boost: 'شكرًا على البوست!', rank: 'مستوى جديد!' };
 
-export default function TemplateStudio({ guildId, guildName, current }) {
+export default function TemplateStudio({ guildId, guildName, current, unlocked: unl0 = [], balance: bal0 = 0 }) {
+  const [unl, setUnl] = useState(unl0);
+  const [bal, setBal] = useState(bal0);
   const [kind, setKind] = useState('welcome');
   const [sel, setSel] = useState(() => (current.welcome.t >= 0 ? current.welcome.t : 0));
   const [cur, setCur] = useState(current);
@@ -27,7 +30,19 @@ export default function TemplateStudio({ guildId, guildName, current }) {
     } catch { setMsg({ ok: false, t: 'مشكلة في الاتصال' }); }
     setBusy(false);
   }
-  const free = WT.tierOf(sel) === 'free';
+  const free = WT.tierOf(sel) === 'free' || unl.includes(sel);
+  const price = WT.PRICE[WT.tierOf(sel)];
+  async function purchase() {
+    if (!(await ask(`هتفتح قالب #${sel + 1} للسيرفر ده بـ ${price} عملة. رصيدك ${bal}.`))) return;
+    setBusy(true); setMsg(null);
+    try {
+      const r = await fetch('/api/coins/buy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ guildId, template: sel }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) { setUnl([...unl, sel]); setBal(j.balance); setMsg({ ok: true, t: `اتفتح القالب ✅ رصيدك دلوقتي ${j.balance} عملة.` }); }
+      else setMsg({ ok: false, t: j.error || 'حصل خطأ' });
+    } catch { setMsg({ ok: false, t: 'مشكلة في الاتصال' }); }
+    setBusy(false);
+  }
   const opts = { template: sel, kind, title: TITLE[kind], subtitle: SUB[kind], username: 'Basem', serverName: guildName || 'MeGz', memberCount: 1234 };
   return (
     <div>
@@ -41,12 +56,13 @@ export default function TemplateStudio({ guildId, guildName, current }) {
             <button type="button" className="btn primary" disabled={busy || !free} onClick={() => apply(sel)}>طبّقه على كارت {label}</button>
             {cur[kind].t >= 0 && <button type="button" className="btn ghost" disabled={busy} onClick={() => apply(-1)}>رجوع للكلاسيك</button>}
           </div>
-          {!free && <div className="hint">القالب ده مدفوع. بيتفتح بالعملات (جاي قريب).</div>}
+          {!free && <div className="btns"><button type="button" className="btn" disabled={busy || bal < price} onClick={purchase}>🔒 افتحه بـ {price} 🪙</button></div>}
+          {!free && <div className="hint">رصيدك {bal} 🪙{bal < price ? ` (ناقص ${price - bal}). ` : '. '}<a href="/dashboard/wallet">محفظتي</a></div>}
           <div className="hint">التطبيق بيشغّل الكارت لو كان مقفول. تقدر تعدّل النصوص والخلفية من صفحة الخدمة نفسها.</div>
           {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 6 }}>{msg.t}</div>}
         </div>
       </div>
-      <TemplatePicker f={{ label: 'اختار قالب' }} value={sel} onChange={(i) => setSel(i)} openByDefault hideCurrent previewLocked />
+      <TemplatePicker f={{ label: 'اختار قالب' }} value={sel} onChange={(i) => setSel(i)} unlocked={unl} openByDefault hideCurrent previewLocked />
     </div>
   );
 }

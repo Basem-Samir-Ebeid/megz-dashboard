@@ -3,8 +3,9 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ask } from './Dialog';
 import { bizStats } from '@/lib/bizstats';
+import CoinsAdmin from './CoinsAdmin';
 
-const TABS = [['pays', '💰 طلبات الدفع'], ['revenue', '📊 الإيرادات'], ['plans', '💳 الخطط'], ['services', '🔒 الخدمات'], ['subs', '👥 الاشتراكات'], ['users', '🧑 المستخدمين'], ['codes', '🎟️ الأكواد'], ['coupons', '🏷️ الخصومات'], ['guilds', '🌐 السيرفرات'], ['settings', '⚙️ الإعدادات']];
+const TABS = [['coins', '🪙 العملات'], ['pays', '💰 طلبات الدفع'], ['revenue', '📊 الإيرادات'], ['plans', '💳 الخطط'], ['services', '🔒 الخدمات'], ['subs', '👥 الاشتراكات'], ['users', '🧑 المستخدمين'], ['codes', '🎟️ الأكواد'], ['coupons', '🏷️ الخصومات'], ['guilds', '🌐 السيرفرات'], ['settings', '⚙️ الإعدادات']];
 
 export default function AdminPanel({ plans, services, platform, subs, codes, guilds, coupons = [], pays = [], grants = [], monthly = [], roleGrants = [], supportRoles = [], botGuilds = [] }) {
   const router = useRouter();
@@ -25,6 +26,7 @@ export default function AdminPanel({ plans, services, platform, subs, codes, gui
     <>
       <nav className="tabs">{TABS.map(([k, l]) => <button key={k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)}>{l}</button>)}</nav>
       {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginBottom: 12 }}>{msg.t}</div>}
+      {tab === 'coins' && <CoinsAdmin call={call} />}
       {tab === 'pays' && <Pays pays={pays} call={call} />}
       {tab === 'revenue' && <Revenue pays={pays} monthly={monthly} subs={subs} />}
       {tab === 'users' && <UserGrants grants={grants} services={services} call={call} />}
