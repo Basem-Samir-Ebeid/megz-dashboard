@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { q, ensure } from '@/lib/db';
+import { botWatch } from '@/lib/botwatch';
 
 const ago = (d) => {
   const m = Math.max(0, Math.round((Date.now() - new Date(d).getTime()) / 60000));
@@ -13,6 +14,7 @@ const ago = (d) => {
 export default async function BotBanner({ guildId }) {
   let b = null;
   try { await ensure(); b = (await q('SELECT * FROM bot_status WHERE id=1')).rows[0] || null; } catch { return null; }
+  await botWatch(); // بيبعت تنبيه DM لو البوت واقف من فترة (مرة واحدة لكل انقطاع)
   const base = `/dashboard/${guildId}/health`;
   if (!b) return null;
   const online = Date.now() - new Date(b.last_heartbeat).getTime() < 90000;
