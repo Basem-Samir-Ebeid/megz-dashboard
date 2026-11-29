@@ -4,7 +4,7 @@ import { getSession } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { isOwner } from '@/lib/platform';
 import { SVC } from '@/lib/schema';
-import { activate, queueSubRole } from '@/lib/subs';
+import { activate, queueSubRole, dmCustomer } from '@/lib/subs';
 import { gateOk } from '@/lib/adminGate';
 import { botRaw } from '@/lib/discord';
 
@@ -73,9 +73,14 @@ export async function POST(req) {
       } catch {}
       break;
     }
-    case 'reject_payment':
-      await q("UPDATE payment_requests SET status='rejected', decided_at=NOW(), decided_by=$2, note=$3 WHERE id=$1 AND status='pending'", [Number(b.id), s.user.id, str(b.note, 200)]);
+    case 'reject_payment': {
+      const { rows: [rj] } = await q("UPDATE payment_requests SET status='rejected', decided_at=NOW(), decided_by=$2, note=$3 WHERE id=$1 AND status='pending' RETURNING user_id", [Number(b.id), s.user.id, str(b.note, 200)]);
+      if (rj) {
+        const why = str(b.note, 200);
+        await dmCustomer(rj.user_id, `⚠️ للأسف مقدرناش نفعّل اشتراكك بالطلب ده.${why ? `\nالسبب: ${why}` : ''}\nتقدر تبعت طلب جديد من صفحة الاشتراك مع إيصال واضح، أو كلّمنا لو محتاج مساعدة.`);
+      }
       break;
+    }
     case 'clear_payments':
       await q('DELETE FROM payment_requests');
       break;
