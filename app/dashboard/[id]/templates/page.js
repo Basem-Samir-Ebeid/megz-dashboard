@@ -19,6 +19,7 @@ export default async function Templates({ params }) {
   const cur = {
     welcome: { t: Number(w.image_template), on: !!w.image_enabled }, leave: { t: Number(w.leave_image_template), on: !!w.leave_image_enabled },
     boost: { t: Number(b.image_template), on: !!b.image_enabled }, rank: { t: Number(l.image_template), on: !!l.image_enabled },
+    info: { t: Number(w.info_image_template), on: !!w.info_image_enabled },
   };
   return (
     <div>

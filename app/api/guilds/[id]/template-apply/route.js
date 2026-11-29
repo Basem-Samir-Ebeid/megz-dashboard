@@ -7,7 +7,7 @@ import { getUnlocks } from '@/lib/coins';
 
 export const dynamic = 'force-dynamic';
 // kind -> [الخدمة، بادئة المفاتيح]
-const MAP = { welcome: ['welcome', 'image_'], leave: ['welcome', 'leave_image_'], boost: ['boosts', 'image_'], rank: ['levels', 'image_'] };
+const MAP = { welcome: ['welcome', 'image_'], leave: ['welcome', 'leave_image_'], boost: ['boosts', 'image_'], rank: ['levels', 'image_'], info: ['welcome', 'info_image_'] };
 
 export async function POST(req, { params }) {
   let body;
@@ -18,6 +18,7 @@ export async function POST(req, { params }) {
   if (g.res) return g.res;
   const t = Number(body.template);
   if (!Number.isInteger(t) || t < -1 || t >= WT.COUNT) return bad('قالب غير صالح');
+  if (t >= 0 && (body.kind === 'info') !== (t >= WT.IN0)) return bad('القالب ده مش لنوع الكارت ده');
   if (t >= 0 && WT.tierOf(t) !== 'free' && !(await getUnlocks(params.id)).includes(t)) return bad('القالب ده مقفول. افتحه بالعملات الأول.', 403);
   const values = await readValues(params.id, m[0]);
   values[m[1] + 'template'] = t;

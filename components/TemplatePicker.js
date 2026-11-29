@@ -2,10 +2,12 @@
 import { useState } from 'react';
 import WT from '../lib/welcomeTemplates.js';
 import TemplateCanvas from './TemplateCanvas';
+import { INFO_SAMPLE } from '../lib/infoSample';
 
 const TABS = [['all', 'الكل'], ['glass', 'زجاجي'], ['pb', 'بانر منحني'], ['free', 'مجاني'], ['standard', 'Standard'], ['premium', 'Premium'], ['exclusive', 'Exclusive']];
 const TIER_LABEL = { free: 'مجاني', standard: 'Standard', premium: 'Premium', exclusive: 'Exclusive' };
 const PER = 24;
+const INFO_TABS = TABS.filter(([k]) => ['all', 'free', 'standard', 'premium', 'exclusive'].includes(k));
 
 // معرض القوالب: بيختار رقم القالب (-1 = الشكل الكلاسيك). القوالب المدفوعة مقفولة لحد ما يتفتح الشراء بالعملات.
 export default function TemplatePicker({ f, value, onChange, unlocked = [], openByDefault = false, hideCurrent = false, previewLocked = false }) {
@@ -13,27 +15,28 @@ export default function TemplatePicker({ f, value, onChange, unlocked = [], open
   const [open, setOpen] = useState(openByDefault);
   const [tab, setTab] = useState('all');
   const [page, setPage] = useState(0);
-  const ids = []; for (let i = 0; i < WT.COUNT; i++) if (tab === 'all' || (tab === 'glass' ? (i >= WT.CLASSIC && i < WT.PB0) : tab === 'pb' ? i >= WT.PB0 : WT.tierOf(i) === tab)) ids.push(i);
+  const isInfo = f.kind === 'info';
+  const ids = []; for (let i = isInfo ? WT.IN0 : 0; i < (isInfo ? WT.COUNT : WT.IN0); i++) if (tab === 'all' || (tab === 'glass' ? (i >= WT.CLASSIC && i < WT.PB0) : tab === 'pb' ? i >= WT.PB0 : WT.tierOf(i) === tab)) ids.push(i);
   const pages = Math.max(1, Math.ceil(ids.length / PER));
   const show = ids.slice(page * PER, page * PER + PER);
   const can = (i) => WT.tierOf(i) === 'free' || unlocked.includes(i);
-  const base = { kind: 'welcome', title: 'WELCOME', subtitle: '', username: 'Basem', serverName: 'MeGz', memberCount: 1234 };
+  const base = isInfo ? { kind: 'info', title: '', subtitle: '', username: 'Basem', serverName: 'MeGz', memberCount: 1234, info: INFO_SAMPLE } : { kind: 'welcome', title: 'WELCOME', subtitle: '', username: 'Basem', serverName: 'MeGz', memberCount: 1234 };
   return (
     <div className="field">
       <label className="lbl">{f.label}</label>
       {!hideCurrent && <div className="tp-cur">
-        {cur >= 0 ? <div className="tp-curcv"><TemplateCanvas opts={{ ...base, template: cur }} scale={0.3} /></div> : <div className="tp-none">الشكل الكلاسيك</div>}
+        {cur >= 0 ? <div className="tp-curcv"><TemplateCanvas opts={{ ...base, template: cur }} scale={0.3} /></div> : <div className="tp-none">{isInfo ? 'الأمبد العادي' : 'الشكل الكلاسيك'}</div>}
         <div className="tp-meta">
           <b>{cur >= 0 ? `قالب #${cur + 1} · ${TIER_LABEL[WT.tierOf(cur)]}` : 'من غير قالب'}</b>
           <div className="btns">
             <button type="button" className="btn" onClick={() => setOpen(!open)}>{open ? 'قفل المعرض' : 'فتح معرض القوالب'}</button>
-            {cur >= 0 && <button type="button" className="btn ghost" onClick={() => onChange(-1)}>رجوع للكلاسيك</button>}
+            {cur >= 0 && <button type="button" className="btn ghost" onClick={() => onChange(-1)}>{isInfo ? 'رجوع للأمبد العادي' : 'رجوع للكلاسيك'}</button>}
           </div>
         </div>
       </div>}
       {open && (
         <div className="tp-gal">
-          <div className="tp-tabs">{TABS.map(([k, l]) => <button type="button" key={k} className={`tp-tab ${tab === k ? 'on' : ''}`} onClick={() => { setTab(k); setPage(0); }}>{l}</button>)}</div>
+          <div className="tp-tabs">{(isInfo ? INFO_TABS : TABS).map(([k, l]) => <button type="button" key={k} className={`tp-tab ${tab === k ? 'on' : ''}`} onClick={() => { setTab(k); setPage(0); }}>{l}</button>)}</div>
           <div className="tp-grid">
             {show.map((i) => {
               const t = WT.tierOf(i), ok = can(i);

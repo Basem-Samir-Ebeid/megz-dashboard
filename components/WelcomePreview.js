@@ -1,6 +1,7 @@
 'use client';
 import { fillSample } from './MessageEditor';
 import TemplateCanvas from './TemplateCanvas';
+import { INFO_SAMPLE } from '../lib/infoSample';
 
 // معاينة صورة الترحيب. لو فيه قالب مختار بترسم بنفس كود البوت بالظبط، وإلا المعاينة التقريبية للشكل الكلاسيك.
 export default function WelcomePreview({ all, guildName, prefix = 'image_', kind = 'welcome' }) {
@@ -15,6 +16,7 @@ export default function WelcomePreview({ all, guildName, prefix = 'image_', kind
       accent: g('accent_custom') ? g('accent') : '', textColor: g('accent_custom') ? g('text_color') : '',
       showAvatar: g('avatar') !== false, avatarShape: g('shape'), bgUrl: bg,
     };
+    if (kind === 'info') { opts.info = g('stats') === false ? { ...INFO_SAMPLE, level: undefined, coins: undefined } : INFO_SAMPLE; opts.subtitle = ''; }
     return (
       <div className="field wp-field">
         <label className="lbl">معاينة صورة الترحيب (نفس رسمة البوت)</label>
