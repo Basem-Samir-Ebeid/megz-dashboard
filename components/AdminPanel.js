@@ -159,7 +159,7 @@ function Subs({ subs, plans, guilds, call }) {
           <div className="table-wrap"><table>
             <thead><tr><th>السيرفر</th><th>الخطة</th><th>ينتهي</th><th /></tr></thead>
             <tbody>{subs.map((s) => (
-              <tr key={s.guild_id}><td>{s.guild_name || s.guild_id}</td><td>{s.plan_name}</td>
+              <tr key={s.guild_id}><td>{s.guild_name || <>سيرفر لسه البوت مش فيه <small className="muted" style={{ opacity: .6 }}>{s.guild_id}</small></>}</td><td>{s.plan_name}</td>
                 <td className="muted">{new Date(s.expires_at).toLocaleDateString('ar-EG')}</td>
                 <td><button className="btn sm ghost" onClick={() => call('revoke', { guild_id: s.guild_id })}>إلغاء</button></td></tr>
             ))}</tbody>
