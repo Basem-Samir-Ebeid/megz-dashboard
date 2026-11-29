@@ -27,7 +27,7 @@ export default function AdminPanel({ plans, services, platform, subs, codes, gui
       {tab === 'pays' && <Pays pays={pays} call={call} />}
       {tab === 'revenue' && <Revenue pays={pays} monthly={monthly} />}
       {tab === 'users' && <UserGrants grants={grants} services={services} call={call} />}
-      {tab === 'plans' && <Plans plans={plans} services={services} call={call} supportRoles={supportRoles} />}
+      {tab === 'plans' && <Plans plans={plans} services={services} call={call} supportRoles={supportRoles} platform={platform} goServices={() => setTab('services')} />}
       {tab === 'services' && <Services services={services} platform={platform} call={call} />}
       {tab === 'subs' && <Subs subs={subs} plans={plans} guilds={guilds} call={call} />}
       {tab === 'codes' && <Codes codes={codes} plans={plans} call={call} newCodes={newCodes} setNewCodes={setNewCodes} />}
@@ -37,16 +37,22 @@ export default function AdminPanel({ plans, services, platform, subs, codes, gui
   );
 }
 
-function Plans({ plans, services, call, supportRoles = [] }) {
+function Plans({ plans, services, call, supportRoles = [], platform = {}, goServices }) {
   const blank = { name: '', description: '', price: '', duration_days: 30, features: ['*'], sort: 0, active: true };
   return (
-    <div className="grid g2">
-      {[...plans, blank].map((p) => <PlanCard key={p.id || 'new'} plan={p} services={services} call={call} supportRoles={supportRoles} />)}
+    <div>
+      <div className="card plans-note">
+        <b>إزاي الخطط بتشتغل؟</b>
+        <p className="muted">كل خطة بتفتح الخدمات اللي تختارها بس. الاختيار بيشتغل على الخدمات اللي معلّمة «بإشتراك» في تبويب <button className="linkbtn" onClick={goServices}>🔒 الخدمات</button>؛ الخدمات المجانية متاحة لكل السيرفرات من غير خطة.</p>
+      </div>
+      <div className="grid g2">
+        {[...plans, blank].map((p) => <PlanCard key={p.id || 'new'} plan={p} services={services} call={call} supportRoles={supportRoles} platform={platform} />)}
+      </div>
     </div>
   );
 }
 
-function PlanCard({ plan, services, call, supportRoles = [] }) {
+function PlanCard({ plan, services, call, supportRoles = [], platform = {} }) {
   const [f, setF] = useState({ ...plan, features: plan.features || [] });
   const set = (k) => (v) => setF((p) => ({ ...p, [k]: v }));
   const all = f.features.includes('*');
@@ -67,12 +73,25 @@ function PlanCard({ plan, services, call, supportRoles = [] }) {
           <input type="text" dir="ltr" placeholder="ID الرتبة (حدد سيرفر الدعم في الإعدادات الأول)" value={f.role_id || ''} onChange={(e) => set('role_id')(e.target.value)} />
         )}</div>
       <div className="row"><b>تشمل كل الخدمات المدفوعة</b><label className="switch"><input type="checkbox" checked={all} onChange={(e) => set('features')(e.target.checked ? ['*'] : [])} /><span /></label></div>
-      {!all && (
-        <div className="field"><label className="lbl">الخدمات المشمولة</label>
-          <div className="chips">{services.map((s) => (
-            <label key={s.key} className={`chip ${f.features.includes(s.key) ? 'on' : ''}`}><input type="checkbox" checked={f.features.includes(s.key)} onChange={() => toggle(s.key)} />{s.icon} {s.title}</label>
-          ))}</div></div>
-      )}
+      {!all && (() => {
+        const isPrem = (k) => !!platform.all_premium || (platform.premium_services || []).includes(k);
+        const prem = services.filter((s) => isPrem(s.key));
+        const free = services.filter((s) => !isPrem(s.key));
+        const chip = (s) => (
+          <label key={s.key} className={`chip ${f.features.includes(s.key) ? 'on' : ''}`}><input type="checkbox" checked={f.features.includes(s.key)} onChange={() => toggle(s.key)} />{s.icon} {s.title}</label>
+        );
+        const chosen = prem.filter((s) => f.features.includes(s.key)).length;
+        return (
+          <div className="field"><label className="lbl">الخدمات المشمولة ({chosen} من {prem.length} خدمة بإشتراك)</label>
+            <div className="item-actions" style={{ justifyContent: 'flex-start', marginBottom: 8 }}>
+              <button type="button" className="btn sm" onClick={() => set('features')([...f.features.filter((x) => !prem.some((s) => s.key === x)), ...prem.map((s) => s.key)])}>تحديد الكل</button>
+              <button type="button" className="btn sm" onClick={() => set('features')(f.features.filter((x) => !prem.some((s) => s.key === x)))}>مسح الكل</button>
+            </div>
+            {prem.length ? <div className="chips">{prem.map(chip)}</div> : <p className="muted">مفيش خدمات معلّمة «بإشتراك» لسه. علّمها من تبويب 🔒 الخدمات الأول.</p>}
+            {free.length > 0 && <details className="plan-free"><summary>خدمات مجانية حاليًا ({free.length}) - متاحة للكل، اختيارها هنا مالوش تأثير غير لو علّمتها بإشتراك</summary><div className="chips" style={{ marginTop: 8 }}>{free.map(chip)}</div></details>}
+          </div>
+        );
+      })()}
       <div className="row"><b>الخطة ظاهرة للمستخدمين</b><label className="switch"><input type="checkbox" checked={f.active !== false} onChange={(e) => set('active')(e.target.checked)} /><span /></label></div>
       <div className="item-actions" style={{ justifyContent: 'flex-start' }}>
         <button className="btn primary sm" onClick={() => call('save_plan', f)}>{plan.id ? 'حفظ' : 'إضافة'}</button>

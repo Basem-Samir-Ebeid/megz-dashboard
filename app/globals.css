@@ -700,3 +700,9 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 .mysub-meta > div { display: flex; flex-direction: column; gap: 2px; font-size: .9rem; }
 .mysub-meta .muted { font-size: .78rem; }
 .mysub > .btn, .mysub > .badge { align-self: flex-start; }
+
+/* plan editor */
+.plans-note { margin-bottom: 14px; }
+.plans-note p { margin-top: 4px; }
+.plan-free { margin-top: 12px; font-size: .88rem; }
+.plan-free summary { cursor: pointer; color: var(--muted); }
