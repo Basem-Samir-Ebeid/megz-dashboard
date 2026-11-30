@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { guard, bad } from '@/lib/guard';
 import { q } from '@/lib/db';
 import { logActivity } from '@/lib/platform';
+import { needXp } from '@/lib/publicpage';
 import { avatarOf, searchMembers, getMember, getUsers } from '@/lib/discord';
 
 export const dynamic = 'force-dynamic';
@@ -65,6 +66,21 @@ export async function POST(req, { params }) {
     if (n === null || n < 0 || n > 1000) return bad('اللفل بين 0 و 1000.');
     await q('UPDATE users SET level=$3, xp=0 WHERE guild_id=$1 AND user_id=$2', [params.id, uid, n]);
     log = `ضبط اللفل على ${n} (XP اتصفّر) لـ ${name}`;
+  } else if (b.field === 'xp') {
+    const n = num(b.value);
+    if (n === null || Math.abs(n) > 1e9) return bad('الرقم غلط');
+    if (b.mode === 'add' || b.mode === 'remove') {
+      const d = b.mode === 'remove' ? -Math.abs(n) : n;
+      const { rows: [r] } = await q('UPDATE users SET xp=GREATEST(0, LEAST(1000000000, xp+$3)) WHERE guild_id=$1 AND user_id=$2 RETURNING xp', [params.id, uid, d]);
+      log = `${d >= 0 ? 'إضافة' : 'خصم'} ${Math.abs(d)} XP (الآن ${r.xp}) لـ ${name}`;
+    } else {
+      if (n < 0) return bad('الـ XP مينفعش يكون سالب.');
+      const { rows: [u] } = await q('SELECT level FROM users WHERE guild_id=$1 AND user_id=$2', [params.id, uid]);
+      const cap = needXp(u?.level || 0) - 1;
+      const v = Math.min(n, cap);
+      await q('UPDATE users SET xp=$3 WHERE guild_id=$1 AND user_id=$2', [params.id, uid, v]);
+      log = `ضبط الـ XP على ${v}${v < n ? ` (أقصى حد للفل ${u?.level || 0})` : ''} لـ ${name}`;
+    }
   } else return bad('حقل غير معروف');
   await logActivity(params.id, g.session.user, 'economy', log);
   return NextResponse.json({ ok: true });
