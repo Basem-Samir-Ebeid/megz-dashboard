@@ -17,7 +17,7 @@ export default function MembersForm({ guildId }) {
     try {
       const r = await fetch(`/api/guilds/${guildId}/members?q=${encodeURIComponent((over || qy).trim())}`);
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) { if (!soft) { setMsg({ ok: false, t: j.error || 'حصل خطأ' }); setList([]); } } else setList(j.members || []);
+      if (!r.ok) { if (!soft) { setMsg({ ok: false, t: j.error || 'حصل خطأ' }); if (!list?.some((x) => x.id === (over || qy).trim())) setList([]); } } else setList(j.members || []);
     } catch { setMsg({ ok: false, t: 'مشكلة في الاتصال' }); }
     setBusy(false);
   }
@@ -37,7 +37,7 @@ export default function MembersForm({ guildId }) {
     <>
       <form className="card" onSubmit={search} style={{ marginBottom: 16 }}>
         <div className="item-grid">
-          <div className="field"><label className="lbl">اختار عضو</label><MemberPicker guildId={guildId} sec="members" value={[]} onChange={([m]) => { if (!m) return; setQy(m.id); setList([{ ...m, bot: false }]); search(null, m.id, true); }} /></div>
+          <div className="field"><label className="lbl">اختار عضو</label><MemberPicker guildId={guildId} sec="members" value={[]} onChange={([m]) => { if (!m) return; setMsg(null); setQy(m.id); setList([{ ...m, bot: false }]); search(null, m.id, true); }} /></div>
           <div className="field"><label className="lbl">السبب (اختياري)</label><input type="text" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} /></div>
           <div className="field"><label className="lbl">مدة التايم آوت (دقايق)</label><input type="number" min="1" max="40320" value={mins} onChange={(e) => setMins(e.target.value)} /></div>
           <div className="field"><label className="lbl">مدة الحظر المؤقت (ساعات)</label><input type="number" min="1" max="8760" value={hours} onChange={(e) => setHours(e.target.value)} /></div>
