@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { ask } from './Dialog';
 import MemberPicker from './MemberPicker';
+import BansList from './BansList';
 
 export default function MembersForm({ guildId }) {
   const [qy, setQy] = useState('');
@@ -72,6 +73,7 @@ export default function MembersForm({ guildId }) {
             </tr>))}</tbody>
         </table></div></div>
       ))}
+      <BansList guildId={guildId} />
     </>
   );
 }
