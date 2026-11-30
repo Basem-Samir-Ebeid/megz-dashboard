@@ -10,6 +10,7 @@ export default function MembersForm({ guildId }) {
   const [busy, setBusy] = useState(false);
   const [reason, setReason] = useState('');
   const [mins, setMins] = useState(60);
+  const [hours, setHours] = useState(24);
 
   async function search(e, over) {
     e?.preventDefault?.(); setMsg(null); setBusy(true);
@@ -24,7 +25,7 @@ export default function MembersForm({ guildId }) {
     if (!(await ask(`${text} «${m.name}»؟`))) return;
     setBusy(true); setMsg(null);
     try {
-      const r = await fetch(`/api/guilds/${guildId}/members`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, user_id: m.id, reason, minutes: mins }) });
+      const r = await fetch(`/api/guilds/${guildId}/members`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, user_id: m.id, reason, minutes: mins, hours }) });
       const j = await r.json().catch(() => ({}));
       setMsg(r.ok ? { ok: true, t: 'تم ✅' } : { ok: false, t: j.error || 'حصل خطأ' });
       if (r.ok) search();
@@ -39,6 +40,7 @@ export default function MembersForm({ guildId }) {
           <div className="field"><label className="lbl">اختار عضو</label><MemberPicker guildId={guildId} sec="members" value={[]} onChange={([m]) => { setQy(m.id); search(null, m.id); }} /></div>
           <div className="field"><label className="lbl">السبب (اختياري)</label><input type="text" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} /></div>
           <div className="field"><label className="lbl">مدة التايم آوت (دقايق)</label><input type="number" min="1" max="40320" value={mins} onChange={(e) => setMins(e.target.value)} /></div>
+          <div className="field"><label className="lbl">مدة الحظر المؤقت (ساعات)</label><input type="number" min="1" max="8760" value={hours} onChange={(e) => setHours(e.target.value)} /></div>
         </div>
         <button className="btn primary" disabled={busy || !qy.trim()}>🔄 تحديث</button>
         {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 12 }}>{msg.t}</div>}
@@ -55,6 +57,7 @@ export default function MembersForm({ guildId }) {
                 <button className="btn sm ghost" disabled={busy} onClick={() => act(m, 'timeout', `تايم آوت ${mins} دقيقة لـ`)}>⏳ تايم آوت</button>
                 {until(m) && <button className="btn sm ghost" disabled={busy} onClick={() => act(m, 'untimeout', 'فك التايم آوت عن')}>🔓 فك</button>}
                 <button className="btn sm ghost" disabled={busy} onClick={() => act(m, 'kick', 'طرد')}>👢 طرد</button>
+                <button className="btn sm ghost" disabled={busy} onClick={() => act(m, 'tempban', `حظر مؤقت ${hours} ساعة لـ`)}>⏱️ حظر مؤقت</button>
                 <button className="btn sm ghost" disabled={busy} onClick={() => act(m, 'ban', '⚠️ حظر')}>🔨 حظر</button>
               </div></td>
             </tr>))}</tbody>

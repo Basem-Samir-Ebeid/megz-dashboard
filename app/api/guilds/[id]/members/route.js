@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { guard, bad } from '@/lib/guard';
+import { q } from '@/lib/db';
 import { logActivity } from '@/lib/platform';
 import { avatarOf, searchMembers, getMember, getGuildInfo, banMember, kickMember, timeoutMember } from '@/lib/discord';
 
@@ -40,6 +41,16 @@ export async function POST(req, { params }) {
   let r, label;
   switch (b.action) {
     case 'ban': r = await banMember(params.id, uid, reason, b.delete_days ? Math.min(7, Math.max(0, Number(b.delete_days) || 0)) * 86400 : 0); label = 'حظر'; break;
+    case 'tempban': {
+      const hours = Number(b.hours);
+      if (!(hours >= 1 / 60 && hours <= 365 * 24)) return bad('حدد مدة الحظر المؤقت (من دقيقة لسنة).');
+      const ms = Math.round(hours * 3600000);
+      r = await banMember(params.id, uid, `${reason} | tempban`, 0); label = `حظر مؤقت ${hours} ساعة`;
+      if (r.ok) {
+        await q(`INSERT INTO tempbans(guild_id,user_id,expires_at) VALUES($1,$2,NOW() + ($3 || ' milliseconds')::interval) ON CONFLICT (guild_id,user_id) DO UPDATE SET expires_at=EXCLUDED.expires_at`, [params.id, uid, String(ms)]);
+      }
+      break;
+    }
     case 'kick': r = await kickMember(params.id, uid, reason); label = 'طرد'; break;
     case 'timeout': {
       const mins = Math.min(40320, Math.max(1, Math.round(Number(b.minutes) || 0)));
