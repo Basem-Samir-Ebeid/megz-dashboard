@@ -5,10 +5,48 @@ import { EN } from '@/lib/en';
 const ATTRS = ['placeholder', 'title', 'aria-label'];
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE']);
 
+const PATTERNS = [
+  [/^حظر مؤقت (\d+) ساعة لـ «(.+)»؟$/u, 'Temporarily ban "$2" for $1 hours?'],
+  [/^تايم آوت (\d+) دقيقة لـ «(.+)»؟$/u, 'Timeout "$2" for $1 minutes?'],
+  [/^فك التايم آوت عن «(.+)»؟$/u, 'Remove timeout for "$1"?'],
+  [/^طرد «(.+)»؟$/u, 'Kick "$1"?'],
+  [/^(?:⚠️ )?حظر «(.+)»؟$/u, 'Ban "$1"?'],
+  [/^من (\d+) دقيقة$/u, '$1 minutes ago'],
+  [/^من (\d+) ساعة$/u, '$1 hours ago'],
+  [/^من (\d+) يوم$/u, '$1 days ago'],
+
+  [/^فك الحظر عن «(.+)»؟$/u, 'Unban "$1"?'],
+  [/^تم فك الحظر عن (.+)$/u, 'Unbanned $1'],
+  [/^حذف المقطع «(.+)» وكل الأشخاص المربوطين بيه؟$/u, 'Delete track "$1" and all its member assignments?'],
+  [/^فيه روم بنفس الاسم \((.+)\) واتختار بدل ما نعمل نسخة\. لا تنسى «حفظ التغييرات»\.$/u, 'An existing channel ($1) was selected instead of creating a duplicate. Remember to save changes.'],
+  [/^اتعمل الروم «(.+)» واتختار\. لا تنسى «حفظ التغييرات»\.$/u, 'Channel "$1" was created and selected. Remember to save changes.'],
+  [/^تعذّر تحميل المحظورين \((\d+)\)$/u, 'Could not load banned members ($1)'],
+  [/^إرسال لـ (\d+)$/u, 'Send to $1'],
+  [/^اتبعتت الرسالة لـ (\d+) وفشلت لـ (\d+)(.*)$/u, 'Message sent to $1, failed for $2$3'],
+  [/^اتبعتت لـ (\d+) وفشلت لـ (\d+)(.*)$/u, 'Sent to $1, failed for $2$3'],
+  [/^وصلت للحد \(60 رسالة في الساعة، باقي (.+)\)\. استنى شوية\.$/u, 'Hourly limit reached (60 messages, $1 remaining). Please wait.'],
+  [/^الحد الأقصى (\d+) عضو(?: في المرة)?\.$/u, 'Maximum $1 members at a time.'],
+  [/^الحد الأقصى (\d+) مقطع\.$/u, 'Maximum $1 tracks.'],
+  [/^الملف أكبر من (\d+) ميجا \(أقصى حد\)\.$/u, 'The file exceeds the $1 MB limit.'],
+  [/^المقطع لازم يكون (\d+) دقايق أو أقل\.$/u, 'The track must be $1 minutes or shorter.'],
+  [/^المقطع لازم يكون (\d+) ثانية أو أقل\.$/u, 'The track must be $1 seconds or shorter.'],
+  [/^مساحة المقاطع الكلية وصلت (\d+) ميجا\. احذف مقطع قديم\.$/u, 'Total track storage reached $1 MB. Delete an old track.'],
+  [/^المقطع (\d+) ثانية\. الحد الأقصى 3 دقايق\.$/u, 'The track is $1 seconds long. The limit is 3 minutes.'],
+  [/^اتحدد أول (\d+) بس \(الحد الأقصى\)\.$/u, 'Only the first $1 were selected (maximum allowed).'],
+  [/^بيرفع… (\d+)%$/u, 'Uploading… $1%'],
+  [/^اتربط (\d+)(.*)$/u, 'Assigned $1$2'],
+  [/^مفيش عضو بالـ ID ده في السيرفر\. \[(.+)\]$/u, 'No member with this ID in the server. [$1]'],
+];
+
 function trText(raw) {
   const k = raw.trim();
   if (!k || !/[\u0600-\u06FF]/.test(k)) return null;
   let out = EN[k];
+  if (!out) {
+    for (const [pattern, replacement] of PATTERNS) {
+      if (pattern.test(k)) { out = k.replace(pattern, replacement); break; }
+    }
+  }
   if (!out) {
     const m = k.match(/^([^\p{L}\p{N}\s]+)\s+(.+)$/u);
     if (m && EN[m[2]]) out = `${m[1]} ${EN[m[2]]}`;
