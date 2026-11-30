@@ -17,12 +17,14 @@ export default async function StatsPage({ params, searchParams }) {
   if (!hasGuild(s, params.id, 'stats')) redirect('/dashboard');
   await ensure();
   const id = params.id;
-  const [daily, topCh, topUsers, bg, chans] = await Promise.all([
+  const [daily, topCh, topUsers, bg, chans, cmdDaily, cmdTop] = await Promise.all([
     q(`SELECT to_char(day,'YYYY-MM-DD') AS d, messages, joins, leaves, voice_minutes FROM daily_stats WHERE guild_id=$1 AND day >= CURRENT_DATE - ${DAYS * 2 - 1}`, [id]),
     q(`SELECT channel_id, SUM(messages)::int AS m FROM channel_stats WHERE guild_id=$1 AND day >= CURRENT_DATE - ${DAYS - 1} GROUP BY channel_id ORDER BY m DESC LIMIT 8`, [id]),
     q('SELECT user_id, level, xp, vlevel FROM users WHERE guild_id=$1 ORDER BY level DESC, xp DESC LIMIT 6', [id]),
     q('SELECT member_count FROM bot_guilds WHERE guild_id=$1', [id]),
     getChannels(id),
+    q(`SELECT to_char(day,'YYYY-MM-DD') AS d, SUM(uses)::int AS n FROM command_usage WHERE guild_id=$1 AND day >= CURRENT_DATE - ${DAYS - 1} GROUP BY day`, [id]),
+    q(`SELECT command, SUM(uses)::int AS n FROM command_usage WHERE guild_id=$1 AND day >= CURRENT_DATE - ${DAYS - 1} GROUP BY command ORDER BY n DESC LIMIT 10`, [id]),
   ]);
   const map = Object.fromEntries(daily.rows.map((r) => [r.d, r]));
   const days = lastDays(DAYS);
@@ -37,6 +39,10 @@ export default async function StatsPage({ params, searchParams }) {
   const sum = (k, n = DAYS) => series(k).slice(-n).reduce((a, b) => a + b.value, 0);
   const names = await getUsers(topUsers.rows.map((r) => r.user_id));
   const chName = (cid) => (chans || []).find((c) => c.id === cid)?.name || cid;
+  const cmdMap = Object.fromEntries(cmdDaily.rows.map((r) => [r.d, r.n]));
+  const cmdSeries = days.map((d) => ({ label: d, value: Number(cmdMap[d] || 0) }));
+  const cmdTotal = cmdSeries.reduce((a, b) => a + b.value, 0);
+  const maxCmd = Math.max(1, ...cmdTop.rows.map((r) => r.n));
   const maxCh = Math.max(1, ...topCh.rows.map((r) => r.m));
 
   const cards = [
@@ -64,6 +70,16 @@ export default async function StatsPage({ params, searchParams }) {
         <div className="card"><h2>📥 الداخلين يوميًا</h2><Bars data={series('joins')} color="var(--green)" /></div>
         <div className="card"><h2>📤 الخارجين يوميًا</h2><Bars data={series('leaves')} color="var(--red)" /></div>
         <div className="card"><h2>📅 الرسائل حسب يوم الأسبوع</h2>{wd.map((v, i) => <div key={i} className="hbar"><span>{WD[i]}</span><div className="hbar-t"><div style={{ width: `${(v / Math.max(1, ...wd)) * 100}%` }} /></div><b>{fmt(v)}</b></div>)}</div>
+      </div>
+
+      <div className="grid g2" style={{ marginTop: 16 }}>
+        <div className="card"><h2>⌨️ استخدام الأوامر يوميًا</h2>{!cmdTotal ? <div className="empty">لسه مفيش بيانات (بتبدأ تتسجل بعد تشغيل ملف إحصائيات الأوامر في البوت).</div> : <><div className="muted" style={{ marginBottom: 6 }}>إجمالي {DAYS} يوم: <b>{fmt(cmdTotal)}</b> استخدام</div><Bars data={cmdSeries} color="var(--accent2)" /></>}</div>
+        <div className="card">
+          <h2>🏅 أكتر الأوامر استخدامًا</h2>
+          {!cmdTop.rows.length ? <div className="empty">لسه مفيش بيانات.</div> : cmdTop.rows.map((r) => (
+            <div key={r.command} className="hbar"><span>/{r.command}</span><div className="hbar-t"><div style={{ width: `${(r.n / maxCmd) * 100}%` }} /></div><b>{fmt(r.n)}</b></div>
+          ))}
+        </div>
       </div>
 
       <div className="grid g2" style={{ marginTop: 16 }}>
