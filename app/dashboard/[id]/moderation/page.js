@@ -103,6 +103,9 @@ export default async function Moderation({ params }) {
         })()}
       </div>
 
+      <div className="item-actions" style={{ justifyContent: 'flex-start', margin: '16px 0 0' }}>
+        <a className="btn sm ghost" href={`/api/guilds/${id}/export?type=warnings`} download>⬇️ تصدير التحذيرات (CSV)</a>
+      </div>
       <WarningsLog guildId={id} counts={Object.fromEntries(warnCounts.rows.map((r) => [r.user_id, r.n]))}
         rows={warnList.rows.map((r) => ({ id: r.id, user_id: r.user_id, user_name: who(r.user_id), mod_name: who(r.mod_id), reason: r.reason, ago: ago(r.created_at) }))} />
 

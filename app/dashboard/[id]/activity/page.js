@@ -16,6 +16,9 @@ export default async function Activity({ params }) {
     <div>
       <h1>📜 سجل نشاط لوحة التحكم</h1>
       <p className="muted" style={{ margin: '4px 0 20px' }}>مين غيّر إيه ومتى.</p>
+      <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 0, marginBottom: 14 }}>
+        <a className="btn sm ghost" href={`/api/guilds/${params.id}/export?type=activity`} download>⬇️ تصدير السجل (CSV)</a>
+      </div>
       <div className="card">
         {!rows.length ? <div className="empty">مفيش نشاط لسه.</div> : (
           <div className="table-wrap"><table>
