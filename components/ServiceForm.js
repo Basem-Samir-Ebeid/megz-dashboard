@@ -116,6 +116,47 @@ function groupFields(fields) {
 
 function optLabel(sub, val) { return sub?.type === 'select' ? (sub.options.find(([k]) => k === val)?.[1] ?? val) : val; }
 
+
+const suggestName = (f, ctx) => {
+  if (f.suggest) return f.suggest;
+  const base = String(f.label || '').replace(/\(.*?\)/g, '').replace(/^\s*(روم|قناة|كاتيجوري|الروم)\s+/, '').trim() || ctx.serviceTitle || 'room';
+  return f.type === 'channel' ? base.replace(/\s+/g, '-') : base;
+};
+function CreateChannel({ f, ctx, onChange }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+  async function go() {
+    setBusy(true); setMsg(null);
+    try {
+      const r = await fetch(`/api/guilds/${ctx.guildId}/channel-create`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ service: ctx.service, kind: f.type, name }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) setMsg({ ok: false, t: j.error || 'حصل خطأ' });
+      else {
+        ctx.addChannel?.(f.type, { id: j.id, name: f.type === 'channel' ? `# ${j.name}` : f.type === 'voice' ? `🔊 ${j.name}` : j.name });
+        onChange(j.id);
+        setMsg({ ok: true, t: j.reused ? `فيه روم بنفس الاسم (${j.name}) واتختار بدل ما نعمل نسخة. لا تنسى «حفظ التغييرات».` : `اتعمل الروم «${j.name}» واتختار. لا تنسى «حفظ التغييرات».` });
+        setOpen(false);
+      }
+    } catch { setMsg({ ok: false, t: 'مشكلة في الاتصال' }); }
+    setBusy(false);
+  }
+  return (
+    <div style={{ marginTop: 6 }}>
+      {!open && <button type="button" className="btn sm ghost" onClick={() => { setName(suggestName(f, ctx)); setOpen(true); setMsg(null); }}>➕ إنشاء الروم لو مش موجود</button>}
+      {open && (
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <input type="text" value={name} maxLength={100} onChange={(e) => setName(e.target.value)} style={{ flex: '1 1 180px' }} aria-label="اسم الروم" />
+          <button type="button" className="btn sm primary" disabled={busy || !name.trim()} onClick={go}>{busy ? 'بينشئ…' : 'موافق'}</button>
+          <button type="button" className="btn sm ghost" disabled={busy} onClick={() => setOpen(false)}>إلغاء</button>
+        </div>
+      )}
+      {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 6 }}>{msg.t}</div>}
+    </div>
+  );
+}
+
 function Field({ f, value, onChange, ctx, all, onItemAction }) {
   switch (f.type) {
     case 'hidden': return null;
@@ -138,6 +179,7 @@ function Field({ f, value, onChange, ctx, all, onItemAction }) {
             {pick(ctx, f.type).map((o) => { const lock = f.safe && (o.risky || o.high) && o.id !== value; return <option key={o.id} value={o.id} disabled={lock}>{lock ? `⛔ ${o.name} (${o.risky ? 'صلاحيات إدارية' : 'أعلى من رتبة البوت'})` : o.name}</option>; })}
           </select>
           <Hint f={f} />
+          {f.type !== 'role' && ctx.guildId && ctx.addChannel && <CreateChannel f={f} ctx={ctx} onChange={onChange} />}
         </div>
       );
     case 'select':
@@ -214,7 +256,11 @@ function ItemAction({ act, ctx, onRun }) {
   );
 }
 
-export default function ServiceForm({ guildId, service, svc, initial, ctx }) {
+export default function ServiceForm({ guildId, service, svc, initial, ctx: ctx0 }) {
+  const [extra, setExtra] = useState({ channel: [], voice: [], category: [] });
+  const addChannel = (kind, item) => setExtra((p) => (p[kind].some((x) => x.id === item.id) ? p : { ...p, [kind]: [...p[kind], item] }));
+  const has = (arr, add) => [...arr, ...add.filter((x) => !arr.some((y) => y.id === x.id))];
+  const ctx = { ...ctx0, service, serviceTitle: svc.title, addChannel, text: has(ctx0.text || [], extra.channel), voice: has(ctx0.voice || [], extra.voice), categories: has(ctx0.categories || [], extra.category) };
   const [values, setValues] = useState(initial);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState(null);
