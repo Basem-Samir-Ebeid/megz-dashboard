@@ -6,6 +6,10 @@ const ATTRS = ['placeholder', 'title', 'aria-label'];
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE']);
 
 const PATTERNS = [
+  [/^الأذان (\d+) ثانية\. الحد الأقصى 5 دقايق\.$/u, 'The adhan is $1 seconds long. The limit is 5 minutes.'],
+  [/^الحد الأقصى (\d+) ملف أذان\.$/u, 'Maximum $1 adhan files.'],
+  [/^مساحة الملفات الكلية وصلت (\d+) ميجا\. احذف ملف قديم\.$/u, 'Total file storage reached $1 MB. Delete an old file.'],
+
   [/^حظر مؤقت (\d+) ساعة لـ «(.+)»؟$/u, 'Temporarily ban "$2" for $1 hours?'],
   [/^تايم آوت (\d+) دقيقة لـ «(.+)»؟$/u, 'Timeout "$2" for $1 minutes?'],
   [/^فك التايم آوت عن «(.+)»؟$/u, 'Remove timeout for "$1"?'],

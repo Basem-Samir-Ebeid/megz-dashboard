@@ -1,4 +1,5 @@
 'use client';
+import AdhanField from './AdhanField';
 import { useState } from 'react';
 import MessageEditor from './MessageEditor';
 import ImageUrlInput from './ImageUrlInput';
@@ -208,6 +209,7 @@ function Field({ f, value, onChange, ctx, all, onItemAction }) {
     case 'channels': return <ChipsPicker f={f} value={value} onChange={onChange} items={ctx.text} />;
     case 'vchannels': return <ChipsPicker f={f} value={value} onChange={onChange} items={ctx.voice} />;
     case 'logevents': return <LogEvents f={f} value={value} onChange={onChange} ctx={ctx} />;
+    case 'adhan': return <AdhanField guildId={ctx.guildId} f={f} value={value} onChange={onChange} />;
     case 'imageurl': return <ImageUrlInput guildId={ctx.guildId} label={f.label} hint={f.hint} value={value} onChange={onChange} />;
     case 'image': return <ImagePicker f={f} value={value} onChange={onChange} />;
     case 'list': {
