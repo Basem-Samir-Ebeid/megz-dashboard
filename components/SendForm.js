@@ -17,14 +17,28 @@ export default function SendForm({ guildId, channels }) {
   }
   useEffect(() => { load(); const t = setInterval(load, 5000); return () => clearInterval(t); }, []);
 
+  async function watch(id) {
+    for (let i = 0; i < 25; i++) {
+      await new Promise((res) => setTimeout(res, 1000));
+      try {
+        const r = await fetch(`/api/guilds/${guildId}/send`); const j = await r.json();
+        if (j.commands) setList(j.commands);
+        const c = (j.commands || []).find((x) => x.id === id);
+        if (c && c.status === 'done') { setMsg({ ok: true, t: `${c.result || 'اتبعت'} ✅` }); return; }
+        if (c && c.status === 'error') { setMsg({ ok: false, t: `فشل الإرسال: ${c.result || 'سبب غير معروف'}` }); return; }
+      } catch {}
+    }
+    setMsg({ ok: false, t: 'البوت لسه مخدش الأمر. تأكد إنه شغال (صحة البوت) وإن ملف الجسر متثبت.' });
+  }
+
   async function send() {
     setBusy(true); setMsg(null);
     try {
       const r = await fetch(`/api/guilds/${guildId}/send`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ channel_id: f.channel_id, content: f.content, embed: { title: f.title, description: f.description, color: f.color } }) });
       const j = await r.json().catch(() => ({}));
-      setMsg(r.ok ? { ok: true, t: 'اتبعت للبوت، هينزل في الروم خلال ثواني ✅' } : { ok: false, t: j.error || 'حصل خطأ' });
-      if (r.ok) { setF({ ...f, content: '', title: '', description: '' }); load(); }
+      setMsg(r.ok ? { ok: true, t: 'اتبعت للبوت، بستنى التنفيذ…' } : { ok: false, t: j.error || 'حصل خطأ' });
+      if (r.ok) { setF({ ...f, content: '', title: '', description: '' }); load(); watch(j.id); }
     } catch { setMsg({ ok: false, t: 'مشكلة في الاتصال' }); }
     setBusy(false);
   }
