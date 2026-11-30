@@ -14,10 +14,19 @@ export default function MembersForm({ guildId }) {
 
   async function search(e, over, soft) {
     e?.preventDefault?.(); setMsg(null); setBusy(true);
+    const id = (over || qy).trim();
+    const known = list?.find((x) => x.id === id);
     try {
-      const r = await fetch(`/api/guilds/${guildId}/members?q=${encodeURIComponent((over || qy).trim())}`);
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) { if (!soft) { setMsg({ ok: false, t: j.error || 'حصل خطأ' }); if (!list?.some((x) => x.id === (over || qy).trim())) setList([]); } } else setList(j.members || []);
+      const get = async (q) => { const r = await fetch(`/api/guilds/${guildId}/members?q=${encodeURIComponent(q)}`); return { r, j: await r.json().catch(() => ({})) }; };
+      let { r, j } = await get(id);
+      // احتياطي: لو البحث بالـ ID فشل لعضو اتختار من القايمة، نبحث باسمه ونطابق الـ ID
+      if (!r.ok && known && known.username && known.username.length >= 2) {
+        const b = await get(known.username);
+        const f = b.r.ok ? (b.j.members || []).find((x) => x.id === id) : null;
+        if (f) { r = b.r; j = { members: [f] }; }
+        else { setBusy(false); return; } // الصف المختار فاضل ظاهر
+      }
+      if (!r.ok) { if (!soft) { setMsg({ ok: false, t: j.error || 'حصل خطأ' }); setList([]); } } else setList(j.members || []);
     } catch { setMsg({ ok: false, t: 'مشكلة في الاتصال' }); }
     setBusy(false);
   }
