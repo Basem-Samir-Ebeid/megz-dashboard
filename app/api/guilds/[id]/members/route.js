@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { guard, bad } from '@/lib/guard';
 import { q } from '@/lib/db';
+import { allMembers } from '@/lib/memberlist';
 import { logActivity } from '@/lib/platform';
 import { avatarOf, searchMembers, getMember, getGuildInfo, banMember, kickMember, timeoutMember } from '@/lib/discord';
 
@@ -18,7 +19,12 @@ export async function GET(req, { params }) {
   if (g.res) return g.res;
   const qy = (new URL(req.url).searchParams.get('q') || '').trim().slice(0, 40);
   if (qy.length < 2 && !ID.test(qy)) return NextResponse.json({ members: [] });
-  const r = ID.test(qy) ? await getMember(params.id, qy) : await searchMembers(params.id, qy);
+  let r = ID.test(qy) ? await getMember(params.id, qy) : await searchMembers(params.id, qy);
+  if (!r.ok && ID.test(qy)) { // احتياطي: لو ديسكورد رجّع 404 للعضو بالـ ID، دوّر في قايمة أعضاء السيرفر
+    const a = await allMembers(params.id).catch(() => null);
+    const f = a?.members?.find((x) => x.id === qy);
+    if (f) return NextResponse.json({ members: [{ id: f.id, name: f.name, username: f.username, avatar: f.avatar, bot: false, joined_at: f.joined_at, timeout_until: f.timeout_until }] });
+  }
   if (!r.ok) return bad(r.status === 404 ? 'مفيش عضو بالـ ID ده في السيرفر.' : 'البحث فشل. تأكد إن البوت معاه Server Members Intent.', r.status === 404 ? 404 : 502);
   const list = ID.test(qy) ? [r.data] : r.data || [];
   return NextResponse.json({ members: list.filter((m) => m?.user).map(view) });
