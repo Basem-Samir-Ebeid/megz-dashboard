@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ask } from './Dialog';
 import MemberPicker from './MemberPicker';
 
-const MAX_SECONDS = 15, MAX_BYTES = 1024 * 1024;
+const MAX_SECONDS = 180, MAX_BYTES = 12 * 1024 * 1024;
 
 export default function EntranceForm({ guildId }) {
   const [tracks, setTracks] = useState([]);
@@ -45,12 +45,26 @@ export default function EntranceForm({ guildId }) {
 
   async function add() {
     if (!file || !name.trim()) return;
-    if (file.size > MAX_BYTES) { setMsg({ ok: false, t: 'الملف أكبر من 1 ميجا.' }); return; }
+    if (file.size > MAX_BYTES) { setMsg({ ok: false, t: 'الملف أكبر من 12 ميجا (أقصى حد). جرّب mp3 بجودة أقل.' }); return; }
     let seconds;
     try { seconds = await duration(file); } catch { setMsg({ ok: false, t: 'مقدرتش أقرا الملف. جرّب mp3 أو ogg أو wav.' }); return; }
-    if (!Number.isFinite(seconds) || seconds > MAX_SECONDS + 0.5) { setMsg({ ok: false, t: `المقطع ${Math.round(seconds)} ثانية. الحد الأقصى ${MAX_SECONDS} ثانية.` }); return; }
-    const data = await b64(file);
-    if (await post({ op: 'add_track', name: name.trim(), mime: file.type || 'audio/mpeg', data, seconds }, 'اتضاف المقطع ✅')) { setName(''); setFile(null); if (fileRef.current) fileRef.current.value = ''; }
+    if (!Number.isFinite(seconds) || seconds > MAX_SECONDS + 0.5) { setMsg({ ok: false, t: `المقطع ${Math.round(seconds)} ثانية. الحد الأقصى 3 دقايق.` }); return; }
+    setBusy(true); setMsg({ ok: true, t: 'بيرفع… 0%' });
+    try {
+      const call = async (body) => { const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'حصل خطأ'); return j; };
+      const st = await call({ op: 'start_track', name: name.trim(), mime: file.type || 'audio/mpeg', size: file.size, seconds });
+      const step = st.chunk || 1.5 * 1024 * 1024;
+      for (let off = 0; off < file.size; off += step) {
+        const data = await b64(file.slice(off, off + step));
+        await call({ op: 'track_chunk', track_id: st.id, offset: off, data });
+        setMsg({ ok: true, t: `بيرفع… ${Math.min(99, Math.round(((off + step) / file.size) * 100))}%` });
+      }
+      await call({ op: 'finish_track', track_id: st.id, size: file.size });
+      setMsg({ ok: true, t: 'اتضاف المقطع ✅' });
+      setName(''); setFile(null); if (fileRef.current) fileRef.current.value = '';
+      await load();
+    } catch (e) { setMsg({ ok: false, t: e.message || 'حصل خطأ' }); }
+    setBusy(false);
   }
 
   return (
@@ -59,7 +73,7 @@ export default function EntranceForm({ guildId }) {
         <h2>إضافة مقطع</h2>
         <div className="item-grid">
           <div className="field"><label className="lbl">اسم المقطع</label><input type="text" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} /></div>
-          <div className="field"><label className="lbl">الملف (mp3 / ogg / wav، حد أقصى {MAX_SECONDS} ثانية و1 ميجا)</label>
+          <div className="field"><label className="lbl">الملف (mp3 / ogg / m4a / wav، حد أقصى 3 دقايق و12 ميجا)</label>
             <input ref={fileRef} type="file" accept="audio/*" onChange={(e) => setFile(e.target.files?.[0] || null)} /></div>
         </div>
         <button className="btn primary" disabled={busy || !file || !name.trim() || tracks.length >= 20} onClick={add}>➕ إضافة المقطع</button>
