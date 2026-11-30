@@ -2,16 +2,41 @@ import { NextResponse } from 'next/server';
 import { guard, bad } from '@/lib/guard';
 import { q } from '@/lib/db';
 import { logActivity } from '@/lib/platform';
-import { avatarOf, searchMembers, getMember } from '@/lib/discord';
+import { avatarOf, searchMembers, getMember, listMembers } from '@/lib/discord';
 import { getStaffCfg, sendStaffDm } from '@/lib/staffdm';
 
 export const dynamic = 'force-dynamic';
 const ID = /^\d{17,20}$/;
+const MAXPICK = 25, MAXLIST = 5000;
+const cache = new Map();
+const view = (m) => ({ id: m.user.id, name: m.nick || m.user.global_name || m.user.username, username: m.user.username, avatar: avatarOf(m.user) });
+async function allMembers(gid) {
+  const c = cache.get(gid);
+  if (c && Date.now() - c.t < 60000) return c;
+  let out = [], after = '', truncated = false;
+  for (let i = 0; i < MAXLIST / 1000; i++) {
+    const r = await listMembers(gid, after);
+    if (!r.ok) { if (!out.length) return { error: true }; break; }
+    const page = r.data || [];
+    out = out.concat(page.filter((m) => m?.user && !m.user.bot));
+    if (page.length < 1000) break;
+    after = page[page.length - 1].user.id;
+    if (i === MAXLIST / 1000 - 1) truncated = true;
+  }
+  const v = { t: Date.now(), members: out.map(view).sort((a, b) => a.name.localeCompare(b.name)), truncated };
+  cache.set(gid, v);
+  return v;
+}
 
 export async function GET(req, { params }) {
   const g = await guard(req, params.id, null, 'staffdm');
   if (g.res) return g.res;
   const sp = new URL(req.url).searchParams;
+  if (sp.has('list')) {
+    const a = await allMembers(params.id);
+    if (a.error) return bad('تعذّر تحميل الأعضاء. تأكد إن البوت معاه Server Members Intent.', 502);
+    return NextResponse.json({ members: a.members, truncated: a.truncated });
+  }
   const search = (sp.get('q') || '').trim().slice(0, 40);
   if (sp.has('q')) {
     if (search.length < 2 && !ID.test(search)) return NextResponse.json({ members: [] });
@@ -41,19 +66,31 @@ export async function POST(req, { params }) {
   try { b = await req.json(); } catch { return bad('بيانات غير صالحة'); }
   const cfg = await getStaffCfg(params.id);
   if (cfg.enabled !== true || !ID.test(cfg.staff_channel || '')) return bad('فعّل خدمة «رسائل الإدارة» وحدد روم الإدارة الأول من صفحة الخدمة.');
-  const uid = String(b.user_id || '');
-  if (!ID.test(uid)) return bad('اختار العضو');
+  const ids = [...new Set((Array.isArray(b.user_ids) ? b.user_ids : [b.user_id]).map(String))].filter((x) => ID.test(x));
+  if (!ids.length) return bad('اختار عضو واحد على الأقل');
+  if (ids.length > MAXPICK) return bad(`الحد الأقصى ${MAXPICK} عضو في المرة.`);
   const message = String(b.message || '').trim().slice(0, 1800);
   if (!message) return bad('اكتب الرسالة');
   const me = g.session.user;
   const { rows: [lim] } = await q("SELECT COUNT(*)::int AS c FROM staffdm_threads WHERE guild_id=$1 AND staff_id=$2 AND created_at > now() - interval '1 hour'", [params.id, me.id]);
-  if (lim.c >= 30) return bad('وصلت للحد (30 رسالة في الساعة). استنى شوية.', 429);
-  const m = await getMember(params.id, uid);
-  if (!m.ok || !m.data?.user) return bad('العضو مش موجود في السيرفر.', 404);
-  if (m.data.user.bot) return bad('مينفعش تبعت لبوت.');
+  if (lim.c + ids.length > 60) return bad(`وصلت للحد (60 رسالة في الساعة، باقي ${Math.max(0, 60 - lim.c)}). استنى شوية.`, 429);
   const { rows: [guild] } = await q('SELECT guild_id, name, icon FROM bot_guilds WHERE guild_id=$1', [params.id]);
-  const r = await sendStaffDm({ guild, cfg, user: m.data.user, staff: { id: me.id, name: me.name }, subject: b.subject, message, hours: b.hours, display: b.display });
-  if (!r.ok) return bad(r.error, 502);
-  await logActivity(params.id, g.session.user, 'staffdm', `رسالة رسمية S-${r.id} لـ ${m.data.user.username}`);
-  return NextResponse.json({ ok: true, id: r.id });
+  const results = [];
+  for (let k = 0; k < ids.length; k++) {
+    const uid = ids[k];
+    if (k) await new Promise((r) => setTimeout(r, 400));
+    try {
+      const m = await getMember(params.id, uid);
+      if (!m.ok || !m.data?.user) { results.push({ id: uid, name: uid, ok: false, error: 'العضو مش موجود في السيرفر.' }); continue; }
+      const nm = m.data.nick || m.data.user.global_name || m.data.user.username;
+      if (m.data.user.bot) { results.push({ id: uid, name: nm, ok: false, error: 'ده بوت.' }); continue; }
+      const r = await sendStaffDm({ guild, cfg, user: m.data.user, staff: { id: me.id, name: me.name }, subject: b.subject, message, hours: b.hours, display: b.display });
+      if (!r.ok) { results.push({ id: uid, name: nm, ok: false, error: r.error }); continue; }
+      await logActivity(params.id, g.session.user, 'staffdm', `رسالة رسمية S-${r.id} لـ ${m.data.user.username}`);
+      results.push({ id: uid, name: nm, ok: true, tid: r.id });
+    } catch (e) { results.push({ id: uid, name: uid, ok: false, error: String(e.message || e).slice(0, 120) }); }
+  }
+  const okc = results.filter((x) => x.ok).length;
+  if (ids.length === 1 && !okc) return bad(results[0].error || 'فشل', results[0].error === 'العضو مش موجود في السيرفر.' ? 404 : 502);
+  return NextResponse.json({ ok: okc > 0, sent: okc, failed: results.length - okc, results, id: results.find((x) => x.ok)?.tid });
 }

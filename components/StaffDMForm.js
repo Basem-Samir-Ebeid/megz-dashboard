@@ -10,9 +10,13 @@ export default function StaffDMForm({ guildId }) {
   const [info, setInfo] = useState({ enabled: true, default_hours: 48, display_name: 'فريق الإدارة' });
   const [threads, setThreads] = useState([]);
   const [f, setF] = useState({ subject: '', message: '', hours: 48, display: '' });
-  const [picked, setPicked] = useState(null);
+  const [sel, setSel] = useState([]);
   const [qy, setQy] = useState('');
   const [found, setFound] = useState([]);
+  const [all, setAll] = useState(null);
+  const [trunc, setTrunc] = useState(false);
+  const [dd, setDd] = useState(false);
+  const [res, setRes] = useState(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
   const [prev, setPrev] = useState(false);
@@ -33,21 +37,48 @@ export default function StaffDMForm({ guildId }) {
   }
   useEffect(() => { load(); const t = setInterval(load, 8000); return () => clearInterval(t); }, []);
 
+  const MAXP = 25;
+  async function openDd() {
+    setDd(true);
+    if (all) return;
+    try { const r = await fetch(`/api/guilds/${guildId}/staffdm?list=1`); const j = await r.json(); if (r.ok) { setAll(j.members || []); setTrunc(!!j.truncated); } else { setAll([]); setMsg({ ok: false, t: j.error || 'تعذّر تحميل الأعضاء' }); } } catch { setAll([]); }
+  }
   function search(v) {
-    setQy(v); setPicked(null); clearTimeout(timer.current);
-    if (v.trim().length < 2) { setFound([]); return; }
+    setQy(v); clearTimeout(timer.current);
+    if (!trunc || v.trim().length < 2) { setFound([]); return; }
     timer.current = setTimeout(async () => {
-      try { const r = await fetch(`/api/guilds/${guildId}/staffdm?q=${encodeURIComponent(v.trim())}`); const j = await r.json(); setFound(r.ok ? j.members || [] : []); if (!r.ok) setMsg({ ok: false, t: j.error || 'البحث فشل' }); } catch {}
+      try { const r = await fetch(`/api/guilds/${guildId}/staffdm?q=${encodeURIComponent(v.trim())}`); const j = await r.json(); setFound(r.ok ? j.members || [] : []); } catch {}
     }, 350);
+  }
+  const has = (id) => sel.some((x) => x.id === id);
+  function tog(m) {
+    if (has(m.id)) setSel(sel.filter((x) => x.id !== m.id));
+    else if (sel.length >= MAXP) setMsg({ ok: false, t: `الحد الأقصى ${MAXP} عضو في المرة.` });
+    else setSel([...sel, m]);
+  }
+  const needle = qy.trim().toLowerCase();
+  const shown = (() => {
+    const base = (all || []).filter((m) => !needle || m.name.toLowerCase().includes(needle) || m.username.toLowerCase().includes(needle) || m.id === needle);
+    const extra = found.filter((m) => !base.some((x) => x.id === m.id));
+    return [...base, ...extra].slice(0, 300);
+  })();
+  function selectAll() {
+    const add = shown.filter((m) => !has(m.id));
+    const room = MAXP - sel.length;
+    setSel([...sel, ...add.slice(0, room)]);
+    if (add.length > room) setMsg({ ok: false, t: `اتحدد أول ${MAXP} بس (الحد الأقصى).` });
   }
 
   async function send() {
-    setBusy(true); setMsg(null);
+    setBusy(true); setMsg(null); setRes(null);
     try {
-      const r = await fetch(`/api/guilds/${guildId}/staffdm`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: picked?.id, ...f }) });
+      const r = await fetch(`/api/guilds/${guildId}/staffdm`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_ids: sel.map((x) => x.id), ...f }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok) { setMsg({ ok: true, t: `اتبعتت الرسالة S-${j.id} ✅` }); setF({ ...f, subject: '', message: '' }); setPicked(null); setQy(''); setFound([]); setPrev(false); load(); }
-      else setMsg({ ok: false, t: j.error || 'حصل خطأ' });
+      if (r.ok) {
+        setRes(j.results || []);
+        setMsg({ ok: j.failed === 0, t: j.failed ? `اتبعتت لـ ${j.sent} وفشلت لـ ${j.failed}` : `اتبعتت الرسالة لـ ${j.sent} ✅` });
+        setF({ ...f, subject: '', message: '' }); setSel((j.results || []).filter((x) => !x.ok).map((x) => sel.find((y) => y.id === x.id)).filter(Boolean)); setQy(''); setFound([]); setPrev(false); load();
+      } else { setRes(j.results || null); setMsg({ ok: false, t: j.error || 'حصل خطأ' }); }
     } catch { setMsg({ ok: false, t: 'مشكلة في الاتصال' }); }
     setBusy(false);
   }
@@ -69,25 +100,40 @@ export default function StaffDMForm({ guildId }) {
       <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <div className="card" style={{ flex: '1.2 1 360px' }}>
           <h2>رسالة جديدة</h2>
-          <div className="field"><label className="lbl">العضو</label>
-            {picked ? (
-              <div className="row" style={{ padding: '6px 0' }}>
-                <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}><img src={picked.avatar} alt="" width={28} height={28} style={{ borderRadius: '50%' }} /><b>{picked.name}</b><span className="muted">@{picked.username}</span></span>
-                <button className="btn ghost sm" onClick={() => { setPicked(null); setQy(''); }}>تغيير</button>
+          <div className="field"><label className="lbl">الأعضاء ({sel.length}/{MAXP})</label>
+            {sel.length > 0 && (
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
+                {sel.map((m) => (
+                  <span key={m.id} style={{ display: 'inline-flex', gap: 6, alignItems: 'center', padding: '3px 8px', border: '1px solid var(--border)', borderRadius: 999, fontSize: '.85rem' }}>
+                    <img src={m.avatar} alt="" width={18} height={18} style={{ borderRadius: '50%' }} />{m.name}
+                    <button type="button" aria-label="شيل" onClick={() => tog(m)} style={{ background: 'none', border: 0, cursor: 'pointer', color: 'inherit', padding: 0 }}>✕</button>
+                  </span>
+                ))}
               </div>
-            ) : (
-              <>
-                <input type="text" value={qy} placeholder="ابحث بالاسم أو الـ ID…" onChange={(e) => search(e.target.value)} />
-                {found.length > 0 && (
-                  <div style={{ marginTop: 6, border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden' }}>
-                    {found.map((m) => (
-                      <div key={m.id} className="row" style={{ padding: '8px 12px', cursor: 'pointer', borderBottom: '1px dashed var(--border)' }} onClick={() => { setPicked(m); setFound([]); }}>
-                        <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}><img src={m.avatar} alt="" width={24} height={24} style={{ borderRadius: '50%' }} />{m.name}</span><span className="muted">@{m.username}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </>
+            )}
+            <input type="text" value={qy} placeholder="اختار أعضاء أو ابحث بالاسم / الـ ID…" onFocus={openDd} onChange={(e) => { if (!dd) openDd(); search(e.target.value); }} />
+            {dd && (
+              <div style={{ marginTop: 6, border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden' }}>
+                <div className="row" style={{ padding: '6px 12px', borderBottom: '1px solid var(--border)', gap: 8 }}>
+                  <span className="muted">{all === null ? 'بيحمّل…' : `${shown.length} عضو`}{trunc ? ' (أول 5000، اكتب للبحث)' : ''}</span>
+                  <span style={{ display: 'flex', gap: 6 }}>
+                    <button type="button" className="btn ghost sm" onClick={selectAll}>تحديد الكل</button>
+                    <button type="button" className="btn ghost sm" onClick={() => setSel([])}>مسح</button>
+                    <button type="button" className="btn sm" onClick={() => setDd(false)}>تم</button>
+                  </span>
+                </div>
+                <div style={{ maxHeight: 280, overflowY: 'auto' }}>
+                  {all !== null && !shown.length && <div className="empty" style={{ padding: 12 }}>مفيش نتايج.</div>}
+                  {shown.map((m) => (
+                    <label key={m.id} className="row" style={{ padding: '7px 12px', cursor: 'pointer', borderBottom: '1px dashed var(--border)' }}>
+                      <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                        <input type="checkbox" checked={has(m.id)} onChange={() => tog(m)} />
+                        <img src={m.avatar} alt="" width={24} height={24} style={{ borderRadius: '50%' }} />{m.name}
+                      </span><span className="muted">@{m.username}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
             )}
           </div>
           <div className="field"><label className="lbl">الموضوع (اختياري)</label><input type="text" maxLength={100} value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} /></div>
@@ -111,10 +157,15 @@ export default function StaffDMForm({ guildId }) {
             </div>
           )}
           <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-            <button className="btn primary" disabled={busy || !picked || !f.message.trim() || !info.enabled} onClick={send}>{busy ? 'بيبعت…' : 'إرسال'}</button>
+            <button className="btn primary" disabled={busy || !sel.length || !f.message.trim() || !info.enabled} onClick={send}>{busy ? 'بيبعت…' : sel.length > 1 ? `إرسال لـ ${sel.length}` : 'إرسال'}</button>
             <button className="btn ghost" onClick={() => setPrev(!prev)}>{prev ? 'إخفاء المعاينة' : 'معاينة'}</button>
           </div>
           {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 8 }}>{msg.t}</div>}
+          {res && res.length > 1 && (
+            <div style={{ marginTop: 8, fontSize: '.85rem' }}>
+              {res.map((x) => <div key={x.id} style={{ color: x.ok ? undefined : '#ff5c7a' }}>{x.ok ? '✅' : '❌'} {x.name}{x.ok ? '' : `: ${x.error}`}</div>)}
+            </div>
+          )}
         </div>
 
         <div className="card" style={{ flex: '1 1 320px' }}>
