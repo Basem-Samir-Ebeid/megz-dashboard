@@ -2,10 +2,12 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ask } from './Dialog';
+import MemberPicker from './MemberPicker';
 
 export default function StaffForm({ guildId, sections, staff }) {
   const router = useRouter();
   const [f, setF] = useState({ user_id: '', note: '', sections: ['stats'] });
+  const [fName, setFName] = useState('');
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
   const label = Object.fromEntries(sections);
@@ -27,7 +29,9 @@ export default function StaffForm({ guildId, sections, staff }) {
         <h2>إضافة عضو طاقم</h2>
         <p className="muted" style={{ marginBottom: 10 }}>الطاقم يدخل الأقسام اللي إنت تحددها بس (من غير ما يكون عنده Manage Server). مش هيقدر يغيّر إعدادات الخدمات أو الاشتراك أو النسخ الاحتياطية. الصلاحيات بتسري فورًا.</p>
         <div className="item-grid">
-          <div className="field"><label className="lbl">Discord ID للمستخدم</label><input type="text" inputMode="numeric" value={f.user_id} onChange={(e) => setF({ ...f, user_id: e.target.value.replace(/\D/g, '') })} /></div>
+          <div className="field"><label className="lbl">المستخدم</label>
+            {f.user_id && <div className="row" style={{ padding: '4px 0' }}><span>{fName || staff.find((x) => x.user_id === f.user_id)?.name || f.user_id}</span><button type="button" className="btn ghost sm" onClick={() => { setF({ ...f, user_id: '' }); setFName(''); }}>تغيير</button></div>}
+            {!f.user_id && <MemberPicker guildId={guildId} sec="manager" allowId value={[]} onChange={([m]) => { setF({ ...f, user_id: m.id }); setFName(m.name); }} />}</div>
           <div className="field"><label className="lbl">ملاحظة (اختياري)</label><input type="text" maxLength={80} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></div>
         </div>
         <div className="field"><label className="lbl">الأقسام المسموحة</label>

@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { ask } from './Dialog';
+import MemberPicker from './MemberPicker';
 
 export default function MembersForm({ guildId }) {
   const [qy, setQy] = useState('');
@@ -10,10 +11,10 @@ export default function MembersForm({ guildId }) {
   const [reason, setReason] = useState('');
   const [mins, setMins] = useState(60);
 
-  async function search(e) {
-    e?.preventDefault(); setMsg(null); setBusy(true);
+  async function search(e, over) {
+    e?.preventDefault?.(); setMsg(null); setBusy(true);
     try {
-      const r = await fetch(`/api/guilds/${guildId}/members?q=${encodeURIComponent(qy.trim())}`);
+      const r = await fetch(`/api/guilds/${guildId}/members?q=${encodeURIComponent((over || qy).trim())}`);
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setMsg({ ok: false, t: j.error || 'حصل خطأ' }); setList([]); } else setList(j.members || []);
     } catch { setMsg({ ok: false, t: 'مشكلة في الاتصال' }); }
@@ -35,11 +36,11 @@ export default function MembersForm({ guildId }) {
     <>
       <form className="card" onSubmit={search} style={{ marginBottom: 16 }}>
         <div className="item-grid">
-          <div className="field"><label className="lbl">بحث (اسم أو ID)</label><input type="text" value={qy} onChange={(e) => setQy(e.target.value)} placeholder="اكتب حرفين على الأقل" /></div>
+          <div className="field"><label className="lbl">اختار عضو</label><MemberPicker guildId={guildId} sec="members" value={[]} onChange={([m]) => { setQy(m.id); search(null, m.id); }} /></div>
           <div className="field"><label className="lbl">السبب (اختياري)</label><input type="text" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} /></div>
           <div className="field"><label className="lbl">مدة التايم آوت (دقايق)</label><input type="number" min="1" max="40320" value={mins} onChange={(e) => setMins(e.target.value)} /></div>
         </div>
-        <button className="btn primary" disabled={busy || !qy.trim()}>🔎 بحث</button>
+        <button className="btn primary" disabled={busy || !qy.trim()}>🔄 تحديث</button>
         {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 12 }}>{msg.t}</div>}
       </form>
       {list && (!list.length ? <div className="card empty">مفيش نتايج.</div> : (

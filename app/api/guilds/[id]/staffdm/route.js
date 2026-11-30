@@ -2,31 +2,13 @@ import { NextResponse } from 'next/server';
 import { guard, bad } from '@/lib/guard';
 import { q } from '@/lib/db';
 import { logActivity } from '@/lib/platform';
-import { avatarOf, searchMembers, getMember, listMembers } from '@/lib/discord';
+import { avatarOf, searchMembers, getMember } from '@/lib/discord';
+import { allMembers } from '@/lib/memberlist';
 import { getStaffCfg, sendStaffDm } from '@/lib/staffdm';
 
 export const dynamic = 'force-dynamic';
 const ID = /^\d{17,20}$/;
-const MAXPICK = 25, MAXLIST = 5000;
-const cache = new Map();
-const view = (m) => ({ id: m.user.id, name: m.nick || m.user.global_name || m.user.username, username: m.user.username, avatar: avatarOf(m.user) });
-async function allMembers(gid) {
-  const c = cache.get(gid);
-  if (c && Date.now() - c.t < 60000) return c;
-  let out = [], after = '', truncated = false;
-  for (let i = 0; i < MAXLIST / 1000; i++) {
-    const r = await listMembers(gid, after);
-    if (!r.ok) { if (!out.length) return { error: true }; break; }
-    const page = r.data || [];
-    out = out.concat(page.filter((m) => m?.user && !m.user.bot));
-    if (page.length < 1000) break;
-    after = page[page.length - 1].user.id;
-    if (i === MAXLIST / 1000 - 1) truncated = true;
-  }
-  const v = { t: Date.now(), members: out.map(view).sort((a, b) => a.name.localeCompare(b.name)), truncated };
-  cache.set(gid, v);
-  return v;
-}
+const MAXPICK = 25;
 
 export async function GET(req, { params }) {
   const g = await guard(req, params.id, null, 'staffdm');

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { ask } from './Dialog';
+import MemberPicker from './MemberPicker';
 
 export default function EconomyForm({ guildId }) {
   const [qy, setQy] = useState('');
@@ -40,8 +41,9 @@ export default function EconomyForm({ guildId }) {
   return (
     <>
       <form className="card" onSubmit={(e) => { e.preventDefault(); load(); }} style={{ marginBottom: 16 }}>
-        <div className="field"><label className="lbl">بحث عن عضو (اسم أو ID، فاضي = أغنى 25)</label><input type="text" value={qy} onChange={(e) => setQy(e.target.value)} /></div>
-        <button className="btn primary" disabled={busy}>🔎 بحث</button>
+        <div className="field"><label className="lbl">اختار عضو (أو سيبه فاضي لعرض أغنى 25)</label>
+          <MemberPicker guildId={guildId} sec="economy" value={[]} onChange={([m]) => { setQy(m.id); load(m.id); }} /></div>
+        <button className="btn primary" disabled={busy} onClick={(e) => { e.preventDefault(); setQy(''); load(''); }}>🏆 أغنى 25</button>
         {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 12 }}>{msg.t}</div>}
       </form>
       {list && (!list.length ? <div className="card empty">مفيش نتايج.</div> : (
