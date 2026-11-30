@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 const CATEGORY = 'الخدمات الإسلامية';
 // خدمة ← اسم الروم
 const PLAN = [
-  ['adhkar', 'الأذكار'], ['duas', 'الأدعية'], ['quran', 'الآيات-القرآنية'], ['learnverse', 'علمني-آية'], ['mushaf', 'المصحف'], ['prayer', 'مواقيت-الصلاة'],
+  ['adhkar', 'الأذكار'], ['duas', 'الأدعية'], ['quran', 'الآيات-القرآنية'], ['learnverse', 'علمني-آية'], ['mushaf', 'المصحف'], ['prayer', 'مواقيت-الصلاة'], ['occasions', 'المناسبات-الإسلامية'], ['quiz', 'المسابقة-الدينية'],
 ];
 const norm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, '-');
 
