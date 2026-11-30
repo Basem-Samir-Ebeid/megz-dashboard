@@ -90,7 +90,7 @@ export default function Effects() {
     // مراقبة DOM: كونفيتي عند رسالة «تم الحفظ» + عدّاد للأرقام
     const seen = new WeakSet(); let timer = 0;
     const scan = () => {
-      document.querySelectorAll('.msg.ok').forEach((n) => { if (!seen.has(n)) { seen.add(n); if (/تم الحفظ|Saved/.test(n.textContent)) confetti(); } });
+      document.querySelectorAll('.msg.ok').forEach((n) => { if (!seen.has(n)) { seen.add(n); if (/تم الحفظ|Saved|^\s*(تم|اتحفظ|اتضاف|اتبعت|اتسجل)/.test(n.textContent)) confetti(); } });
       document.querySelectorAll('.stat .value, .count-up').forEach(countUp);
     };
     scan();
