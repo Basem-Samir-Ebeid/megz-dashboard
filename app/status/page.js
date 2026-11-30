@@ -1,5 +1,6 @@
 import { q, ensure } from '@/lib/db';
 import { SUPPORT_URL } from '@/lib/links';
+import { botWatch } from '@/lib/botwatch';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'حالة البوت | MeGz', description: 'حالة MeGz الآن: شغال أو واقف، وعدد السيرفرات وسرعة الاستجابة.' };
@@ -8,6 +9,7 @@ const fmtDur = (ms) => { const m = Math.floor(ms / 60000); const d = Math.floor(
 
 export default async function Status() {
   let s = null; let inc = [];
+  await botWatch().catch(() => {});
   try {
     await ensure();
     s = (await q('SELECT * FROM bot_status WHERE id=1')).rows[0];
