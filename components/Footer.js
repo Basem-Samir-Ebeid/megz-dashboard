@@ -28,6 +28,8 @@ export default function Footer() {
           <Link href="/dashboard" className="flink"><Ico d="dash" /><span>{t('لوحة التحكم')}</span></Link>
           <Link href="/docs" className="flink"><span>{t('الدوكس')}</span></Link>
           <Link href="/status" className="flink"><span>{t('حالة البوت')}</span></Link>
+          <Link href="/privacy" className="flink"><span>{t('الخصوصية')}</span></Link>
+          <Link href="/terms" className="flink"><span>{t('الشروط')}</span></Link>
           <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" className="flink"><Ico d="plus" /><span>{t('إضافة البوت')}</span></a>
         </nav>
       </div>
