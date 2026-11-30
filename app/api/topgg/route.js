@@ -10,16 +10,30 @@ const REWARD = 50, WEEKEND_MULT = 2;
 
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 
+function verifyV1(raw, header, secret) {
+  const m = /t=(\d+),\s*v1=([0-9a-f]+)/i.exec(header || '');
+  if (!m) return false;
+  if (Math.abs(Date.now() / 1000 - Number(m[1])) > 300) return false;
+  const exp = crypto.createHmac('sha256', secret).update(`${m[1]}.${raw}`).digest('hex');
+  return same(exp, m[2].toLowerCase());
+}
+
 export async function POST(req) {
   const secret = process.env.TOPGG_WEBHOOK_SECRET;
   if (!secret) return NextResponse.json({ error: 'disabled' }, { status: 503 });
-  if (!same(req.headers.get('authorization') || '', secret)) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
-  let b; try { b = await req.json(); } catch { return NextResponse.json({ error: 'bad json' }, { status: 400 }); }
-  const uid = String(b?.user || '');
+  const raw = await req.text();
+  const sig = req.headers.get('x-topgg-signature');
+  // v1 (توقيع HMAC، السر whs_...) أو v0 القديم (هيدر Authorization بنفس السر)
+  const okAuth = sig ? verifyV1(raw, sig, secret) : same(req.headers.get('authorization') || '', secret);
+  if (!okAuth) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  let b; try { b = JSON.parse(raw); } catch { return NextResponse.json({ error: 'bad json' }, { status: 400 }); }
+  let uid, weekend = false, voteId = '';
+  if (b?.type === 'vote.create') { uid = String(b.data?.user?.platform_id || ''); weekend = Number(b.data?.weight) >= 2; voteId = String(b.data?.id || ''); }
+  else if (b?.type === 'upvote') { uid = String(b.user || ''); weekend = !!b.isWeekend; }
+  else return NextResponse.json({ ok: true, skipped: 'not a vote' });
   if (!/^\d{17,20}$/.test(uid)) return NextResponse.json({ error: 'bad user' }, { status: 400 });
-  if (b.type && b.type !== 'upvote') return NextResponse.json({ ok: true, skipped: 'not upvote' });
-  const amount = REWARD * (b.isWeekend ? WEEKEND_MULT : 1);
-  const ref = `topgg:${uid}:${Math.floor(Date.now() / 43200000)}`; // مرة كل 12 ساعة (زي حد top.gg)
+  const amount = REWARD * (weekend ? WEEKEND_MULT : 1);
+  const ref = voteId ? `topgg:${voteId}` : `topgg:${uid}:${Math.floor(Date.now() / 43200000)}`;
   await ensure();
   const c = await pool.connect();
   try {
