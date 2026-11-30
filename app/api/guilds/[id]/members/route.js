@@ -25,7 +25,8 @@ export async function GET(req, { params }) {
     const f = a?.members?.find((x) => x.id === qy);
     if (f) return NextResponse.json({ members: [{ id: f.id, name: f.name, username: f.username, avatar: f.avatar, bot: false, joined_at: f.joined_at, timeout_until: f.timeout_until }] });
   }
-  if (!r.ok) return bad(r.status === 404 ? 'مفيش عضو بالـ ID ده في السيرفر.' : 'البحث فشل. تأكد إن البوت معاه Server Members Intent.', r.status === 404 ? 404 : 502);
+  if (!r.ok) console.error('members lookup', params.id, qy, r.status, r.error);
+  if (!r.ok) return bad(r.status === 404 ? `مفيش عضو بالـ ID ده في السيرفر. [${qy} / ${r.error}]` : 'البحث فشل. تأكد إن البوت معاه Server Members Intent.', r.status === 404 ? 404 : 502);
   const list = ID.test(qy) ? [r.data] : r.data || [];
   return NextResponse.json({ members: list.filter((m) => m?.user).map(view) });
 }
