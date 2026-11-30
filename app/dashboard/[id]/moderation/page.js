@@ -32,10 +32,15 @@ export default async function Moderation({ params }) {
     safe(q('SELECT id, user_id, mod_id, reason, created_at FROM warnings WHERE guild_id=$1 ORDER BY id DESC LIMIT 100', [id])),
     safe(q('SELECT user_id, COUNT(*)::int AS n FROM warnings WHERE guild_id=$1 GROUP BY user_id', [id])),
   ]);
+  const [ratSum, ratStaff, ratRecent] = await Promise.all([
+    safe(q('SELECT COUNT(*) FILTER (WHERE stars IS NOT NULL)::int AS n, COUNT(*)::int AS asked, COALESCE(AVG(stars),0)::float AS avg, COUNT(*) FILTER (WHERE stars=5)::int AS s5, COUNT(*) FILTER (WHERE stars=4)::int AS s4, COUNT(*) FILTER (WHERE stars=3)::int AS s3, COUNT(*) FILTER (WHERE stars=2)::int AS s2, COUNT(*) FILTER (WHERE stars=1)::int AS s1 FROM ticket_ratings WHERE guild_id=$1', [id])),
+    safe(q('SELECT claimed_by, COUNT(*)::int AS n, AVG(stars)::float AS avg FROM ticket_ratings WHERE guild_id=$1 AND stars IS NOT NULL AND claimed_by IS NOT NULL GROUP BY claimed_by ORDER BY avg DESC, n DESC LIMIT 10', [id])),
+    safe(q('SELECT number, user_id, claimed_by, stars, comment, rated_at FROM ticket_ratings WHERE guild_id=$1 AND stars IS NOT NULL ORDER BY rated_at DESC LIMIT 15', [id])),
+  ]);
   const k = Object.fromEntries(kinds.rows.map((r) => [r.kind, r.n]));
   const t = tk.rows[0] || {};
   const r0 = reports.rows[0] || {};
-  const ids = [...topWarned.rows.map((r) => r.user_id), ...topMods.rows.map((r) => r.mod_id), ...tickets.rows.flatMap((r) => [r.owner_id, r.claimed_by]), ...actions.rows.flatMap((r) => [r.actor_id, r.target_id]), ...warnList.rows.flatMap((r) => [r.user_id, r.mod_id])];
+  const ids = [...topWarned.rows.map((r) => r.user_id), ...topMods.rows.map((r) => r.mod_id), ...tickets.rows.flatMap((r) => [r.owner_id, r.claimed_by]), ...ratStaff.rows.map((r) => r.claimed_by), ...ratRecent.rows.flatMap((r) => [r.user_id, r.claimed_by]), ...actions.rows.flatMap((r) => [r.actor_id, r.target_id]), ...warnList.rows.flatMap((r) => [r.user_id, r.mod_id])];
   const names = await getUsers([...new Set(ids.filter(Boolean))].slice(0, 100));
   const who = (x) => (x ? names[x]?.username || x : '—');
   const cards = [
@@ -73,6 +78,29 @@ export default async function Moderation({ params }) {
           <h3 className="sec" style={{ marginTop: 14 }}>أكتر مشرفين أصدروا تحذيرات</h3>
           {!topMods.rows.length ? <div className="empty">مفيش بيانات.</div> : topMods.rows.map((r) => <div key={r.mod_id} className="hbar"><span>{who(r.mod_id)}</span><div className="hbar-t"><div style={{ width: `${(r.n / topMods.rows[0].n) * 100}%` }} /></div><b>{r.n}</b></div>)}
         </div>
+      </div>
+
+      <div className="card" style={{ marginTop: 16 }}>
+        <h2>⭐ تقييم الدعم</h2>
+        {!(ratSum.rows[0]?.asked) ? <div className="empty">مفيش تقييمات لسه. لما تذكرة تتقفل، صاحبها بيتبعتله طلب تقييم في الخاص (خدمة «تقييم التذاكر»).</div> : (() => {
+          const r = ratSum.rows[0];
+          return (
+            <>
+              <p className="muted" style={{ marginBottom: 10 }}>المتوسط: <b>{r.n ? r.avg.toFixed(2) : '—'} / 5</b> · قيّموا {fmt(r.n)} من {fmt(r.asked)} اتسألوا</p>
+              {[5, 4, 3, 2, 1].map((n) => <div key={n} className="hbar"><span>{'⭐'.repeat(n)}</span><div className="hbar-t"><div style={{ width: `${r.n ? (r['s' + n] / r.n) * 100 : 0}%` }} /></div><b>{r['s' + n]}</b></div>)}
+              <div className="grid g2" style={{ marginTop: 14 }}>
+                <div>
+                  <h3 className="sec">متوسط كل مستلم تذاكر</h3>
+                  {!ratStaff.rows.length ? <div className="empty">مفيش بيانات.</div> : <div className="table-wrap"><table><thead><tr><th>المستلم</th><th>المتوسط</th><th>عدد</th></tr></thead><tbody>{ratStaff.rows.map((x) => <tr key={x.claimed_by}><td>{who(x.claimed_by)}</td><td>{x.avg.toFixed(2)}</td><td>{x.n}</td></tr>)}</tbody></table></div>}
+                </div>
+                <div>
+                  <h3 className="sec">آخر التقييمات</h3>
+                  {!ratRecent.rows.length ? <div className="empty">مفيش بيانات.</div> : <div className="table-wrap"><table><thead><tr><th>#</th><th>العضو</th><th>النجوم</th><th>تعليق</th></tr></thead><tbody>{ratRecent.rows.map((x, i) => <tr key={i}><td>{x.number}</td><td>{who(x.user_id)}</td><td>{'⭐'.repeat(x.stars)}</td><td>{(x.comment || '').slice(0, 120)}</td></tr>)}</tbody></table></div>}
+                </div>
+              </div>
+            </>
+          );
+        })()}
       </div>
 
       <WarningsLog guildId={id} counts={Object.fromEntries(warnCounts.rows.map((r) => [r.user_id, r.n]))}
