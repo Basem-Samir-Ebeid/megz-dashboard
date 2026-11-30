@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { ask } from './Dialog';
 import { bizStats } from '@/lib/bizstats';
 import CoinsAdmin from './CoinsAdmin';
+import { CATEGORIES } from '@/lib/schema';
 
 const TABS = [['coins', '🪙 العملات'], ['pays', '💰 طلبات الدفع'], ['revenue', '📊 الإيرادات'], ['plans', '💳 الخطط'], ['services', '🔒 الخدمات'], ['subs', '👥 الاشتراكات'], ['users', '🧑 المستخدمين'], ['codes', '🎟️ الأكواد'], ['coupons', '🏷️ الخصومات'], ['guilds', '🌐 السيرفرات'], ['settings', '⚙️ الإعدادات']];
 
@@ -123,12 +124,15 @@ function Services({ services, platform, call }) {
       </div>
       <div className="table-wrap"><table>
         <thead><tr><th>الخدمة</th><th style={{ textAlign: 'center' }}>بإشتراك 👑</th></tr></thead>
-        <tbody>{services.map((s) => (
-          <tr key={s.key}><td>{s.icon} {s.title}</td>
-            <td style={{ textAlign: 'center' }}><label className="switch" style={{ display: 'inline-block' }}>
-              <input type="checkbox" checked={allPrem || prem.includes(s.key)} disabled={allPrem} onChange={() => toggle(s.key)} /><span />
-            </label></td></tr>
-        ))}</tbody>
+        <tbody>{[...CATEGORIES.map(([ck, cl]) => [ck, cl, services.filter((s) => s.cat === ck)]), ['other', 'أخرى', services.filter((s) => !CATEGORIES.some(([ck]) => ck === s.cat))]].filter(([, , list]) => list.length).map(([ck, cl, list]) => [
+          <tr key={`h-${ck}`}><td colSpan={2} style={{ fontWeight: 700, background: 'var(--card2, rgba(127,127,127,.08))' }}>{cl}</td></tr>,
+          ...list.map((s) => (
+            <tr key={s.key}><td>{s.icon} {s.title}</td>
+              <td style={{ textAlign: 'center' }}><label className="switch" style={{ display: 'inline-block' }}>
+                <input type="checkbox" checked={allPrem || prem.includes(s.key)} disabled={allPrem} onChange={() => toggle(s.key)} /><span />
+              </label></td></tr>
+          )),
+        ])}</tbody>
       </table></div>
       <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 12 }}>
         <button className="btn primary" onClick={() => call('save_services', { premium_services: prem, all_premium: allPrem })}>حفظ</button>

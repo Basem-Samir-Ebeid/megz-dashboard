@@ -53,7 +53,7 @@ export default async function Admin() {
   const owners = await getOwnerIds(gl.slice(0, 100).map((g) => g.guild_id)).catch(() => ({}));
   const ownerUsers = await getUsers(Object.values(owners).filter(Boolean)).catch(() => ({}));
   const botGuilds = gl.map((g) => ({ id: g.guild_id, name: g.name, icon: iconUrl(g.guild_id, g.icon, 64), members: g.member_count, first_seen: g.first_seen, updated_at: g.updated_at, plan: g.plan_name, expires_at: g.expires_at, owner_id: owners[g.guild_id] || null, owner_name: ownerUsers[owners[g.guild_id]]?.username || null }));
-  const services = Object.entries(SVC).filter(([, v]) => !v.soon).map(([key, v]) => ({ key, icon: v.icon, title: v.title }));
+  const services = Object.entries(SVC).filter(([, v]) => !v.soon).map(([key, v]) => ({ key, icon: v.icon, title: v.title, cat: v.cat }));
   return (
     <>
       <Topbar user={s.user} />
