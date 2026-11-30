@@ -51,6 +51,7 @@ export default function MembersForm({ guildId }) {
               <td><div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><img src={m.avatar} alt="" width="32" height="32" style={{ borderRadius: '50%' }} /><div><b>{m.name}</b>{m.bot ? ' 🤖' : ''}<div className="muted" dir="ltr" style={{ fontSize: '.72rem' }}>{m.username} · {m.id}</div></div></div>{until(m) && <div className="badge red" style={{ marginTop: 4 }}>تايم آوت لحد {until(m)}</div>}</td>
               <td className="muted">{m.joined_at ? new Date(m.joined_at).toLocaleDateString('ar-EG') : '—'}</td>
               <td><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <a className="btn sm ghost" href={`/dashboard/${guildId}/profile?u=${m.id}`}>🪪 الملف</a>
                 <button className="btn sm ghost" disabled={busy} onClick={() => act(m, 'timeout', `تايم آوت ${mins} دقيقة لـ`)}>⏳ تايم آوت</button>
                 {until(m) && <button className="btn sm ghost" disabled={busy} onClick={() => act(m, 'untimeout', 'فك التايم آوت عن')}>🔓 فك</button>}
                 <button className="btn sm ghost" disabled={busy} onClick={() => act(m, 'kick', 'طرد')}>👢 طرد</button>
