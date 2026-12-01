@@ -509,6 +509,19 @@ body::before { content: ''; position: fixed; inset: -20%; z-index: -1; pointer-e
 
 /* منتقي الثيمات */
 .prefs { position: relative; }
+/* language dropdown */
+.flag-svg { display: block; border-radius: 3px; box-shadow: 0 0 0 1px rgba(255,255,255,.14) inset; }
+.lang-btn { display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 10px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--panel2); color: var(--text); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; transition: border-color .18s, background .18s; }
+.lang-btn:hover { border-color: var(--accent); }
+.lang-btn .lang-name { line-height: 1; }
+.lang-chev { transition: transform .18s; opacity: .8; }
+.lang-chev.up { transform: rotate(180deg); }
+.lang-pop { position: absolute; top: calc(100% + 10px); inset-inline-end: 0; width: 190px; z-index: 60; padding: 6px; border-radius: var(--r-md); background: var(--panel-glass); backdrop-filter: blur(14px); border: 1px solid var(--border); box-shadow: 0 14px 40px rgba(0,0,0,.4); animation: card-in .18s ease; display: flex; flex-direction: column; gap: 2px; }
+.lang-opt { display: flex; align-items: center; gap: 9px; padding: 8px 9px; border-radius: var(--r-sm); border: 1px solid transparent; background: transparent; color: var(--text); font: inherit; font-size: .87rem; font-weight: 600; cursor: pointer; text-align: start; transition: background .15s, border-color .15s; }
+.lang-opt:hover { background: var(--tint); }
+.lang-opt.on { border-color: var(--accent); background: var(--tint); }
+.lang-check { width: 14px; text-align: center; color: var(--accent); font-weight: 900; }
+
 .skin-pop { position: absolute; top: calc(100% + 10px); inset-inline-end: 0; width: 280px; z-index: 60; padding: 12px; border-radius: var(--r-md); background: var(--panel); border: 1px solid var(--border); animation: card-in .2s ease; }
 .skin-h { font-weight: 800; font-size: .9rem; margin-bottom: 8px; }
 .skin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -851,7 +864,7 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 .hero-space { position: relative; overflow: hidden; width: 100vw; margin-inline: calc(50% - 50vw); margin-top: -8px; padding: 90px 20px 80px; min-height: calc(100vh - 66px); display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse 85% 65% at 50% 0%, #1b0f45 0%, #0e0728 55%, #050316 100%); color: #eef; }
 .stars-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 /* hero black hole (original SVG, MeGz palette) */
-.hero-hole { position: absolute; top: 7%; left: 4%; width: 250px; height: 250px; z-index: 0; pointer-events: none; }
+.hero-hole { position: absolute; top: 7%; left: 4%; width: 46px; height: 46px; z-index: 0; pointer-events: none; }
 .hh-float { animation: hh-float 9s ease-in-out infinite; }
 .hh-ring { transform-origin: 120px 120px; transform-box: fill-box; animation: hh-spin 26s linear infinite; }
 .hh-pulse { animation: hh-pulse 5.5s ease-in-out infinite; }
@@ -862,8 +875,8 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 @keyframes hh-pulse { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
 @keyframes hh-shimmer { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .hh-float, .hh-ring, .hh-pulse, .hh-shimmer, .hh-wave { animation: none; } }
-@media (max-width: 900px) { .hero-hole { width: 150px; height: 150px; top: 5%; left: 3%; } }
-@media (max-width: 560px) { .hero-hole { width: 92px; height: 92px; opacity: .9; } }
+@media (max-width: 900px) { .hero-hole { width: 38px; height: 38px; top: 5%; left: 3%; } }
+@media (max-width: 560px) { .hero-hole { width: 32px; height: 32px; opacity: .9; } }
 
 .hero-space-in { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; width: min(1120px, 100% - 32px); }
 .hero-space .pill { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); color: #cfd6ff; }
