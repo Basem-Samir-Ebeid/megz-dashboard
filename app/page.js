@@ -14,6 +14,13 @@ export const dynamic = 'force-dynamic';
 
 const INVITE_URL = 'https://discord.com/oauth2/authorize?client_id=1572890309623283842&scope=bot%20applications.commands&permissions=1100337245430';
 
+// أيقونة ديسكورد داخل العنوان الرئيسي للهيرو
+const DiscordGlyph = () => (
+  <svg className="h1-discord" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true">
+    <path d="M20.32 4.37a19.8 19.8 0 0 0-4.93-1.51 13.78 13.78 0 0 0-.64 1.28 18.27 18.27 0 0 0-5.5 0 12.64 12.64 0 0 0-.64-1.28h-.05A19.74 19.74 0 0 0 3.64 4.37 19.9 19.9 0 0 0 .1 18.06a19.9 19.9 0 0 0 6.04 3.03c.46-.66.93-1.37 1.3-2.08a12.9 12.9 0 0 1-2.05-.98c.17-.12.33-.25.5-.37a14.2 14.2 0 0 0 12.18 0c.17.12.34.25.5.37-.65.38-1.34.72-2.05.98.38.71.86 1.42 1.3 2.08a19.84 19.84 0 0 0 6.04-3.03 19.69 19.69 0 0 0-3.54-13.69ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42s.95-2.42 2.16-2.42c1.21 0 2.18 1.09 2.16 2.42 0 1.34-.95 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42s.95-2.42 2.16-2.42c1.21 0 2.18 1.09 2.16 2.42 0 1.34-.95 2.42-2.16 2.42Z" />
+  </svg>
+);
+
 const FEATURES4 = [
   ['⚡', 'سريع', 'أوامر بترد في ثواني، وداشبورد بيفتح من غير تحميل طويل.'],
   ['🔐', 'آمن', 'تسجيل دخول بديسكورد، وصلاحياتك هي اللي بتحدد تشوف إيه.'],
@@ -60,8 +67,8 @@ export default async function Home({ searchParams }) {
         <section className="hero hero-space">
           <StarsCanvas />
           <div className="hero-space-in">
-            <h1>{en ? <>Everything.<br /><span className="grad">Under your control.</span></> : <>كل شيء.<br /><span className="grad">تحت سيطرتك.</span></>}</h1>
-            <p>{en ? 'Smarter management, stronger community. Welcome to the MeGz command center.' : 'إدارة أذكى، مجتمع أقوى. مرحبًا بك في مركز قيادة MeGz.'}</p>
+            <h1>{en ? <>Take your server to the next level,<br /><span className="grad">with everything it needs in one bot <DiscordGlyph /></span></> : <>انطلق بسيرفرك لمستوى جديد،<br /><span className="grad">بكل اللي محتاجه في بوت واحد <DiscordGlyph /></span></>}</h1>
+            <p>{en ? 'Moderation, tickets, music, levels and a full Islamic section, with all your settings from one dashboard.' : 'إشراف، تذاكر، موسيقى، مستويات وقسم إسلامي كامل، وكل إعداداتك من لوحة تحكم واحدة.'}</p>
             {searchParams.error && <p style={{ color: 'var(--red)' }}>{en ? 'Sign-in failed, try again.' : 'فشل تسجيل الدخول، حاول تاني.'}</p>}
             <div className="cta hero-ctas">
               <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" className="btn primary lg">{t('أضف البوت لسيرفرك')}</a>
