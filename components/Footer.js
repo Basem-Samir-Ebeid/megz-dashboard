@@ -26,7 +26,6 @@ export default function Footer() {
         </div>
         <nav className="footer-links" aria-label="footer">
           <Link href="/" className="flink"><Ico d="home" /><span>{t('الرئيسية')}</span></Link>
-          <Link href="/dashboard" className="flink"><Ico d="dash" /><span>{t('لوحة التحكم')}</span></Link>
           <Link href="/commands" className="flink"><span>{t('الأوامر')}</span></Link>
           <Link href="/docs" className="flink"><span>{t('الدوكس')}</span></Link>
           <Link href="/status" className="flink"><span>{t('حالة البوت')}</span></Link>
