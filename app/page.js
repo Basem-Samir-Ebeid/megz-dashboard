@@ -21,6 +21,48 @@ const DiscordGlyph = () => (
   </svg>
 );
 
+// ثقب أسود مرسوم خصيصًا للهيرو (SVG أصلي بألوان MeGz)
+const BlackHole = () => (
+  <div className="hero-hole hh-float" aria-hidden="true">
+    <svg viewBox="0 0 220 220" width="100%" height="100%">
+      <defs>
+        <radialGradient id="hhGlow">
+          <stop offset="0%" stopColor="rgba(140,170,255,.4)" />
+          <stop offset="60%" stopColor="rgba(120,140,255,.12)" />
+          <stop offset="100%" stopColor="rgba(120,140,255,0)" />
+        </radialGradient>
+        <linearGradient id="hhRing" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#7c5cff" />
+          <stop offset="100%" stopColor="#57c7ee" />
+        </linearGradient>
+        <linearGradient id="hhStreak" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="rgba(160,220,255,0)" />
+          <stop offset="50%" stopColor="#cfeaff" />
+          <stop offset="100%" stopColor="rgba(160,220,255,0)" />
+        </linearGradient>
+        <radialGradient id="hhCore">
+          <stop offset="0%" stopColor="#04050e" />
+          <stop offset="80%" stopColor="#060818" />
+          <stop offset="100%" stopColor="#0b1030" />
+        </radialGradient>
+        <filter id="hhBlur" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="4" />
+        </filter>
+      </defs>
+      <circle cx="110" cy="110" r="100" fill="url(#hhGlow)" />
+      <g className="hh-ring">
+        <circle cx="110" cy="110" r="58" fill="none" stroke="url(#hhRing)" strokeWidth="3" />
+        <circle cx="110" cy="110" r="67" fill="none" stroke="rgba(120,140,255,.25)" strokeWidth="1.2" strokeDasharray="3 7" />
+      </g>
+      <ellipse cx="110" cy="110" rx="104" ry="6" fill="url(#hhStreak)" opacity=".6" filter="url(#hhBlur)" />
+      <ellipse cx="110" cy="110" rx="104" ry="4" fill="url(#hhStreak)" opacity=".85" />
+      <ellipse cx="110" cy="110" rx="96" ry="1.6" fill="#eaf7ff" opacity=".9" />
+      <circle cx="110" cy="110" r="38" fill="url(#hhCore)" />
+      <path d="M 80 133 A 40 40 0 0 0 140 133" fill="none" stroke="rgba(210,240,255,.75)" strokeWidth="1.6" />
+    </svg>
+  </div>
+);
+
 const FEATURES4 = [
   ['⚡', 'سريع', 'أوامر بترد في ثواني، وداشبورد بيفتح من غير تحميل طويل.'],
   ['🔐', 'آمن', 'تسجيل دخول بديسكورد، وصلاحياتك هي اللي بتحدد تشوف إيه.'],
@@ -66,9 +108,10 @@ export default async function Home({ searchParams }) {
       <main className="container">
         <section className="hero hero-space">
           <StarsCanvas />
+          <BlackHole />
           <div className="hero-space-in">
-            <h1>{en ? <>Take your server to the next level,<br /><span className="grad">with everything it needs in one bot <DiscordGlyph /></span></> : <>انطلق بسيرفرك لمستوى جديد،<br /><span className="grad">بكل اللي محتاجه في بوت واحد <DiscordGlyph /></span></>}</h1>
-            <p>{en ? 'Moderation, tickets, music, levels and a full Islamic section, with all your settings from one dashboard.' : 'إشراف، تذاكر، موسيقى، مستويات وقسم إسلامي كامل، وكل إعداداتك من لوحة تحكم واحدة.'}</p>
+            <h1>{en ? <>Your adventure on<br />Discord <DiscordGlyph /> among the stars</> : <>تبدأ مغامرتك على<br />الديسكورد <DiscordGlyph /> بين النجوم</>}</h1>
+            <p>{en ? 'MeGz supervises your server, welcomes new members, runs tickets and giveaways, tracks levels, and every setting is handled from the dashboard.' : 'يشرف MeGz على سيرفرك، ويرحّب بالأعضاء الجدد، ويدير التذاكر والقيف اواي، ويتابع المستويات، وكل الإعدادات من لوحة التحكم.'}</p>
             {searchParams.error && <p style={{ color: 'var(--red)' }}>{en ? 'Sign-in failed, try again.' : 'فشل تسجيل الدخول، حاول تاني.'}</p>}
             <div className="cta hero-ctas">
               <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" className="btn primary lg">{t('أضف البوت لسيرفرك')}</a>
