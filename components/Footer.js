@@ -37,7 +37,6 @@ export default function Footer() {
         <div className="footer-cols">
           <div className="footer-col">
             <h4>{t('صفحات')}</h4>
-            <Link href="/dashboard">{t('لوحة التحكم')}</Link>
             <Link href="/#pricing">{t('الأسعار')}</Link>
             <Link href="/commands">{t('الأوامر')}</Link>
             <Link href="/docs">{t('الدوكس')}</Link>
