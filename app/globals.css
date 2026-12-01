@@ -887,3 +887,24 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 [data-skin="space"] .nav-item.active { box-shadow: 0 4px 18px rgba(109,123,255,.4); }
 [data-skin="space"] .chip.on { box-shadow: 0 0 14px rgba(109,123,255,.35); }
 [data-skin="space"] .savebar { box-shadow: 0 -4px 30px rgba(60,72,200,.25); }
+
+/* لوجو الهيرو: طفو هادئ + تكبير وتوهج عند الهوفر */
+.hero-logo { width: 112px; height: 112px; border-radius: 28px; margin-bottom: 6px; animation: heroFloat 5s ease-in-out infinite; transition: transform .3s ease, filter .3s ease; filter: drop-shadow(0 6px 24px rgba(109,123,255,.35)); }
+.hero-logo:hover { transform: translateY(-8px) scale(1.07) rotate(-3deg); filter: drop-shadow(0 14px 40px rgba(109,123,255,.6)); animation-play-state: paused; }
+@keyframes heroFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .hero-logo { animation: none; } }
+
+/* حد الفوتر العلوي: قوس كوكب متوهج (ثيم فضائي) */
+[data-skin="space"] .site-footer { border-top: 0; position: relative; margin-top: 90px; }
+[data-skin="space"] .site-footer::before {
+  content: ''; position: absolute; top: -62px; left: 50%; transform: translateX(-50%);
+  width: 190%; height: 130px; border-radius: 50%;
+  border-top: 2px solid rgba(109,123,255,.75);
+  box-shadow: 0 -18px 70px 6px rgba(109,123,255,.28), inset 0 26px 60px -30px rgba(109,123,255,.35);
+  pointer-events: none;
+}
+[data-skin="space"] .site-footer::after {
+  content: ''; position: absolute; top: -120px; left: 0; right: 0; height: 120px;
+  background: radial-gradient(ellipse 60% 100% at 50% 100%, rgba(109,123,255,.18), transparent 70%);
+  pointer-events: none;
+}
