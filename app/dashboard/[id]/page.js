@@ -68,7 +68,14 @@ async function Overview({ id, bg }) {
   const b = st.rows[0];
   const online = !!b && Date.now() - new Date(b.last_heartbeat).getTime() < 90000;
   const s = set.rows[0] || {};
-  const on = new Set((await q("SELECT service FROM service_config WHERE guild_id=$1 AND config::jsonb->>'enabled'='true'", [id])).rows.map((r) => r.service));
+  const [cfgRows, stRows] = await Promise.all([
+    q('SELECT service, config FROM service_config WHERE guild_id=$1', [id]),
+    q('SELECT service FROM service_state WHERE guild_id=$1 AND enabled=FALSE', [id]),
+  ]);
+  // الخدمة تتعتبر «معدّة» لو إعداداتها اتحفظت ومش متقفلة من مفتاح التفعيل. اللي عندها حقل enabled صريح (زي التحقق) لازم يكون مفعّل
+  const savedCfg = new Map(cfgRows.rows.map((r) => [r.service, r.config || {}]));
+  const stOff = new Set(stRows.rows.map((r) => r.service));
+  const on = (k) => (savedCfg.get(k)?.enabled === true || (savedCfg.has(k) && !('enabled' in (savedCfg.get(k) || {})))) && !stOff.has(k);
   const S = `/dashboard/${id}`;
   const checks = [
     ['الترحيب', s.welcome_channel, `${S}?tab=settings`, 'حدد روم الترحيب'],
@@ -76,10 +83,10 @@ async function Overview({ id, bg }) {
     ['الرتبة التلقائية', s.autorole, `${S}?tab=settings`, 'رتبة للأعضاء الجداد'],
     ['نظام التذاكر', s.ticket_category && s.ticket_role, `${S}?tab=settings`, 'كاتيجوري ورتبة الدعم'],
     ['الحماية التلقائية', s.automod_links || s.automod_spam || s.automod_words, `${S}?tab=settings`, 'روابط وسبام وكلمات'],
-    ['المستويات', on.has('levels'), `${S}/s/levels`, 'نقاط خبرة ومستويات'],
-    ['حماية السيرفر', on.has('protection'), `${S}/s/protection`, 'ضد التخريب والبوتات'],
-    ['التحقق من الأعضاء', on.has('verify'), `${S}/s/verify`, 'زرار تحقق للجداد'],
-    ['سجلات الأحداث', on.has('logs'), `${S}/s/logs`, 'تفاصيل التعديل والحذف'],
+    ['المستويات', on('levels'), `${S}/s/levels`, 'نقاط خبرة ومستويات'],
+    ['حماية السيرفر', on('protection'), `${S}/s/protection`, 'ضد التخريب والبوتات'],
+    ['التحقق من الأعضاء', on('verify'), `${S}/s/verify`, 'زرار تحقق للجداد'],
+    ['سجلات الأحداث', on('logs'), `${S}/s/logs`, 'تفاصيل التعديل والحذف'],
   ];
   const doneN = checks.filter((c) => c[1]).length;
   const stats = [
