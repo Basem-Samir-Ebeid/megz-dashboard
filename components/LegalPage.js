@@ -33,7 +33,7 @@ export default function LegalPage({ doc }) {
       <div className="chips" style={{ marginBottom: 12 }}>
         <a className="chip" href="#ar">العربية</a>
         <a className="chip" href="#en">English</a>
-        <span className="muted" style={{ alignSelf: 'center' }}>{UPDATED}</span>
+        <span className="muted" style={{ alignSelf: 'center' }}>{doc.updated || UPDATED}</span>
       </div>
       <div id="ar"><Block d={doc.ar} lang="ar" /></div>
       <div id="en"><Block d={doc.en} lang="en" /></div>

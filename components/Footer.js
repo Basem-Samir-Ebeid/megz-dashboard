@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getLang } from '@/lib/lang';
+import { SUPPORT_URL } from '@/lib/links';
 import { tr } from '@/lib/en';
 
 const INVITE_URL = 'https://discord.com/oauth2/authorize?client_id=1572890309623283842&scope=bot%20applications.commands&permissions=1100337245430';
@@ -26,12 +27,36 @@ export default function Footer() {
         <nav className="footer-links" aria-label="footer">
           <Link href="/" className="flink"><Ico d="home" /><span>{t('الرئيسية')}</span></Link>
           <Link href="/dashboard" className="flink"><Ico d="dash" /><span>{t('لوحة التحكم')}</span></Link>
+          <Link href="/commands" className="flink"><span>{t('الأوامر')}</span></Link>
           <Link href="/docs" className="flink"><span>{t('الدوكس')}</span></Link>
           <Link href="/status" className="flink"><span>{t('حالة البوت')}</span></Link>
           <Link href="/privacy" className="flink"><span>{t('الخصوصية')}</span></Link>
           <Link href="/terms" className="flink"><span>{t('الشروط')}</span></Link>
+          <Link href="/refund" className="flink"><span>{t('الاسترجاع')}</span></Link>
           <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" className="flink"><Ico d="plus" /><span>{t('إضافة البوت')}</span></a>
         </nav>
+        <div className="footer-cols">
+          <div className="footer-col">
+            <h4>{t('صفحات')}</h4>
+            <Link href="/dashboard">{t('لوحة التحكم')}</Link>
+            <Link href="/#pricing">{t('الأسعار')}</Link>
+            <Link href="/commands">{t('الأوامر')}</Link>
+            <Link href="/docs">{t('الدوكس')}</Link>
+          </div>
+          <div className="footer-col">
+            <h4>{t('قانون')}</h4>
+            <Link href="/privacy">{t('سياسة الخصوصية')}</Link>
+            <Link href="/terms">{t('شروط الاستخدام')}</Link>
+            <Link href="/refund">{t('سياسة الاسترجاع')}</Link>
+          </div>
+          <div className="footer-col">
+            <h4>{t('تواصل')}</h4>
+            {SUPPORT_URL ? <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">{t('سيرفر الدعم')}</a> : null}
+            <a href={INVITE_URL} target="_blank" rel="noopener noreferrer">{t('إضافة البوت')}</a>
+            <Link href="/status">{t('حالة البوت')}</Link>
+          </div>
+        </div>
+        <div className="footer-wordmark" aria-hidden="true">MêGz</div>
       </div>
       <div className="footer-bottom">
         <span>© {new Date().getFullYear()} MeGz</span>
