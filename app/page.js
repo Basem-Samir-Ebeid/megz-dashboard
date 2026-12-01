@@ -128,9 +128,9 @@ export default async function Home({ searchParams }) {
           <StarsCanvas />
           <BlackHole />
           <div className="hero-space-in">
-            <h1>{en ? <>Your adventure on<br />Discord <DiscordGlyph /> among the stars</> : <>تبدأ مغامرتك على<br />الديسكورد <DiscordGlyph /> بين النجوم</>}</h1>
-            <p>{en ? 'MeGz supervises your server, welcomes new members, runs tickets and giveaways, tracks levels, and every setting is handled from the dashboard.' : 'يشرف MeGz على سيرفرك، ويرحّب بالأعضاء الجدد، ويدير التذاكر والقيف اواي، ويتابع المستويات، وكل الإعدادات من لوحة التحكم.'}</p>
-            {searchParams.error && <p style={{ color: 'var(--red)' }}>{en ? 'Sign-in failed, try again.' : 'فشل تسجيل الدخول، حاول تاني.'}</p>}
+            <h1>{t('تبدأ مغامرتك على')}<br />{t('الديسكورد')} <DiscordGlyph /> {t('بين النجوم')}</h1>
+            <p>{t('يشرف MeGz على سيرفرك، ويرحّب بالأعضاء الجدد، ويدير التذاكر والقيف اواي، ويتابع المستويات، وكل الإعدادات من لوحة التحكم.')}</p>
+            {searchParams.error && <p style={{ color: 'var(--red)' }}>{t('فشل تسجيل الدخول، حاول تاني.')}</p>}
             <div className="cta hero-ctas">
               <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" className="btn primary lg">{t('أضف البوت لسيرفرك')}</a>
               <a href="#features" className="btn ghost lg">{t('شاهد المميزات')}</a>
@@ -139,9 +139,9 @@ export default async function Home({ searchParams }) {
           </div>
         </section>
         <section className="grid g3 home-stats">
-          <div className="card stat"><div className="label">{en ? 'Servers' : 'السيرفرات'}</div><div className="value">{fmt(st.guilds)}</div></div>
-          <div className="card stat"><div className="label">{en ? 'Services' : 'الخدمات'}</div><div className="value">{fmt(Object.keys(SVC).length)}</div></div>
-          <div className="card stat"><div className="label">{en ? 'Ping (ms)' : 'سرعة الاستجابة (ms)'}</div><div className="value">{st.ping ? fmt(Math.round(st.ping)) : '—'}</div></div>
+          <div className="card stat"><div className="label">{t('السيرفرات')}</div><div className="value">{fmt(st.guilds)}</div></div>
+          <div className="card stat"><div className="label">{t('الخدمات')}</div><div className="value">{fmt(Object.keys(SVC).length)}</div></div>
+          <div className="card stat"><div className="label">{t('سرعة الاستجابة (ms)')}</div><div className="value">{st.ping ? fmt(Math.round(st.ping)) : '—'}</div></div>
         </section>
         <section id="features" className="home-features">
           <div className="glow-logo"><img src="/logo.png" alt="MeGz" width="120" height="120" /></div>

@@ -16,9 +16,12 @@ const PATTERNS = [
   [/^فك التايم آوت عن «(.+)»؟$/u, 'Remove timeout for "$1"?'],
   [/^طرد «(.+)»؟$/u, 'Kick "$1"?'],
   [/^(?:⚠️ )?حظر «(.+)»؟$/u, 'Ban "$1"?'],
-  [/^من (\d+) دقيقة$/u, '$1 minutes ago'],
-  [/^من (\d+) ساعة$/u, '$1 hours ago'],
-  [/^من (\d+) يوم$/u, '$1 days ago'],
+  [/^من (\d+) دقيقة$/u, { en: '$1 minutes ago', fr: 'il y a $1 min', es: 'hace $1 min', tr: '$1 dk önce', it: '$1 min fa' }],
+  [/^من (\d+) ساعة$/u, { en: '$1 hours ago', fr: 'il y a $1 h', es: 'hace $1 h', tr: '$1 sa önce', it: '$1 h fa' }],
+  [/^من (\d+) يوم$/u, { en: '$1 days ago', fr: 'il y a $1 j', es: 'hace $1 d', tr: '$1 gün önce', it: '$1 g fa' }],
+  [/^([\d.,]+) جنيه \/ شهر$/u, { en: '$1 EGP / month', fr: '$1 EGP / mois', es: '$1 EGP / mes', tr: '$1 EGP / ay', it: '$1 EGP / mese' }],
+  [/^([\d.,]+) جنيه \/ سنة$/u, { en: '$1 EGP / year', fr: '$1 EGP / an', es: '$1 EGP / año', tr: '$1 EGP / yıl', it: '$1 EGP / anno' }],
+  [/^([\d.,]+) عضو$/u, { en: '$1 members', fr: '$1 membres', es: '$1 miembros', tr: '$1 üye', it: '$1 membri' }],
 
   [/^فك الحظر عن «(.+)»؟$/u, 'Unban "$1"?'],
   [/^تم فك الحظر عن (.+)$/u, 'Unbanned $1'],
@@ -53,7 +56,10 @@ function trText(raw) {
   let out = (CUR !== 'en' && EXTRA[CUR]?.[k]) || EN[k];
   if (!out) {
     for (const [pattern, replacement] of PATTERNS) {
-      if (pattern.test(k)) { out = k.replace(pattern, replacement); break; }
+      if (pattern.test(k)) {
+        const rep = typeof replacement === 'string' ? replacement : (replacement[CUR] || replacement.en);
+        out = k.replace(pattern, rep); break;
+      }
     }
   }
   if (!out) {
