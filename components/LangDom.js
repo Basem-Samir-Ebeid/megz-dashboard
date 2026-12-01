@@ -1,6 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 import { EN } from '@/lib/en';
+import { EXTRA } from '@/lib/i18n-extra';
 
 const ATTRS = ['placeholder', 'title', 'aria-label'];
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE']);
@@ -45,10 +46,11 @@ const PATTERNS = [
   [/^(\d+) خدمة مجانية$/u, '$1 free services'],
 ];
 
+let CUR = 'en';
 function trText(raw) {
   const k = raw.trim();
   if (!k || !/[\u0600-\u06FF]/.test(k)) return null;
-  let out = EN[k];
+  let out = (CUR !== 'en' && EXTRA[CUR]?.[k]) || EN[k];
   if (!out) {
     for (const [pattern, replacement] of PATTERNS) {
       if (pattern.test(k)) { out = k.replace(pattern, replacement); break; }
@@ -56,7 +58,8 @@ function trText(raw) {
   }
   if (!out) {
     const m = k.match(/^([^\p{L}\p{N}\s]+)\s+(.+)$/u);
-    if (m && EN[m[2]]) out = `${m[1]} ${EN[m[2]]}`;
+    const ex = (CUR !== 'en' && EXTRA[CUR]?.[m?.[2]]) || EN[m?.[2]];
+    if (m && ex) out = `${m[1]} ${ex}`;
   }
   return out ? raw.replace(k, out) : null;
 }
@@ -80,7 +83,8 @@ function walk(root) {
 
 export default function LangDom({ lang }) {
   useEffect(() => {
-    if (lang !== 'en') return undefined;
+    if (lang === 'ar') return undefined;
+    CUR = lang;
     let t = null;
     const run = () => { t = null; walk(document.body); if (pending) t = requestAnimationFrame(() => setTimeout(run, 250)); const o = trText(document.title); if (o) document.title = o; };
     run();

@@ -19,7 +19,7 @@ const THEME_JS = "try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(p
 export default function RootLayout({ children }) {
   const lang = getLang();
   return (
-    <html lang={lang} dir={lang === 'en' ? 'ltr' : 'rtl'} data-theme="dark" suppressHydrationWarning>
+    <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} data-theme="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_JS }} />
         <script dangerouslySetInnerHTML={{ __html: SKIN_JS }} />
