@@ -30,9 +30,11 @@ export async function POST(req) {
   switch (b.op) {
     case 'save_plan': {
       const features = (Array.isArray(b.features) ? b.features : []).filter((f) => f === '*' || KEYS.includes(f));
-      const vals = [str(b.name, 60) || 'خطة', str(b.description, 300), str(b.price, 60), int(b.duration_days, 1, 3650, 30), features, int(b.sort, 0, 999, 0), b.active !== false, /^\d{17,20}$/.test(String(b.role_id || '')) ? String(b.role_id) : ''];
-      if (b.id) await q('UPDATE plans SET name=$2,description=$3,price=$4,duration_days=$5,features=$6,sort=$7,active=$8,role_id=$9 WHERE id=$1', [Number(b.id), ...vals]);
-      else await q('INSERT INTO plans(name,description,price,duration_days,features,sort,active,role_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8)', vals);
+      const pnum = Number(b.price_num);
+      const vals = [str(b.name, 60) || 'خطة', str(b.description, 300), str(b.price, 60), int(b.duration_days, 1, 3650, 30), features, int(b.sort, 0, 999, 0), b.active !== false, /^\d{17,20}$/.test(String(b.role_id || '')) ? String(b.role_id) : '',
+        b.period === 'year' ? 'year' : 'month', Number.isFinite(pnum) && pnum > 0 ? pnum : null, b.highlighted === true];
+      if (b.id) await q('UPDATE plans SET name=$2,description=$3,price=$4,duration_days=$5,features=$6,sort=$7,active=$8,role_id=$9,period=$10,price_num=$11,highlighted=$12 WHERE id=$1', [Number(b.id), ...vals]);
+      else await q('INSERT INTO plans(name,description,price,duration_days,features,sort,active,role_id,period,price_num,highlighted) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)', vals);
       break;
     }
     case 'delete_plan':

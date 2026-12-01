@@ -40,6 +40,9 @@ const PATTERNS = [
   [/^بيرفع… (\d+)%$/u, 'Uploading… $1%'],
   [/^اتربط (\d+)(.*)$/u, 'Assigned $1$2'],
   [/^مفيش عضو بالـ ID ده في السيرفر\. \[(.+)\]$/u, 'No member with this ID in the server. [$1]'],
+  [/^وفّر حتى (\d+)%$/u, 'Save up to $1%'],
+  [/^أدفع سنويًا (\d+) جنيه$/u, 'Billed yearly: $1 EGP'],
+  [/^(\d+) خدمة مجانية$/u, '$1 free services'],
 ];
 
 function trText(raw) {

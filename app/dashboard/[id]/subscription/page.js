@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import RedeemForm from '@/components/RedeemForm';
 import PaymentForm from '@/components/PaymentForm';
+import PlanCards from '@/components/PlanCards';
 import { getSession, hasGuild } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { getPlatform, getSub, isPremium } from '@/lib/platform';
@@ -17,6 +18,18 @@ export default async function Subscription({ params, searchParams }) {
   const premium = Object.entries(SVC).filter(([k, v]) => !v.soon && isPremium(p, k));
   const days = sub ? Math.ceil((new Date(sub.expires_at) - Date.now()) / 864e5) : 0;
   const titleOf = (k) => (k === '*' ? 'كل الخدمات المدفوعة' : `${SVC[k]?.icon || ''} ${SVC[k]?.title || k}`);
+  const freeCount = Object.values(SVC).filter((v) => !v.soon).length - premium.length;
+  const icons = ['⭐', '👑', '💎'];
+  const toCard = (pl, i, isYearly) => {
+    const num = pl.price_num != null && Number.isFinite(Number(pl.price_num)) && Number(pl.price_num) > 0 ? Number(pl.price_num) : null;
+    return { id: pl.id, icon: icons[i % icons.length], name: pl.name, desc: pl.description || '',
+      perMonth: num != null ? (isYearly ? Math.round(num / 12) : num) : (pl.price || '—'), unit: num != null ? 'جنيه / شهر' : '',
+      total: isYearly && num != null ? num : null, price_num: num, items: (pl.features || []).map(titleOf),
+      hero: !!pl.highlighted, current: sub?.plan_id === pl.id };
+  };
+  const monthly = plans.filter((pl) => pl.period !== 'year').map((pl, i) => toCard(pl, i, false));
+  const yearly = plans.filter((pl) => pl.period === 'year').map((pl, i) => toCard(pl, i, true));
+  const freeCard = { icon: '🆓', name: 'مجاني', perMonth: 0, unit: 'جنيه / شهر', items: [`${freeCount} خدمة مجانية`, 'لوحة تحكم كاملة'], free: true, current: !sub };
 
   return (
     <div>
@@ -40,20 +53,10 @@ export default async function Subscription({ params, searchParams }) {
       </div>
 
       <h3 className="sec">الخطط المتاحة</h3>
-      <div className="grid g2">
-        {plans.map((pl) => (
-          <div key={pl.id} className={`card plan ${sub?.plan_id === pl.id ? 'current' : ''}`}>
-            <h2>{pl.name} {sub?.plan_id === pl.id && <span className="badge green">خطتك</span>}</h2>
-            {pl.price && <div className="price">{pl.price}</div>}
-            {pl.description && <p className="muted" style={{ marginBottom: 10 }}>{pl.description}</p>}
-            <div className="chips">{(pl.features || []).map((f) => <span key={f} className="chip">{titleOf(f)}</span>)}</div>
-            <p className="muted" style={{ fontSize: '.85rem', marginTop: 10 }}>مدة الخطة: {pl.duration_days} يوم</p>
-          </div>
-        ))}
-      </div>
+      <PlanCards guildId={params.id} free={freeCard} monthly={monthly} yearly={yearly} />
       <div className="card" id="pay" style={{ marginTop: 16, scrollMarginTop: 80 }}>
         <h2>💳 الدفع عن طريق InstaPay</h2>
-        <PaymentForm guildId={params.id} initialPlan={searchParams?.renew} plans={plans.map((x) => ({ id: x.id, name: x.name, price: x.price, duration_days: x.duration_days }))} instapay={{ number: p.instapay_number, name: p.instapay_name, note: p.instapay_note }} pending={pending || null} rejected={lastReq?.status === 'rejected' ? { id: lastReq.id, note: lastReq.note || '' } : null} />
+        <PaymentForm guildId={params.id} initialPlan={searchParams?.plan || searchParams?.renew} plans={plans.map((x) => ({ id: x.id, name: x.name, price: x.price, duration_days: x.duration_days }))} instapay={{ number: p.instapay_number, name: p.instapay_name, note: p.instapay_note }} pending={pending || null} rejected={lastReq?.status === 'rejected' ? { id: lastReq.id, note: lastReq.note || '' } : null} />
       </div>
       {p.contact_link && (
         <div className="card" style={{ marginTop: 16, textAlign: 'center' }}>

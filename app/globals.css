@@ -752,3 +752,23 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 .cu-item img { border-radius: 50%; flex: none; }
 .cu-n { display: grid; min-width: 0; flex: 1; } .cu-n .muted { font-size: .72rem; overflow: hidden; text-overflow: ellipsis; }
 .cu-b { font-weight: 700; white-space: nowrap; }
+
+/* كروت خطط الاشتراك (صفحة الاشتراك) */
+.ptoggle { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel2, transparent); }
+.ptoggle button { font-family: inherit; font-weight: 700; font-size: .9rem; padding: 7px 18px; border-radius: 999px; border: none; background: transparent; color: var(--text); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.ptoggle button.on { background: var(--accent, #7c5cff); color: #fff; }
+.psave { font-size: .7rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--green, #2fbf71); color: #fff; }
+.pcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-top: 14px; }
+.pcard { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 24px 18px 18px; border: 1px solid var(--border); border-radius: var(--r-md, 14px); background: var(--card, rgba(127,127,127,.06)); text-align: center; }
+.pcard.phero { border: 2px solid var(--accent, #7c5cff); }
+.phero-badge { position: absolute; z-index: 2; top: -12px; inset-inline-start: 50%; transform: translateX(50%); font-size: .72rem; font-weight: 800; padding: 3px 12px; border-radius: 999px; background: linear-gradient(135deg, var(--accent, #7c5cff), #b15cff); color: #fff; white-space: nowrap; }
+.picon { font-size: 2rem; line-height: 1; }
+.pcard h3 { margin: 0; font-size: 1.15rem; }
+.pprice { font-size: 1.9rem; font-weight: 900; }
+.pprice span { font-size: .85rem; font-weight: 600; color: var(--muted); }
+.ptotal { font-size: .8rem; min-height: 1.2em; margin: 0; }
+.pcheck { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; text-align: start; font-size: .88rem; }
+.pcheck li { padding-inline-start: 24px; position: relative; }
+.pcheck li::before { content: '✓'; position: absolute; inset-inline-start: 4px; color: var(--green, #2fbf71); font-weight: 800; }
+.pbtn { margin-top: auto; width: 100%; justify-content: center; }
+.pbtn.current { border: 1px solid var(--green, #2fbf71); color: var(--green, #2fbf71); cursor: default; background: transparent; }

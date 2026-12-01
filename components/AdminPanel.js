@@ -43,7 +43,7 @@ export default function AdminPanel({ plans, services, platform, subs, codes, gui
 }
 
 function Plans({ plans, services, call, supportRoles = [], platform = {}, goServices }) {
-  const blank = { name: '', description: '', price: '', duration_days: 30, features: ['*'], sort: 0, active: true };
+  const blank = { name: '', description: '', price: '', price_num: '', period: 'month', duration_days: 30, features: ['*'], sort: 0, active: true, highlighted: false };
   return (
     <div>
       <div className="card plans-note">
@@ -71,6 +71,11 @@ function PlanCard({ plan, services, call, supportRoles = [], platform = {} }) {
         <div className="field"><label className="lbl">السعر (نص حر)</label><input type="text" placeholder="مثال: 5$ / شهر" value={f.price} onChange={(e) => set('price')(e.target.value)} /></div>
         <div className="field"><label className="lbl">المدة الافتراضية (أيام)</label><input type="number" min="1" value={f.duration_days} onChange={(e) => set('duration_days')(e.target.value)} /></div>
       </div>
+      <div className="item-grid">
+        <div className="field"><label className="lbl">نوع الخطة</label>
+          <select value={f.period || 'month'} onChange={(e) => set('period')(e.target.value)}><option value="month">شهري</option><option value="year">سنوي</option></select></div>
+        <div className="field"><label className="lbl">السعر الرقمي (جنيه)</label><input type="number" min="0" placeholder="مثال: 100" value={f.price_num ?? ''} onChange={(e) => set('price_num')(e.target.value)} /></div>
+      </div>
       <div className="field"><label className="lbl">رتبة الخطة في سيرفر الدعم (اختياري، فاضي = رتبة المشترك العامة)</label>
         {supportRoles.length ? (
           <select value={f.role_id || ''} onChange={(e) => set('role_id')(e.target.value)}><option value="">— الرتبة العامة —</option>{supportRoles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
@@ -97,6 +102,7 @@ function PlanCard({ plan, services, call, supportRoles = [], platform = {} }) {
           </div>
         );
       })()}
+      <div className="row"><b>خطة مميزة (بادج الأفضل قيمة)</b><label className="switch"><input type="checkbox" checked={!!f.highlighted} onChange={(e) => set('highlighted')(e.target.checked)} /><span /></label></div>
       <div className="row"><b>الخطة ظاهرة للمستخدمين</b><label className="switch"><input type="checkbox" checked={f.active !== false} onChange={(e) => set('active')(e.target.checked)} /><span /></label></div>
       <div className="item-actions" style={{ justifyContent: 'flex-start' }}>
         <button className="btn primary sm" onClick={() => call('save_plan', f)}>{plan.id ? 'حفظ' : 'إضافة'}</button>
