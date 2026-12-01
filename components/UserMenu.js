@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 
 // قائمة البروفايل في الشريط العلوي: لوحة التحكم، الراتب اليومي، محفظتي، الاشتراك، تفعيل الرمز، الأوامر، المساعدة، خروج
-export default function UserMenu({ name, avatar, en }) {
+export default function UserMenu({ name, avatar, en, owner }) {
   const [open, setOpen] = useState(false);
   const box = useRef(null);
   useEffect(() => {
@@ -12,6 +12,7 @@ export default function UserMenu({ name, avatar, en }) {
     return () => document.removeEventListener('pointerdown', off);
   }, []);
   const items = [
+    ...(owner ? [{ icon: '👑', label: 'Admin', href: '/admin' }] : []),
     { icon: '🎛️', label: 'لوحة التحكم', href: '/dashboard' },
     { icon: '🎁', label: 'الراتب اليومي', href: '/dashboard/daily' },
     { icon: '🪙', label: 'محفظتي', href: '/dashboard/wallet' },

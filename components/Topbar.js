@@ -22,8 +22,7 @@ export default function Topbar({ user, owner, guildId }) {
           <Prefs lang={lang} />
           {user ? (
             <div className="user">
-              {owner && <Link href="/admin" className="btn sm">{t('👑 Admin')}</Link>}
-              <UserMenu name={user.name} avatar={avatar} en={lang === 'en'} />
+              <UserMenu name={user.name} avatar={avatar} en={lang === 'en'} owner={owner} />
             </div>
           ) : (
             <a href="/api/auth/login" className="btn sm primary">{t('تسجيل الدخول')}</a>
