@@ -21,44 +21,62 @@ const DiscordGlyph = () => (
   </svg>
 );
 
-// ثقب أسود مرسوم خصيصًا للهيرو (SVG أصلي بألوان MeGz)
+// ثقب أسود مرسوم خصيصًا للهيرو (SVG أصلي بألوان MeGz) — حلقة بنفسجية-بيضاء متوهجة، قلب داكن، موجة ضوئية، وخط عدسة أفقي
 const BlackHole = () => (
   <div className="hero-hole hh-float" aria-hidden="true">
-    <svg viewBox="0 0 220 220" width="100%" height="100%">
+    <svg viewBox="0 0 240 240" width="100%" height="100%">
       <defs>
         <radialGradient id="hhGlow">
-          <stop offset="0%" stopColor="rgba(140,170,255,.4)" />
-          <stop offset="60%" stopColor="rgba(120,140,255,.12)" />
-          <stop offset="100%" stopColor="rgba(120,140,255,0)" />
+          <stop offset="0%" stopColor="rgba(197,160,255,.5)" />
+          <stop offset="55%" stopColor="rgba(160,120,255,.16)" />
+          <stop offset="100%" stopColor="rgba(160,120,255,0)" />
         </radialGradient>
         <linearGradient id="hhRing" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#7c5cff" />
-          <stop offset="100%" stopColor="#57c7ee" />
+          <stop offset="0%" stopColor="#f3e9ff" />
+          <stop offset="55%" stopColor="#c9a4ff" />
+          <stop offset="100%" stopColor="#8f6bff" />
         </linearGradient>
         <linearGradient id="hhStreak" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="rgba(160,220,255,0)" />
-          <stop offset="50%" stopColor="#cfeaff" />
-          <stop offset="100%" stopColor="rgba(160,220,255,0)" />
+          <stop offset="0%" stopColor="rgba(220,200,255,0)" />
+          <stop offset="50%" stopColor="#fdfaff" />
+          <stop offset="100%" stopColor="rgba(220,200,255,0)" />
         </linearGradient>
         <radialGradient id="hhCore">
-          <stop offset="0%" stopColor="#04050e" />
-          <stop offset="80%" stopColor="#060818" />
-          <stop offset="100%" stopColor="#0b1030" />
+          <stop offset="0%" stopColor="#050514" />
+          <stop offset="78%" stopColor="#0a0a20" />
+          <stop offset="100%" stopColor="#141038" />
         </radialGradient>
-        <filter id="hhBlur" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="4" />
+        <filter id="hhBlur" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="4.5" />
+        </filter>
+        <filter id="hhBlur2" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="1.6" />
         </filter>
       </defs>
-      <circle cx="110" cy="110" r="100" fill="url(#hhGlow)" />
-      <g className="hh-ring">
-        <circle cx="110" cy="110" r="58" fill="none" stroke="url(#hhRing)" strokeWidth="3" />
-        <circle cx="110" cy="110" r="67" fill="none" stroke="rgba(120,140,255,.25)" strokeWidth="1.2" strokeDasharray="3 7" />
+      <circle cx="120" cy="120" r="112" fill="url(#hhGlow)" />
+      {/* خط العدسة الأفقي (خلف القلب) */}
+      <g className="hh-shimmer">
+        <ellipse cx="120" cy="120" rx="116" ry="6" fill="url(#hhStreak)" opacity=".55" filter="url(#hhBlur)" />
+        <ellipse cx="120" cy="120" rx="116" ry="2.6" fill="url(#hhStreak)" opacity=".9" />
+        <ellipse cx="120" cy="120" rx="70" ry="1.2" fill="#ffffff" opacity=".95" />
       </g>
-      <ellipse cx="110" cy="110" rx="104" ry="6" fill="url(#hhStreak)" opacity=".6" filter="url(#hhBlur)" />
-      <ellipse cx="110" cy="110" rx="104" ry="4" fill="url(#hhStreak)" opacity=".85" />
-      <ellipse cx="110" cy="110" rx="96" ry="1.6" fill="#eaf7ff" opacity=".9" />
-      <circle cx="110" cy="110" r="38" fill="url(#hhCore)" />
-      <path d="M 80 133 A 40 40 0 0 0 140 133" fill="none" stroke="rgba(210,240,255,.75)" strokeWidth="1.6" />
+      {/* الحلقة المتوهجة */}
+      <g className="hh-pulse">
+        <circle cx="120" cy="120" r="58" fill="none" stroke="#b98fff" strokeWidth="7" opacity=".5" filter="url(#hhBlur)" />
+        <circle cx="120" cy="120" r="58" fill="none" stroke="url(#hhRing)" strokeWidth="3.2" />
+        <circle cx="120" cy="120" r="55.5" fill="none" stroke="#ffffff" strokeWidth="1.1" opacity=".95" />
+      </g>
+      {/* قوس دوّار خفيف يدي إحساس الحركة */}
+      <g className="hh-ring">
+        <path d="M 120 55 A 65 65 0 0 1 181 102" fill="none" stroke="rgba(240,230,255,.8)" strokeWidth="1.6" strokeLinecap="round" />
+      </g>
+      {/* القلب الداكن */}
+      <circle cx="120" cy="120" r="42" fill="url(#hhCore)" />
+      {/* الموجة الضوئية فوق القلب */}
+      <g className="hh-wave">
+        <path d="M 66 124 C 84 108 102 108 120 120 C 138 132 156 132 174 116" fill="none" stroke="#e9dcff" strokeWidth="4.5" opacity=".45" filter="url(#hhBlur2)" strokeLinecap="round" />
+        <path d="M 66 124 C 84 108 102 108 120 120 C 138 132 156 132 174 116" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
+      </g>
     </svg>
   </div>
 );
