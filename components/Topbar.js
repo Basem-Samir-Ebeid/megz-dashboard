@@ -5,6 +5,7 @@ import { getLang } from '@/lib/lang';
 import { tr } from '@/lib/en';
 import CoinBadge from '@/components/CoinBadge';
 import UserMenu from '@/components/UserMenu';
+import LiveBadge from '@/components/LiveBadge';
 
 export default function Topbar({ user, owner }) {
   const lang = getLang();
@@ -15,7 +16,7 @@ export default function Topbar({ user, owner }) {
   return (
     <header className="topbar">
       <div className="topbar-in">
-        <div className="topbar-start"><BackButton label={t('رجوع')} /><Link href="/" className="brand"><img src="/logo.png" alt="" className="logo" width="40" height="40" />MeGz</Link></div>
+        <div className="topbar-start"><BackButton label={t('رجوع')} /><Link href="/" className="brand"><img src="/logo.png" alt="" className="logo" width="40" height="40" />MeGz</Link><LiveBadge en={lang === 'en'} /></div>
         <div className="topbar-end">
           <Prefs lang={lang} />
           {user ? (

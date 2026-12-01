@@ -888,11 +888,23 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 [data-skin="space"] .chip.on { box-shadow: 0 0 14px rgba(109,123,255,.35); }
 [data-skin="space"] .savebar { box-shadow: 0 -4px 30px rgba(60,72,200,.25); }
 
-/* لوجو الهيرو: طفو هادئ + تكبير وتوهج عند الهوفر */
-.hero-logo { width: 112px; height: 112px; border-radius: 28px; margin-bottom: 6px; animation: heroFloat 5s ease-in-out infinite; transition: transform .3s ease, filter .3s ease; filter: drop-shadow(0 6px 24px rgba(109,123,255,.35)); }
-.hero-logo:hover { transform: translateY(-8px) scale(1.07) rotate(-3deg); filter: drop-shadow(0 14px 40px rgba(109,123,255,.6)); animation-play-state: paused; }
-@keyframes heroFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-@media (prefers-reduced-motion: reduce) { .hero-logo { animation: none; } }
+/* لوجو الهيرو: صغير على الشمال، بيعمل شقلبة عند الهوفر أو الضغط */
+.hero-logo { width: 76px; height: 76px; border-radius: 20px; margin-bottom: 6px; margin-inline-end: 6%; filter: drop-shadow(0 6px 24px rgba(109,123,255,.35)); transition: transform .8s cubic-bezier(.35,.1,.2,1), filter .4s ease; cursor: pointer; }
+[dir="rtl"] .hero-logo { align-self: flex-end; }
+[dir="ltr"] .hero-logo { align-self: flex-start; }
+.hero-logo:hover { transform: rotateY(360deg); filter: drop-shadow(0 10px 36px rgba(109,123,255,.6)); }
+.hero-logo:active { transform: rotateY(720deg) scale(.88); filter: drop-shadow(0 10px 44px rgba(157,78,221,.7)); transition-duration: 1.1s; }
+@media (prefers-reduced-motion: reduce) { .hero-logo { transition: none; } .hero-logo:hover, .hero-logo:active { transform: none; } }
+
+/* مؤشر البوت لايف في التوب بار */
+.live-badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 99px; border: 1px solid var(--border); font-size: .78rem; font-weight: 700; margin-inline-start: 10px; white-space: nowrap; }
+.live-badge.on { color: var(--green); border-color: rgba(46,204,113,.35); }
+.live-badge.off { color: var(--muted); }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.live-badge.on .live-dot { background: var(--green); animation: livePulse 1.6s ease-out infinite; }
+@keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(46,204,113,.55); } 100% { box-shadow: 0 0 0 9px rgba(46,204,113,0); } }
+@media (prefers-reduced-motion: reduce) { .live-badge.on .live-dot { animation: none; } }
+@media (max-width: 640px) { .live-badge span:last-child { display: none; } .live-badge { padding: 7px; } }
 
 /* حد الفوتر العلوي: قوس كوكب متوهج (ثيم فضائي) */
 [data-skin="space"] .site-footer { border-top: 0; position: relative; margin-top: 90px; }

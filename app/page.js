@@ -60,8 +60,7 @@ export default async function Home({ searchParams }) {
         <section className="hero hero-space">
           <StarsCanvas />
           <div className="hero-space-in">
-            <img src="/logo.png" alt="MeGz" className="hero-logo" width="112" height="112" />
-            <span className="pill"><span className={`dot ${st.online ? 'on' : ''}`} />{st.online ? (en ? `Bot online · ${fmt(st.guilds)} servers` : `البوت متصل · ${fmt(st.guilds)} سيرفر`) : t('البوت غير متصل حاليًا')}</span>
+            <img src="/logo.png" alt="MeGz" className="hero-logo" width="76" height="76" />
             <h1>{en ? <>Everything.<br /><span className="grad">Under your control.</span></> : <>كل شيء.<br /><span className="grad">تحت سيطرتك.</span></>}</h1>
             <p>{en ? 'Smarter management, stronger community. Welcome to the MeGz command center.' : 'إدارة أذكى، مجتمع أقوى. مرحبًا بك في مركز قيادة MeGz.'}</p>
             {searchParams.error && <p style={{ color: 'var(--red)' }}>{en ? 'Sign-in failed, try again.' : 'فشل تسجيل الدخول، حاول تاني.'}</p>}
