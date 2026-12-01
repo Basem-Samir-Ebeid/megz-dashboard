@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 
-// قائمة البروفايل في الشريط العلوي: لوحة التحكم، الراتب اليومي، الاشتراك، تفعيل الرمز، الأوامر، المساعدة، خروج
+// قائمة البروفايل في الشريط العلوي: لوحة التحكم، الراتب اليومي، محفظتي، الاشتراك، تفعيل الرمز، الأوامر، المساعدة، خروج
 export default function UserMenu({ name, avatar, en }) {
   const [open, setOpen] = useState(false);
   const box = useRef(null);
@@ -14,6 +14,7 @@ export default function UserMenu({ name, avatar, en }) {
   const items = [
     { icon: '🎛️', label: 'لوحة التحكم', href: '/dashboard' },
     { icon: '🎁', label: 'الراتب اليومي', href: '/dashboard/daily' },
+    { icon: '🪙', label: 'محفظتي', href: '/dashboard/wallet' },
     'sep',
     { icon: '✨', label: 'إدارة الاشتراك', href: '/dashboard/subscriptions', gold: true },
     { icon: '🔑', label: 'تفعيل الرمز', href: '/redeem', gold: true },
