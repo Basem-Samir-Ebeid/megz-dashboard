@@ -19,6 +19,9 @@
 [dir="ltr"] { --sw-shift: 20px; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
+/* ممنوع أي scroll أفقي في الموقع كله: العناصر الديكورية اللي بتخرج بره الشاشة (قوس الفوتر، هيرو 100vw) بتتقص بدل ما تعمل مساحة فاضية وشريط تمرير. clip مش hidden عشان ميبقاش فيه scroll container جديد والـ sticky يفضل شغال */
+html, body { overflow-x: clip; }
+
 body {
   font-family: 'Cairo', system-ui, sans-serif; background: var(--bg); color: var(--text);
   min-height: 100vh; line-height: 1.6; display: flex; flex-direction: column; transition: background-color .25s, color .25s;
@@ -708,6 +711,12 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 .plan-free summary { cursor: pointer; color: var(--muted); }
 
 /* bot status banner */
+/* آخر خطأ قابل للتعليم كمقروء */
+.err-seen { cursor: pointer; border-radius: var(--r-sm); padding: 4px; margin: -4px; margin-bottom: 8px; transition: background .15s; }
+.err-seen:hover { background: var(--tint); }
+.err-seen-hint { font-size: .78rem; margin-top: 2px; }
+.err-seen.done .err-seen-hint { color: var(--green); }
+
 /* topbar bot bell */
 .bell { position: relative; }
 .bell-btn { position: relative; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--border); background: var(--tint); color: var(--nav-text); cursor: pointer; transition: border-color .15s, color .15s; }

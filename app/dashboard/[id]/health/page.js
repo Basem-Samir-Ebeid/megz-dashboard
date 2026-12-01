@@ -3,6 +3,7 @@ import { getSession, hasGuild } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { botRaw, getRoles } from '@/lib/discord';
 import FCard from '@/components/FCard';
+import ErrorSeen from '@/components/ErrorSeen';
 import { ago, uptime, fmt } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
@@ -80,10 +81,10 @@ export default async function Health({ params }) {
 
       <FCard icon="🚨" title="آخر خطأ في البوت" style={{ marginBottom: 16 }}>
         {b?.last_error ? (
-          <>
+          <ErrorSeen ts={b.last_error_at ? new Date(b.last_error_at).toISOString() : new Date().toISOString()}>
             <div className="msg err" style={{ direction: 'ltr', textAlign: 'left', wordBreak: 'break-word', marginBottom: 6 }}>{b.last_error}</div>
-            <p className="muted" style={{ fontSize: '.8rem', marginBottom: 12 }}>{b.last_error_at ? ago(b.last_error_at) : ''}</p>
-          </>
+            <p className="muted" style={{ fontSize: '.8rem', marginBottom: 4 }}>{b.last_error_at ? ago(b.last_error_at) : ''}</p>
+          </ErrorSeen>
         ) : <p className="muted" style={{ marginBottom: 12 }}>{b?.cmd_checked_at ? 'مفيش أخطاء مسجّلة من آخر تشغيل. 🎉' : 'بعد تركيب health.js هيظهر هنا آخر خطأ بيطلع من البوت.'}</p>}
       </FCard>
 

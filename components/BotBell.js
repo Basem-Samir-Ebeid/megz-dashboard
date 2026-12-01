@@ -1,3 +1,4 @@
+import { cookies } from 'next/headers';
 import { q, ensure } from '@/lib/db';
 import { botWatch } from '@/lib/botwatch';
 import BotBellMenu from '@/components/BotBellMenu';
@@ -24,8 +25,11 @@ export default async function BotBell({ guildId }) {
     items.push({ sev: 'bad', icon: '⛔', title: 'البوت مش شغال دلوقتي', subA: ` آخر ظهور ${ago(b.last_heartbeat)}`, subB: '. الأوامر والخدمات واقفة لحد ما يرجع.', href });
   } else {
     const recent = b.last_error_at && Date.now() - new Date(b.last_error_at).getTime() < 3600e3;
+    // لو الخطأ اتعلّم كمقروء من صفحة صحة البوت (كوكي megz_err_seen) بنخفي تنبيهه لحد ما يظهر خطأ أجدد
+    const seen = Date.parse(cookies().get('megz_err_seen')?.value || '');
+    const unseen = !seen || new Date(b.last_error_at).getTime() > seen;
     if (b.cmd_error) items.push({ sev: 'warn', icon: '⚠️', title: 'مشكلة في تسجيل أوامر البوت', subA: '', subB: ' افتح صحة البوت تشوف التفاصيل.', href });
-    else if (recent) items.push({ sev: 'warn', icon: '⚠️', title: 'البوت سجّل خطأ جديد', subA: ` ${ago(b.last_error_at)}`, subB: '. افتح صحة البوت تشوف التفاصيل.', href });
+    else if (recent && unseen) items.push({ sev: 'warn', icon: '⚠️', title: 'البوت سجّل خطأ جديد', subA: ` ${ago(b.last_error_at)}`, subB: '. افتح صحة البوت تشوف التفاصيل.', href });
   }
   if (!items.length) return null;
   return <BotBellMenu items={items} />;
