@@ -8,9 +8,10 @@ import { useRouter } from 'next/navigation';
 export default function ErrorSeen({ ts, children }) {
   const router = useRouter();
   const [done, setDone] = useState(false);
-  const mark = () => {
+  const mark = async () => {
     if (done) return;
-    document.cookie = `megz_err_seen=${encodeURIComponent(ts)}; path=/; max-age=31536000; samesite=lax`;
+    const r = await fetch('/api/bot-error-seen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ts }) }).catch(() => null);
+    if (!r?.ok) return;
     setDone(true);
     router.refresh();
   };

@@ -18,7 +18,7 @@ export default function Topbar({ user, owner, guildId }) {
       <div className="topbar-in">
         <div className="topbar-start"><BackButton label={t('رجوع')} /><Link href="/" className="brand"><img src="/logo.png" alt="" className="logo" width="40" height="40" />MeGz</Link><LiveBadge en={lang === 'en'} /></div>
         <div className="topbar-end">
-          {guildId ? <BotBell guildId={guildId} /> : null}
+          {guildId && user ? <BotBell guildId={guildId} userId={user.id} /> : null}
           <Prefs lang={lang} />
           {user ? (
             <div className="user">

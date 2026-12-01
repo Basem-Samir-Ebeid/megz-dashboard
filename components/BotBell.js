@@ -1,4 +1,3 @@
-import { cookies } from 'next/headers';
 import { q, ensure } from '@/lib/db';
 import { botWatch } from '@/lib/botwatch';
 import BotBellMenu from '@/components/BotBellMenu';
@@ -13,9 +12,17 @@ const ago = (d) => {
 
 // إشعارات صحة البوت في البار العلوي: جرس بعدّاد يظهر لما البوت يكون واقف أو سجّل خطأ جديد في آخر ساعة.
 // نفس مصدر البيانات القديم (bot_status) وبيفضل ينادي botWatch عشان تنبيه الـ DM يفضل شغال.
-export default async function BotBell({ guildId }) {
+export default async function BotBell({ guildId, userId }) {
   let b = null;
-  try { await ensure(); b = (await q('SELECT * FROM bot_status WHERE id=1')).rows[0] || null; } catch { return null; }
+  let seenRow = null;
+  try {
+    await ensure();
+    [{ rows: [b] }, { rows: [seenRow] }] = await Promise.all([
+      q('SELECT * FROM bot_status WHERE id=1'),
+      q('SELECT value FROM platform_settings WHERE key=$1', [`bot_err_seen:${userId}`]),
+    ]);
+    b = b || null;
+  } catch { return null; }
   await botWatch(); // بيبعت تنبيه DM لو البوت واقف من فترة (مرة واحدة لكل انقطاع)
   if (!b) return null;
   const href = `/dashboard/${guildId}/health`;
@@ -25,8 +32,8 @@ export default async function BotBell({ guildId }) {
     items.push({ sev: 'bad', icon: '⛔', title: 'البوت مش شغال دلوقتي', subA: ` آخر ظهور ${ago(b.last_heartbeat)}`, subB: '. الأوامر والخدمات واقفة لحد ما يرجع.', href });
   } else {
     const recent = b.last_error_at && Date.now() - new Date(b.last_error_at).getTime() < 3600e3;
-    // لو الخطأ اتعلّم كمقروء من صفحة صحة البوت (كوكي megz_err_seen) بنخفي تنبيهه لحد ما يظهر خطأ أجدد
-    const seen = Date.parse(cookies().get('megz_err_seen')?.value || '');
+    // لو الخطأ اتعلّم كمقروء من صفحة صحة البوت (متخزن في القاعدة لكل حساب) بنخفي تنبيهه لحد ما يظهر خطأ أجدد
+    const seen = Date.parse(typeof seenRow?.value === 'string' ? seenRow.value : '');
     const unseen = !seen || new Date(b.last_error_at).getTime() > seen;
     if (b.cmd_error) items.push({ sev: 'warn', icon: '⚠️', title: 'مشكلة في تسجيل أوامر البوت', subA: '', subB: ' افتح صحة البوت تشوف التفاصيل.', href });
     else if (recent && unseen) items.push({ sev: 'warn', icon: '⚠️', title: 'البوت سجّل خطأ جديد', subA: ` ${ago(b.last_error_at)}`, subB: '. افتح صحة البوت تشوف التفاصيل.', href });
