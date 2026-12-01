@@ -1,5 +1,6 @@
 import { SUPPORT_URL, CONTACT_EMAIL } from '@/lib/links';
 import { UPDATED } from '@/lib/legal';
+import { getLang } from '@/lib/lang';
 
 function fill(s) {
   const parts = String(s).split(/(\{CONTACT\}|\{SUPPORT\})/);
@@ -27,16 +28,18 @@ function Block({ d, lang }) {
   );
 }
 
+const LANG_NAMES = { ar: 'العربية', en: 'English', fr: 'Français', es: 'Español', tr: 'Türkçe', it: 'Italiano' };
+
 export default function LegalPage({ doc }) {
+  const cur = getLang();
+  const langs = Object.keys(LANG_NAMES).filter((l) => doc[l]).sort((a, b) => (a === cur ? -1 : b === cur ? 1 : 0));
   return (
     <div style={{ maxWidth: 860, margin: '0 auto', padding: '24px 14px' }}>
       <div className="chips" style={{ marginBottom: 12 }}>
-        <a className="chip" href="#ar">العربية</a>
-        <a className="chip" href="#en">English</a>
+        {langs.map((l) => <a key={l} className="chip" href={`#${l}`}>{LANG_NAMES[l]}</a>)}
         <span className="muted" style={{ alignSelf: 'center' }}>{doc.updated || UPDATED}</span>
       </div>
-      <div id="ar"><Block d={doc.ar} lang="ar" /></div>
-      <div id="en"><Block d={doc.en} lang="en" /></div>
+      {langs.map((l) => <div key={l} id={l}><Block d={doc[l]} lang={l} /></div>)}
     </div>
   );
 }
