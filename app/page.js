@@ -67,9 +67,6 @@ export default async function Home({ searchParams }) {
             <div className="cta hero-ctas">
               <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" className="btn primary lg">{t('أضف البوت لسيرفرك')}</a>
               <a href="#features" className="btn ghost lg">{t('شاهد المميزات')}</a>
-              {session
-                ? <Link href="/dashboard" className="btn lg">{t('فتح لوحة التحكم')}</Link>
-                : <a href="/api/auth/login" className="btn lg">{en ? 'Sign in with Discord' : 'الدخول باستخدام Discord'}</a>}
             </div>
             <span className="muted hero-hint">{t('مجانًا · بيفتح صفحة ديسكورد في تاب جديد')}</span>
           </div>
