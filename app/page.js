@@ -83,11 +83,14 @@ export default async function Home({ searchParams }) {
               <div key={ti} className={`card feat4-card feat4-${ix + 1}`} tabIndex={0}><div className="ico">{i}</div><div className="fc"><h3>{t(ti)}</h3><p>{t(d)}</p></div></div>
             ))}
           </div>
-        </section>
-        <section className="grid home-grid">
-          {FEATURES.map(([i, ti, d]) => (
-            <div key={ti} className="card feature" tabIndex={0}><div className="ico">{i}</div><div className="fc"><h3>{t(ti)}</h3><p>{t(d)}</p></div></div>
-          ))}
+          <details className="feat-more">
+            <summary><span>{t('كل المميزات')}</span><span className="feat-more-count">{FEATURES.length}</span></summary>
+            <div className="feat-more-list">
+              {FEATURES.map(([i, ti, d]) => (
+                <div key={ti} className="feat-more-item"><span className="fm-ico">{i}</span><div><b>{t(ti)}</b><p>{t(d)}</p></div></div>
+              ))}
+            </div>
+          </details>
         </section>
         <PricingSection plans={pricing.plans} freeCount={pricing.free} en={en} signedIn={!!session} />
       </main>
