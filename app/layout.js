@@ -12,7 +12,7 @@ export const metadata = {
 };
 
 // يحدد الثيم (فاتح/داكن) + السكن (ألوان/مواسم) قبل أول رسم. الاختيار اليدوي دايمًا أقوى.
-const SKIN_JS = "try{var d=document.documentElement,L=localStorage,k=L.getItem('skin')||'auto',n=new Date(),m=n.getMonth()+1,y=n.getDate(),s='';if(k==='auto'){var h=0;try{h=+new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric'}).format(n)}catch(e){}if(h===9)s='ramadan';else if((m===12&&y>=15)||(m===1&&y<=2))s='christmas';else if(m>=6&&m<=8)s='summer'}else if(k!=='default')s=k;if(s)d.dataset.skin=s;if(L.getItem('themeAuto')==='1'){var H=n.getHours();d.dataset.theme=H>=6&&H<18?'light':'dark'}if(sessionStorage.getItem('splash'))d.classList.add('no-splash');else sessionStorage.setItem('splash','1')}catch(e){}";
+const SKIN_JS = "try{var d=document.documentElement,L=localStorage,k=L.getItem('skin')||'space',n=new Date(),m=n.getMonth()+1,y=n.getDate(),s='';if(k==='auto'){var h=0;try{h=+new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric'}).format(n)}catch(e){}if(h===9)s='ramadan';else if((m===12&&y>=15)||(m===1&&y<=2))s='christmas';else if(m>=6&&m<=8)s='summer'}else if(k!=='default')s=k;if(s)d.dataset.skin=s;if(L.getItem('themeAuto')==='1'){var H=n.getHours();d.dataset.theme=H>=6&&H<18?'light':'dark'}if(sessionStorage.getItem('splash'))d.classList.add('no-splash');else sessionStorage.setItem('splash','1')}catch(e){}";
 
 const THEME_JS = "try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}";
 

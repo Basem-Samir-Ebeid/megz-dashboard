@@ -6,12 +6,12 @@ export default function Prefs({ lang }) {
   const [theme, setTheme] = useState('dark');
   useEffect(() => { setTheme(document.documentElement.dataset.theme || 'dark'); }, []);
   const [open, setOpen] = useState(false);
-  const [skin, setSkin] = useState('auto');
+  const [skin, setSkin] = useState('space');
   const [auto, setAuto] = useState(false);
   const box = useRef(null);
   const en = lang === 'en';
   useEffect(() => {
-    try { setSkin(localStorage.getItem('skin') || 'auto'); setAuto(localStorage.getItem('themeAuto') === '1'); } catch { /* ignore */ }
+    try { setSkin(localStorage.getItem('skin') || 'space'); setAuto(localStorage.getItem('themeAuto') === '1'); } catch { /* ignore */ }
     const off = (e) => { if (box.current && !box.current.contains(e.target)) setOpen(false); };
     document.addEventListener('pointerdown', off);
     return () => document.removeEventListener('pointerdown', off);

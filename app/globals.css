@@ -860,3 +860,30 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 .footer-col a { display: block; padding: 3px 0; color: var(--text); text-decoration: none; font-size: .92rem; }
 .footer-col a:hover { color: var(--accent); }
 .footer-wordmark { width: 100%; font-size: clamp(64px, 14vw, 160px); font-weight: 900; line-height: 1; text-align: center; letter-spacing: 4px; background: linear-gradient(180deg, rgba(124,92,255,.5), rgba(124,92,255,.06)); -webkit-background-clip: text; background-clip: text; color: transparent; user-select: none; margin: 10px 0 -6px; direction: ltr; }
+
+/* ثيم فضائي: الافتراضي للمشروع - كحلي عميق بتوهج */
+[data-skin="space"] {
+  color-scheme: dark;
+  --bg: #070b1d; --panel: #0d1330; --panel2: #141b3f; --border: #232c5e; --border-hover: #6d7bff;
+  --text: #eaedff; --muted: #8f97c9; --accent: #6d7bff; --accent2: #9d4edd; --accent-text: #aeb8ff;
+  --topbar-bg: rgba(7,11,29,.82); --panel-glass: rgba(13,19,48,.94); --nav-text: #c3c9f2; --tint: rgba(255,255,255,.04);
+  --glow1: rgba(109,123,255,.22); --glow2: rgba(157,78,221,.14); --card-grad: rgba(109,123,255,.16);
+  --blob1: rgba(109,123,255,.2); --blob2: rgba(157,78,221,.16); --blob3: rgba(79,140,255,.12); --accent-d: #4a54d8;
+}
+[data-skin="space"][data-theme="light"] {
+  color-scheme: dark;
+  --bg: #070b1d; --panel: #0d1330; --panel2: #141b3f; --border: #232c5e;
+  --text: #eaedff; --muted: #8f97c9; --accent-text: #aeb8ff;
+  --topbar-bg: rgba(7,11,29,.82); --panel-glass: rgba(13,19,48,.94); --nav-text: #c3c9f2; --tint: rgba(255,255,255,.04);
+  --red: #ff5c7a; --green: #2ecc71;
+}
+[data-skin="space"] .card, [data-skin="space"] .sidebar, [data-skin="space"] .svc, [data-skin="space"] .server {
+  box-shadow: 0 0 0 1px rgba(109,123,255,.10), 0 10px 34px rgba(60,72,200,.14);
+}
+[data-skin="space"] .card:hover { box-shadow: 0 0 0 1px rgba(109,123,255,.22), 0 12px 40px rgba(60,72,200,.22); }
+[data-skin="space"] .btn.primary { box-shadow: 0 4px 22px rgba(109,123,255,.45); }
+[data-skin="space"] .btn.primary:hover { box-shadow: 0 6px 30px rgba(109,123,255,.6); }
+[data-skin="space"] .topbar { border-bottom-color: rgba(109,123,255,.18); }
+[data-skin="space"] .nav-item.active { box-shadow: 0 4px 18px rgba(109,123,255,.4); }
+[data-skin="space"] .chip.on { box-shadow: 0 0 14px rgba(109,123,255,.35); }
+[data-skin="space"] .savebar { box-shadow: 0 -4px 30px rgba(60,72,200,.25); }
