@@ -257,7 +257,7 @@ function Coupons({ coupons, plans, call }) {
 }
 
 function Settings({ platform, call, roleGrants = [] }) {
-  const [f, setF] = useState({ contact_link: platform.contact_link || '', contact_text: platform.contact_text || '', instapay_number: platform.instapay_number || '', instapay_name: platform.instapay_name || '', instapay_note: platform.instapay_note || '', notify_user_id: platform.notify_user_id || '', notify_channel_id: platform.notify_channel_id || '', reminder_channel_id: platform.reminder_channel_id || '', support_guild_id: platform.support_guild_id || '', subscriber_role_id: platform.subscriber_role_id || '' });
+  const [f, setF] = useState({ contact_link: platform.contact_link || '', contact_text: platform.contact_text || '', instapay_number: platform.instapay_number || '', instapay_name: platform.instapay_name || '', instapay_note: platform.instapay_note || '', notify_user_id: platform.notify_user_id || '', notify_channel_id: platform.notify_channel_id || '', reminder_channel_id: platform.reminder_channel_id || '', support_guild_id: platform.support_guild_id || '', subscriber_role_id: platform.subscriber_role_id || '', daily_checkin_amount: platform.daily_checkin_amount || '5' });
   return (
     <div className="card">
       <h2>الدفع عن طريق InstaPay</h2>
@@ -291,6 +291,9 @@ function Settings({ platform, call, roleGrants = [] }) {
       <h2 style={{ marginTop: 16 }}>تذكير انتهاء الاشتراك</h2>
       <div className="field"><label className="lbl">ID روم للتذكيرات (اختياري)</label><input type="text" inputMode="numeric" value={f.reminder_channel_id} onChange={(e) => setF({ ...f, reminder_channel_id: e.target.value.replace(/\D/g, '') })} /></div>
       <div className="hint">قبل انتهاء أي اشتراك بـ 3 أيام البوت بيبعتلك خاص (على الـ ID فوق) وفي الروم ده لو محدده. وأول كل شهر بيبعتلك تقرير الإيرادات.</div>
+      <h2 style={{ marginTop: 16 }}>🎁 الراتب اليومي</h2>
+      <div className="field"><label className="lbl">عدد الكوينز في اليوم</label><input type="number" min="1" max="100000" value={f.daily_checkin_amount} onChange={(e) => setF({ ...f, daily_checkin_amount: e.target.value })} />
+        <div className="hint">العضو بيستلم راتبه مرة في اليوم من قائمة البروفايل (🎁 الراتب اليومي) أو من محفظته.</div></div>
       <h2 style={{ marginTop: 16 }}>طريقة تواصل إضافية</h2>
       <div className="field"><label className="lbl">رابط التواصل / الدفع</label>
         <input type="text" placeholder="https://discord.gg/... أو رابط واتساب" value={f.contact_link} onChange={(e) => setF({ ...f, contact_link: e.target.value })} />

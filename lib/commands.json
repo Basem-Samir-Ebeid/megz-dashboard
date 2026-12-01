@@ -1,0 +1,1792 @@
+[
+ {
+  "name": "remind",
+  "desc": "ذكّرني بحاجة",
+  "category": "⏰ التذكيرات",
+  "options": [],
+  "subs": [
+   {
+    "name": "add",
+    "desc": "اعمل تذكير",
+    "options": [
+     {
+      "name": "بعد",
+      "desc": "بعد قد إيه: 30m أو 2h أو 1d",
+      "required": true
+     },
+     {
+      "name": "التذكير",
+      "desc": "أفكرك بإيه",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "list",
+    "desc": "تذكيراتك",
+    "options": []
+   },
+   {
+    "name": "cancel",
+    "desc": "الغي تذكير",
+    "options": [
+     {
+      "name": "الرقم",
+      "desc": "رقم التذكير",
+      "required": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "channels",
+  "desc": "تحديد الخدمات المسموحة في كل روم",
+  "category": "⚙️ الإعدادات",
+  "options": [],
+  "subs": [
+   {
+    "name": "view",
+    "desc": "عرض أماكن تشغيل كل خدمة",
+    "options": []
+   },
+   {
+    "name": "enable",
+    "desc": "تفعيل خدمة في روم",
+    "options": [
+     {
+      "name": "service",
+      "desc": "الخدمة",
+      "required": true
+     },
+     {
+      "name": "channel",
+      "desc": "الروم (الافتراضي: الروم الحالي)",
+      "required": false
+     }
+    ]
+   },
+   {
+    "name": "disable",
+    "desc": "تعطيل خدمة في روم",
+    "options": [
+     {
+      "name": "service",
+      "desc": "الخدمة",
+      "required": true
+     },
+     {
+      "name": "channel",
+      "desc": "الروم (الافتراضي: الروم الحالي)",
+      "required": false
+     }
+    ]
+   },
+   {
+    "name": "only",
+    "desc": "تشغيل الخدمة في الروم ده بس وتعطيلها في الباقي",
+    "options": [
+     {
+      "name": "service",
+      "desc": "الخدمة",
+      "required": true
+     },
+     {
+      "name": "channel",
+      "desc": "الروم (الافتراضي: الروم الحالي)",
+      "required": false
+     }
+    ]
+   },
+   {
+    "name": "default",
+    "desc": "الرومات الجديدة: الخدمات شغالة فيها ولا لأ",
+    "options": [
+     {
+      "name": "enabled",
+      "desc": "true = شغالة تلقائيًا",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "reset",
+    "desc": "مسح كل القواعد (كل الخدمات شغالة في كل الرومات)",
+    "options": []
+   }
+  ]
+ },
+ {
+  "name": "setup",
+  "desc": "إعدادات البوت للسيرفر",
+  "category": "⚙️ الإعدادات",
+  "options": [],
+  "subs": [
+   {
+    "name": "welcome",
+    "desc": "روم الترحيب",
+    "options": [
+     {
+      "name": "channel",
+      "desc": "الروم",
+      "required": true
+     },
+     {
+      "name": "message",
+      "desc": "رسالة مخصصة: {user} {server} {count}",
+      "required": false
+     }
+    ]
+   },
+   {
+    "name": "leave",
+    "desc": "روم المغادرة",
+    "options": [
+     {
+      "name": "channel",
+      "desc": "الروم",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "logs",
+    "desc": "روم اللوجات",
+    "options": [
+     {
+      "name": "channel",
+      "desc": "الروم",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "autorole",
+    "desc": "رتبة تلقائية للأعضاء الجدد",
+    "options": [
+     {
+      "name": "role",
+      "desc": "الرتبة",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "automod",
+    "desc": "الحماية التلقائية",
+    "options": [
+     {
+      "name": "links",
+      "desc": "منع الروابط",
+      "required": false
+     },
+     {
+      "name": "spam",
+      "desc": "منع السبام",
+      "required": false
+     },
+     {
+      "name": "words",
+      "desc": "كلمات ممنوعة مفصولة بفاصلة (- لمسحها)",
+      "required": false
+     }
+    ]
+   },
+   {
+    "name": "disable",
+    "desc": "تعطيل ميزة",
+    "options": [
+     {
+      "name": "feature",
+      "desc": "الميزة",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "view",
+    "desc": "عرض الإعدادات الحالية",
+    "options": []
+   }
+  ]
+ },
+ {
+  "name": "rank",
+  "desc": "مستواك أو مستوى عضو",
+  "category": "⭐ المستويات",
+  "options": [
+   {
+    "name": "user",
+    "desc": "العضو",
+    "required": false
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "top",
+  "desc": "لوحة المتصدرين",
+  "category": "⭐ المستويات",
+  "options": [
+   {
+    "name": "type",
+    "desc": "النوع",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "giveaway",
+  "desc": "إدارة السحوبات",
+  "category": "🎁 السحوبات",
+  "options": [],
+  "subs": [
+   {
+    "name": "start",
+    "desc": "بدء سحب",
+    "options": [
+     {
+      "name": "prize",
+      "desc": "الجائزة",
+      "required": true
+     },
+     {
+      "name": "duration",
+      "desc": "المدة: 30m أو 2h أو 1d",
+      "required": true
+     },
+     {
+      "name": "winners",
+      "desc": "عدد الفائزين",
+      "required": false
+     }
+    ]
+   },
+   {
+    "name": "end",
+    "desc": "إنهاء سحب فورًا",
+    "options": [
+     {
+      "name": "id",
+      "desc": "رقم السحب",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "reroll",
+    "desc": "اختيار فائز جديد",
+    "options": [
+     {
+      "name": "id",
+      "desc": "رقم السحب",
+      "required": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "birthday",
+  "desc": "سجّل عيد ميلادك",
+  "category": "🎂 أعياد الميلاد",
+  "options": [],
+  "subs": [
+   {
+    "name": "set",
+    "desc": "سجّل أو غيّر عيد ميلادك",
+    "options": [
+     {
+      "name": "اليوم",
+      "desc": "اليوم",
+      "required": true
+     },
+     {
+      "name": "الشهر",
+      "desc": "الشهر",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "remove",
+    "desc": "امسح عيد ميلادك",
+    "options": []
+   }
+  ]
+ },
+ {
+  "name": "tempchannel",
+  "desc": "التحكم في الروم الصوتي المؤقت",
+  "category": "🎙️ الرومات المؤقتة",
+  "options": [],
+  "subs": [
+   {
+    "name": "lock",
+    "desc": "قفل الروم الصوتي المؤقت بتاعك",
+    "options": []
+   },
+   {
+    "name": "unlock",
+    "desc": "فتح الروم",
+    "options": []
+   },
+   {
+    "name": "hide",
+    "desc": "إخفاء الروم",
+    "options": []
+   },
+   {
+    "name": "reveal",
+    "desc": "إظهار الروم",
+    "options": []
+   },
+   {
+    "name": "kick",
+    "desc": "طرد عضو من رومك",
+    "options": [
+     {
+      "name": "user",
+      "desc": "العضو",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "ban",
+    "desc": "حظر عضو من رومك",
+    "options": [
+     {
+      "name": "user",
+      "desc": "العضو",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "unban",
+    "desc": "فك حظر عضو",
+    "options": [
+     {
+      "name": "user",
+      "desc": "العضو",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "trust",
+    "desc": "السماح لعضو بدخول رومك",
+    "options": [
+     {
+      "name": "user",
+      "desc": "العضو",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "untrust",
+    "desc": "إلغاء السماح لعضو",
+    "options": [
+     {
+      "name": "user",
+      "desc": "العضو",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "transfer",
+    "desc": "نقل ملكية الروم",
+    "options": [
+     {
+      "name": "user",
+      "desc": "العضو",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "claim",
+    "desc": "استلام ملكية روم مالكه خرج",
+    "options": []
+   },
+   {
+    "name": "delete",
+    "desc": "حذف رومك المؤقت",
+    "options": []
+   },
+   {
+    "name": "rename",
+    "desc": "تغيير اسم الروم",
+    "options": [
+     {
+      "name": "name",
+      "desc": "الاسم",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "limit",
+    "desc": "حد الأعضاء",
+    "options": [
+     {
+      "name": "count",
+      "desc": "0-99",
+      "required": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ticket",
+  "desc": "إدارة التذكرة الحالية",
+  "category": "🎫 التذاكر",
+  "options": [],
+  "subs": [
+   {
+    "name": "close",
+    "desc": "إغلاق التذكرة",
+    "options": []
+   },
+   {
+    "name": "reopen",
+    "desc": "إعادة فتح التذكرة",
+    "options": []
+   },
+   {
+    "name": "add_user",
+    "desc": "إضافة عضو للتذكرة",
+    "options": [
+     {
+      "name": "user",
+      "desc": "العضو",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "remove_user",
+    "desc": "إزالة عضو من التذكرة",
+    "options": [
+     {
+      "name": "user",
+      "desc": "العضو",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "claim",
+    "desc": "استلام مسؤولية التذكرة",
+    "options": []
+   },
+   {
+    "name": "unclaim",
+    "desc": "ترك مسؤولية التذكرة",
+    "options": []
+   },
+   {
+    "name": "rename",
+    "desc": "تغيير اسم التذكرة",
+    "options": [
+     {
+      "name": "name",
+      "desc": "الاسم",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "delete",
+    "desc": "حذف التذكرة",
+    "options": []
+   },
+   {
+    "name": "notify",
+    "desc": "إرسال إشعار لصاحب التذكرة",
+    "options": []
+   }
+  ]
+ },
+ {
+  "name": "ticketpanel",
+  "desc": "إرسال لوحة فتح التذاكر في الروم الحالي",
+  "category": "🎫 التذاكر",
+  "options": [
+   {
+    "name": "category",
+    "desc": "كاتيجوري التذاكر",
+    "required": true
+   },
+   {
+    "name": "role",
+    "desc": "رتبة الدعم",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "8ball",
+  "desc": "اسأل الكرة السحرية",
+  "category": "🎮 ترفيه",
+  "options": [
+   {
+    "name": "question",
+    "desc": "سؤالك",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "choose",
+  "desc": "اختار لك من خيارات",
+  "category": "🎮 ترفيه",
+  "options": [
+   {
+    "name": "options",
+    "desc": "افصل بينهم بفاصلة: بيتزا, برجر, كشري",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "coinflip",
+  "desc": "رمي عملة",
+  "category": "🎮 ترفيه",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "dice",
+  "desc": "رمي نرد",
+  "category": "🎮 ترفيه",
+  "options": [
+   {
+    "name": "sides",
+    "desc": "عدد الأوجه (افتراضي 6)",
+    "required": false
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "rps",
+  "desc": "حجر ورقة مقص",
+  "category": "🎮 ترفيه",
+  "options": [
+   {
+    "name": "choice",
+    "desc": "اختيارك",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "trivia",
+  "desc": "لعبة أسئلة بتصعب والجايزة عملات (من سيربح)",
+  "category": "🎯 الأسئلة",
+  "options": [
+   {
+    "name": "topic",
+    "desc": "الموضوع",
+    "required": false
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "24h",
+  "desc": "إبقاء البوت في الروم الصوتي 24 ساعة (شغّال/مقفول)",
+  "category": "🎵 الموسيقى",
+  "options": [
+   {
+    "name": "enabled",
+    "desc": "تفعيل",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "join",
+  "desc": "انضمام البوت لرومك الصوتي",
+  "category": "🎵 الموسيقى",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "leave",
+  "desc": "مغادرة الروم الصوتي",
+  "category": "🎵 الموسيقى",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "loop",
+  "desc": "تكرار",
+  "category": "🎵 الموسيقى",
+  "options": [
+   {
+    "name": "mode",
+    "desc": "النمط",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "nowplaying",
+  "desc": "الأغنية الشغالة دلوقتي",
+  "category": "🎵 الموسيقى",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "pause",
+  "desc": "إيقاف مؤقت",
+  "category": "🎵 الموسيقى",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "play",
+  "desc": "تشغيل أغنية (اسم أو رابط YouTube / SoundCloud / Spotify)",
+  "category": "🎵 الموسيقى",
+  "options": [
+   {
+    "name": "query",
+    "desc": "اسم الأغنية أو الرابط",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "playnext",
+  "desc": "إضافة مقطع ليتشغّل بعد الحالي",
+  "category": "🎵 الموسيقى",
+  "options": [
+   {
+    "name": "query",
+    "desc": "اسم الأغنية أو الرابط",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "queue",
+  "desc": "عرض قائمة التشغيل",
+  "category": "🎵 الموسيقى",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "remove",
+  "desc": "إزالة مقطع من القائمة",
+  "category": "🎵 الموسيقى",
+  "options": [
+   {
+    "name": "position",
+    "desc": "رقمه",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "resume",
+  "desc": "استكمال التشغيل",
+  "category": "🎵 الموسيقى",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "search",
+  "desc": "البحث عن مقطع واختياره",
+  "category": "🎵 الموسيقى",
+  "options": [
+   {
+    "name": "query",
+    "desc": "اسم الأغنية أو الرابط",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "seek",
+  "desc": "الانتقال لوقت داخل المقطع",
+  "category": "🎵 الموسيقى",
+  "options": [
+   {
+    "name": "seconds",
+    "desc": "الثانية",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "shuffle",
+  "desc": "خلط ترتيب القائمة",
+  "category": "🎵 الموسيقى",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "skip",
+  "desc": "تخطي الأغنية الحالية",
+  "category": "🎵 الموسيقى",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "skipto",
+  "desc": "الانتقال لمقطع معين في القائمة",
+  "category": "🎵 الموسيقى",
+  "options": [
+   {
+    "name": "position",
+    "desc": "رقمه في القائمة",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "stop",
+  "desc": "إيقاف الموسيقى ومسح القائمة",
+  "category": "🎵 الموسيقى",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "volume",
+  "desc": "ضبط مستوى الصوت",
+  "category": "🎵 الموسيقى",
+  "options": [
+   {
+    "name": "level",
+    "desc": "من 1 إلى 100",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "gamesweek",
+  "desc": "ترتيب نقاط الألعاب هذا الأسبوع",
+  "category": "🏆 الأسبوع",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "suggest",
+  "desc": "ابعت اقتراح للسيرفر",
+  "category": "💡 الاقتراحات",
+  "options": [
+   {
+    "name": "الاقتراح",
+    "desc": "اكتب اقتراحك",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "afk",
+  "desc": "خلّي حالتك AFK لحد ما ترجع",
+  "category": "💤 AFK",
+  "options": [
+   {
+    "name": "السبب",
+    "desc": "السبب (اختياري)",
+    "required": false
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "balance",
+  "desc": "رصيدك أو رصيد عضو",
+  "category": "💰 الاقتصاد",
+  "options": [
+   {
+    "name": "user",
+    "desc": "العضو",
+    "required": false
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "daily",
+  "desc": "مكافأتك اليومية",
+  "category": "💰 الاقتصاد",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "gamble",
+  "desc": "قامر بمبلغ (احتمال الكسب 45%)",
+  "category": "💰 الاقتصاد",
+  "options": [
+   {
+    "name": "amount",
+    "desc": "المبلغ",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "pay",
+  "desc": "حوّل فلوس لعضو",
+  "category": "💰 الاقتصاد",
+  "options": [
+   {
+    "name": "user",
+    "desc": "العضو",
+    "required": true
+   },
+   {
+    "name": "amount",
+    "desc": "المبلغ",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "work",
+  "desc": "اشتغل واكسب فلوس (كل ساعة)",
+  "category": "💰 الاقتصاد",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "poll",
+  "desc": "اعمل تصويت بأزرار",
+  "category": "📊 التصويتات",
+  "options": [
+   {
+    "name": "السؤال",
+    "desc": "سؤال التصويت",
+    "required": true
+   },
+   {
+    "name": "اختيار1",
+    "desc": "الاختيار الأول",
+    "required": true
+   },
+   {
+    "name": "اختيار2",
+    "desc": "الاختيار التاني",
+    "required": true
+   },
+   {
+    "name": "اختيار3",
+    "desc": "اختيار تالت",
+    "required": false
+   },
+   {
+    "name": "اختيار4",
+    "desc": "اختيار رابع",
+    "required": false
+   },
+   {
+    "name": "اختيار5",
+    "desc": "اختيار خامس",
+    "required": false
+   },
+   {
+    "name": "المدة",
+    "desc": "مدة التصويت بالدقايق (الافتراضي من الداشبورد)",
+    "required": false
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "applications",
+  "desc": "إدارة التقديمات",
+  "category": "📋 التقديمات",
+  "options": [],
+  "subs": [
+   {
+    "name": "pending",
+    "desc": "عرض التقديمات قيد الانتظار",
+    "options": []
+   }
+  ]
+ },
+ {
+  "name": "sticky",
+  "desc": "رسالة ثابتة تحت آخر شات في الروم",
+  "category": "📌 الرسائل الثابتة",
+  "options": [],
+  "subs": [
+   {
+    "name": "set",
+    "desc": "ثبّت رسالة في الروم ده",
+    "options": [
+     {
+      "name": "النص",
+      "desc": "نص الرسالة",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "remove",
+    "desc": "شيل الرسالة الثابتة من الروم ده",
+    "options": []
+   }
+  ]
+ },
+ {
+  "name": "khatma",
+  "desc": "ختمة جماعية للقرآن الكريم",
+  "category": "📖 الختمة",
+  "options": [],
+  "subs": [
+   {
+    "name": "start",
+    "desc": "ابدأ ختمة جماعية في الروم ده (للإدارة)",
+    "options": []
+   },
+   {
+    "name": "status",
+    "desc": "شوف تقدّم الختمة الحالية",
+    "options": []
+   },
+   {
+    "name": "stop",
+    "desc": "اقفل الختمة الحالية (للإدارة)",
+    "options": []
+   }
+  ]
+ },
+ {
+  "name": "invite-leaderboard",
+  "desc": "أكتر ناس جابت أعضاء للسيرفر",
+  "category": "📨 الدعوات",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "invites",
+  "desc": "شوف عدد الدعوات بتاعتك أو بتاعة عضو",
+  "category": "📨 الدعوات",
+  "options": [
+   {
+    "name": "العضو",
+    "desc": "العضو (الافتراضي إنت)",
+    "required": false
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "playlist",
+  "desc": "قوائم التشغيل الخاصة بيك",
+  "category": "📻 قوائم التشغيل",
+  "options": [],
+  "subs": [
+   {
+    "name": "create",
+    "desc": "إنشاء قائمة",
+    "options": [
+     {
+      "name": "name",
+      "desc": "الاسم",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "delete",
+    "desc": "حذف قائمة",
+    "options": [
+     {
+      "name": "name",
+      "desc": "الاسم",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "add",
+    "desc": "إضافة مقطع (الحالي أو بحث)",
+    "options": [
+     {
+      "name": "name",
+      "desc": "القائمة",
+      "required": true
+     },
+     {
+      "name": "query",
+      "desc": "اسم/رابط (فاضي = المقطع الحالي)",
+      "required": false
+     }
+    ]
+   },
+   {
+    "name": "remove",
+    "desc": "إزالة مقطع من قائمة",
+    "options": [
+     {
+      "name": "name",
+      "desc": "القائمة",
+      "required": true
+     },
+     {
+      "name": "position",
+      "desc": "رقمه",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "view",
+    "desc": "عرض قائمة",
+    "options": [
+     {
+      "name": "name",
+      "desc": "القائمة",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "play",
+    "desc": "تشغيل قائمة",
+    "options": [
+     {
+      "name": "name",
+      "desc": "القائمة",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "edit",
+    "desc": "تغيير اسم قائمة",
+    "options": [
+     {
+      "name": "name",
+      "desc": "الاسم الحالي",
+      "required": true
+     },
+     {
+      "name": "new_name",
+      "desc": "الاسم الجديد",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "list",
+    "desc": "عرض كل قوائمك",
+    "options": []
+   }
+  ]
+ },
+ {
+  "name": "request-access",
+  "desc": "اطلب دخول شانل مقفول (الطلب بيروح لمالك السيرفر)",
+  "category": "🔒 قفل الرومات",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "arcade",
+  "desc": "ألعاب إضافية بجولات متتالية",
+  "category": "🕹️ الألعاب",
+  "options": [],
+  "subs": [
+   {
+    "name": "trivia",
+    "desc": "أسئلة معلومات عامة (متتالية)",
+    "options": []
+   },
+   {
+    "name": "math",
+    "desc": "احسبها (سباق حساب متتالي)",
+    "options": []
+   },
+   {
+    "name": "proverb",
+    "desc": "كمّل المثل",
+    "options": []
+   },
+   {
+    "name": "famous",
+    "desc": "من هو المشهور؟",
+    "options": []
+   },
+   {
+    "name": "emoji",
+    "desc": "خمّن الفيلم من الإيموجي",
+    "options": []
+   },
+   {
+    "name": "capital",
+    "desc": "خمّن العاصمة",
+    "options": []
+   },
+   {
+    "name": "translate",
+    "desc": "ترجم بسرعة",
+    "options": []
+   },
+   {
+    "name": "number",
+    "desc": "خمّن الرقم من 1 لـ 100",
+    "options": []
+   },
+   {
+    "name": "hangman",
+    "desc": "الشنق",
+    "options": []
+   },
+   {
+    "name": "memory",
+    "desc": "تحدي الذاكرة",
+    "options": []
+   },
+   {
+    "name": "truefalse",
+    "desc": "صح ولا خطأ",
+    "options": []
+   },
+   {
+    "name": "football",
+    "desc": "أسئلة كروية (⚽ مجموعة كبيرة)",
+    "options": []
+   },
+   {
+    "name": "story",
+    "desc": "قصة جماعية",
+    "options": []
+   },
+   {
+    "name": "wordle",
+    "desc": "كلمة السر (وردل عربي)",
+    "options": []
+   },
+   {
+    "name": "rps",
+    "desc": "حجر ورقة مقص ضد البوت",
+    "options": []
+   },
+   {
+    "name": "mafia",
+    "desc": "لعبة المافيا الجماعية",
+    "options": []
+   },
+   {
+    "name": "stop",
+    "desc": "إيقاف الجولات المتتالية في الروم",
+    "options": []
+   }
+  ]
+ },
+ {
+  "name": "game",
+  "desc": "ألعاب جماعية ونقاط الألعاب",
+  "category": "🕹️ الألعاب",
+  "options": [],
+  "subs": [
+   {
+    "name": "roulette",
+    "desc": "روليت الإقصاء",
+    "options": []
+   },
+   {
+    "name": "chairs",
+    "desc": "لعبة الكراسي",
+    "options": []
+   },
+   {
+    "name": "xo",
+    "desc": "إكس أو ضد عضو",
+    "options": [
+     {
+      "name": "user",
+      "desc": "الخصم",
+      "required": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "game-event",
+  "desc": "حدث ألعاب سريعة تلقائي في الروم الحالي",
+  "category": "🕹️ الألعاب",
+  "options": [],
+  "subs": [
+   {
+    "name": "start",
+    "desc": "بدء الحدث",
+    "options": []
+   },
+   {
+    "name": "stop",
+    "desc": "إيقاف الحدث",
+    "options": []
+   }
+  ]
+ },
+ {
+  "name": "game-start",
+  "desc": "تشغيل اللعبة المستمرة في الروم ده",
+  "category": "🕹️ الألعاب",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "game-stop",
+  "desc": "إيقاف اللعبة المستمرة في الروم ده",
+  "category": "🕹️ الألعاب",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "minigame",
+  "desc": "ألعاب سريعة — أول واحد يجاوب يكسب",
+  "category": "🕹️ الألعاب",
+  "options": [],
+  "subs": [
+   {
+    "name": "fast-type",
+    "desc": "اكتب الجملة بسرعة",
+    "options": []
+   },
+   {
+    "name": "split-text",
+    "desc": "جمّع الكلمة من حروف متفرقة",
+    "options": []
+   },
+   {
+    "name": "merge-text",
+    "desc": "رتّب الحروف",
+    "options": []
+   },
+   {
+    "name": "guess-flag",
+    "desc": "خمّن العلم",
+    "options": []
+   },
+   {
+    "name": "sort-numbers",
+    "desc": "رتّب الأرقام",
+    "options": []
+   },
+   {
+    "name": "find-emoji",
+    "desc": "لاقي الإيموجي المختلف",
+    "options": []
+   },
+   {
+    "name": "fast-click",
+    "desc": "أسرع ضغطة على الزر",
+    "options": []
+   }
+  ]
+ },
+ {
+  "name": "quote-tweet",
+  "desc": "اعمل رسالة بشكل تويتة",
+  "category": "🕹️ الألعاب",
+  "options": [
+   {
+    "name": "text",
+    "desc": "النص",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "avatar",
+  "desc": "صورة العضو",
+  "category": "🧰 أدوات",
+  "options": [
+   {
+    "name": "user",
+    "desc": "العضو",
+    "required": false
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "botinfo",
+  "desc": "معلومات عن البوت",
+  "category": "🧰 أدوات",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "help",
+  "desc": "قائمة كل أوامر البوت",
+  "category": "🧰 أدوات",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "ping",
+  "desc": "سرعة استجابة البوت",
+  "category": "🧰 أدوات",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "poll",
+  "desc": "عمل تصويت",
+  "category": "🧰 أدوات",
+  "options": [
+   {
+    "name": "question",
+    "desc": "السؤال",
+    "required": true
+   },
+   {
+    "name": "option1",
+    "desc": "الاختيار 1",
+    "required": true
+   },
+   {
+    "name": "option2",
+    "desc": "الاختيار 2",
+    "required": true
+   },
+   {
+    "name": "option3",
+    "desc": "الاختيار 3",
+    "required": false
+   },
+   {
+    "name": "option4",
+    "desc": "الاختيار 4",
+    "required": false
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "say",
+  "desc": "خلي البوت يكتب رسالة",
+  "category": "🧰 أدوات",
+  "options": [
+   {
+    "name": "text",
+    "desc": "النص",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "serverinfo",
+  "desc": "معلومات السيرفر",
+  "category": "🧰 أدوات",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "userinfo",
+  "desc": "معلومات عضو",
+  "category": "🧰 أدوات",
+  "options": [
+   {
+    "name": "user",
+    "desc": "العضو",
+    "required": false
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "report",
+  "desc": "الإبلاغ عن عضو للإدارة",
+  "category": "🚨 البلاغات",
+  "options": [
+   {
+    "name": "user",
+    "desc": "العضو المُبلَّغ عنه",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "Report Message",
+  "desc": "",
+  "category": "🚨 البلاغات",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "Report User",
+  "desc": "",
+  "category": "🚨 البلاغات",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "ban",
+  "desc": "حظر عضو",
+  "category": "🛡️ الإدارة",
+  "options": [
+   {
+    "name": "user",
+    "desc": "العضو",
+    "required": true
+   },
+   {
+    "name": "reason",
+    "desc": "السبب",
+    "required": false
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "cases",
+  "desc": "سجل عقوبات عضو (بأرقام الـ cases)",
+  "category": "🛡️ الإدارة",
+  "options": [
+   {
+    "name": "user",
+    "desc": "العضو",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "clear",
+  "desc": "مسح رسائل من الروم",
+  "category": "🛡️ الإدارة",
+  "options": [
+   {
+    "name": "amount",
+    "desc": "العدد (1-100)",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "clearwarns",
+  "desc": "مسح كل تحذيرات عضو",
+  "category": "🛡️ الإدارة",
+  "options": [
+   {
+    "name": "user",
+    "desc": "العضو",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "kick",
+  "desc": "طرد عضو",
+  "category": "🛡️ الإدارة",
+  "options": [
+   {
+    "name": "user",
+    "desc": "العضو",
+    "required": true
+   },
+   {
+    "name": "reason",
+    "desc": "السبب",
+    "required": false
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "lock",
+  "desc": "قفل الروم الحالي",
+  "category": "🛡️ الإدارة",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "slowmode",
+  "desc": "ضبط السلو مود للروم",
+  "category": "🛡️ الإدارة",
+  "options": [
+   {
+    "name": "seconds",
+    "desc": "بالثواني (0 للإلغاء)",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "tempban",
+  "desc": "حظر مؤقت (بيتفك لوحده)",
+  "category": "🛡️ الإدارة",
+  "options": [
+   {
+    "name": "user",
+    "desc": "العضو",
+    "required": true
+   },
+   {
+    "name": "duration",
+    "desc": "المدة: 1h أو 3d (من دقيقة لـ 365 يوم)",
+    "required": true
+   },
+   {
+    "name": "reason",
+    "desc": "السبب",
+    "required": false
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "timeout",
+  "desc": "كتم عضو لفترة (تايم أوت)",
+  "category": "🛡️ الإدارة",
+  "options": [
+   {
+    "name": "user",
+    "desc": "العضو",
+    "required": true
+   },
+   {
+    "name": "duration",
+    "desc": "المدة: 10m أو 2h أو 1d",
+    "required": true
+   },
+   {
+    "name": "reason",
+    "desc": "السبب",
+    "required": false
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "unban",
+  "desc": "فك حظر عضو",
+  "category": "🛡️ الإدارة",
+  "options": [
+   {
+    "name": "id",
+    "desc": "ID العضو",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "unlock",
+  "desc": "فتح الروم الحالي",
+  "category": "🛡️ الإدارة",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "untimeout",
+  "desc": "إلغاء التايم أوت عن عضو",
+  "category": "🛡️ الإدارة",
+  "options": [
+   {
+    "name": "user",
+    "desc": "العضو",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "warn",
+  "desc": "تحذير عضو (الإجراء التلقائي من الداشبورد)",
+  "category": "🛡️ الإدارة",
+  "options": [
+   {
+    "name": "user",
+    "desc": "العضو",
+    "required": true
+   },
+   {
+    "name": "reason",
+    "desc": "السبب",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "warnings",
+  "desc": "عرض تحذيرات عضو",
+  "category": "🛡️ الإدارة",
+  "options": [
+   {
+    "name": "user",
+    "desc": "العضو",
+    "required": true
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "protection",
+  "desc": "أوامر الحماية",
+  "category": "🛡️ الحماية",
+  "options": [],
+  "subs": [
+   {
+    "name": "restore",
+    "desc": "استرجاع رتب الإدارة اللي الحماية شالتها من عضو",
+    "options": [
+     {
+      "name": "user",
+      "desc": "العضو",
+      "required": true
+     }
+    ]
+   },
+   {
+    "name": "bots",
+    "desc": "تشغيل أو إيقاف حماية دخول البوتات",
+    "options": [
+     {
+      "name": "enabled",
+      "desc": "true = طرد أي بوت جديد",
+      "required": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "docs",
+  "desc": "شرح خدمات البوت وأوامره | Bot documentation",
+  "category": "أخرى",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "forgetme",
+  "desc": "امسح بياناتك الشخصية من كل السيرفرات | Delete your personal data",
+  "category": "أخرى",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "points",
+  "desc": "رصيد نقاطك في المتجر",
+  "category": "أخرى",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "privacy",
+  "desc": "سياسة الخصوصية | Privacy policy",
+  "category": "أخرى",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "shop",
+  "desc": "متجر النقاط",
+  "category": "أخرى",
+  "options": [],
+  "subs": [
+   {
+    "name": "list",
+    "desc": "عرض العروض",
+    "options": []
+   },
+   {
+    "name": "buy",
+    "desc": "شراء عرض",
+    "options": [
+     {
+      "name": "id",
+      "desc": "رقم العرض (من /shop list)",
+      "required": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "staffdm",
+  "desc": "ابعت رسالة رسمية من الإدارة لعضو في الخاص | Send an official staff DM",
+  "category": "أخرى",
+  "options": [
+   {
+    "name": "user",
+    "desc": "العضو | Member",
+    "required": true
+   },
+   {
+    "name": "message",
+    "desc": "الرسالة | Message",
+    "required": true
+   },
+   {
+    "name": "subject",
+    "desc": "الموضوع (اختياري) | Subject",
+    "required": false
+   },
+   {
+    "name": "window",
+    "desc": "مدة الرد | Reply window",
+    "required": false
+   }
+  ],
+  "subs": []
+ },
+ {
+  "name": "status",
+  "desc": "حالة البوت | Bot status",
+  "category": "أخرى",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "support",
+  "desc": "سيرفر الدعم والمساعدة | Get support",
+  "category": "أخرى",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "terms",
+  "desc": "شروط الاستخدام | Terms of service",
+  "category": "أخرى",
+  "options": [],
+  "subs": []
+ },
+ {
+  "name": "vote",
+  "desc": "صوّت للبوت واكسب عملات | Vote for the bot and earn coins",
+  "category": "أخرى",
+  "options": [],
+  "subs": []
+ }
+]

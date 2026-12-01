@@ -4,6 +4,7 @@ import BackButton from '@/components/BackButton';
 import { getLang } from '@/lib/lang';
 import { tr } from '@/lib/en';
 import CoinBadge from '@/components/CoinBadge';
+import UserMenu from '@/components/UserMenu';
 
 export default function Topbar({ user, owner }) {
   const lang = getLang();
@@ -21,9 +22,7 @@ export default function Topbar({ user, owner }) {
             <div className="user">
               <CoinBadge userId={user.id} />
               {owner && <Link href="/admin" className="btn sm">{t('👑 لوحة المالك')}</Link>}
-              <img src={avatar} alt="" />
-              <span>{user.name}</span>
-              <a href="/api/auth/logout" className="logout-btn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></svg><span>{t('خروج')}</span></a>
+              <UserMenu name={user.name} avatar={avatar} en={lang === 'en'} />
             </div>
           ) : (
             <a href="/api/auth/login" className="btn sm primary">{t('تسجيل الدخول')}</a>
