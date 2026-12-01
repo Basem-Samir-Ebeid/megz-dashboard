@@ -906,17 +906,17 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 @media (prefers-reduced-motion: reduce) { .live-badge.on .live-dot { animation: none; } }
 @media (max-width: 640px) { .live-badge span:last-child { display: none; } .live-badge { padding: 7px; } }
 
-/* حد الفوتر العلوي: قوس كوكب متوهج (ثيم فضائي) */
-[data-skin="space"] .site-footer { border-top: 0; position: relative; margin-top: 90px; }
-[data-skin="space"] .site-footer::before {
+/* حد الفوتر العلوي: قوس كوكب متوهج — جزء من تصميم الموقع لكل الثيمات، لونه بيتبع لون الثيم */
+.site-footer { border-top: 0; position: relative; margin-top: 90px; }
+.site-footer::before {
   content: ''; position: absolute; top: -62px; left: 50%; transform: translateX(-50%);
   width: 190%; height: 130px; border-radius: 50%;
-  border-top: 2px solid rgba(109,123,255,.75);
-  box-shadow: 0 -18px 70px 6px rgba(109,123,255,.28), inset 0 26px 60px -30px rgba(109,123,255,.35);
+  border-top: 2px solid color-mix(in srgb, var(--accent) 75%, transparent);
+  box-shadow: 0 -18px 70px 6px color-mix(in srgb, var(--accent) 28%, transparent), inset 0 26px 60px -30px color-mix(in srgb, var(--accent) 35%, transparent);
   pointer-events: none;
 }
-[data-skin="space"] .site-footer::after {
+.site-footer::after {
   content: ''; position: absolute; top: -120px; left: 0; right: 0; height: 120px;
-  background: radial-gradient(ellipse 60% 100% at 50% 100%, rgba(109,123,255,.18), transparent 70%);
+  background: radial-gradient(ellipse 60% 100% at 50% 100%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%);
   pointer-events: none;
 }
