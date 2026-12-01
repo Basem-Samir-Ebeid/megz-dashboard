@@ -5,8 +5,9 @@ import { getLang } from '@/lib/lang';
 import { tr } from '@/lib/en';
 import UserMenu from '@/components/UserMenu';
 import LiveBadge from '@/components/LiveBadge';
+import BotBell from '@/components/BotBell';
 
-export default function Topbar({ user, owner }) {
+export default function Topbar({ user, owner, guildId }) {
   const lang = getLang();
   const t = (s) => tr(lang, s);
   const avatar = user?.avatar
@@ -17,6 +18,7 @@ export default function Topbar({ user, owner }) {
       <div className="topbar-in">
         <div className="topbar-start"><BackButton label={t('رجوع')} /><Link href="/" className="brand"><img src="/logo.png" alt="" className="logo" width="40" height="40" />MeGz</Link><LiveBadge en={lang === 'en'} /></div>
         <div className="topbar-end">
+          {guildId ? <BotBell guildId={guildId} /> : null}
           <Prefs lang={lang} />
           {user ? (
             <div className="user">

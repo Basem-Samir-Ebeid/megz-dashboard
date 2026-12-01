@@ -708,12 +708,24 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 .plan-free summary { cursor: pointer; color: var(--muted); }
 
 /* bot status banner */
-.botbanner { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 16px; border-radius: var(--r-md); border: 1px solid var(--border); background: var(--panel); }
-.botbanner > div { flex: 1; min-width: 0; font-size: .92rem; line-height: 1.6; }
-.botbanner .ic { font-size: 1.2rem; flex: none; }
-.botbanner.bad { border-color: var(--red); background: rgba(255,92,122,.1); }
-.botbanner.warn { border-color: var(--yellow); background: rgba(255,184,77,.1); }
-@media (max-width: 640px) { .botbanner { flex-wrap: wrap; } .botbanner .btn { width: 100%; justify-content: center; } }
+/* topbar bot bell */
+.bell { position: relative; }
+.bell-btn { position: relative; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--border); background: var(--tint); color: var(--nav-text); cursor: pointer; transition: border-color .15s, color .15s; }
+.bell-btn:hover { border-color: var(--accent); color: var(--text); }
+.bell-btn.warn { color: var(--yellow); }
+.bell-btn.bad { color: var(--red); }
+.bell-badge { position: absolute; top: -7px; inset-inline-end: -7px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; font-size: .68rem; font-weight: 700; display: grid; place-items: center; background: var(--yellow); color: #201503; border: 2px solid var(--topbar-bg); }
+.bell-btn.bad .bell-badge { background: var(--red); color: #fff; }
+.bell-menu { position: absolute; top: calc(100% + 10px); inset-inline-end: 0; width: min(320px, 86vw); background: var(--panel-glass); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: var(--r-md); padding: 8px; z-index: 50; box-shadow: 0 12px 32px rgba(0,0,0,.35); }
+.bell-head { font-size: .8rem; font-weight: 700; color: var(--muted); padding: 6px 10px; }
+.bell-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 10px; text-decoration: none; color: inherit; }
+.bell-item:hover { background: var(--tint); }
+.bell-item .ic { flex: none; }
+.bell-txt { flex: 1; min-width: 0; font-size: .88rem; line-height: 1.55; }
+.bell-txt b { display: block; }
+.bell-item.warn .ic, .bell-item.warn b { color: var(--yellow); }
+.bell-item.bad .ic, .bell-item.bad b { color: var(--red); }
+[data-skin="space"] .bell-menu { border-color: rgba(109,123,255,.25); box-shadow: 0 12px 32px rgba(0,0,0,.5), 0 0 24px rgba(124,92,255,.18); }
 
 /* معرض قوالب الترحيب */
 .tcv { display: block; width: 100%; height: auto; border-radius: var(--r-sm); }

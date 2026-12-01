@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation';
 import Topbar from '@/components/Topbar';
 import Sidebar from '@/components/Sidebar';
-import BotBanner from '@/components/BotBanner';
 import { getSession } from '@/lib/session';
 import { getPlatform, getSub, getStates, isPremium, allowed, isOwner } from '@/lib/platform';
 import { SVC, CATEGORIES } from '@/lib/schema';
@@ -63,10 +62,10 @@ export default async function GuildLayout({ children, params }) {
   const MAIN_N = me.staff ? 0 : 8;
   return (
     <>
-      <Topbar user={s.user} owner={isOwner(s.user.id)} />
+      <Topbar user={s.user} owner={isOwner(s.user.id)} guildId={params.id} />
       <div className="shell">
         <Sidebar general={[]} groups={[{ title: 'عام', items: navGeneral.slice(0, MAIN_N) }, { title: 'أدوات الإدارة', items: navGeneral.slice(MAIN_N) }, ...groups].filter((g) => g.items.length)} />
-        <div className="content"><BotBanner guildId={params.id} />{children}</div>
+        <div className="content">{children}</div>
       </div>
     </>
   );
