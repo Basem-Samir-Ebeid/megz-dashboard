@@ -20,7 +20,7 @@ export default function AdminLogin() {
   return (
     <form className="card gate" onSubmit={submit}>
       <div className="dlg-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 15v2" /></svg></div>
-      <h2>لوحة المالك</h2>
+      <h2>Admin</h2>
       <p className="muted">سجّل دخولك عشان تفتح اللوحة.</p>
       <div className="field"><label className="lbl">اسم المستخدم</label>
         <input type="text" autoComplete="username" value={u} onChange={(e) => setU(e.target.value)} autoFocus required /></div>

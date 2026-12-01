@@ -3,7 +3,6 @@ import Prefs from '@/components/Prefs';
 import BackButton from '@/components/BackButton';
 import { getLang } from '@/lib/lang';
 import { tr } from '@/lib/en';
-import CoinBadge from '@/components/CoinBadge';
 import UserMenu from '@/components/UserMenu';
 import LiveBadge from '@/components/LiveBadge';
 
@@ -21,8 +20,7 @@ export default function Topbar({ user, owner }) {
           <Prefs lang={lang} />
           {user ? (
             <div className="user">
-              <CoinBadge userId={user.id} />
-              {owner && <Link href="/admin" className="btn sm">{t('👑 لوحة المالك')}</Link>}
+              {owner && <Link href="/admin" className="btn sm">{t('👑 Admin')}</Link>}
               <UserMenu name={user.name} avatar={avatar} en={lang === 'en'} />
             </div>
           ) : (

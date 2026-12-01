@@ -58,7 +58,7 @@ export default async function Admin() {
     <>
       <Topbar user={s.user} />
       <main className="container">
-        <h1>👑 لوحة المالك</h1>
+        <h1>👑 Admin</h1>
         <p className="muted" style={{ margin: '4px 0 20px' }}>الخطط، والخدمات اللي بإشتراك، والاشتراكات والأكواد.</p>
         <AdminPanel plans={plans.rows} services={services} platform={platform} subs={subs.rows} codes={codes.rows} coupons={coupons.rows} guilds={guilds.rows} pays={pays.rows} grants={grants.rows} monthly={monthly.rows} roleGrants={roleGrants.rows} supportRoles={supportRoles} botGuilds={botGuilds} />
       </main>
