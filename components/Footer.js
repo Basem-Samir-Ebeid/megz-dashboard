@@ -1,1 +1,65 @@
-aW1wb3J0IExpbmsgZnJvbSAnbmV4dC9saW5rJzsKaW1wb3J0IHsgZ2V0TGFuZyB9IGZyb20gJ0AvbGliL2xhbmcnOwppbXBvcnQgeyBTVVBQT1JUX1VSTCB9IGZyb20gJ0AvbGliL2xpbmtzJzsKaW1wb3J0IHsgdHIgfSBmcm9tICdAL2xpYi9lbic7Cgpjb25zdCBJTlZJVEVfVVJMID0gJ2h0dHBzOi8vZGlzY29yZC5jb20vb2F1dGgyL2F1dGhvcml6ZT9jbGllbnRfaWQ9MTU3Mjg5MDMwOTYyMzI4Mzg0MiZzY29wZT1ib3QlMjBhcHBsaWNhdGlvbnMuY29tbWFuZHMmcGVybWlzc2lvbnM9MTEwMDMzNzI0NTQzMCc7Cgpjb25zdCBJID0gewogIGhvbWU6IDxwYXRoIGQ9Ik0zIDExLjUgMTIgNGw5IDcuNU01LjUgMTB2OS41aDQuNXYtNWg0djVoNC41VjEwIiAvPiwKICBkYXNoOiA8PjxyZWN0IHg9IjMiIHk9IjMiIHdpZHRoPSI3LjUiIGhlaWdodD0iNy41IiByeD0iMiIgLz48cmVjdCB4PSIxMy41IiB5PSIzIiB3aWR0aD0iNy41IiBoZWlnaHQ9IjcuNSIgcng9IjIiIC8+PHJlY3QgeD0iMyIgeT0iMTMuNSIgd2lkdGg9IjcuNSIgaGVpZ2h0PSI3LjUiIHJ4PSIyIiAvPjxyZWN0IHg9IjEzLjUiIHk9IjEzLjUiIHdpZHRoPSI3LjUiIGhlaWdodD0iNy41IiByeD0iMiIgLz48Lz4sCiAgcGx1czogPD48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSI5IiAvPjxwYXRoIGQ9Ik0xMiA4djhNOCAxMmg4IiAvPjwvPiwKfTsKZnVuY3Rpb24gSWNvKHsgZCB9KSB7CiAgcmV0dXJuIDxzdmcgdmlld0JveD0iMCAwIDI0IDI0IiB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2VXaWR0aD0iMS44IiBzdHJva2VMaW5lY2FwPSJyb3VuZCIgc3Ryb2tlTGluZWpvaW49InJvdW5kIiBhcmlhLWhpZGRlbj0idHJ1ZSI+e0lbZF19PC9zdmc+Owp9CgpleHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBGb290ZXIoKSB7CiAgY29uc3QgbGFuZyA9IGdldExhbmcoKTsKICBjb25zdCB0ID0gKHMpID0+IHRyKGxhbmcsIHMpOwogIHJldHVybiAoCiAgICA8Zm9vdGVyIGNsYXNzTmFtZT0ic2l0ZS1mb290ZXIiPgogICAgICA8ZGl2IGNsYXNzTmFtZT0iZm9vdGVyLWluIj4KICAgICAgICA8ZGl2IGNsYXNzTmFtZT0iZm9vdGVyLWJyYW5kIj4KICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPSJicmFuZCI+PGltZyBzcmM9Ii9sb2dvLnBuZyIgYWx0PSIiIGNsYXNzTmFtZT0ibG9nbyIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiAvPk1lR3o8L2Rpdj4KICAgICAgICAgIDxwPnt0KCfYudiv2ZHZhCDZg9mEINil2LnYr9in2K/Yp9iqINin2YTYs9mK2LHZgdixINmF2YYg2KfZhNiv2KfYtNio2YjYsdivINio2K/ZiNmGINij2YjYp9mF2LEuJyl9PC9wPgogICAgICAgIDwvZGl2PgogICAgICAgIDxuYXYgY2xhc3NOYW1lPSJmb290ZXItbGlua3MiIGFyaWEtbGFiZWw9ImZvb3RlciI+CiAgICAgICAgICA8TGluayBocmVmPSIvIiBjbGFzc05hbWU9ImZsaW5rIj48SWNvIGQ9ImhvbWUiIC8+PHNwYW4+e3QoJ9in2YTYsdim2YrYs9mK2KknKX08L3NwYW4+PC9MaW5rPgogICAgICAgICAgPExpbmsgaHJlZj0iL2NvbW1hbmRzIiBjbGFzc05hbWU9ImZsaW5rIj48c3Bhbj57dCgn2KfZhNij2YjYp9mF2LEnKX08L3NwYW4+PC9MaW5rPgogICAgICAgICAgPExpbmsgaHJlZj0iL2RvY3MiIGNsYXNzTmFtZT0iZmxpbmsiPjxzcGFuPnt0KCfYp9mE2K/ZhNmK2YQnKX08L3NwYW4+PC9MaW5rPgogICAgICAgICAgPExpbmsgaHJlZj0iL3N0YXR1cyIgY2xhc3NOYW1lPSJmbGluayI+PHNwYW4+e3QoJ9it2KfZhNipINin2YTYqNmI2KonKX08L3NwYW4+PC9MaW5rPgogICAgICAgICAgPExpbmsgaHJlZj0iL3ByaXZhY3kiIGNsYXNzTmFtZT0iZmxpbmsiPjxzcGFuPnt0KCfYp9mE2K7YtdmI2LXZitipJyl9PC9zcGFuPjwvTGluaz4KICAgICAgICAgIDxMaW5rIGhyZWY9Ii90ZXJtcyIgY2xhc3NOYW1lPSJmbGluayI+PHNwYW4+e3QoJ9in2YTYtNix2YjYtycpfTwvc3Bhbj48L0xpbms+CiAgICAgICAgICA8TGluayBocmVmPSIvcmVmdW5kIiBjbGFzc05hbWU9ImZsaW5rIj48c3Bhbj57dCgn2KfZhNin2LPYqtix2KzYp9i5Jyl9PC9zcGFuPjwvTGluaz4KICAgICAgICAgIDxhIGhyZWY9e0lOVklURV9VUkx9IHRhcmdldD0iX2JsYW5rIiByZWw9Im5vb3BlbmVyIG5vcmVmZXJyZXIiIGNsYXNzTmFtZT0iZmxpbmsiPjxJY28gZD0icGx1cyIgLz48c3Bhbj57dCgn2KXYttin2YHYqSDYp9mE2KjZiNiqJyl9PC9zcGFuPjwvYT4KICAgICAgICA8L25hdj4KICAgICAgICA8ZGl2IGNsYXNzTmFtZT0iZm9vdGVyLWNvbHMiPgogICAgICAgICAgPGRpdiBjbGFzc05hbWU9ImZvb3Rlci1jb2wiPgogICAgICAgICAgICA8aDQ+e3QoJ9i12YHYrdin2KonKX08L2g0PgogICAgICAgICAgICA8TGluayBocmVmPSIvI3ByaWNpbmciPnt0KCfYp9mE2KPYs9i52KfYsScpfTwvTGluaz4KICAgICAgICAgICAgPExpbmsgaHJlZj0iL2NvbW1hbmRzIj57dCgn2KfZhNij2YjYp9mF2LEnKX08L0xpbms+CiAgICAgICAgICAgIDxMaW5rIGhyZWY9Ii9kb2NzIj57dCgn2KfZhNiv2YTZitmEJyl9PC9MaW5rPgogICAgICAgICAgPC9kaXY+CiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0iZm9vdGVyLWNvbCI+CiAgICAgICAgICAgIDxoND57dCgn2YLYp9mG2YjZhicpfTwvaDQ+CiAgICAgICAgICAgIDxMaW5rIGhyZWY9Ii9wcml2YWN5Ij57dCgn2LPZitin2LPYqSDYp9mE2K7YtdmI2LXZitipJyl9PC9MaW5rPgogICAgICAgICAgICA8TGluayBocmVmPSIvdGVybXMiPnt0KCfYtNix2YjYtyDYp9mE2KfYs9iq2K7Yr9in2YUnKX08L0xpbms+CiAgICAgICAgICAgIDxMaW5rIGhyZWY9Ii9yZWZ1bmQiPnt0KCfYs9mK2KfYs9ipINin2YTYp9iz2KrYsdis2KfYuScpfTwvTGluaz4KICAgICAgICAgIDwvZGl2PgogICAgICAgICAgPGRpdiBjbGFzc05hbWU9ImZvb3Rlci1jb2wiPgogICAgICAgICAgICA8aDQ+e3QoJ9iq2YjYp9i12YQnKX08L2g0PgogICAgICAgICAgICB7U1VQUE9SVF9VUkwgPyA8YSBocmVmPXtTVVBQT1JUX1VSTH0gdGFyZ2V0PSJfYmxhbmsiIHJlbD0ibm9vcGVuZXIgbm9yZWZlcnJlciI+e3QoJ9iz2YrYsdmB2LEg2KfZhNiv2LnZhScpfTwvYT4gOiBudWxsfQogICAgICAgICAgICA8YSBocmVmPXtJTlZJVEVfVVJMfSB0YXJnZXQ9Il9ibGFuayIgcmVsPSJub29wZW5lciBub3JlZmVycmVyIj57dCgn2KXYttin2YHYqSDYp9mE2KjZiNiqJyl9PC9hPgogICAgICAgICAgICA8TGluayBocmVmPSIvc3RhdHVzIj57dCgn2K3Yp9mE2Kkg2KfZhNio2YjYqicpfTwvTGluaz4KICAgICAgICAgIDwvZGl2PgogICAgICAgIDwvZGl2PgogICAgICAgIDxkaXYgY2xhc3NOYW1lPSJmb290ZXItd29yZG1hcmsiIGFyaWEtaGlkZGVuPSJ0cnVlIj5NZUd6PC9kaXY+CiAgICAgIDwvZGl2PgogICAgICA8ZGl2IGNsYXNzTmFtZT0iZm9vdGVyLWJvdHRvbSI+CiAgICAgICAgPHNwYW4+wqkge25ldyBEYXRlKCkuZ2V0RnVsbFllYXIoKX0gTWVHejwvc3Bhbj4KICAgICAgICA8c3Bhbj57dCgn2LXZj9mG2Lkg2YTZhdis2KrZhdi52YMgwrcg2KrYrdmD2YUg2KLZhdmGINi52KjYsSBEaXNjb3JkJyl9PC9zcGFuPgogICAgICA8L2Rpdj4KICAgIDwvZm9vdGVyPgogICk7Cn0K
+import Link from 'next/link';
+import { getLang } from '@/lib/lang';
+import { SUPPORT_URL } from '@/lib/links';
+import { tr } from '@/lib/en';
+
+const INVITE_URL = 'https://discord.com/oauth2/authorize?client_id=1572890309623283842&scope=bot%20applications.commands&permissions=1100337245430';
+
+const I = {
+  home: <path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h4.5v-5h4v5h4.5V10" />,
+  dash: <><rect x="3" y="3" width="7.5" height="7.5" rx="2" /><rect x="13.5" y="3" width="7.5" height="7.5" rx="2" /><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" /><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" /></>,
+  plus: <><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></>,
+};
+function Ico({ d }) {
+  return <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{I[d]}</svg>;
+}
+
+export default function Footer() {
+  const lang = getLang();
+  const t = (s) => tr(lang, s);
+  return (
+    <footer className="site-footer">
+      <div className="footer-in">
+        <div className="footer-brand">
+          <div className="brand"><img src="/logo.png" alt="" className="logo" width="40" height="40" />MeGz</div>
+          <p>{t('عدّل كل إعدادات السيرفر من الداشبورد بدون أوامر.')}</p>
+        </div>
+        <nav className="footer-links" aria-label="footer">
+          <Link href="/" className="flink"><Ico d="home" /><span>{t('الرئيسية')}</span></Link>
+          <Link href="/commands" className="flink"><span>{t('الأوامر')}</span></Link>
+          <Link href="/docs" className="flink"><span>{t('الدليل')}</span></Link>
+          <Link href="/status" className="flink"><span>{t('حالة البوت')}</span></Link>
+          <Link href="/privacy" className="flink"><span>{t('الخصوصية')}</span></Link>
+          <Link href="/terms" className="flink"><span>{t('الشروط')}</span></Link>
+          <Link href="/refund" className="flink"><span>{t('الاسترجاع')}</span></Link>
+          <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" className="flink"><Ico d="plus" /><span>{t('إضافة البوت')}</span></a>
+        </nav>
+        <div className="footer-cols">
+          <div className="footer-col">
+            <h4>{t('صفحات')}</h4>
+            <Link href="/#pricing">{t('الأسعار')}</Link>
+            <Link href="/commands">{t('الأوامر')}</Link>
+            <Link href="/docs">{t('الدليل')}</Link>
+          </div>
+          <div className="footer-col">
+            <h4>{t('قانون')}</h4>
+            <Link href="/privacy">{t('سياسة الخصوصية')}</Link>
+            <Link href="/terms">{t('شروط الاستخدام')}</Link>
+            <Link href="/refund">{t('سياسة الاسترجاع')}</Link>
+          </div>
+          <div className="footer-col">
+            <h4>{t('تواصل')}</h4>
+            {SUPPORT_URL ? <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">{t('سيرفر الدعم')}</a> : null}
+            <a href={INVITE_URL} target="_blank" rel="noopener noreferrer">{t('إضافة البوت')}</a>
+            <Link href="/status">{t('حالة البوت')}</Link>
+          </div>
+        </div>
+        <div className="footer-wordmark" aria-hidden="true">MeGz</div>
+      </div>
+      <div className="footer-bottom">
+        <span>© {new Date().getFullYear()} MeGz</span>
+        <span>{t('صُنع لمجتمعك · تحكم آمن عبر Discord')}</span>
+      </div>
+    </footer>
+  );
+}
