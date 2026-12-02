@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.megz.dashboard",
+      "sha256_cert_fingerprints": [
+        "C8:25:80:F4:0F:64:B9:52:85:EF:DC:9D:F0:CC:84:CB:F7:8E:B8:D2:94:14:A7:2F:A0:E9:F2:D9:D2:F6:E6:7A"
+      ]
+    }
+  }
+]

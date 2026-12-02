@@ -9,6 +9,11 @@ import { getLang } from '@/lib/lang';
 export const metadata = {
   title: 'MeGz — لوحة التحكم',
   description: 'لوحة إدارة سيرفرك الخاص مع بوت MeGz',
+  manifest: '/manifest.webmanifest',
+};
+
+export const viewport = {
+  themeColor: '#0a0a14',
 };
 
 // يحدد الثيم (فاتح/داكن) + السكن (ألوان/مواسم) قبل أول رسم. الاختيار اليدوي دايمًا أقوى.
