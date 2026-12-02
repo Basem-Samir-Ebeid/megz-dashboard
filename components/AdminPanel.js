@@ -82,7 +82,7 @@ export default function AdminPanel({ plans, services, platform, subs, codes, gui
           {tab === 'codes' && <Codes codes={codes} plans={plans} call={call} newCodes={newCodes} setNewCodes={setNewCodes} />}
           {tab === 'coupons' && <Coupons coupons={coupons} plans={plans} call={call} />}
           {tab === 'guilds' && <BotGuilds list={botGuilds} call={call} />}
-          {tab === 'announce' && <Announcements list={announcements} call={call} />}
+          {tab === 'announce' && <Announcements list={announcements} call={call} platform={platform} botGuilds={botGuilds} />}
           {tab === 'settings' && <Settings platform={platform} call={call} roleGrants={roleGrants} />}
           {tab === 'audit' && <AuditLog entries={auditLog} />}
         </div>
@@ -461,7 +461,7 @@ function Settings({ platform, call, roleGrants = [] }) {
   );
 }
 
-function Announcements({ list, call }) {
+function Announcements({ list, call, platform = {}, botGuilds = [] }) {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const st = { pending: ['بانتظار الإرسال', ''], sent: ['تم الإرسال', 'green'], failed: ['فشل الإرسال', 'red'] };
@@ -469,8 +469,53 @@ function Announcements({ list, call }) {
     const j = await call('create_announcement', { title, body });
     if (j) { setTitle(''); setBody(''); }
   }
+  // روم إعلانات الأدمن: اختيار محفوظ في إعدادات المنصة (سيرفر + روم) وبيخص السيرفر المختار بس
+  const [gid, setGid] = useState(platform.announce_guild_id || '');
+  const [cid, setCid] = useState(platform.announce_channel_id || '');
+  const [channels, setChannels] = useState(null);
+  const [chErr, setChErr] = useState(false);
+  useEffect(() => {
+    if (!gid) { setChannels(null); setChErr(false); return; }
+    let live = true;
+    setChannels(null); setChErr(false);
+    (async () => {
+      try {
+        const r = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'guild_channels', guild_id: gid }) });
+        const j = await r.json().catch(() => ({}));
+        if (!live) return;
+        if (r.ok && Array.isArray(j.channels)) setChannels(j.channels);
+        else { setChannels([]); setChErr(true); }
+      } catch { if (live) { setChannels([]); setChErr(true); } }
+    })();
+    return () => { live = false; };
+  }, [gid]);
+  function pickGuild(g) {
+    setGid(g);
+    setCid(g && g === (platform.announce_guild_id || '') ? (platform.announce_channel_id || '') : '');
+  }
   return (
     <>
+      <div className="card" style={{ marginBottom: 16 }}>
+        <h2>روم إعلانات الأدمن</h2>
+        <p className="muted" style={{ marginBottom: 10 }}>اختار سيرفر وروم، وإعلانات الأدمن هتتبعت في الروم دي قبل أي روم تانية — الاختيار بيخص السيرفر المختار بس (عادةً سيرفرك الرئيسي/الدعم). باقي السيرفرات بتكمّل بالترتيب المعتاد: روم إعلانات المستويات، روم النظام، وخاص مالك السيرفر.</p>
+        <div className="item-grid">
+          <div className="field"><label className="lbl">السيرفر</label>
+            <select value={gid} onChange={(e) => pickGuild(e.target.value)}>
+              <option value="">— اختار سيرفر —</option>
+              {botGuilds.map((g) => <option key={g.id} value={g.id}>{g.name || g.id}</option>)}
+            </select></div>
+          <div className="field"><label className="lbl">الروم</label>
+            <select value={cid} onChange={(e) => setCid(e.target.value)} disabled={!gid || channels === null}>
+              {!gid && <option value="">اختار السيرفر الأول</option>}
+              {gid && channels === null && <option value="">بنحمّل الرومات…</option>}
+              {channels && <option value="">— من غير روم مخصصة —</option>}
+              {channels && cid && !channels.some((c) => c.id === cid) && <option value={cid}>روم محفوظة ({cid})</option>}
+              {(channels || []).map((c) => <option key={c.id} value={c.id}># {c.name}</option>)}
+            </select></div>
+        </div>
+        {chErr && <div className="hint">⚠️ مقدرتش أجيب رومات السيرفر ده — اتأكد إن البوت لسه موجود فيه وحاول تاني.</div>}
+        <button className="btn primary" onClick={() => call('save_settings', { announce_guild_id: gid, announce_channel_id: cid })}>حفظ</button>
+      </div>
       <div className="card" style={{ marginBottom: 16 }}>
         <h2>إعلان جديد لكل السيرفرات</h2>
         <p className="muted" style={{ marginBottom: 10 }}>البوت هيبعت الإعلان في كل سيرفر موجود فيه (روم الإعلانات/النظام لو متظبط، وخاص لمالك السيرفر لو مفيش روم مناسبة). الإرسال بيتم خلال ثواني من الحفظ.</p>

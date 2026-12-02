@@ -7,7 +7,7 @@ import { SVC } from '@/lib/schema';
 import { activate, queueSubRole, dmCustomer } from '@/lib/subs';
 import { gateOk } from '@/lib/adminGate';
 import { normCode } from '@/lib/coupons';
-import { botRaw, getUsers } from '@/lib/discord';
+import { botRaw, getUsers, getChannels } from '@/lib/discord';
 import { credit, getWallet, ledger, reversePurchase } from '@/lib/coins';
 
 export const dynamic = 'force-dynamic';
@@ -58,7 +58,7 @@ export async function POST(req) {
       break;
     }
     case 'save_settings':
-      for (const [k, max] of [['daily_checkin_amount', 10], ['contact_link', 300], ['contact_text', 200], ['instapay_number', 40], ['instapay_name', 80], ['instapay_note', 300], ['notify_user_id', 30], ['notify_channel_id', 30], ['reminder_channel_id', 30], ['support_guild_id', 30], ['subscriber_role_id', 30], ['maintenance_msg', 300]]) {
+      for (const [k, max] of [['daily_checkin_amount', 10], ['contact_link', 300], ['contact_text', 200], ['instapay_number', 40], ['instapay_name', 80], ['instapay_note', 300], ['notify_user_id', 30], ['notify_channel_id', 30], ['reminder_channel_id', 30], ['support_guild_id', 30], ['subscriber_role_id', 30], ['maintenance_msg', 300], ['announce_guild_id', 30], ['announce_channel_id', 30]]) {
         if (b[k] === undefined) continue;
         await q('INSERT INTO platform_settings(key,value) VALUES($1,$2) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value', [k, JSON.stringify(str(b[k], max))]);
       }
@@ -212,6 +212,14 @@ export async function POST(req) {
       await q('DELETE FROM platform_announcements WHERE id=$1', [Number(b.id)]);
       audit = `حذف إعلان #${Number(b.id)}`;
       break;
+    case 'guild_channels': {
+      // قراءة بس (مش بتتسجل): الرومات النصية بتاعة سيرفر معين — لاختيار روم إعلانات الأدمن
+      const gid = str(b.guild_id, 25);
+      if (!/^\d{17,20}$/.test(gid)) return bad('ID السيرفر غلط');
+      const chs = await getChannels(gid).catch(() => null);
+      if (!Array.isArray(chs)) return bad('مقدرتش أجيب رومات السيرفر — اتأكد إن البوت لسه موجود فيه');
+      return NextResponse.json({ ok: true, channels: chs.filter((c) => c.type === 0).sort((a, b2) => (a.position || 0) - (b2.position || 0)).map((c) => ({ id: c.id, name: c.name })) });
+    }
     case 'coins_users': {
       const { rows } = await q(`SELECT u.user_id, u.name, u.avatar, COALESCE(w.balance,0) AS balance, COALESCE(w.frozen,false) AS frozen, (w.user_id IS NOT NULL) AS has_wallet
         FROM (SELECT user_id, name, avatar FROM dashboard_users UNION ALL SELECT user_id, NULL, NULL FROM coin_wallets WHERE user_id NOT IN (SELECT user_id FROM dashboard_users)) u
