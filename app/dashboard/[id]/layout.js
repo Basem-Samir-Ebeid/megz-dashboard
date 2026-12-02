@@ -48,7 +48,7 @@ export default async function GuildLayout({ children, params }) {
     title: cl,
     items: Object.entries(SVC).filter(([key, v]) => (ck === 'premium' ? isPremium(p, key) && !v.soon : v.cat === ck && !isPremium(p, key)) && (!v.only || v.only.includes(params.id))).map(([key, v]) => ({
       label: v.title, icon: v.icon, path: `${base}/s/${key}`, soon: !!v.soon,
-      dot: v.soon ? null : st[key]?.enabled === false ? 'off' : 'on',
+      dot: v.soon ? null : (p.disabled_services || []).includes(key) ? 'off' : st[key]?.enabled === false ? 'off' : 'on',
       crown: isPremium(p, key), locked: isPremium(p, key) && !allowed(p, sub, key),
     })),
   }));

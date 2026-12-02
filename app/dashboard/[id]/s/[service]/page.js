@@ -32,8 +32,8 @@ async function Backups({ id }) {
 }
 
 async function BackupRestoreBox({ id }) {
-  const { rows } = await q('SELECT id, created_at FROM backups WHERE guild_id=$1 ORDER BY id DESC LIMIT 10', [id]);
-  return <BackupRestore guildId={id} backups={rows.map((r) => ({ id: r.id, created_at: r.created_at.toISOString ? r.created_at.toISOString() : r.created_at }))} />;
+  const { rows } = await q('SELECT id, created_at, code FROM backups WHERE guild_id=$1 ORDER BY id DESC LIMIT 10', [id]);
+  return <BackupRestore guildId={id} backups={rows.map((r) => ({ id: r.id, code: r.code || null, created_at: r.created_at.toISOString ? r.created_at.toISOString() : r.created_at }))} />;
 }
 
 async function Giveaways({ id }) {
@@ -85,6 +85,7 @@ export default async function ServicePage({ params }) {
   const [plat, sub, states] = await Promise.all([getPlatform(), getSub(g.id), getStates(g.id)]);
   const premium = isPremium(plat, params.service);
   const locked = premium && !allowed(plat, sub, params.service);
+  const platformOff = (plat.disabled_services || []).includes(params.service);
   const st = states[params.service];
 
   const needsDiscord = !locked && (svc.fields.some((f) => /channel|voice|category|role|list/.test(f.type)) || (svc.actions || []).length > 0);
@@ -121,7 +122,13 @@ export default async function ServicePage({ params }) {
         <Link href={`/dashboard/${g.id}?tab=services`} className="btn ghost sm">→ كل الخدمات</Link>
       </div>
 
-      {locked ? (
+      {platformOff ? (
+        <div className="card empty">
+          <div style={{ fontSize: '2.2rem' }}>⛔</div>
+          <h2 style={{ marginTop: 8 }}>الخدمة دي معطّلة مؤقتاً من إدارة المنصة</h2>
+          <p className="muted">هترجع قريب. إعداداتك محفوظة زي ما هي.</p>
+        </div>
+      ) : locked ? (
         <div className="card empty">
           <div style={{ fontSize: '2.2rem' }}>🔒</div>
           <h2 style={{ marginTop: 8 }}>الخدمة دي للمشتركين</h2>

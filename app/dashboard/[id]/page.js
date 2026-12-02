@@ -13,6 +13,7 @@ import { iconUrl, avatarOf, getChannels, getRoles, getUsers, getGuildInfo } from
 import Bars from '@/components/Bars';
 import { fmt, ago, uptime } from '@/lib/format';
 import { readValues } from '@/lib/config';
+import { computeHealth } from '@/lib/healthscore';
 
 export const dynamic = 'force-dynamic';
 
@@ -56,6 +57,43 @@ async function LiveStats({ id, bg }) {
   );
 }
 
+async function HealthCard({ id }) {
+  let h = null;
+  try { h = await computeHealth(id); } catch { /* الدرجة اختيارية — لو فشلت متوقعش النظرة العامة */ }
+  if (!h) return null;
+  const pct = (v) => Math.round(v * 100);
+  const color = h.score >= 70 ? 'var(--green, #2ecc71)' : h.score >= 40 ? 'var(--gold, #f5b301)' : 'var(--red)';
+  const parts = [['💬 النشاط', h.parts.activity], ['📈 النمو', h.parts.growth], ['🎙️ الصوت', h.parts.voice], ['🧭 الاتساع', h.parts.breadth], ['🛡️ الإشراف', h.parts.moderation]];
+  return (
+    <div className="card" style={{ marginBottom: 16 }}>
+      <h2>🩺 درجة صحة السيرفر</h2>
+      <div style={{ display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap' }}>
+        <div style={{ textAlign: 'center', minWidth: 110 }}>
+          <div style={{ fontSize: '2.6rem', fontWeight: 800, color }}>{h.score}</div>
+          <div className="muted" style={{ fontSize: '.8rem' }}>من 100</div>
+          <div style={{ height: 8, borderRadius: 4, background: 'var(--panel2)', overflow: 'hidden', marginTop: 6, width: 110 }}><div style={{ height: '100%', width: `${h.score}%`, background: color }} /></div>
+        </div>
+        <div style={{ flex: 1, minWidth: 220 }}>
+          {parts.map(([l, v]) => (
+            <div key={l} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+              <span style={{ width: 92, fontSize: '.85rem' }}>{l}</span>
+              <div style={{ flex: 1, height: 6, borderRadius: 3, background: 'var(--panel2)', overflow: 'hidden' }}><div style={{ height: '100%', width: `${pct(v)}%`, background: v >= 0.5 ? 'var(--green, #2ecc71)' : 'var(--red)' }} /></div>
+              <span className="muted" style={{ fontSize: '.8rem', width: 36 }}>{pct(v)}%</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      {h.days < 7 && <p className="muted" style={{ marginTop: 8 }}>📥 البيانات لسه بتتجمع — الدرجة هتدق أكتر مع الوقت.</p>}
+      {h.tips.length > 0 && (
+        <div style={{ marginTop: 10 }}>
+          <b style={{ fontSize: '.9rem' }}>💡 نصايح للتحسين</b>
+          <ul style={{ margin: '6px 0 0', paddingInlineStart: 18 }}>{h.tips.map((t, i) => <li key={i} style={{ marginBottom: 4 }}>{t}</li>)}</ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
 async function Overview({ id, bg }) {
   const [users, warns, coins, gws, st, set] = await Promise.all([
     q('SELECT COUNT(*)::int AS c FROM users WHERE guild_id=$1', [id]),
@@ -95,6 +133,7 @@ async function Overview({ id, bg }) {
   ];
   return (
     <>
+      <HealthCard id={id} />
       <LiveStats id={id} bg={bg} />
       <div className="grid g3">
         {stats.map(([l, v]) => <div key={l} className="card stat"><div className="label">{l}</div><div className="value">{v}</div></div>)}
