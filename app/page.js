@@ -133,6 +133,7 @@ export default async function Home({ searchParams }) {
             {searchParams.error && <p style={{ color: 'var(--red)' }}>{t('فشل تسجيل الدخول، حاول تاني.')}</p>}
             <div className="cta hero-ctas">
               <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" className="btn primary lg">{t('أضف البوت لسيرفرك')}</a>
+              <a href="/invite/1560809762466172989" className="btn ghost lg">{t('جرّب البوت في سيرفرنا')}</a>
               <a href="#features" className="btn ghost lg">{t('شاهد المميزات')}</a>
             </div>
             <span className="muted hero-hint">{t('مجانًا · بيفتح صفحة ديسكورد في تاب جديد')}</span>
