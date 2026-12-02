@@ -1,6 +1,7 @@
 import { SVC } from '@/lib/schema';
 import { getLang } from '@/lib/lang';
 import { tr } from '@/lib/en';
+import PlanFeatures from '@/components/PlanFeatures';
 
 const UNITS = { en: 'days', fr: 'jours', es: 'días', tr: 'gün', it: 'giorni' };
 const DUR = { en: 'Duration: ', fr: 'Durée : ', es: 'Duración: ', tr: 'Süre: ', it: 'Durata: ' };
@@ -41,9 +42,7 @@ export default function PricingSection({ plans, freeCount, signedIn }) {
               {pl.price && <div className="price">{pl.price}</div>}
               <div className="muted" style={{ fontSize: '.85rem' }}>{lang === 'ar' ? `المدة: ${days(pl.duration_days)}` : `${DUR[lang] || DUR.en}${days(pl.duration_days)}`}</div>
               {pl.description && <p className="muted" style={{ margin: '8px 0' }}>{pl.description}</p>}
-              <div className="chips" style={{ marginTop: 10 }}>
-                {shown.map((k) => <span key={k} className="chip">{titleOf(k)}</span>)}
-              </div>
+              <PlanFeatures items={shown.map(titleOf)} moreLabel={t('خدمة أخرى')} showAllLabel={t('عرض الكل')} showLessLabel={t('عرض أقل')} />
               <a href={signedIn ? '/dashboard' : '/api/auth/login'} className="btn primary sm" style={{ marginTop: 14 }}>{t('اشترك من لوحة التحكم')}</a>
             </div>
           );
