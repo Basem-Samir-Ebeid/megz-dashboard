@@ -1401,14 +1401,14 @@
  },
  {
   "name": "Report Message",
-  "desc": "",
+  "desc": "الإبلاغ عن رسالة مخالفة للإدارة",
   "category": "🚨 البلاغات",
   "options": [],
   "subs": []
  },
  {
   "name": "Report User",
-  "desc": "",
+  "desc": "الإبلاغ عن مستخدم مخالف للإدارة",
   "category": "🚨 البلاغات",
   "options": [],
   "subs": []
