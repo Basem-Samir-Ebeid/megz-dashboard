@@ -545,9 +545,9 @@ body::before { content: ''; position: fixed; inset: -20%; z-index: -1; pointer-e
 .skin-auto input { accent-color: var(--accent); }
 
 /* شاشة التحميل: CSS بس، بتختفي لوحدها */
-.splash { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; align-content: center; gap: 18px; background: var(--bg); pointer-events: none; animation: splash-out .45s ease .85s forwards; }
+.splash { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; align-content: center; gap: 18px; background: var(--bg); pointer-events: none; animation: splash-out .35s ease .15s forwards; }
 .splash img { width: 84px; height: 84px; border-radius: var(--r-lg); animation: splash-pop 1s ease-in-out infinite alternate; }
-.splash i { width: 110px; height: 3px; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transform-origin: left; animation: splash-bar .85s ease forwards; }
+.splash i { width: 110px; height: 3px; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transform-origin: left; animation: splash-bar .45s ease forwards; }
 .no-splash .splash { display: none; }
 @keyframes splash-out { to { opacity: 0; visibility: hidden; } }
 @keyframes splash-pop { from { transform: scale(.92) rotate(-4deg); } to { transform: scale(1.06) rotate(4deg); } }
@@ -578,7 +578,7 @@ body::before { content: ''; position: fixed; inset: -20%; z-index: -1; pointer-e
 /* تولتيب مخصصة */
 .tip { position: fixed; z-index: 1500; max-width: 260px; padding: 6px 10px; border-radius: var(--r-sm); background: var(--panel-glass); border: 1px solid var(--border-hover); color: var(--text); font-size: .78rem; font-weight: 600; line-height: 1.4; pointer-events: none; opacity: 0; transition: opacity .15s ease; }
 
-@media (prefers-reduced-motion: reduce) { .splash { animation-duration: .01s; animation-delay: .2s; } .splash img, .splash i, .nav-item.active::after, .bar, .hbar-t div, .page-in h1, .page-in .item-actions, .page-in .grid > .card, .page-in .grid > .stat { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .splash { animation-duration: .01s; animation-delay: .05s; } .splash img, .splash i, .nav-item.active::after, .bar, .hbar-t div, .page-in h1, .page-in .item-actions, .page-in .grid > .card, .page-in .grid > .stat { animation: none; } }
 
 /* hero banner as background with overlay */
 .hero { position: relative; isolation: isolate; border-radius: 24px; overflow: hidden; margin-top: 12px; padding-left: 20px; padding-right: 20px; background: url('/banner.jpg') center 30% / cover no-repeat; }
