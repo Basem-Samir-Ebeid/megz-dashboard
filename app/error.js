@@ -1,1 +1,22 @@
-J3VzZSBjbGllbnQnOwppbXBvcnQgTGluayBmcm9tICduZXh0L2xpbmsnOwppbXBvcnQgeyB1c2VFZmZlY3QsIHVzZVN0YXRlIH0gZnJvbSAncmVhY3QnOwppbXBvcnQgeyB0ciB9IGZyb20gJ0AvbGliL2VuJzsKCi8vINi12YHYrdipINiu2LfYoyDYudin2YXYqSDYqNmH2YjZitipINin2YTZhdmI2YLYuSAo2KjYr9mK2YQg2LTYp9i02Kkg2KfZhNiu2LfYoyDYp9mE2KfZgdiq2LHYp9i22YrYqSDYqNiq2KfYudipIE5leHQpCmV4cG9ydCBkZWZhdWx0IGZ1bmN0aW9uIEVycm9yKHsgcmVzZXQgfSkgewogIGNvbnN0IFtsYW5nLCBzZXRMYW5nXSA9IHVzZVN0YXRlKCdhcicpOwogIHVzZUVmZmVjdCgoKSA9PiB7IHNldExhbmcoZG9jdW1lbnQuZG9jdW1lbnRFbGVtZW50LmxhbmcgfHwgJ2FyJyk7IH0sIFtdKTsKICBjb25zdCB0ID0gKHMpID0+IHRyKGxhbmcsIHMpOwogIHJldHVybiAoCiAgICA8bWFpbiBjbGFzc05hbWU9ImNvbnRhaW5lciBuZiI+CiAgICAgIDxpbWcgc3JjPSIvbG9nby5wbmciIGFsdD0iIiBjbGFzc05hbWU9Im5mLWxvZ28iIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgLz4KICAgICAgPGgxPnt0KCfYrdi12YQg2K7Yt9ijINi62YrYsSDZhdiq2YjZgti5Jyl9PC9oMT4KICAgICAgPHAgY2xhc3NOYW1lPSJtdXRlZCI+e3QoJ9is2LHZkdioINiq2KfZhtmK2Iwg2YjZhNmIINin2YTZhdi02YPZhNipINin2KrZg9ix2LHYqiDYp9ix2KzYuSDZhNmE2LHYptmK2LPZitipINmI2YPZhdmR2YQg2YXZhiDZh9mG2KfZgy4nKX08L3A+CiAgICAgIDxkaXYgY2xhc3NOYW1lPSJuZi1hY3Rpb25zIj4KICAgICAgICA8YnV0dG9uIHR5cGU9ImJ1dHRvbiIgY2xhc3NOYW1lPSJidG4gcHJpbWFyeSIgb25DbGljaz17KCkgPT4gcmVzZXQoKX0+e3QoJ9it2KfZiNmEINiq2KfZhtmKJyl9PC9idXR0b24+CiAgICAgICAgPExpbmsgaHJlZj0iLyIgY2xhc3NOYW1lPSJidG4iPnt0KCfYp9mE2LHYptmK2LPZitipJyl9PC9MaW5rPgogICAgICA8L2Rpdj4KICAgIDwvbWFpbj4KICApOwp9Cg==
+'use client';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { tr } from '@/lib/en';
+
+// صفحة خطأ عامة بهوية الموقع (بديل شاشة الخطأ الافتراضية بتاعة Next)
+export default function Error({ reset }) {
+  const [lang, setLang] = useState('ar');
+  useEffect(() => { setLang(document.documentElement.lang || 'ar'); }, []);
+  const t = (s) => tr(lang, s);
+  return (
+    <main className="container nf">
+      <img src="/logo.png" alt="" className="nf-logo" width="96" height="96" />
+      <h1>{t('حصل خطأ غير متوقع')}</h1>
+      <p className="muted">{t('جرّب تاني، ولو المشكلة اتكررت ارجع للرئيسية وكمّل من هناك.')}</p>
+      <div className="nf-actions">
+        <button type="button" className="btn primary" onClick={() => reset()}>{t('حاول تاني')}</button>
+        <Link href="/" className="btn">{t('الرئيسية')}</Link>
+      </div>
+    </main>
+  );
+}
