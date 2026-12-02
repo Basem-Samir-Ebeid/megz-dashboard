@@ -1,1 +1,87 @@
-J3VzZSBjbGllbnQnOwppbXBvcnQgeyB1c2VFZmZlY3QsIHVzZVJlZiwgdXNlU3RhdGUgfSBmcm9tICdyZWFjdCc7Cgpjb25zdCBNQVhfU0VDT05EUyA9IDMwMCwgTUFYX0JZVEVTID0gMTIgKiAxMDI0ICogMTAyNDsKCi8vINiy2LHYp9ixIMKr2KfYsdmB2Lkg2KPYsNin2YYg2YXZhiDYrNmH2KfYstmDwrsg2KzZiNmHINmF2YjYp9i52YrYryDYp9mE2LXZhNin2Kk6INio2YrYsdmB2Lkg2YXZhNmBINi12YjYqtmKINi52YTZiSDYo9is2LLYp9ihINmI2KjZitiu2LLZhiDYp9mE2YAgSUQg2YHZiiDYp9mE2KXYudiv2KfYryAoYWRoYW5fYXVkaW8pCmV4cG9ydCBkZWZhdWx0IGZ1bmN0aW9uIEFkaGFuRmllbGQoeyBndWlsZElkLCBmLCB2YWx1ZSwgb25DaGFuZ2UgfSkgewogIGNvbnN0IFtmaWxlcywgc2V0RmlsZXNdID0gdXNlU3RhdGUoW10pOwogIGNvbnN0IFtidXN5LCBzZXRCdXN5XSA9IHVzZVN0YXRlKGZhbHNlKTsKICBjb25zdCBbbXNnLCBzZXRNc2ddID0gdXNlU3RhdGUobnVsbCk7CiAgY29uc3QgZmlsZVJlZiA9IHVzZVJlZihudWxsKTsKICBjb25zdCBhcGkgPSBgL2FwaS9ndWlsZHMvJHtndWlsZElkfS9hZGhhbmA7CiAgY29uc3QgY3VyID0gZmlsZXMuZmluZCgoeCkgPT4gU3RyaW5nKHguaWQpID09PSBTdHJpbmcodmFsdWUgfHwgJycpKTsKCiAgYXN5bmMgZnVuY3Rpb24gbG9hZCgpIHsKICAgIHRyeSB7IGNvbnN0IHIgPSBhd2FpdCBmZXRjaChhcGkpOyBjb25zdCBqID0gYXdhaXQgci5qc29uKCk7IGlmIChyLm9rKSBzZXRGaWxlcyhqLmZpbGVzIHx8IFtdKTsgfSBjYXRjaCB7fQogIH0KICB1c2VFZmZlY3QoKCkgPT4geyBsb2FkKCk7IH0sIFtdKTsgLy8gZXNsaW50LWRpc2FibGUtbGluZQoKICBhc3luYyBmdW5jdGlvbiBjYWxsKGJvZHkpIHsKICAgIGNvbnN0IHIgPSBhd2FpdCBmZXRjaChhcGksIHsgbWV0aG9kOiAnUE9TVCcsIGhlYWRlcnM6IHsgJ0NvbnRlbnQtVHlwZSc6ICdhcHBsaWNhdGlvbi9qc29uJyB9LCBib2R5OiBKU09OLnN0cmluZ2lmeShib2R5KSB9KTsKICAgIGNvbnN0IGogPSBhd2FpdCByLmpzb24oKS5jYXRjaCgoKSA9PiAoe30pKTsKICAgIGlmICghci5vaykgdGhyb3cgbmV3IEVycm9yKGouZXJyb3IgfHwgJ9it2LXZhCDYrti32KMnKTsKICAgIHJldHVybiBqOwogIH0KICBjb25zdCBkdXJhdGlvbiA9IChmbCkgPT4gbmV3IFByb21pc2UoKHJlcywgcmVqKSA9PiB7CiAgICBjb25zdCBhID0gbmV3IEF1ZGlvKCk7IGNvbnN0IHUgPSBVUkwuY3JlYXRlT2JqZWN0VVJMKGZsKTsKICAgIGEucHJlbG9hZCA9ICdtZXRhZGF0YSc7IGEuc3JjID0gdTsKICAgIGEub25sb2FkZWRtZXRhZGF0YSA9ICgpID0+IHsgVVJMLnJldm9rZU9iamVjdFVSTCh1KTsgcmVzKGEuZHVyYXRpb24pOyB9OwogICAgYS5vbmVycm9yID0gKCkgPT4geyBVUkwucmV2b2tlT2JqZWN0VVJMKHUpOyByZWoobmV3IEVycm9yKCdiYWQnKSk7IH07CiAgfSk7CiAgY29uc3QgYjY0ID0gKGZsKSA9PiBuZXcgUHJvbWlzZSgocmVzLCByZWopID0+IHsgY29uc3QgciA9IG5ldyBGaWxlUmVhZGVyKCk7IHIub25sb2FkID0gKCkgPT4gcmVzKFN0cmluZyhyLnJlc3VsdCkuc3BsaXQoJywnKVsxXSB8fCAnJyk7IHIub25lcnJvciA9IHJlajsgci5yZWFkQXNEYXRhVVJMKGZsKTsgfSk7CgogIGFzeW5jIGZ1bmN0aW9uIHVwKGUpIHsKICAgIGNvbnN0IGZpbGUgPSBlLnRhcmdldC5maWxlcz8uWzBdOwogICAgaWYgKCFmaWxlKSByZXR1cm47CiAgICBpZiAoZmlsZS5zaXplID4gTUFYX0JZVEVTKSB7IHNldE1zZyh7IG9rOiBmYWxzZSwgdDogJ9in2YTZhdmE2YEg2KPZg9io2LEg2YXZhiAxMiDZhdmK2KzYpyAo2KPZgti12Ykg2K3YrykuINis2LHZkdioIG1wMyDYqNis2YjYr9ipINij2YLZhC4nIH0pOyByZXR1cm47IH0KICAgIGxldCBzZWNvbmRzOwogICAgdHJ5IHsgc2Vjb25kcyA9IGF3YWl0IGR1cmF0aW9uKGZpbGUpOyB9IGNhdGNoIHsgc2V0TXNnKHsgb2s6IGZhbHNlLCB0OiAn2YXZgtiv2LHYqti0INij2YLYsdinINin2YTZhdmE2YEuINis2LHZkdioIG1wMyDYo9mIIG9nZyDYo9mIIHdhdi4nIH0pOyByZXR1cm47IH0KICAgIGlmICghTnVtYmVyLmlzRmluaXRlKHNlY29uZHMpIHx8IHNlY29uZHMgPiBNQVhfU0VDT05EUyArIDAuNSkgeyBzZXRNc2coeyBvazogZmFsc2UsIHQ6IGDYp9mE2KPYsNin2YYgJHtNYXRoLnJvdW5kKHNlY29uZHMpfSDYq9in2YbZitipLiDYp9mE2K3YryDYp9mE2KPZgti12YkgNSDYr9mC2KfZitmCLmAgfSk7IHJldHVybjsgfQogICAgc2V0QnVzeSh0cnVlKTsgc2V0TXNnKHsgb2s6IHRydWUsIHQ6ICfYqNmK2LHZgdi54oCmIDAlJyB9KTsKICAgIHRyeSB7CiAgICAgIGNvbnN0IHN0ID0gYXdhaXQgY2FsbCh7IG9wOiAnc3RhcnRfdHJhY2snLCBuYW1lOiBmaWxlLm5hbWUuc2xpY2UoMCwgNjApLCBtaW1lOiBmaWxlLnR5cGUgfHwgJ2F1ZGlvL21wZWcnLCBzaXplOiBmaWxlLnNpemUsIHNlY29uZHMgfSk7CiAgICAgIGNvbnN0IHN0ZXAgPSBzdC5jaHVuayB8fCAxLjUgKiAxMDI0ICogMTAyNDsKICAgICAgZm9yIChsZXQgb2ZmID0gMDsgb2ZmIDwgZmlsZS5zaXplOyBvZmYgKz0gc3RlcCkgewogICAgICAgIGNvbnN0IGRhdGEgPSBhd2FpdCBiNjQoZmlsZS5zbGljZShvZmYsIG9mZiArIHN0ZXApKTsKICAgICAgICBhd2FpdCBjYWxsKHsgb3A6ICd0cmFja19jaHVuaycsIHRyYWNrX2lkOiBzdC5pZCwgb2Zmc2V0OiBvZmYsIGRhdGEgfSk7CiAgICAgICAgc2V0TXNnKHsgb2s6IHRydWUsIHQ6IGDYqNmK2LHZgdi54oCmICR7TWF0aC5taW4oOTksIE1hdGgucm91bmQoKChvZmYgKyBzdGVwKSAvIGZpbGUuc2l6ZSkgKiAxMDApKX0lYCB9KTsKICAgICAgfQogICAgICBjb25zdCBmaW4gPSBhd2FpdCBjYWxsKHsgb3A6ICdmaW5pc2hfdHJhY2snLCB0cmFja19pZDogc3QuaWQsIHNpemU6IGZpbGUuc2l6ZSB9KTsKICAgICAgb25DaGFuZ2UoU3RyaW5nKGZpbi5pZCkpOwogICAgICBzZXRNc2coeyBvazogdHJ1ZSwgdDogJ9in2KrYsdmB2Lkg2KfZhNij2LDYp9mGIOKchSDZhdiq2YbYs9in2LQgwqvYrdmB2Lgg2KfZhNiq2LrZitmK2LHYp9iqwrsnIH0pOwogICAgICBhd2FpdCBsb2FkKCk7CiAgICB9IGNhdGNoIChlcnIpIHsgc2V0TXNnKHsgb2s6IGZhbHNlLCB0OiBlcnIubWVzc2FnZSB8fCAn2K3YtdmEINiu2LfYoycgfSk7IH0KICAgIHNldEJ1c3koZmFsc2UpOwogICAgaWYgKGZpbGVSZWYuY3VycmVudCkgZmlsZVJlZi5jdXJyZW50LnZhbHVlID0gJyc7CiAgfQoKICBhc3luYyBmdW5jdGlvbiByZW1vdmUoKSB7CiAgICBzZXRCdXN5KHRydWUpOyBzZXRNc2cobnVsbCk7CiAgICB0cnkgeyBhd2FpdCBjYWxsKHsgb3A6ICdkZWxldGUnLCB0cmFja19pZDogTnVtYmVyKHZhbHVlKSB8fCAwIH0pOyBvbkNoYW5nZShudWxsKTsgc2V0TXNnKHsgb2s6IHRydWUsIHQ6ICfYp9iq2K3YsNmBJyB9KTsgYXdhaXQgbG9hZCgpOyB9CiAgICBjYXRjaCAoZXJyKSB7IHNldE1zZyh7IG9rOiBmYWxzZSwgdDogZXJyLm1lc3NhZ2UgfHwgJ9it2LXZhCDYrti32KMnIH0pOyB9CiAgICBzZXRCdXN5KGZhbHNlKTsKICB9CgogIHJldHVybiAoCiAgICA8ZGl2IGNsYXNzTmFtZT0iZmllbGQiPgogICAgICA8bGFiZWwgY2xhc3NOYW1lPSJsYmwiPntmLmxhYmVsfTwvbGFiZWw+CiAgICAgIHtjdXIgPyAoCiAgICAgICAgPGRpdiBzdHlsZT17eyBib3JkZXI6ICcxcHggc29saWQgdmFyKC0tYm9yZGVyKScsIGJvcmRlclJhZGl1czogMTAsIHBhZGRpbmc6IDEwIH19PgogICAgICAgICAgPGRpdiBjbGFzc05hbWU9InJvdyIgc3R5bGU9e3sgZ2FwOiA4LCBmbGV4V3JhcDogJ3dyYXAnIH19PgogICAgICAgICAgICA8Yj7wn461IHtjdXIubmFtZX0gPHNwYW4gY2xhc3NOYW1lPSJtdXRlZCIgc3R5bGU9e3sgZm9udFdlaWdodDogNDAwIH19Pih7TnVtYmVyKGN1ci5zZWNvbmRzKS50b0ZpeGVkKDEpfSDYqyk8L3NwYW4+PC9iPgogICAgICAgICAgICA8YnV0dG9uIHR5cGU9ImJ1dHRvbiIgY2xhc3NOYW1lPSJidG4gZ2hvc3Qgc20iIGRpc2FibGVkPXtidXN5fSBvbkNsaWNrPXtyZW1vdmV9PvCfl5HvuI8g2K3YsNmBPC9idXR0b24+CiAgICAgICAgICA8L2Rpdj4KICAgICAgICAgIDxhdWRpbyBjb250cm9scyBwcmVsb2FkPSJtZXRhZGF0YSIgc3JjPXtgJHthcGl9P2F1ZGlvPSR7Y3VyLmlkfWB9IHN0eWxlPXt7IHdpZHRoOiAnMTAwJScsIG1heFdpZHRoOiA0MjAsIG1hcmdpbjogJzhweCAwIDAnIH19IC8+CiAgICAgICAgPC9kaXY+CiAgICAgICkgOiAoCiAgICAgICAgPGRpdiBjbGFzc05hbWU9Iml0ZW0tYWN0aW9ucyIgc3R5bGU9e3sganVzdGlmeUNvbnRlbnQ6ICdmbGV4LXN0YXJ0JyB9fT4KICAgICAgICAgIDxpbnB1dCByZWY9e2ZpbGVSZWZ9IHR5cGU9ImZpbGUiIGFjY2VwdD0iYXVkaW8vKiIgZGlzYWJsZWQ9e2J1c3l9IG9uQ2hhbmdlPXt1cH0gLz4KICAgICAgICA8L2Rpdj4KICAgICAgKX0KICAgICAge3ZhbHVlICYmICFjdXIgJiYgIWJ1c3kgJiYgPGRpdiBjbGFzc05hbWU9Im11dGVkIiBzdHlsZT17eyBmb250U2l6ZTogJy44cmVtJyB9fT7Yp9mE2YXZhNmBINin2YTZhdix2KjZiNi3INmF2LQg2YXZiNis2YjYr9iMINin2LHZgdi5INmF2YTZgSDYrNiv2YrYry48L2Rpdj59CiAgICAgIHttc2cgJiYgPGRpdiBjbGFzc05hbWU9e2Btc2cgJHttc2cub2sgPyAnb2snIDogJ2Vycid9YH0gc3R5bGU9e3sgbWFyZ2luVG9wOiA4IH19Pnttc2cudH08L2Rpdj59CiAgICAgIHtmLmhpbnQgJiYgPGRpdiBjbGFzc05hbWU9ImhpbnQiPntmLmhpbnR9PC9kaXY+fQogICAgPC9kaXY+CiAgKTsKfQo=
+'use client';
+import { useEffect, useRef, useState } from 'react';
+
+const MAX_SECONDS = 300, MAX_BYTES = 12 * 1024 * 1024;
+
+// زرار «ارفع أذان من جهازك» جوه مواعيد الصلاة: بيرفع ملف صوتي على أجزاء وبيخزن الـ ID في الإعداد (adhan_audio)
+export default function AdhanField({ guildId, f, value, onChange }) {
+  const [files, setFiles] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const fileRef = useRef(null);
+  const api = `/api/guilds/${guildId}/adhan`;
+  const cur = files.find((x) => String(x.id) === String(value || ''));
+
+  async function load() {
+    try { const r = await fetch(api); const j = await r.json(); if (r.ok) setFiles(j.files || []); } catch {}
+  }
+  useEffect(() => { load(); }, []); // eslint-disable-line
+
+  async function call(body) {
+    const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'حصل خطأ');
+    return j;
+  }
+  const duration = (fl) => new Promise((res, rej) => {
+    const a = new Audio(); const u = URL.createObjectURL(fl);
+    a.preload = 'metadata'; a.src = u;
+    a.onloadedmetadata = () => { URL.revokeObjectURL(u); res(a.duration); };
+    a.onerror = () => { URL.revokeObjectURL(u); rej(new Error('bad')); };
+  });
+  const b64 = (fl) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(fl); });
+
+  async function up(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > MAX_BYTES) { setMsg({ ok: false, t: 'الملف أكبر من 12 ميجا (أقصى حد). جرّب mp3 بجودة أقل.' }); return; }
+    let seconds;
+    try { seconds = await duration(file); } catch { setMsg({ ok: false, t: 'مقدرتش أقرا الملف. جرّب mp3 أو ogg أو wav.' }); return; }
+    if (!Number.isFinite(seconds) || seconds > MAX_SECONDS + 0.5) { setMsg({ ok: false, t: `الأذان ${Math.round(seconds)} ثانية. الحد الأقصى 5 دقايق.` }); return; }
+    setBusy(true); setMsg({ ok: true, t: 'بيرفع… 0%' });
+    try {
+      const st = await call({ op: 'start_track', name: file.name.slice(0, 60), mime: file.type || 'audio/mpeg', size: file.size, seconds });
+      const step = st.chunk || 1.5 * 1024 * 1024;
+      for (let off = 0; off < file.size; off += step) {
+        const data = await b64(file.slice(off, off + step));
+        await call({ op: 'track_chunk', track_id: st.id, offset: off, data });
+        setMsg({ ok: true, t: `بيرفع… ${Math.min(99, Math.round(((off + step) / file.size) * 100))}%` });
+      }
+      const fin = await call({ op: 'finish_track', track_id: st.id, size: file.size });
+      onChange(String(fin.id));
+      setMsg({ ok: true, t: 'اترفع الأذان ✅ متنساش «حفظ التغييرات»' });
+      await load();
+    } catch (err) { setMsg({ ok: false, t: err.message || 'حصل خطأ' }); }
+    setBusy(false);
+    if (fileRef.current) fileRef.current.value = '';
+  }
+
+  async function remove() {
+    setBusy(true); setMsg(null);
+    try { await call({ op: 'delete', track_id: Number(value) || 0 }); onChange(null); setMsg({ ok: true, t: 'اتحذف' }); await load(); }
+    catch (err) { setMsg({ ok: false, t: err.message || 'حصل خطأ' }); }
+    setBusy(false);
+  }
+
+  return (
+    <div className="field">
+      <label className="lbl">{f.label}</label>
+      {cur ? (
+        <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 10 }}>
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+            <b>🎵 {cur.name} <span className="muted" style={{ fontWeight: 400 }}>({Number(cur.seconds).toFixed(1)} ث)</span></b>
+            <button type="button" className="btn ghost sm" disabled={busy} onClick={remove}>🗑️ حذف</button>
+          </div>
+          <audio controls preload="metadata" src={`${api}?audio=${cur.id}`} style={{ width: '100%', maxWidth: 420, margin: '8px 0 0' }} />
+        </div>
+      ) : (
+        <div className="item-actions" style={{ justifyContent: 'flex-start' }}>
+          <input ref={fileRef} type="file" accept="audio/*" disabled={busy} onChange={up} />
+        </div>
+      )}
+      {value && !cur && !busy && <div className="muted" style={{ fontSize: '.8rem' }}>الملف المربوط مش موجود، ارفع ملف جديد.</div>}
+      {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 8 }}>{msg.t}</div>}
+      {f.hint && <div className="hint">{f.hint}</div>}
+    </div>
+  );
+}
