@@ -27,7 +27,7 @@ export default function Footer() {
         <nav className="footer-links" aria-label="footer">
           <Link href="/" className="flink"><Ico d="home" /><span>{t('الرئيسية')}</span></Link>
           <Link href="/commands" className="flink"><span>{t('الأوامر')}</span></Link>
-          <Link href="/docs" className="flink"><span>{t('الدوكس')}</span></Link>
+          <Link href="/docs" className="flink"><span>{t('الدليل')}</span></Link>
           <Link href="/status" className="flink"><span>{t('حالة البوت')}</span></Link>
           <Link href="/privacy" className="flink"><span>{t('الخصوصية')}</span></Link>
           <Link href="/terms" className="flink"><span>{t('الشروط')}</span></Link>
@@ -39,7 +39,7 @@ export default function Footer() {
             <h4>{t('صفحات')}</h4>
             <Link href="/#pricing">{t('الأسعار')}</Link>
             <Link href="/commands">{t('الأوامر')}</Link>
-            <Link href="/docs">{t('الدوكس')}</Link>
+            <Link href="/docs">{t('الدليل')}</Link>
           </div>
           <div className="footer-col">
             <h4>{t('قانون')}</h4>
