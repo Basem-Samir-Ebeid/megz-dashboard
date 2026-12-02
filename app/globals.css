@@ -940,6 +940,51 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 @media (max-width: 900px) { .feat-more-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .feat-more-list { grid-template-columns: 1fr; } }
 
+/* معاينة لوحة التحكم في الهيرو (موك مرسوم بـ CSS بنفس متغيرات الثيم) */
+.hero-shot { width: min(880px, 100%); margin-top: 26px; text-align: start; background: var(--panel); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; box-shadow: 0 30px 80px rgba(2, 0, 18, .55), 0 0 44px rgba(124, 92, 255, .22); }
+.hs-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--panel2); border-bottom: 1px solid var(--border); }
+.hs-dots { display: inline-flex; gap: 6px; flex: none; }
+.hs-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+.hs-dots i:first-child { background: #e0334f; }
+.hs-dots i:nth-child(2) { background: #e8a13a; }
+.hs-dots i:nth-child(3) { background: #1aa75a; }
+.hs-url { flex: 1; text-align: center; direction: ltr; font-size: .74rem; color: var(--muted); background: var(--panel); border: 1px solid var(--border); border-radius: 99px; padding: 4px 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hs-body { display: grid; grid-template-columns: 168px 1fr; min-height: 240px; }
+.hs-side { border-inline-end: 1px solid var(--border); background: var(--panel2); padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; }
+.hs-brand { display: flex; align-items: center; gap: 8px; padding: 2px 8px 10px; color: var(--text); font-size: .92rem; }
+.hs-brand img { border-radius: 7px; }
+.hs-nav { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 10px; color: var(--muted); font-size: .78rem; white-space: nowrap; overflow: hidden; }
+.hs-nav.active { background: linear-gradient(135deg, var(--accent), var(--accent-d, var(--accent))); color: #fff; }
+.hs-ico { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 8px; background: var(--tint); border: 1px solid var(--border); font-size: .8rem; }
+.hs-nav.active .hs-ico { background: rgba(255, 255, 255, .16); border-color: transparent; }
+.hs-main { padding: 16px; }
+.hs-title { font-weight: 800; color: var(--text); font-size: .95rem; margin-bottom: 12px; }
+.hs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.hs-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel2); }
+.hs-ico.lg { width: 34px; height: 34px; border-radius: 10px; font-size: 1.05rem; }
+.hs-name { color: var(--text); font-size: .8rem; font-weight: 700; line-height: 1.4; }
+.hs-toggle { width: 30px; height: 17px; border-radius: 99px; background: var(--border); position: relative; flex: none; }
+.hs-toggle i { position: absolute; top: 2px; inset-inline-start: 2px; width: 13px; height: 13px; border-radius: 50%; background: #fff; }
+.hs-toggle.on { background: var(--accent); }
+.hs-toggle.on i { inset-inline-start: 15px; }
+@media (max-width: 640px) { .hs-body { grid-template-columns: 1fr; } .hs-side { display: none; } .hs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* إزاي بيشتغل: 3 خطوات */
+.home-how { text-align: center; padding: 54px 0 6px; }
+.grid.how3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.how-card { border: 1px solid var(--border); border-radius: 18px; padding: 26px 22px 22px; text-align: center; position: relative; overflow: hidden; }
+.how-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(160deg, var(--card-grad), transparent 55%); opacity: .8; pointer-events: none; }
+.how-num { width: 46px; height: 46px; margin: 0 auto 12px; display: grid; place-items: center; border-radius: 50%; font-size: 1.15rem; font-weight: 900; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-d, var(--accent))); box-shadow: 0 8px 22px var(--glow1); position: relative; z-index: 1; }
+.how-card h3 { margin: 0; font-size: 1.02rem; position: relative; z-index: 1; }
+.how-card p { color: var(--muted); font-size: .88rem; line-height: 1.75; margin: 8px 0 0; position: relative; z-index: 1; }
+
+/* الأسئلة الشائعة (أكورديون بنفس نمط feat-more) */
+.home-faq { margin-top: 48px; }
+.home-faq .sec { font-size: 1.3rem; margin-bottom: 6px; }
+.home-faq .feat-more { margin-top: 10px; }
+.faq-one summary { justify-content: flex-start; text-align: start; }
+.faq-a { padding: 2px 16px 15px; color: var(--muted); font-size: .9rem; line-height: 1.8; text-align: start; margin: 0; }
+
 /* فوتر موسّع */
 .footer-cols { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding: 8px 0 18px; justify-items: center; text-align: start; }
 @media (max-width: 640px) { .footer-cols { grid-template-columns: 1fr; justify-items: stretch; } }

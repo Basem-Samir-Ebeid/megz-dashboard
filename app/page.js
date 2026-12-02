@@ -97,6 +97,54 @@ const FEATURES = [
   ['⚙️', 'تحكم كامل من الويب', 'عدّل كل إعدادات السيرفر من الداشبورد بدون أوامر.'],
 ];
 
+const STEPS = [
+  ['أضف البوت لسيرفرك', 'من زرار الإضافة في أول الصفحة، اختار سيرفرك من صفحة ديسكورد واديله الصلاحيات، والبوت هيدخل سيرفرك على طول.'],
+  ['سجّل دخولك بديسكورد', 'افتح لوحة التحكم وسجّل بحساب ديسكورد بتاعك، واختار السيرفر اللي عندك فيه صلاحية إدارة السيرفر.'],
+  ['ظبّط الإعدادات من اللوحة', 'فعّل الخدمات وعدّل إعداداتها من صفحاتها في اللوحة، وكل تعديل بيتطبق على البوت تلقائيًا خلال 30 ثانية بالكتير.'],
+];
+
+const FAQ = [
+  ['هل MeGz مجاني؟', 'أيوه، تقدر تضيف البوت وتستخدم الخدمات المجانية من غير ما تدفع حاجة. الخدمات المدفوعة موجودة في خطط الاشتراك (Go وPrime وMêGz) وبتتفعل من لوحة التحكم.'],
+  ['إزاي أضيف البوت لسيرفري؟', 'دوس على زرار «أضف البوت لسيرفرك» في أول الصفحة، واختار السيرفر من صفحة ديسكورد واديله الصلاحيات المطلوبة. لازم يكون عندك صلاحية «إدارة السيرفر» في السيرفر ده.'],
+  ['إزاي أظبط إعدادات البوت؟', 'سجّل دخولك في لوحة التحكم بحساب ديسكورد، اختار سيرفرك، وفعّل أو عدّل أي خدمة من صفحتها. التعديلات بتتطبق على البوت تلقائيًا خلال 30 ثانية بالكتير.'],
+  ['البوت فيه كام خدمة؟', 'MeGz فيه 70 خدمة: إدارة وإشراف، حماية تلقائية، تذاكر، موسيقى، مستويات واقتصاد، قيف اواي، خدمات إسلامية وغيرها — وكل خدمة ليها إعداداتها الخاصة في لوحة التحكم.'],
+  ['هل لازم أعرف أوامر عشان أستخدمه؟', 'لا، أغلب الإعدادات بتتعمل من لوحة التحكم على الويب من غير أوامر. وفيه أوامر سلاش جاهزة للإدارة والأعضاء لو حابب تستخدمها جوه ديسكورد.'],
+  ['إيه الفرق بين الخطة المجانية والمدفوعة؟', 'الخطة المجانية فيها الخدمات الأساسية لأي سيرفر. الخطط المدفوعة (Go وPrime وMêGz) بتفتح الخدمات المقفولة بعلامة التاج في لوحة التحكم، والاشتراك بيتم من صفحة «إدارة الاشتراك» في لوحة سيرفرك.'],
+  ['لو واجهتني مشكلة أعمل إيه؟', 'ادخل سيرفر الدعم بتاعنا على ديسكورد (الرابط في آخر الصفحة) واسأل هناك، وكمان صفحة «الدليل» فيها شرح لكل خدمة وطريقة تفعيلها.'],
+];
+
+// معاينة خفيفة للوحة التحكم مرسومة بـ CSS بنفس هوية الموقع (سايدبار + كروت خدمات حقيقية من SVC)
+const HS_SIDE = ['welcome', 'levels', 'tickets', 'giveaways', 'music', 'protection'];
+const HS_CARDS = ['welcome', 'levels', 'tickets', 'music', 'giveaways', 'economy'];
+const HeroShot = ({ t }) => (
+  <div className="hero-shot" aria-hidden="true">
+    <div className="hs-bar">
+      <span className="hs-dots"><i /><i /><i /></span>
+      <span className="hs-url">megz-dashboard.vercel.app/dashboard</span>
+    </div>
+    <div className="hs-body">
+      <div className="hs-side">
+        <div className="hs-brand"><img src="/logo.png" alt="" width="22" height="22" /><b>MeGz</b></div>
+        {HS_SIDE.map((k, ix) => (
+          <div key={k} className={`hs-nav${ix === 0 ? ' active' : ''}`}><span className="hs-ico">{SVC[k]?.icon}</span><span>{t(SVC[k]?.title || k)}</span></div>
+        ))}
+      </div>
+      <div className="hs-main">
+        <div className="hs-title">{t('كل الخدمات')}</div>
+        <div className="hs-grid">
+          {HS_CARDS.map((k, ix) => (
+            <div key={k} className="hs-card">
+              <span className="hs-ico lg">{SVC[k]?.icon}</span>
+              <span className="hs-name">{t(SVC[k]?.title || k)}</span>
+              <span className={`hs-toggle${ix < 4 ? ' on' : ''}`}><i /></span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
 async function getStatus() {
   try {
     await ensure();
@@ -137,6 +185,7 @@ export default async function Home({ searchParams }) {
               <a href="#features" className="btn ghost lg">{t('شاهد المميزات')}</a>
             </div>
             <span className="muted hero-hint">{t('مجانًا · بيفتح صفحة ديسكورد في تاب جديد')}</span>
+            <HeroShot t={t} />
           </div>
         </section>
         <section className="grid g3 home-stats">
@@ -161,7 +210,28 @@ export default async function Home({ searchParams }) {
             </div>
           </details>
         </section>
+        <section className="home-how">
+          <h2 className="home-features-title">{t('إزاي بيشتغل MeGz؟')}</h2>
+          <div className="grid how3">
+            {STEPS.map(([ti, d], ix) => (
+              <div key={ti} className="card how-card">
+                <div className="how-num">{ix + 1}</div>
+                <h3>{t(ti)}</h3>
+                <p>{t(d)}</p>
+              </div>
+            ))}
+          </div>
+        </section>
         <PricingSection plans={pricing.plans} freeCount={pricing.free} en={en} signedIn={!!session} />
+        <section className="home-faq" id="faq">
+          <h2 className="sec">{t('الأسئلة الشائعة')}</h2>
+          {FAQ.map(([qu, an]) => (
+            <details key={qu} className="feat-more faq-one">
+              <summary><span>{t(qu)}</span></summary>
+              <p className="faq-a">{t(an)}</p>
+            </details>
+          ))}
+        </section>
       </main>
     </>
   );
