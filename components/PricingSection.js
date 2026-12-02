@@ -16,7 +16,8 @@ export default function PricingSection({ plans, freeCount, signedIn }) {
     if (lang === 'ar') return n % 30 === 0 && n >= 30 ? `${n / 30} ${n / 30 === 1 ? 'شهر' : n / 30 === 2 ? 'شهرين' : 'شهور'}` : `${n} يوم`;
     return `${n} ${UNITS[lang] || UNITS.en}`;
   };
-  const MAX = 8;
+  // خطة فيها '*' يعني كل الخدمات المدفوعة: نجمع مفاتيح خدمات الخطط المدفوعة التانية عشان نعرضها كلها بدل شارة واحدة
+  const paidKeys = [...new Set(plans.flatMap((p) => (p.features || []).filter((k) => k !== '*')))];
   return (
     <section className="pricing" id="pricing">
       <h2 className="sec">{t('الخطط والأسعار')}</h2>
@@ -27,11 +28,13 @@ export default function PricingSection({ plans, freeCount, signedIn }) {
             <div className="price">0</div>
             <p className="muted">{t('الميزات الأساسية لأي سيرفر.')}</p>
             <ul className="plan-list"><li>{lang === 'ar' ? `${freeCount} خدمة مجانية` : `${freeCount} ${FREE[lang] || FREE.en}`}</li><li>{t('لوحة تحكم كاملة')}</li></ul>
+            <a href={signedIn ? '/dashboard' : '/api/auth/login'} className="btn primary sm" style={{ marginTop: 14 }}>{t('ابدأ مجانًا')}</a>
           </div>
         )}
         {plans.map((pl) => {
-          const f = pl.features || [];
-          const shown = f.slice(0, MAX);
+          const raw = pl.features || [];
+          const f = raw.includes('*') ? (paidKeys.length ? paidKeys : raw) : raw;
+          const shown = f;
           return (
             <div key={pl.id} className="card plan">
               <h3>{pl.name}</h3>
@@ -40,7 +43,6 @@ export default function PricingSection({ plans, freeCount, signedIn }) {
               {pl.description && <p className="muted" style={{ margin: '8px 0' }}>{pl.description}</p>}
               <div className="chips" style={{ marginTop: 10 }}>
                 {shown.map((k) => <span key={k} className="chip">{titleOf(k)}</span>)}
-                {f.length > MAX && <span className="chip">+{f.length - MAX}</span>}
               </div>
               <a href={signedIn ? '/dashboard' : '/api/auth/login'} className="btn primary sm" style={{ marginTop: 14 }}>{t('اشترك من لوحة التحكم')}</a>
             </div>
