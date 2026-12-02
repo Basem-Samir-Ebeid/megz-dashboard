@@ -1,0 +1,223 @@
+/* ============================================================
+   MeGz Admin — "Obsidian + Gold" command-center identity.
+   Everything is scoped under .adm-shell (rendered by app/admin/layout.js).
+   The shell redefines the shared design tokens for its subtree only, so the
+   existing panel markup (cards, tables, buttons, switches…) picks up the new
+   identity without touching globals.css or the public site.
+   ============================================================ */
+
+.adm-shell {
+  --bg: #07080e;
+  --panel: #10131d;
+  --panel2: #171b29;
+  --border: #262c40;
+  --border-hover: #d8b45a;
+  --text: #edeae1;
+  --muted: #99a1b4;
+  --accent: #d8b45a;
+  --accent2: #b98c2e;
+  --accent-text: #eed48f;
+  --green: #3ddc97;
+  --red: #ff6b81;
+  --yellow: #ffc857;
+  --panel-glass: rgba(16, 19, 29, .94);
+  --tint: rgba(216, 180, 90, .05);
+  --card-grad: rgba(216, 180, 90, .12);
+  --gold: #d8b45a;
+  --gold-hi: #eccf7d;
+  --gold-deep: #b98c2e;
+  --gold-soft: rgba(216, 180, 90, .13);
+  --gold-line: rgba(216, 180, 90, .38);
+
+  min-height: 100vh;
+  color: var(--text);
+  background:
+    radial-gradient(920px 480px at 85% -140px, rgba(216, 180, 90, .13), transparent 62%),
+    radial-gradient(760px 520px at 6% -100px, rgba(84, 102, 180, .12), transparent 58%),
+    linear-gradient(180deg, #0a0c13 0%, #07080e 380px);
+  padding-bottom: 64px;
+}
+
+.adm-shell .container { width: min(1460px, 100% - 40px); padding-block: 30px 8px; }
+
+/* ---------- Panel header ---------- */
+.adm-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.adm-title { font-size: 1.55rem; font-weight: 900; line-height: 1.25; display: flex; align-items: center; gap: 13px; margin: 0; }
+.adm-crown {
+  display: grid; place-items: center; flex: none;
+  width: 47px; height: 47px; border-radius: 14px; font-size: 1.28rem;
+  background: linear-gradient(145deg, rgba(216, 180, 90, .28), rgba(216, 180, 90, .07));
+  border: 1px solid var(--gold-line);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .14);
+}
+.adm-sub { color: var(--muted); font-size: .93rem; margin-top: 7px; }
+
+/* ---------- Layout: sidebar + content ---------- */
+.adm-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; align-items: start; }
+.adm-main { min-width: 0; }
+
+.adm-side {
+  position: sticky; top: 22px;
+  background: linear-gradient(180deg, #12151f 0%, #0c0f16 100%);
+  border: 1px solid var(--border); border-radius: 16px;
+  padding: 14px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, .35);
+}
+.adm-nav { display: flex; flex-direction: column; gap: 4px; }
+.adm-nav-item {
+  position: relative;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; padding: 10px 12px;
+  border: 1px solid transparent; border-radius: 11px;
+  background: transparent; color: var(--muted);
+  font: inherit; font-weight: 700; font-size: .93rem;
+  cursor: pointer; text-align: start; transition: color .16s, background .16s, border-color .16s;
+}
+.adm-nav-item:hover { color: var(--text); background: rgba(255, 255, 255, .045); }
+.adm-nav-item.active {
+  color: #f3d98b;
+  background: linear-gradient(90deg, rgba(216, 180, 90, .17), rgba(216, 180, 90, .05));
+  border-color: rgba(216, 180, 90, .32);
+}
+.adm-nav-item.active::before {
+  content: ''; position: absolute; inset-inline-start: -14px; top: 22%; height: 56%; width: 3px;
+  border-radius: 3px; background: linear-gradient(180deg, var(--gold-hi), var(--gold-deep));
+}
+.adm-badge {
+  min-width: 22px; height: 22px; padding: 0 6px;
+  display: inline-grid; place-items: center; flex: none;
+  border-radius: 99px; font-size: .74rem; font-weight: 900; line-height: 1;
+  background: linear-gradient(135deg, var(--gold-hi), #c39a3b); color: #241b05;
+  box-shadow: 0 2px 9px rgba(216, 180, 90, .45);
+}
+
+/* ---------- Cards & sections ---------- */
+.adm-shell .card {
+  background: linear-gradient(180deg, #12151f 0%, #0e1119 100%);
+  border: 1px solid var(--border); border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .27);
+}
+.adm-shell .card h2 {
+  font-size: 1.07rem; font-weight: 800; line-height: 1.4;
+  padding-inline-start: 11px; border-inline-start: 3px solid var(--gold);
+}
+/* أقسام مكدّسة جوه كارت واحد (زي الإعدادات): فاصل بصري بين كل قسم والتاني */
+.adm-shell .card > h2 ~ h2 { border-top: 1px solid var(--border); padding-top: 22px; margin-top: 24px; }
+.adm-shell .card h3 { font-weight: 800; }
+.adm-shell .empty { color: var(--muted); }
+
+/* ---------- Stat cards ---------- */
+.adm-shell .stat { position: relative; overflow: hidden; }
+.adm-shell .stat::before {
+  content: ''; position: absolute; inset-inline: 0; top: 0; height: 3px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: .6;
+}
+.adm-shell .stat .label { font-size: .83rem; font-weight: 700; color: var(--muted); }
+.adm-shell .stat .value { font-size: 2rem; font-weight: 900; line-height: 1.25; color: #f6efdb; }
+.adm-shell .stat .sub { font-size: .8rem; color: var(--muted); }
+
+.adm-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.adm-stat { display: flex; align-items: flex-start; gap: 14px; }
+.adm-ico {
+  width: 40px; height: 40px; flex: none;
+  display: grid; place-items: center; border-radius: 12px;
+  color: var(--gold); background: var(--gold-soft); border: 1px solid var(--gold-line);
+}
+.adm-ico svg { width: 21px; height: 21px; }
+.adm-stat-link { font: inherit; color: inherit; text-align: start; cursor: pointer; width: 100%; transition: border-color .16s, transform .16s; }
+.adm-stat-link:hover { border-color: rgba(216, 180, 90, .55); transform: translateY(-1px); }
+.adm-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; align-items: start; }
+
+/* ---------- Tables ---------- */
+.adm-shell .table-wrap {
+  border: 1px solid var(--border); border-radius: 14px; overflow: auto;
+  background: rgba(255, 255, 255, .012);
+}
+.adm-shell th {
+  background: #171b29; color: #ccd2e0; font-size: .78rem; font-weight: 700;
+  border-bottom: 1px solid var(--border); padding: 11px 12px;
+}
+.adm-shell td { border-bottom: 1px solid rgba(38, 44, 64, .55); }
+.adm-shell tbody tr { transition: background .12s; }
+.adm-shell tbody tr:hover { background: rgba(216, 180, 90, .045); }
+.adm-shell tbody tr:last-child td { border-bottom: 0; }
+
+/* ---------- Buttons ---------- */
+.adm-shell .btn { border-radius: 11px; }
+.adm-shell .btn.primary {
+  background: linear-gradient(135deg, var(--gold-hi), #c79f3d);
+  color: #231a04; font-weight: 800; border: 0;
+  box-shadow: 0 6px 16px rgba(216, 180, 90, .22);
+}
+.adm-shell .btn.primary:hover { border-color: transparent; filter: brightness(1.06); }
+.adm-shell .btn:hover { border-color: rgba(216, 180, 90, .55); }
+.adm-shell .btn.ghost { background: transparent; }
+
+/* ---------- Forms ---------- */
+.adm-shell input, .adm-shell select, .adm-shell textarea {
+  background: #0b0e15; border-color: #2a3049; border-radius: 11px;
+}
+.adm-shell select:focus, .adm-shell input:focus, .adm-shell textarea:focus {
+  border-color: var(--gold); outline: none;
+  box-shadow: 0 0 0 3px rgba(216, 180, 90, .16);
+}
+.adm-shell .lbl { color: #c6ccdb; font-weight: 600; }
+.adm-shell .switch input:checked + span {
+  background: linear-gradient(135deg, #e2c268, #bd943a); border-color: transparent;
+}
+.adm-shell input[type=checkbox] { accent-color: var(--gold); }
+
+/* ---------- Chips & badges ---------- */
+.adm-shell .chip.on {
+  background: rgba(216, 180, 90, .16); border-color: rgba(216, 180, 90, .55);
+  color: #f3d98b; font-weight: 700;
+}
+.adm-shell .badge {
+  background: rgba(216, 180, 90, .14); color: var(--accent-text);
+  border: 1px solid rgba(216, 180, 90, .28);
+}
+.adm-shell .badge.green { background: rgba(61, 220, 151, .12); color: #5eeab2; border-color: rgba(61, 220, 151, .3); }
+.adm-shell .badge.red { background: rgba(255, 107, 129, .11); color: #ff93a5; border-color: rgba(255, 107, 129, .3); }
+
+/* ---------- Feedback ---------- */
+.adm-shell .msg { padding: 11px 15px; border-radius: 11px; font-weight: 700; }
+.adm-shell .msg.ok { background: rgba(61, 220, 151, .09); border: 1px solid rgba(61, 220, 151, .3); }
+.adm-shell .msg.err { background: rgba(255, 107, 129, .09); border: 1px solid rgba(255, 107, 129, .3); }
+
+/* ---------- Login gate ---------- */
+.adm-shell .gate {
+  max-width: 430px; margin: 9vh auto 0; padding: 38px 32px;
+  background: linear-gradient(180deg, #141824 0%, #0c0f16 100%);
+  border: 1px solid var(--gold-line); border-radius: 20px;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, .5), 0 0 90px rgba(216, 180, 90, .06);
+}
+.adm-shell .gate .dlg-ico {
+  width: 64px; height: 64px;
+  color: var(--gold); background: rgba(216, 180, 90, .12); border-color: var(--gold-line);
+}
+.adm-shell .gate h2 { border: 0; padding: 0; font-size: 1.45rem; font-weight: 900; }
+.adm-shell .gate .btn.primary { padding-block: 12px; font-size: 1rem; }
+
+/* ---------- Coins tab alignment ---------- */
+.adm-shell .wl-stat { background: var(--panel2); border-color: var(--border); border-radius: 14px; }
+.adm-shell .wl-stat b { color: #f6efdb; }
+.adm-shell .wl-led td { border-bottom-color: rgba(38, 44, 64, .7); }
+.adm-shell .wl-pos { color: var(--green); }
+.adm-shell .wl-neg { color: var(--red); }
+.adm-shell .cu-item { border-color: var(--border); border-radius: 12px; }
+.adm-shell .cu-item:hover, .adm-shell .cu-item.on {
+  border-color: rgba(216, 180, 90, .6); background: rgba(216, 180, 90, .07);
+}
+
+/* ---------- Small screens: sidebar collapses to a top scroll row ---------- */
+@media (max-width: 1023px) {
+  .adm-shell .container { width: min(1460px, 100% - 24px); padding-top: 22px; }
+  .adm-layout { grid-template-columns: 1fr; gap: 16px; }
+  .adm-side { position: static; padding: 10px; }
+  .adm-nav { flex-direction: row; overflow-x: auto; padding-bottom: 2px; }
+  .adm-nav-item { width: auto; white-space: nowrap; flex: none; }
+  .adm-nav-item.active::before { display: none; }
+  .adm-title { font-size: 1.3rem; }
+  .adm-crown { width: 42px; height: 42px; border-radius: 12px; }
+}

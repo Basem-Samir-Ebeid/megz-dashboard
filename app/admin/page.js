@@ -1,5 +1,4 @@
 import { redirect } from 'next/navigation';
-import Topbar from '@/components/Topbar';
 import AdminPanel from '@/components/AdminPanel';
 import { getSession } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
@@ -16,18 +15,12 @@ export default async function Admin() {
   if (!s) redirect('/api/auth/login');
   if (!isOwner(s.user.id)) {
     return (
-      <>
-        <Topbar user={s.user} />
-        <main className="container"><div className="card empty">🔒 الصفحة دي لمالك البوت بس.<br /><span className="muted" style={{ fontSize: '.85rem' }}>لو إنت المالك: ضيف الـ ID بتاعك في متغير OWNER_IDS على Vercel وأعد النشر.</span><div style={{ marginTop: 12 }}>الـ ID بتاع حسابك على ديسكورد:<br /><code style={{ fontSize: '1.1rem', userSelect: 'all' }}>{s.user.id}</code></div></div></main>
-      </>
+      <main className="container"><div className="card empty">🔒 الصفحة دي لمالك البوت بس.<br /><span className="muted" style={{ fontSize: '.85rem' }}>لو إنت المالك: ضيف الـ ID بتاعك في متغير OWNER_IDS على Vercel وأعد النشر.</span><div style={{ marginTop: 12 }}>الـ ID بتاع حسابك على ديسكورد:<br /><code style={{ fontSize: '1.1rem', userSelect: 'all' }}>{s.user.id}</code></div></div></main>
     );
   }
   if (!gateOk(s.id)) {
     return (
-      <>
-        <Topbar user={s.user} />
-        <main className="container"><AdminLogin /></main>
-      </>
+      <main className="container"><AdminLogin /></main>
     );
   }
   await ensure();
@@ -55,13 +48,8 @@ export default async function Admin() {
   const botGuilds = gl.map((g) => ({ id: g.guild_id, name: g.name, icon: iconUrl(g.guild_id, g.icon, 64), members: g.member_count, first_seen: g.first_seen, updated_at: g.updated_at, plan: g.plan_name, expires_at: g.expires_at, owner_id: owners[g.guild_id] || null, owner_name: ownerUsers[owners[g.guild_id]]?.username || null }));
   const services = Object.entries(SVC).filter(([, v]) => !v.soon).map(([key, v]) => ({ key, icon: v.icon, title: v.title, cat: v.cat }));
   return (
-    <>
-      <Topbar user={s.user} />
-      <main className="container">
-        <h1>👑 Admin</h1>
-        <p className="muted" style={{ margin: '4px 0 20px' }}>الخطط، والخدمات اللي بإشتراك، والاشتراكات والأكواد.</p>
-        <AdminPanel plans={plans.rows} services={services} platform={platform} subs={subs.rows} codes={codes.rows} coupons={coupons.rows} guilds={guilds.rows} pays={pays.rows} grants={grants.rows} monthly={monthly.rows} roleGrants={roleGrants.rows} supportRoles={supportRoles} botGuilds={botGuilds} />
-      </main>
-    </>
+    <main className="container">
+      <AdminPanel plans={plans.rows} services={services} platform={platform} subs={subs.rows} codes={codes.rows} coupons={coupons.rows} guilds={guilds.rows} pays={pays.rows} grants={grants.rows} monthly={monthly.rows} roleGrants={roleGrants.rows} supportRoles={supportRoles} botGuilds={botGuilds} />
+    </main>
   );
 }

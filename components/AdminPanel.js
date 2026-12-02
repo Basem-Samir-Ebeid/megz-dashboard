@@ -6,13 +6,14 @@ import { bizStats } from '@/lib/bizstats';
 import CoinsAdmin from './CoinsAdmin';
 import { CATEGORIES } from '@/lib/schema';
 
-const TABS = [['coins', '🪙 العملات'], ['pays', '💰 طلبات الدفع'], ['revenue', '📊 الإيرادات'], ['plans', '💳 الخطط'], ['services', '🔒 الخدمات'], ['subs', '👥 الاشتراكات'], ['users', '🧑 المستخدمين'], ['codes', '🎟️ الأكواد'], ['coupons', '🏷️ الخصومات'], ['guilds', '🌐 السيرفرات'], ['settings', '⚙️ الإعدادات']];
+const TABS = [['overview', 'نظرة عامة'], ['coins', 'العملات'], ['pays', 'طلبات الدفع'], ['revenue', 'الإيرادات'], ['plans', 'الخطط'], ['services', 'الخدمات'], ['subs', 'الاشتراكات'], ['users', 'المستخدمين'], ['codes', 'الأكواد'], ['coupons', 'الخصومات'], ['guilds', 'السيرفرات'], ['settings', 'الإعدادات']];
 
 export default function AdminPanel({ plans, services, platform, subs, codes, guilds, coupons = [], pays = [], grants = [], monthly = [], roleGrants = [], supportRoles = [], botGuilds = [] }) {
   const router = useRouter();
-  const [tab, setTab] = useState(pays.some((x) => x.status === 'pending') ? 'pays' : 'plans');
+  const [tab, setTab] = useState('overview');
   const [msg, setMsg] = useState(null);
   const [newCodes, setNewCodes] = useState([]);
+  const pendingCount = pays.filter((x) => x.status === 'pending').length;
 
   async function call(op, data = {}) {
     setMsg(null);
@@ -25,19 +26,121 @@ export default function AdminPanel({ plans, services, platform, subs, codes, gui
 
   return (
     <>
-      <nav className="tabs">{TABS.map(([k, l]) => <button key={k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)}>{l}</button>)}</nav>
-      {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginBottom: 12 }}>{msg.t}</div>}
-      {tab === 'coins' && <CoinsAdmin call={call} />}
-      {tab === 'pays' && <Pays pays={pays} call={call} />}
-      {tab === 'revenue' && <Revenue pays={pays} monthly={monthly} subs={subs} />}
-      {tab === 'users' && <UserGrants grants={grants} services={services} call={call} />}
-      {tab === 'plans' && <Plans plans={plans} services={services} call={call} supportRoles={supportRoles} platform={platform} goServices={() => setTab('services')} />}
-      {tab === 'services' && <Services services={services} platform={platform} call={call} />}
-      {tab === 'subs' && <Subs subs={subs} plans={plans} guilds={guilds} call={call} />}
-      {tab === 'codes' && <Codes codes={codes} plans={plans} call={call} newCodes={newCodes} setNewCodes={setNewCodes} />}
-      {tab === 'coupons' && <Coupons coupons={coupons} plans={plans} call={call} />}
-      {tab === 'guilds' && <BotGuilds list={botGuilds} call={call} />}
-      {tab === 'settings' && <Settings platform={platform} call={call} roleGrants={roleGrants} />}
+      <header className="adm-head">
+        <div>
+          <h1 className="adm-title"><span className="adm-crown" aria-hidden="true">👑</span> لوحة تحكم المالك</h1>
+          <p className="adm-sub">الخطط والاشتراكات والمدفوعات وكل إعدادات المنصة — من مكان واحد.</p>
+        </div>
+      </header>
+      <div className="adm-layout">
+        <aside className="adm-side">
+          <nav className="adm-nav" aria-label="أقسام لوحة التحكم">
+            {TABS.map(([k, l]) => (
+              <button key={k} type="button" className={`adm-nav-item ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)}>
+                <span>{l}</span>
+                {k === 'pays' && pendingCount > 0 && <span className="adm-badge">{pendingCount}</span>}
+              </button>
+            ))}
+          </nav>
+        </aside>
+        <div className="adm-main">
+          {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginBottom: 12 }}>{msg.t}</div>}
+          {tab === 'overview' && <Overview pays={pays} monthly={monthly} subs={subs} botGuilds={botGuilds} go={setTab} />}
+          {tab === 'coins' && <CoinsAdmin call={call} />}
+          {tab === 'pays' && <Pays pays={pays} call={call} />}
+          {tab === 'revenue' && <Revenue pays={pays} monthly={monthly} subs={subs} />}
+          {tab === 'users' && <UserGrants grants={grants} services={services} call={call} />}
+          {tab === 'plans' && <Plans plans={plans} services={services} call={call} supportRoles={supportRoles} platform={platform} goServices={() => setTab('services')} />}
+          {tab === 'services' && <Services services={services} platform={platform} call={call} />}
+          {tab === 'subs' && <Subs subs={subs} plans={plans} guilds={guilds} call={call} />}
+          {tab === 'codes' && <Codes codes={codes} plans={plans} call={call} newCodes={newCodes} setNewCodes={setNewCodes} />}
+          {tab === 'coupons' && <Coupons coupons={coupons} plans={plans} call={call} />}
+          {tab === 'guilds' && <BotGuilds list={botGuilds} call={call} />}
+          {tab === 'settings' && <Settings platform={platform} call={call} roleGrants={roleGrants} />}
+        </div>
+      </div>
+    </>
+  );
+}
+
+const ICO = {
+  clock: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>,
+  calendar: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>,
+  card: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5" /><path d="M3 10h18" /></svg>,
+  users: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8" r="3.4" /><path d="M3.6 19.2c.6-3.1 2.7-4.7 5.4-4.7s4.8 1.6 5.4 4.7M15.5 5.1a3.4 3.4 0 0 1 0 6M17.6 14.8c1.6.7 2.6 2 2.9 4.4" /></svg>,
+  alert: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4 2.8 20h18.4L12 4z" /><path d="M12 10v4.2M12 17.3v.2" /></svg>,
+  globe: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8.8" /><path d="M3.2 12h17.6M12 3.2c2.5 2.6 3.8 5.6 3.8 8.8s-1.3 6.2-3.8 8.8c-2.5-2.6-3.8-5.6-3.8-8.8s1.3-6.2 3.8-8.8z" /></svg>,
+};
+
+// نظرة عامة: أرقام سريعة من نفس البيانات اللي الصفحة بتجيبها للوحة (من غير أي استعلامات جديدة).
+function Overview({ pays, monthly, subs, botGuilds, go }) {
+  const fmt = (n) => Number(n || 0).toLocaleString('ar-EG');
+  const pending = pays.filter((x) => x.status === 'pending');
+  const approved = pays.filter((x) => x.status === 'approved');
+  const total = monthly.reduce((a, m) => a + m.total, 0);
+  const cur = monthly[0];
+  const soon = bizStats(pays, subs).soon;
+  const members = botGuilds.reduce((a, g) => a + (g.members || 0), 0);
+  const recent = pays.slice(0, 6);
+  const label = { pending: ['بانتظار المراجعة', ''], approved: ['اتفعّل', 'green'], rejected: ['مرفوض', 'red'] };
+  return (
+    <>
+      <div className="adm-stats">
+        <button type="button" className="card stat adm-stat adm-stat-link" onClick={() => go('pays')}>
+          <span className="adm-ico">{ICO.clock}</span>
+          <span><span className="label" style={{ display: 'block' }}>طلبات دفع معلّقة</span><span className="value" style={{ display: 'block' }}>{fmt(pending.length)}</span><span className="sub" style={{ display: 'block' }}>{pending.length ? 'دوس للمراجعة والموافقة' : 'مفيش طلبات مستنية'}</span></span>
+        </button>
+        <div className="card stat adm-stat">
+          <span className="adm-ico">{ICO.calendar}</span>
+          <span><span className="label" style={{ display: 'block' }}>إيراد الشهر الحالي</span><span className="value" style={{ display: 'block' }}>{fmt(cur?.total)} ج</span><span className="sub" style={{ display: 'block' }}>{cur ? `${cur.month} · ${cur.n} عملية` : 'مفيش عمليات لسه'}</span></span>
+        </div>
+        <div className="card stat adm-stat">
+          <span className="adm-ico">{ICO.card}</span>
+          <span><span className="label" style={{ display: 'block' }}>إجمالي الإيرادات (12 شهر)</span><span className="value" style={{ display: 'block' }}>{fmt(total)} ج</span><span className="sub" style={{ display: 'block' }}>{approved.length} عملية مقبولة</span></span>
+        </div>
+        <div className="card stat adm-stat">
+          <span className="adm-ico">{ICO.users}</span>
+          <span><span className="label" style={{ display: 'block' }}>اشتراكات شغالة</span><span className="value" style={{ display: 'block' }}>{fmt(subs.length)}</span><span className="sub" style={{ display: 'block' }}>سيرفر مشترك دلوقتي</span></span>
+        </div>
+        <div className="card stat adm-stat">
+          <span className="adm-ico">{ICO.alert}</span>
+          <span><span className="label" style={{ display: 'block' }}>بتنتهي خلال 14 يوم</span><span className="value" style={{ display: 'block' }}>{fmt(soon.length)}</span><span className="sub" style={{ display: 'block' }}>{soon.length ? 'اشتراكات محتاجة متابعة' : 'مفيش اشتراكات قربت تخلص'}</span></span>
+        </div>
+        <div className="card stat adm-stat">
+          <span className="adm-ico">{ICO.globe}</span>
+          <span><span className="label" style={{ display: 'block' }}>السيرفرات</span><span className="value" style={{ display: 'block' }}>{fmt(botGuilds.length)}</span><span className="sub" style={{ display: 'block' }}>إجمالي الأعضاء {members.toLocaleString('ar-EG')}</span></span>
+        </div>
+      </div>
+      <div className="adm-ov-grid">
+        <div className="card">
+          <h2>أحدث طلبات الدفع</h2>
+          {!recent.length ? <div className="empty">مفيش طلبات لسه.</div> : (
+            <div className="table-wrap"><table>
+              <thead><tr><th>السيرفر</th><th>الخطة</th><th>المبلغ</th><th>الحالة</th></tr></thead>
+              <tbody>{recent.map((r) => (
+                <tr key={r.id}><td>{r.guild_name || r.guild_id}</td><td>{r.plan_name}</td><td>{r.amount_text}</td>
+                  <td><span className={`badge ${label[r.status]?.[1] || ''}`}>{label[r.status]?.[0] || r.status}</span></td></tr>
+              ))}</tbody>
+            </table></div>
+          )}
+          <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 12 }}>
+            <button type="button" className="btn sm" onClick={() => go('pays')}>كل طلبات الدفع</button>
+            <button type="button" className="btn sm ghost" onClick={() => go('revenue')}>تقارير الإيرادات</button>
+          </div>
+        </div>
+        <div className="card">
+          <h2>بتنتهي خلال 14 يوم</h2>
+          {!soon.length ? <div className="empty">مفيش اشتراكات قربت تخلص.</div> : (
+            <div className="table-wrap"><table>
+              <thead><tr><th>السيرفر</th><th>الخطة</th><th>باقي</th></tr></thead>
+              <tbody>{soon.map((s) => <tr key={s.guild_id}><td>{s.name || s.guild_id}</td><td>{s.plan}</td><td><span className={`badge ${s.days <= 3 ? 'red' : ''}`}>{s.days} يوم</span></td></tr>)}</tbody>
+            </table></div>
+          )}
+          <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 12 }}>
+            <button type="button" className="btn sm" onClick={() => go('subs')}>إدارة الاشتراكات</button>
+          </div>
+        </div>
+      </div>
     </>
   );
 }
@@ -48,7 +151,7 @@ function Plans({ plans, services, call, supportRoles = [], platform = {}, goServ
     <div>
       <div className="card plans-note">
         <b>إزاي الخطط بتشتغل؟</b>
-        <p className="muted">كل خطة بتفتح الخدمات اللي تختارها بس. الاختيار بيشتغل على الخدمات اللي معلّمة «بإشتراك» في تبويب <button className="linkbtn" onClick={goServices}>🔒 الخدمات</button>؛ الخدمات المجانية متاحة لكل السيرفرات من غير خطة.</p>
+        <p className="muted">كل خطة بتفتح الخدمات اللي تختارها بس. الاختيار بيشتغل على الخدمات اللي معلّمة «بإشتراك» في تبويب <button className="linkbtn" onClick={goServices}>الخدمات</button>؛ الخدمات المجانية متاحة لكل السيرفرات من غير خطة.</p>
       </div>
       <div className="grid g2">
         {[...plans, blank].map((p) => <PlanCard key={p.id || 'new'} plan={p} services={services} call={call} supportRoles={supportRoles} platform={platform} />)}
@@ -64,7 +167,7 @@ function PlanCard({ plan, services, call, supportRoles = [], platform = {} }) {
   const toggle = (k) => set('features')(f.features.includes(k) ? f.features.filter((x) => x !== k) : [...f.features.filter((x) => x !== '*'), k]);
   return (
     <div className="card">
-      <h2>{plan.id ? `خطة #${plan.id}` : '➕ خطة جديدة'}</h2>
+      <h2>{plan.id ? `خطة #${plan.id}` : 'خطة جديدة'}</h2>
       <div className="field"><label className="lbl">اسم الخطة</label><input type="text" value={f.name} onChange={(e) => set('name')(e.target.value)} /></div>
       <div className="field"><label className="lbl">الوصف</label><input type="text" value={f.description} onChange={(e) => set('description')(e.target.value)} /></div>
       <div className="item-grid">
@@ -92,12 +195,12 @@ function PlanCard({ plan, services, call, supportRoles = [], platform = {} }) {
         );
         const chosen = prem.filter((s) => f.features.includes(s.key)).length;
         return (
-          <div className="field"><label className="lbl">الخدمات المشمولة ({chosen} من {prem.length} خدمة بإشتراك)</label>
+          <div className="field"><label className="lbl">{`الخدمات المشمولة (${chosen} من ${prem.length} خدمة بإشتراك)`}</label>
             <div className="item-actions" style={{ justifyContent: 'flex-start', marginBottom: 8 }}>
               <button type="button" className="btn sm" onClick={() => set('features')([...f.features.filter((x) => !prem.some((s) => s.key === x)), ...prem.map((s) => s.key)])}>تحديد الكل</button>
               <button type="button" className="btn sm" onClick={() => set('features')(f.features.filter((x) => !prem.some((s) => s.key === x)))}>مسح الكل</button>
             </div>
-            {prem.length ? <div className="chips">{prem.map(chip)}</div> : <p className="muted">مفيش خدمات معلّمة «بإشتراك» لسه. علّمها من تبويب 🔒 الخدمات الأول.</p>}
+            {prem.length ? <div className="chips">{prem.map(chip)}</div> : <p className="muted">مفيش خدمات معلّمة «بإشتراك» لسه. علّمها من تبويب الخدمات الأول.</p>}
             {free.length > 0 && <details className="plan-free"><summary>خدمات مجانية حاليًا ({free.length}) - متاحة للكل، اختيارها هنا مالوش تأثير غير لو علّمتها بإشتراك</summary><div className="chips" style={{ marginTop: 8 }}>{free.map(chip)}</div></details>}
           </div>
         );
@@ -129,7 +232,7 @@ function Services({ services, platform, call }) {
         <span className="muted" style={{ fontSize: '.85rem' }}>{allPrem ? `الكل من ${services.length} بإشتراك` : `${prem.length} من ${services.length} بإشتراك`}</span>
       </div>
       <div className="table-wrap"><table>
-        <thead><tr><th>الخدمة</th><th style={{ textAlign: 'center' }}>بإشتراك 👑</th></tr></thead>
+        <thead><tr><th>الخدمة</th><th style={{ textAlign: 'center' }}>بإشتراك</th></tr></thead>
         <tbody>{[...CATEGORIES.map(([ck, cl]) => [ck, cl, services.filter((s) => s.cat === ck)]), ['other', 'أخرى', services.filter((s) => !CATEGORIES.some(([ck]) => ck === s.cat))]].filter(([, , list]) => list.length).map(([ck, cl, list]) => [
           <tr key={`h-${ck}`}><td colSpan={2} style={{ fontWeight: 700, background: 'var(--card2, rgba(127,127,127,.08))' }}>{cl}</td></tr>,
           ...list.map((s) => (
@@ -260,7 +363,7 @@ function Settings({ platform, call, roleGrants = [] }) {
   const [f, setF] = useState({ contact_link: platform.contact_link || '', contact_text: platform.contact_text || '', instapay_number: platform.instapay_number || '', instapay_name: platform.instapay_name || '', instapay_note: platform.instapay_note || '', notify_user_id: platform.notify_user_id || '', notify_channel_id: platform.notify_channel_id || '', reminder_channel_id: platform.reminder_channel_id || '', support_guild_id: platform.support_guild_id || '', subscriber_role_id: platform.subscriber_role_id || '', daily_checkin_amount: platform.daily_checkin_amount || '5' });
   return (
     <div className="card">
-      <h2 style={{ marginTop: 16 }}>🎁 الراتب اليومي</h2>
+      <h2 style={{ marginTop: 16 }}>الراتب اليومي</h2>
       <div className="field"><label className="lbl">عدد الكوينز في اليوم</label><input type="number" min="1" max="100000" value={f.daily_checkin_amount} onChange={(e) => setF({ ...f, daily_checkin_amount: e.target.value })} />
         <div className="hint">العضو بيستلم راتبه مرة في اليوم من قائمة البروفايل (🎁 الراتب اليومي) أو من محفظته.</div></div>
       <h2 style={{ marginTop: 16 }}>الدفع عن طريق InstaPay</h2>
@@ -408,7 +511,7 @@ function Insights({ pays, subs }) {
           ))}
         </div>
         <div className="card">
-          <h2>⏰ بتنتهي خلال 14 يوم</h2>
+          <h2>بتنتهي خلال 14 يوم</h2>
           {!b.soon.length ? <div className="empty">مفيش اشتراكات قربت تخلص.</div> : (
             <div className="table-wrap"><table>
               <thead><tr><th>السيرفر</th><th>الخطة</th><th>باقي</th></tr></thead>
@@ -493,7 +596,7 @@ function BotGuilds({ list, call }) {
   const d = (x) => (x ? new Date(x).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }) : '—');
   return (
     <div className="card">
-      <h2>🌐 السيرفرات اللي البوت فيها ({list.length})</h2>
+      <h2>السيرفرات اللي البوت فيها ({list.length})</h2>
       <div className="chips" style={{ marginBottom: 12 }}>
         <span className="chip on">إجمالي الأعضاء: {total.toLocaleString()}</span>
         <span className="chip on">جداد آخر 7 أيام: {fresh}</span>

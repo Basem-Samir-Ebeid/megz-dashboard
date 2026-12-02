@@ -23,7 +23,7 @@ export default function CoinsAdmin({ call }) {
   }
   return (
     <div className="card">
-      <h3>🪙 عملات المستخدمين</h3>
+      <h3>عملات المستخدمين</h3>
       <p className="muted">بتعدّل رصيد أي مستخدم للبوت (حسابك أو غيرك) بالـDiscord ID. كل تعديل بيتسجّل في الدفتر مع ملاحظة.</p>
       <div className="btns" style={{ margin: '10px 0' }}>
         <input style={{ maxWidth: 260 }} placeholder="Discord ID" value={uid} onChange={(e) => setUid(e.target.value)} />
