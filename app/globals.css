@@ -893,7 +893,7 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 .hero-space .pill { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); color: #cfd6ff; }
 .hero-space h1 { color: #fff; text-shadow: 0 0 30px rgba(124,92,255,.45); }
 .hero-space p { color: #a5dcef; max-width: 600px; text-shadow: 0 0 18px rgba(88,180,220,.25); }
-.h1-discord { display: inline-block; vertical-align: -0.12em; width: .95em; height: .95em; padding: .12em; border-radius: .3em; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; box-shadow: 0 0 24px rgba(124,92,255,.55); }
+.h1-discord { display: inline-block; vertical-align: -0.12em; margin-inline: .12em; width: .95em; height: .95em; padding: .12em; border-radius: .3em; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; box-shadow: 0 0 24px rgba(124,92,255,.55); }
 .hero-ctas { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .btn.lg { padding: 12px 22px; font-size: 1rem; border-radius: 12px; }
 .hero-space .btn.primary { box-shadow: 0 0 24px rgba(124,92,255,.55); }

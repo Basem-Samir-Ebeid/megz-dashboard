@@ -128,7 +128,7 @@ export default async function Home({ searchParams }) {
           <StarsCanvas />
           <BlackHole />
           <div className="hero-space-in">
-            <h1>{t('تبدأ مغامرتك على')}<br />{t('الديسكورد')} <DiscordGlyph /> {t('بين النجوم')}</h1>
+            <h1>{t('تبدأ مغامرتك على')}<br />{t('الديسكورد')}{' '}<DiscordGlyph />{' '}{t('بين النجوم')}</h1>
             <p>{t('يشرف MeGz على سيرفرك، ويرحّب بالأعضاء الجدد، ويدير التذاكر والقيف اواي، ويتابع المستويات، وكل الإعدادات من لوحة التحكم.')}</p>
             {searchParams.error && <p style={{ color: 'var(--red)' }}>{t('فشل تسجيل الدخول، حاول تاني.')}</p>}
             <div className="cta hero-ctas">
