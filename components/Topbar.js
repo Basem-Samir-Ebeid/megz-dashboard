@@ -22,7 +22,7 @@ export default function Topbar({ user, owner, guildId }) {
           <Link href="/#features">{t('المميزات')}</Link>
           <Link href="/#pricing">{t('الأسعار')}</Link>
           <Link href="/commands">{t('الأوامر')}</Link>
-          <Link href="/docs">{t('الدوكس')}</Link>
+          <Link href="/docs">{t('الدليل')}</Link>
           <Link href="/status">{t('حالة البوت')}</Link>
         </nav>
         <div className="topbar-end">
