@@ -26,11 +26,6 @@ export default function Topbar({ user, owner, guildId }) {
     <header className="topbar">
       <div className="topbar-in">
         <div className="topbar-start"><BackButton label={t('رجوع')} /><Link href="/" className="brand"><img src="/logo.png" alt="" className="logo" width="40" height="40" />MeGz</Link><LiveBadge en={lang === 'en'} /></div>
-        <nav className="topnav" aria-label="main">
-          {NAV.map((l) => (
-            <Link key={l.href} href={l.href}>{l.label}</Link>
-          ))}
-        </nav>
         <div className="topbar-end">
           {!guildId ? <MobileNav links={NAV} label={t('القائمة')} /> : null}
           {guildId && user ? <BotBell guildId={guildId} userId={user.id} /> : null}

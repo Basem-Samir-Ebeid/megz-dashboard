@@ -343,11 +343,6 @@ select:focus, input:focus, textarea:focus { border-color: var(--accent); }
 
 /* topbar: back + logout */
 .topbar-start { display: flex; align-items: center; gap: 14px; min-width: 0; }
-/* منيو تنقل الهيدر: نفس لينكات الفوتر، وبتختفي في الشاشات الضيقة عشان ما تزحمش الكونترولز */
-.topnav { display: flex; align-items: center; gap: 2px; }
-.topnav a { padding: 6px 10px; border-radius: 99px; font-size: .9rem; font-weight: 600; color: var(--nav-text); white-space: nowrap; transition: .18s; }
-.topnav a:hover { color: var(--accent-text); background: var(--tint); }
-@media (max-width: 1100px) { .topnav { display: none; } }
 .back-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px 0 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--panel2);
   color: var(--text); font-family: inherit; font-weight: 700; font-size: .85rem; cursor: pointer; transition: border-color .18s, transform .18s, color .18s; }
 .back-btn svg { transition: transform .2s; }
