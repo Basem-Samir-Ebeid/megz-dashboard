@@ -71,7 +71,16 @@ export async function POST(req, { params }) {
     if (n === null || Math.abs(n) > 1e9) return bad('الرقم غلط');
     if (b.mode === 'add' || b.mode === 'remove') {
       const d = b.mode === 'remove' ? -Math.abs(n) : n;
-      const { rows: [r] } = await q('UPDATE users SET xp=GREATEST(0, LEAST(1000000000, xp+$3)) WHERE guild_id=$1 AND user_id=$2 RETURNING xp', [params.id, uid, d]);
+      let r;
+      if (d > 0) {
+        const { rows: [u] } = await q('SELECT xp, level FROM users WHERE guild_id=$1 AND user_id=$2', [params.id, uid]);
+        let level = u?.level || 0;
+        let xp = Math.min(1000000000, (u?.xp || 0) + d);
+        while (xp >= needXp(level)) { xp -= needXp(level); level++; }
+        ({ rows: [r] } = await q('UPDATE users SET xp=$3, level=$4 WHERE guild_id=$1 AND user_id=$2 RETURNING xp', [params.id, uid, xp, level]));
+      } else {
+        ({ rows: [r] } = await q('UPDATE users SET xp=GREATEST(0, LEAST(1000000000, xp+$3)) WHERE guild_id=$1 AND user_id=$2 RETURNING xp', [params.id, uid, d]));
+      }
       log = `${d >= 0 ? 'إضافة' : 'خصم'} ${Math.abs(d)} XP (الآن ${r.xp}) لـ ${name}`;
     } else {
       if (n < 0) return bad('الـ XP مينفعش يكون سالب.');
