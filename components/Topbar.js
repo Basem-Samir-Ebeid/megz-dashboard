@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Prefs from '@/components/Prefs';
 import BackButton from '@/components/BackButton';
+import MobileNav from '@/components/MobileNav';
 import { getLang } from '@/lib/lang';
 import { tr } from '@/lib/en';
 import UserMenu from '@/components/UserMenu';
@@ -13,19 +14,25 @@ export default function Topbar({ user, owner, guildId }) {
   const avatar = user?.avatar
     ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`
     : 'https://cdn.discordapp.com/embed/avatars/0.png';
+  const NAV = [
+    { href: '/', label: t('الرئيسية') },
+    { href: '/#features', label: t('المميزات') },
+    { href: '/#pricing', label: t('الأسعار') },
+    { href: '/commands', label: t('الأوامر') },
+    { href: '/docs', label: t('الدليل') },
+    { href: '/status', label: t('حالة البوت') },
+  ];
   return (
     <header className="topbar">
       <div className="topbar-in">
         <div className="topbar-start"><BackButton label={t('رجوع')} /><Link href="/" className="brand"><img src="/logo.png" alt="" className="logo" width="40" height="40" />MeGz</Link><LiveBadge en={lang === 'en'} /></div>
         <nav className="topnav" aria-label="main">
-          <Link href="/">{t('الرئيسية')}</Link>
-          <Link href="/#features">{t('المميزات')}</Link>
-          <Link href="/#pricing">{t('الأسعار')}</Link>
-          <Link href="/commands">{t('الأوامر')}</Link>
-          <Link href="/docs">{t('الدليل')}</Link>
-          <Link href="/status">{t('حالة البوت')}</Link>
+          {NAV.map((l) => (
+            <Link key={l.href} href={l.href}>{l.label}</Link>
+          ))}
         </nav>
         <div className="topbar-end">
+          {!guildId ? <MobileNav links={NAV} label={t('القائمة')} /> : null}
           {guildId && user ? <BotBell guildId={guildId} userId={user.id} /> : null}
           <Prefs lang={lang} />
           {user ? (

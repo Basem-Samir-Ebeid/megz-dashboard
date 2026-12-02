@@ -1071,3 +1071,35 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 .badge-chip.zero { opacity: .45; }
 .badge-chip .bc-icon { font-size: 1.15rem; }
 .badge-chip .bc-count { background: rgba(124, 92, 255, .25); border-radius: 99px; padding: 1px 9px; font-size: .78rem; font-weight: 700; }
+
+/* ===== إصلاحات الموبايل: الهيدر + قائمة هامبرجر + إحصائيات الرئيسية + صفحة الحالة ===== */
+/* زرار تسجيل الدخول ما يلفش على سطرين أبدًا */
+.topbar .btn { white-space: nowrap; }
+/* اللوجو والورد مارك ما يتضغطوش ولا يتقصوا — الفراغات هي اللي تصغر الأول */
+.brand { flex-shrink: 0; }
+.brand .logo { flex-shrink: 0; }
+.topbar-end { min-width: 0; }
+
+/* قائمة الهامبرجر: مخفية على الشاشات الواسعة، وبتظهر بس لما الـ topnav يختفي */
+.mnav { display: none; }
+@media (max-width: 1100px) {
+  .mnav { display: block; position: relative; }
+  .mnav-panel { position: absolute; top: calc(100% + 12px); inset-inline-end: 0; z-index: 60; min-width: 190px; padding: 6px; border-radius: var(--r-md); background: var(--panel-glass); backdrop-filter: blur(14px); border: 1px solid var(--border); box-shadow: 0 14px 40px rgba(0,0,0,.4); animation: card-in .18s ease; display: flex; flex-direction: column; gap: 2px; }
+  .mnav-panel a { padding: 9px 12px; border-radius: var(--r-sm); font-size: .92rem; font-weight: 600; color: var(--nav-text); white-space: nowrap; transition: .15s; }
+  .mnav-panel a:hover { color: var(--accent-text); background: var(--tint); }
+}
+
+@media (max-width: 640px) {
+  .topbar-in { gap: 8px; padding-inline: 10px; }
+  .topbar-start { gap: 8px; }
+  .topbar-end { gap: 8px; }
+  .prefs { gap: 4px; }
+  .topbar .btn.sm { padding: 6px 10px; font-size: .8rem; }
+  .brand { font-size: 1.05rem; gap: 8px; }
+  .brand .logo { width: 34px; height: 34px; }
+  .lang-btn .lang-name { display: none; }
+  /* إحصائيات الرئيسية: الكارت التالت ياخد الصف كله بدل ما يقعد لوحده جنب فراغ */
+  .home-stats .stat:last-child { grid-column: 1 / -1; }
+  /* صفحة الحالة: صفوف «آخر الانقطاعات» تلف على سطرين بدل ما تتزنق */
+  .status-rows .row { flex-wrap: wrap; row-gap: 2px; }
+}

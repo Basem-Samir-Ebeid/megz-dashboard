@@ -42,7 +42,7 @@ export default async function Status() {
         <div className="card"><div className="muted">{t('سرعة الاستجابة')}</div><h2>{online && ping != null ? `${ping}ms · ${speed}` : '-'}</h2></div>
         <div className="card"><div className="muted">{t('شغال من')}</div><h2>{online && s?.started_at ? fmtDur(Date.now() - new Date(s.started_at).getTime()) : '-'}</h2></div>
       </div>
-      <div className="card">
+      <div className="card status-rows">
         <h2>{t('آخر الانقطاعات')}</h2>
         {!inc.length ? <div className="empty">{t('مفيش انقطاعات مسجلة.')}</div> : inc.map((i, n) => (
           <div key={n} className="row" style={{ borderBottom: '1px dashed var(--border)' }}>
