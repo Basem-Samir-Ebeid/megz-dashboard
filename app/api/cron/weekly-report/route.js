@@ -1,1 +1,17 @@
-aW1wb3J0IHsgTmV4dFJlc3BvbnNlIH0gZnJvbSAnbmV4dC9zZXJ2ZXInOwppbXBvcnQgeyB3ZWVrbHlSZXBvcnQgfSBmcm9tICdAL2xpYi93ZWVrbHlyZXBvcnQnOwppbXBvcnQgeyBndWlsZERpZ2VzdHMgfSBmcm9tICdAL2xpYi9ndWlsZGRpZ2VzdCc7CgpleHBvcnQgY29uc3QgZHluYW1pYyA9ICdmb3JjZS1keW5hbWljJzsKCi8vINio2YrYqtmG2KfYr9mJINmF2YYg2YPYsdmI2YYgVmVyY2VsINij2LPYqNmI2LnZitmL2KcuINii2YXZhiDZhNmE2YbYr9in2KEg2KfZhNmF2KrZg9ix2LE6INio2YrYqNi52Kog2YXYsdipINmI2KfYrdiv2Kkg2YHZiiDYp9mE2KPYs9io2YjYuSDYqNizLgpleHBvcnQgYXN5bmMgZnVuY3Rpb24gR0VUKHJlcSkgewogIC8vINit2YXYp9mK2Kkg2KfYrtiq2YrYp9ix2YrYqTog2YTZiCBDUk9OX1NFQ1JFVCDZhdiq2LjYqNi3INmB2YogVmVyY2VsINmE2KfYstmFINin2YTZhtiv2KfYoSDZitmK2KzZiiDYqNmAIEF1dGhvcml6YXRpb24g2YXYt9in2KjZgiAoVmVyY2VsIENyb24g2KjZitio2LnYqtmHINiq2YTZgtin2KbZitmL2KcpCiAgY29uc3Qgc2VjcmV0ID0gcHJvY2Vzcy5lbnYuQ1JPTl9TRUNSRVQ7CiAgaWYgKHNlY3JldCAmJiByZXEuaGVhZGVycy5nZXQoJ2F1dGhvcml6YXRpb24nKSAhPT0gYEJlYXJlciAke3NlY3JldH1gKSB7CiAgICByZXR1cm4gTmV4dFJlc3BvbnNlLmpzb24oeyBvazogZmFsc2UsIGVycm9yOiAndW5hdXRob3JpemVkJyB9LCB7IHN0YXR1czogNDAxIH0pOwogIH0KICBjb25zdCByID0gYXdhaXQgd2Vla2x5UmVwb3J0KCk7CiAgY29uc3QgZCA9IGF3YWl0IGd1aWxkRGlnZXN0cygpLmNhdGNoKCgpID0+ICh7IGVycm9yOiAnZGlnZXN0JyB9KSk7CiAgcmV0dXJuIE5leHRSZXNwb25zZS5qc29uKHsgb2s6ICFyLmVycm9yLCAuLi4oci5zZW50ICE9PSB1bmRlZmluZWQgPyB7IHNlbnQ6IHIuc2VudCB9IDoge30pLCAuLi4oci5za2lwcGVkID8geyBza2lwcGVkOiByLnNraXBwZWQgfSA6IHt9KSwgZGlnZXN0czogZC5zZW50ID8/IDAsIC4uLihkLmZhaWxlZCA/IHsgZGlnZXN0X2ZhaWxlZDogZC5mYWlsZWQgfSA6IHt9KSwgLi4uKGQuZXJyb3IgPyB7IGRpZ2VzdF9lcnJvcjogZC5lcnJvciB9IDoge30pIH0pOwp9Cg==
+import { NextResponse } from 'next/server';
+import { weeklyReport } from '@/lib/weeklyreport';
+import { guildDigests } from '@/lib/guilddigest';
+
+export const dynamic = 'force-dynamic';
+
+// بيتنادى من كرون Vercel أسبوعيًا. آمن للنداء المتكرر: بيبعت مرة واحدة في الأسبوع بس.
+export async function GET(req) {
+  // حماية اختيارية: لو CRON_SECRET متظبط في Vercel لازم النداء ييجي بـ Authorization مطابق (Vercel Cron بيبعته تلقائيًا)
+  const secret = process.env.CRON_SECRET;
+  if (secret && req.headers.get('authorization') !== `Bearer ${secret}`) {
+    return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
+  }
+  const r = await weeklyReport();
+  const d = await guildDigests().catch(() => ({ error: 'digest' }));
+  return NextResponse.json({ ok: !r.error, ...(r.sent !== undefined ? { sent: r.sent } : {}), ...(r.skipped ? { skipped: r.skipped } : {}), digests: d.sent ?? 0, ...(d.failed ? { digest_failed: d.failed } : {}), ...(d.error ? { digest_error: d.error } : {}) });
+}
