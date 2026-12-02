@@ -1354,39 +1354,6 @@
   "subs": []
  },
  {
-  "name": "poll",
-  "desc": "عمل تصويت",
-  "category": "🧰 أدوات",
-  "options": [
-   {
-    "name": "question",
-    "desc": "السؤال",
-    "required": true
-   },
-   {
-    "name": "option1",
-    "desc": "الاختيار 1",
-    "required": true
-   },
-   {
-    "name": "option2",
-    "desc": "الاختيار 2",
-    "required": true
-   },
-   {
-    "name": "option3",
-    "desc": "الاختيار 3",
-    "required": false
-   },
-   {
-    "name": "option4",
-    "desc": "الاختيار 4",
-    "required": false
-   }
-  ],
-  "subs": []
- },
- {
   "name": "say",
   "desc": "خلي البوت يكتب رسالة",
   "category": "🧰 أدوات",
