@@ -40,6 +40,7 @@ export default async function GuildLayout({ children, params }) {
     { label: 'الأوامر', sec: 'commands', icon: '⌨️', path: `${base}/commands` },
     { label: 'ملف العضو', sec: 'members', icon: '🪪', path: `${base}/profile` },
     { label: 'إدارة الأعضاء', sec: 'members', icon: '👥', path: `${base}/members` },
+    { label: 'الأوسمة', sec: 'members', icon: '🏅', path: `${base}/badges` },
     { label: 'الإشراف والتذاكر', sec: 'moderation', icon: '🛡️', path: `${base}/moderation` },
     { label: 'سجل الأحداث', sec: 'logs', icon: '🧾', path: `${base}/logs` },
     { label: 'سجل نشاط لوحة التحكم', sec: 'activity', icon: '📜', path: `${base}/activity` },
