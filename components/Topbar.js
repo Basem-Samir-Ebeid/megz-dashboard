@@ -17,6 +17,14 @@ export default function Topbar({ user, owner, guildId }) {
     <header className="topbar">
       <div className="topbar-in">
         <div className="topbar-start"><BackButton label={t('رجوع')} /><Link href="/" className="brand"><img src="/logo.png" alt="" className="logo" width="40" height="40" />MeGz</Link><LiveBadge en={lang === 'en'} /></div>
+        <nav className="topnav" aria-label="main">
+          <Link href="/">{t('الرئيسية')}</Link>
+          <Link href="/#features">{t('المميزات')}</Link>
+          <Link href="/#pricing">{t('الأسعار')}</Link>
+          <Link href="/commands">{t('الأوامر')}</Link>
+          <Link href="/docs">{t('الدوكس')}</Link>
+          <Link href="/status">{t('حالة البوت')}</Link>
+        </nav>
         <div className="topbar-end">
           {guildId && user ? <BotBell guildId={guildId} userId={user.id} /> : null}
           <Prefs lang={lang} />
