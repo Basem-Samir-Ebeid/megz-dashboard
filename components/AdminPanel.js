@@ -126,7 +126,7 @@ function Services({ services, platform, call }) {
       <div className="item-actions" style={{ justifyContent: 'flex-start' }}>
         <button className="btn sm" onClick={() => { setAllPrem(false); setPrem([]); }}>كل الخدمات مجانية</button>
         <button className="btn sm" onClick={() => { setAllPrem(false); setPrem(services.map((x) => x.key)); }}>اختيار كل الخدمات بإشتراك</button>
-        <span className="muted" style={{ fontSize: '.85rem' }}>{allPrem ? 'الكل' : prem.length} من {services.length} بإشتراك</span>
+        <span className="muted" style={{ fontSize: '.85rem' }}>{allPrem ? `الكل من ${services.length} بإشتراك` : `${prem.length} من ${services.length} بإشتراك`}</span>
       </div>
       <div className="table-wrap"><table>
         <thead><tr><th>الخدمة</th><th style={{ textAlign: 'center' }}>بإشتراك 👑</th></tr></thead>
@@ -282,6 +282,8 @@ function Settings({ platform, call, roleGrants = [] }) {
       </div>
       <div className="hint">لما تقبل طلب دفع أو حد يفعّل كود، البوت بيدّي صاحب الطلب الرتبة دي في سيرفر الدعم (لازم يكون عضو فيه)، ويشيلها لما اشتراك السيرفر يخلص أو يتلغي. لازم رتبة البوت تكون أعلى منها. فاضي = متوقف.</div>
       {roleGrants.length > 0 && (
+        <>
+        <h2 style={{ marginTop: 16 }}>سجل رتبة المشترك</h2>
         <div className="table-wrap" style={{ marginTop: 8 }}><table>
           <thead><tr><th>المستخدم</th><th>السيرفر المشترك</th><th>الحالة</th><th /></tr></thead>
           <tbody>{roleGrants.map((r, i) => (
@@ -290,6 +292,7 @@ function Settings({ platform, call, roleGrants = [] }) {
               <td className="muted" style={{ fontSize: '.75rem' }}>{r.note}</td></tr>
           ))}</tbody>
         </table></div>
+        </>
       )}
       <h2 style={{ marginTop: 16 }}>تذكير انتهاء الاشتراك</h2>
       <div className="field"><label className="lbl">ID روم للتذكيرات (اختياري)</label><input type="text" inputMode="numeric" value={f.reminder_channel_id} onChange={(e) => setF({ ...f, reminder_channel_id: e.target.value.replace(/\D/g, '') })} /></div>
