@@ -946,12 +946,13 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
   --glow1: rgba(109,123,255,.22); --glow2: rgba(157,78,221,.14); --card-grad: rgba(109,123,255,.16);
   --blob1: rgba(109,123,255,.2); --blob2: rgba(157,78,221,.16); --blob3: rgba(79,140,255,.12); --accent-d: #4a54d8;
 }
+/* فاتح + فضائي: كان البلوك ده بيعيد تعريف قيم الداكن فوق [data-theme="light"] (خصوصية أعلى)، فكان الوضع الفاتح مش بيبان أبدًا مع السكن الافتراضي. دلوقتي قيم فاتحة حقيقية بنفس هوية الفضائي */
 [data-skin="space"][data-theme="light"] {
-  color-scheme: dark;
-  --bg: #070b1d; --panel: #0d1330; --panel2: #141b3f; --border: #232c5e;
-  --text: #eaedff; --muted: #8f97c9; --accent-text: #aeb8ff;
-  --topbar-bg: rgba(7,11,29,.82); --panel-glass: rgba(13,19,48,.94); --nav-text: #c3c9f2; --tint: rgba(255,255,255,.04);
-  --red: #ff5c7a; --green: #2ecc71;
+  color-scheme: light;
+  --bg: #edf0ff; --panel: #ffffff; --panel2: #e3e8fd; --border: #c6cdf3;
+  --text: #131a3e; --muted: #59639c; --accent-text: #4a54d8;
+  --topbar-bg: rgba(255,255,255,.85); --panel-glass: rgba(255,255,255,.95); --nav-text: #2b3468; --tint: rgba(20,26,80,.03);
+  --red: #e0334f; --green: #1aa75a;
 }
 [data-skin="space"] .card, [data-skin="space"] .sidebar, [data-skin="space"] .svc, [data-skin="space"] .server {
   box-shadow: 0 0 0 1px rgba(109,123,255,.10), 0 10px 34px rgba(60,72,200,.14);
