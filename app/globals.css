@@ -31,7 +31,7 @@ body {
 }
 a { color: inherit; text-decoration: none; }
 img { max-width: 100%; display: block; }
-.container { width: min(1120px, 100% - 32px); margin-inline: auto; padding-block: 24px 64px; }
+.container { width: min(1120px, 100% - 32px); margin-inline: auto; padding-block: 36px 64px; }
 .muted { color: var(--muted); }
 h1 { font-size: 1.7rem; font-weight: 900; } h2 { font-size: 1.15rem; font-weight: 700; margin-bottom: 14px; }
 
@@ -172,8 +172,11 @@ input[type=number]:focus { border-color: var(--accent); }
 .item-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; margin-top: 8px; }
 
 /* shell + sidebar */
-.shell { width: min(1360px, 100% - 32px); margin-inline: auto; display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 24px; padding-block: 24px 64px; align-items: start; }
+.shell { width: min(1360px, 100% - 32px); margin-inline: auto; display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 24px; padding-block: 36px 64px; align-items: start; }
 .content { min-width: 0; }
+/* التوب بار لاصق وارتفاعه الكلي (مع هوامشه) حوالي 86px: أي تمرير تلقائي أو استعادة موضع
+   لازم يسيب مسافة أكبر من كده فوق عناوين الصفحات عشان ما تتغطاش وراه */
+.content h1, main.container > h1 { scroll-margin-top: 100px; }
 .sidebar { position: sticky; top: 80px; max-height: calc(100vh - 100px); overflow-y: auto; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
 .side-toggle { display: none; width: 100%; }
 .nav-group { margin-bottom: 10px; }
