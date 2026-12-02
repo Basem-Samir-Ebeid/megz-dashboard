@@ -27,6 +27,13 @@ export async function POST(req) {
   try { b = await req.json(); } catch { return bad('بيانات غير صالحة'); }
   await ensure();
 
+  // سجل عمليات الأدمن: كل عملية تعديل ناجحة بتتسجل (مين عمل إيه وإمتى) — القراءات مش بتتسجل
+  let audit = null;
+  const logAudit = async (op, summary) => {
+    await q('INSERT INTO admin_audit(op,actor_id,actor_name,summary) VALUES($1,$2,$3,$4)',
+      [op, s.user.id, s.user.name || null, summary || '']).catch(() => {});
+  };
+
   switch (b.op) {
     case 'save_plan': {
       const features = (Array.isArray(b.features) ? b.features : []).filter((f) => f === '*' || KEYS.includes(f));
@@ -35,23 +42,30 @@ export async function POST(req) {
         b.period === 'year' ? 'year' : 'month', Number.isFinite(pnum) && pnum > 0 ? pnum : null, b.highlighted === true];
       if (b.id) await q('UPDATE plans SET name=$2,description=$3,price=$4,duration_days=$5,features=$6,sort=$7,active=$8,role_id=$9,period=$10,price_num=$11,highlighted=$12 WHERE id=$1', [Number(b.id), ...vals]);
       else await q('INSERT INTO plans(name,description,price,duration_days,features,sort,active,role_id,period,price_num,highlighted) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)', vals);
+      audit = `${b.id ? 'تعديل' : 'إضافة'} خطة «${vals[0]}»`;
       break;
     }
     case 'delete_plan':
       await q('DELETE FROM plans WHERE id=$1', [Number(b.id)]);
       await q('DELETE FROM subscriptions WHERE plan_id=$1', [Number(b.id)]);
+      audit = `حذف خطة #${Number(b.id)}`;
       break;
     case 'save_services': {
       const list = (Array.isArray(b.premium_services) ? b.premium_services : []).filter((k) => KEYS.includes(k));
       await q("INSERT INTO platform_settings(key,value) VALUES('premium_services',$1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [JSON.stringify(list)]);
       await q("INSERT INTO platform_settings(key,value) VALUES('all_premium',$1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [JSON.stringify(!!b.all_premium)]);
+      audit = `تحديث الخدمات المدفوعة (${list.length} خدمة${b.all_premium ? ' + وضع الكل بإشتراك' : ''})`;
       break;
     }
     case 'save_settings':
-      for (const [k, max] of [['daily_checkin_amount', 10], ['contact_link', 300], ['contact_text', 200], ['instapay_number', 40], ['instapay_name', 80], ['instapay_note', 300], ['notify_user_id', 30], ['notify_channel_id', 30], ['reminder_channel_id', 30], ['support_guild_id', 30], ['subscriber_role_id', 30]]) {
+      for (const [k, max] of [['daily_checkin_amount', 10], ['contact_link', 300], ['contact_text', 200], ['instapay_number', 40], ['instapay_name', 80], ['instapay_note', 300], ['notify_user_id', 30], ['notify_channel_id', 30], ['reminder_channel_id', 30], ['support_guild_id', 30], ['subscriber_role_id', 30], ['maintenance_msg', 300]]) {
         if (b[k] === undefined) continue;
         await q('INSERT INTO platform_settings(key,value) VALUES($1,$2) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value', [k, JSON.stringify(str(b[k], max))]);
       }
+      if (b.maintenance_on !== undefined) {
+        await q("INSERT INTO platform_settings(key,value) VALUES('maintenance_on',$1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [JSON.stringify(!!b.maintenance_on)]);
+      }
+      audit = `تحديث إعدادات المنصة${b.maintenance_on !== undefined ? ` — الصيانة ${b.maintenance_on ? 'مفعّلة' : 'مقفولة'}` : ''}`;
       break;
     case 'approve_payment': {
       const { rows: [r] } = await q("SELECT * FROM payment_requests WHERE id=$1 AND status='pending'", [Number(b.id)]);
@@ -63,6 +77,7 @@ export async function POST(req) {
       const parsed = parseFloat(String(r.amount_text || '').replace(/[^\d.]/g, ''));
       const amt = b.amount === '' || b.amount == null ? (Number.isFinite(parsed) ? parsed : null) : Math.max(0, Math.min(1e7, Number(b.amount) || 0));
       await q("UPDATE payment_requests SET status='approved', decided_at=NOW(), decided_by=$2, days=$3, note=$4, amount_num=$5 WHERE id=$1", [r.id, s.user.id, days, str(b.note, 200), amt]);
+      audit = `موافقة على طلب دفع #${r.id} (سيرفر ${r.guild_id}، ${days} يوم)`;
       if (r.coupon_code) await q('UPDATE coupons SET used_count = used_count + 1 WHERE code=$1', [r.coupon_code]).catch(() => {});
       // رسالة خاصة للعميل (لو الخاص مقفول منتجاهل بهدوء)
       try {
@@ -81,6 +96,7 @@ export async function POST(req) {
     case 'reject_payment': {
       const { rows: [rj] } = await q("UPDATE payment_requests SET status='rejected', decided_at=NOW(), decided_by=$2, note=$3 WHERE id=$1 AND status='pending' RETURNING user_id", [Number(b.id), s.user.id, str(b.note, 200)]);
       if (rj) {
+        audit = `رفض طلب دفع #${Number(b.id)}`;
         const why = str(b.note, 200);
         await dmCustomer(rj.user_id, `⚠️ للأسف مقدرناش نفعّل اشتراكك بالطلب ده.${why ? `\nالسبب: ${why}` : ''}\nتقدر تبعت طلب جديد من صفحة الاشتراك مع إيصال واضح، أو كلّمنا لو محتاج مساعدة.`);
       }
@@ -88,10 +104,12 @@ export async function POST(req) {
     }
     case 'clear_payments':
       await q('DELETE FROM payment_requests');
+      audit = 'مسح كل طلبات الدفع';
       break;
     case 'reset_revenue':
       // بنصفّر المبالغ بس (0 مش NULL عشان الـ backfill في ensure ما يرجّعهاش)
       await q("UPDATE payment_requests SET amount_num=0 WHERE status='approved'");
+      audit = 'تصفير مبالغ الإيرادات';
       break;
     case 'grant_user': {
       const uid = str(b.user_id, 25);
@@ -105,10 +123,12 @@ export async function POST(req) {
          VALUES($1,$2,$3,CASE WHEN $4::int IS NULL THEN NULL ELSE NOW()+make_interval(days => $4::int) END,$5,$6)
          ON CONFLICT (user_id) DO UPDATE SET mode=EXCLUDED.mode, services=EXCLUDED.services, expires_at=EXCLUDED.expires_at, note=EXCLUDED.note, granted_by=EXCLUDED.granted_by`,
         [uid, mode, services, days, str(b.note, 120), s.user.id]);
+      audit = `صلاحية ${mode === 'deny' ? 'منع' : 'سماح'} للمستخدم ${uid}`;
       break;
     }
     case 'revoke_user':
       await q('DELETE FROM user_grants WHERE user_id=$1', [str(b.user_id, 25)]);
+      audit = `حذف صلاحية المستخدم ${str(b.user_id, 25)}`;
       break;
     case 'grant': {
       const gid = str(b.guild_id, 25);
@@ -119,10 +139,12 @@ export async function POST(req) {
         `INSERT INTO subscriptions(guild_id,plan_id,expires_at,granted_by) VALUES($1,$2,NOW()+make_interval(days => $3),$4)
          ON CONFLICT (guild_id) DO UPDATE SET plan_id=EXCLUDED.plan_id, expires_at=EXCLUDED.expires_at, granted_by=EXCLUDED.granted_by`,
         [gid, Number(b.plan_id), days, `admin:${s.user.id}`]);
+      audit = `منح اشتراك (خطة #${Number(b.plan_id)}، ${days} يوم) للسيرفر ${gid}`;
       break;
     }
     case 'revoke':
       await q('DELETE FROM subscriptions WHERE guild_id=$1', [str(b.guild_id, 25)]);
+      audit = `إلغاء اشتراك السيرفر ${str(b.guild_id, 25)}`;
       break;
     case 'gen_codes': {
       const n = int(b.count, 1, 50, 1), days = int(b.days, 1, 3650, 30);
@@ -136,6 +158,7 @@ export async function POST(req) {
         await q("INSERT INTO codes(code,plan_id,days,kind,note,expires_at) VALUES($1,$2,$3,$4,$5,CASE WHEN $6::int IS NULL THEN NULL ELSE NOW()+make_interval(days => $6::int) END)", [c, Number(b.plan_id), days, trial ? 'trial' : 'paid', cnote, cexp]);
         codes.push(c);
       }
+      await logAudit('gen_codes', `توليد ${n} كود ${trial ? 'تجريبي' : 'اشتراك'} (خطة #${Number(b.plan_id)}، ${days} يوم)`);
       return NextResponse.json({ ok: true, codes });
     }
     case 'leave_guild': {
@@ -146,6 +169,7 @@ export async function POST(req) {
       if ((await q("SELECT 1 FROM guild_leave_requests WHERE guild_id=$1 AND status IN ('pending','running')", [gid])).rowCount) return bad('في طلب خروج لسه بيتنفّذ للسيرفر ده');
       await q('INSERT INTO guild_leave_requests(guild_id,guild_name,requested_by) VALUES($1,$2,$3)', [gid, g.name, s.user.id]);
       await q("INSERT INTO audit_log(guild_id,user_id,service,action) VALUES($1,$2,'owner',$3)", [gid, s.user.id, 'leave_guild']).catch(() => {});
+      audit = `طلب إخراج البوت من سيرفر «${g.name}»`;
       break;
     }
     case 'save_coupon': {
@@ -158,16 +182,35 @@ export async function POST(req) {
       const ed = b.expires_days === '' || b.expires_days == null ? null : int(b.expires_days, 1, 3650, 30);
       if ((await q('SELECT 1 FROM coupons WHERE code=$1', [code])).rowCount) return bad('الكود موجود بالفعل');
       await q("INSERT INTO coupons(code,percent,plan_id,max_uses,expires_at,note) VALUES($1,$2,$3,$4,CASE WHEN $5::int IS NULL THEN NULL ELSE NOW()+make_interval(days => $5::int) END,$6)", [code, pct, pid, mx, ed, str(b.note, 80)]);
+      audit = `إنشاء كوبون ${code} (${pct}%)`;
       break;
     }
     case 'toggle_coupon':
       await q('UPDATE coupons SET active = NOT active WHERE code=$1', [normCode(b.code)]);
+      audit = `تبديل حالة كوبون ${normCode(b.code)}`;
       break;
     case 'delete_coupon':
       await q('DELETE FROM coupons WHERE code=$1', [normCode(b.code)]);
+      audit = `حذف كوبون ${normCode(b.code)}`;
       break;
     case 'delete_code':
       await q('DELETE FROM codes WHERE code=$1', [str(b.code, 40)]);
+      audit = `حذف كود ${str(b.code, 40)}`;
+      break;
+    case 'create_announcement': {
+      const title = str(b.title, 120);
+      const body = str(b.body, 2000);
+      if (!title) return bad('اكتب عنوان الإعلان');
+      const { rows: [a] } = await q('INSERT INTO platform_announcements(title,body,created_by) VALUES($1,$2,$3) RETURNING id', [title, body, s.user.id]);
+      // الإرسال بيتم عن طريق البوت: أمر بثّ في bot_commands (guild_id فاضي = كل السيرفرات)
+      await q('INSERT INTO bot_commands(guild_id,kind,payload,created_by,created_by_name) VALUES($1,$2,$3,$4,$5)',
+        ['', 'announcement', JSON.stringify({ announcement_id: a.id, title, body }), s.user.id, s.user.name || null]);
+      audit = `إعلان جديد: «${title}»`;
+      break;
+    }
+    case 'delete_announcement':
+      await q('DELETE FROM platform_announcements WHERE id=$1', [Number(b.id)]);
+      audit = `حذف إعلان #${Number(b.id)}`;
       break;
     case 'coins_users': {
       const { rows } = await q(`SELECT u.user_id, u.name, u.avatar, COALESCE(w.balance,0) AS balance, COALESCE(w.frozen,false) AS frozen, (w.user_id IS NOT NULL) AS has_wallet
@@ -205,6 +248,7 @@ export async function POST(req) {
       const r = await credit(uid, delta, 'admin', { note: `${mode === 'set' ? 'ضبط الرصيد' : mode === 'add' ? 'إضافة' : 'خصم'}: ${note}`, actor: s.user.id, force: true, clamp: mode === 'deduct' });
       if (!r.ok) return bad('مقدرتش أنفّذ العملية');
       await q("INSERT INTO audit_log(guild_id,user_id,user_name,service,action) VALUES(NULL,$1,$2,'coins',$3)", [s.user.id, s.user.name || null, `coins ${mode} ${amt} -> ${uid}: ${note}`]).catch(() => {});
+      await logAudit('coins_adjust', `عملات ${mode === 'set' ? 'ضبط' : mode === 'add' ? 'إضافة' : 'خصم'} ${amt} للمستخدم ${uid}`);
       return NextResponse.json({ ok: true, balance: r.balance, amount: r.amount });
     }
     case 'coins_freeze': {
@@ -212,14 +256,17 @@ export async function POST(req) {
       if (!/^\d{17,20}$/.test(uid)) return bad('Discord ID غير صالح');
       await q('INSERT INTO coin_wallets(user_id) VALUES($1) ON CONFLICT DO NOTHING', [uid]);
       await q('UPDATE coin_wallets SET frozen=$2 WHERE user_id=$1', [uid, !!b.frozen]);
+      audit = `${b.frozen ? 'تجميد' : 'فك تجميد'} محفظة ${uid}`;
       break;
     }
     case 'coins_reverse': {
       const r = await reversePurchase(Number(b.ledger_id), s.user.id);
       if (!r.ok) return bad(r.error);
+      audit = `عكس عملية عملات #${Number(b.ledger_id)}`;
       break;
     }
     default: return bad('عملية غير معروفة');
   }
+  if (audit) await logAudit(b.op, audit);
   return NextResponse.json({ ok: true });
 }

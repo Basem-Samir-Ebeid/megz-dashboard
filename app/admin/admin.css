@@ -51,6 +51,7 @@
   box-shadow: 0 8px 20px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .14);
 }
 .adm-sub { color: var(--muted); font-size: .93rem; margin-top: 7px; }
+.adm-head-actions { display: flex; gap: 8px; flex: none; align-items: center; }
 
 /* ---------- Layout: sidebar + content ---------- */
 .adm-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; align-items: start; }

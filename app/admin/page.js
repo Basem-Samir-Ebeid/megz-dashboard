@@ -24,7 +24,7 @@ export default async function Admin() {
     );
   }
   await ensure();
-  const [plans, subs, codes, guilds, platform, pays, grants, roleGrants, monthly, coupons] = await Promise.all([
+  const [plans, subs, codes, guilds, platform, pays, grants, roleGrants, monthly, coupons, auditLog, announcements] = await Promise.all([
     q('SELECT * FROM plans ORDER BY sort, id'),
     q(`SELECT s.guild_id, s.expires_at, p.name AS plan_name, g.name AS guild_name FROM subscriptions s
        LEFT JOIN plans p ON p.id=s.plan_id LEFT JOIN bot_guilds g ON g.guild_id=s.guild_id WHERE s.expires_at > NOW() ORDER BY s.expires_at`),
@@ -38,6 +38,8 @@ export default async function Admin() {
     q(`SELECT to_char(decided_at AT TIME ZONE 'Africa/Cairo','YYYY-MM') AS month, COUNT(*)::int AS n, COALESCE(SUM(amount_num),0)::float AS total
        FROM payment_requests WHERE status='approved' AND decided_at IS NOT NULL GROUP BY 1 ORDER BY 1 DESC LIMIT 12`),
     q('SELECT c.code, c.percent, c.plan_id, c.max_uses, c.used_count, c.expires_at, c.active, c.note, p.name AS plan_name FROM coupons c LEFT JOIN plans p ON p.id=c.plan_id ORDER BY c.created_at DESC LIMIT 100'),
+    q('SELECT id, op, actor_id, actor_name, summary, created_at FROM admin_audit ORDER BY id DESC LIMIT 100'),
+    q('SELECT id, title, body, status, sent_count, created_at, sent_at FROM platform_announcements ORDER BY id DESC LIMIT 50'),
   ]);
   const sg = String(platform?.support_guild_id || '').trim();
   const supportRoles = /^\d{17,20}$/.test(sg) ? ((await getRoles(sg)) || []).filter((r) => r.id !== sg && !r.managed).sort((a, b) => b.position - a.position).map((r) => ({ id: r.id, name: r.name })) : [];
@@ -49,7 +51,7 @@ export default async function Admin() {
   const services = Object.entries(SVC).filter(([, v]) => !v.soon).map(([key, v]) => ({ key, icon: v.icon, title: v.title, cat: v.cat }));
   return (
     <main className="container">
-      <AdminPanel plans={plans.rows} services={services} platform={platform} subs={subs.rows} codes={codes.rows} coupons={coupons.rows} guilds={guilds.rows} pays={pays.rows} grants={grants.rows} monthly={monthly.rows} roleGrants={roleGrants.rows} supportRoles={supportRoles} botGuilds={botGuilds} />
+      <AdminPanel plans={plans.rows} services={services} platform={platform} subs={subs.rows} codes={codes.rows} coupons={coupons.rows} guilds={guilds.rows} pays={pays.rows} grants={grants.rows} monthly={monthly.rows} roleGrants={roleGrants.rows} supportRoles={supportRoles} botGuilds={botGuilds} auditLog={auditLog.rows} announcements={announcements.rows} />
     </main>
   );
 }

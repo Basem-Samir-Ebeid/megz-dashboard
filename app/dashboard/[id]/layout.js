@@ -60,6 +60,7 @@ export default async function GuildLayout({ children, params }) {
   return (
     <>
       <Topbar user={s.user} owner={isOwner(s.user.id)} guildId={params.id} />
+      {p.maintenance_on && <div className="maint-banner">🛠️ {p.maintenance_msg || 'البوت في صيانة حاليًا، هنرجع قريب.'}</div>}
       <div className="shell">
         <Sidebar general={[]} groups={[{ title: 'عام', items: navGeneral.slice(0, MAIN_N) }, { title: 'أدوات الإدارة', items: navGeneral.slice(MAIN_N) }, ...groups].filter((g) => g.items.length)} />
         <div className="content">{children}</div>

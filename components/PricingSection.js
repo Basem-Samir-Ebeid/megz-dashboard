@@ -37,7 +37,8 @@ export default function PricingSection({ plans, freeCount, signedIn }) {
           const f = raw.includes('*') ? (paidKeys.length ? paidKeys : raw) : raw;
           const shown = f;
           return (
-            <div key={pl.id} className="card plan">
+            <div key={pl.id} className={`card plan${pl.highlighted ? ' featured' : ''}`}>
+              {pl.highlighted && <span className="plan-badge">⭐ {t('الأفضل قيمة')}</span>}
               <h3>{pl.name}</h3>
               {pl.price && <div className="price">{pl.price}</div>}
               <div className="muted" style={{ fontSize: '.85rem' }}>{lang === 'ar' ? `المدة: ${days(pl.duration_days)}` : `${DUR[lang] || DUR.en}${days(pl.duration_days)}`}</div>

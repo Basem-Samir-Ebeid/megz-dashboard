@@ -157,7 +157,7 @@ async function getStatus() {
 async function getPricing() {
   try {
     await ensure();
-    const [{ rows }, p] = await Promise.all([q('SELECT id, name, description, price, duration_days, features FROM plans WHERE active ORDER BY sort, id'), getPlatform()]);
+    const [{ rows }, p] = await Promise.all([q('SELECT id, name, description, price, duration_days, features, highlighted FROM plans WHERE active ORDER BY sort, id'), getPlatform()]);
     const free = p.all_premium ? 0 : Object.entries(SVC).filter(([k, v]) => !v.soon && !v.only && !isPremium(p, k) && v.fields?.length !== undefined).length;
     return { plans: rows, free };
   } catch { return { plans: [], free: 0 }; }
@@ -167,10 +167,11 @@ export default async function Home({ searchParams }) {
   const lang = getLang();
   const t = (x) => tr(lang, x);
   const en = lang === 'en';
-  const [session, st, pricing] = await Promise.all([getSession().catch(() => null), getStatus(), getPricing()]);
+  const [session, st, pricing, platform] = await Promise.all([getSession().catch(() => null), getStatus(), getPricing(), getPlatform().catch(() => null)]);
   return (
     <>
       <Topbar user={session?.user} />
+      {platform?.maintenance_on && <div className="maint-banner">🛠️ {platform.maintenance_msg || 'البوت في صيانة حاليًا، هنرجع قريب.'}</div>}
       <main className="container">
         <section className="hero hero-space">
           <StarsCanvas />

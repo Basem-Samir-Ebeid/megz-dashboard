@@ -1,19 +1,41 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ask } from './Dialog';
 import { bizStats } from '@/lib/bizstats';
 import CoinsAdmin from './CoinsAdmin';
 import { CATEGORIES } from '@/lib/schema';
 
-const TABS = [['overview', 'نظرة عامة'], ['coins', 'العملات'], ['pays', 'طلبات الدفع'], ['revenue', 'الإيرادات'], ['plans', 'الخطط'], ['services', 'الخدمات'], ['subs', 'الاشتراكات'], ['users', 'المستخدمين'], ['codes', 'الأكواد'], ['coupons', 'الخصومات'], ['guilds', 'السيرفرات'], ['settings', 'الإعدادات']];
+const TABS = [['overview', 'نظرة عامة'], ['coins', 'العملات'], ['pays', 'طلبات الدفع'], ['revenue', 'الإيرادات'], ['plans', 'الخطط'], ['services', 'الخدمات'], ['subs', 'الاشتراكات'], ['users', 'المستخدمين'], ['codes', 'الأكواد'], ['coupons', 'الخصومات'], ['guilds', 'السيرفرات'], ['announce', 'الإعلانات'], ['settings', 'الإعدادات'], ['audit', 'سجل العمليات']];
 
-export default function AdminPanel({ plans, services, platform, subs, codes, guilds, coupons = [], pays = [], grants = [], monthly = [], roleGrants = [], supportRoles = [], botGuilds = [] }) {
+// تنزيل CSV من بيانات موجودة أصلًا في الصفحة (من غير أي طلب للسيرفر) — BOM عشان الإكسل يقرأ العربي صح
+function downloadCsv(name, headers, rows) {
+  const esc = (v) => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const csv = '\ufeff' + [headers, ...rows].map((r) => r.map(esc).join(',')).join('\r\n'); // أول حرف هو BOM (U+FEFF)
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+
+export default function AdminPanel({ plans, services, platform, subs, codes, guilds, coupons = [], pays = [], grants = [], monthly = [], roleGrants = [], supportRoles = [], botGuilds = [], auditLog = [], announcements = [] }) {
   const router = useRouter();
   const [tab, setTab] = useState('overview');
   const [msg, setMsg] = useState(null);
   const [newCodes, setNewCodes] = useState([]);
   const pendingCount = pays.filter((x) => x.status === 'pending').length;
+
+  // رسالة «تم» بتختفي لوحدها بعد ثواني (الأخطاء بتقعد أطول شوية)
+  useEffect(() => {
+    if (!msg) return;
+    const t = setTimeout(() => setMsg(null), msg.ok ? 4000 : 7000);
+    return () => clearTimeout(t);
+  }, [msg]);
+
+  async function logout() {
+    await fetch('/api/admin/logout', { method: 'POST' }).catch(() => {});
+    router.refresh();
+  }
 
   async function call(op, data = {}) {
     setMsg(null);
@@ -30,6 +52,10 @@ export default function AdminPanel({ plans, services, platform, subs, codes, gui
         <div>
           <h1 className="adm-title"><span className="adm-crown" aria-hidden="true">👑</span> لوحة تحكم المالك</h1>
           <p className="adm-sub">الخطط والاشتراكات والمدفوعات وكل إعدادات المنصة — من مكان واحد.</p>
+        </div>
+        <div className="adm-head-actions">
+          <a className="btn sm ghost" href="/">🌐 الموقع</a>
+          <button type="button" className="btn sm ghost" onClick={logout}>🚪 خروج</button>
         </div>
       </header>
       <div className="adm-layout">
@@ -56,7 +82,9 @@ export default function AdminPanel({ plans, services, platform, subs, codes, gui
           {tab === 'codes' && <Codes codes={codes} plans={plans} call={call} newCodes={newCodes} setNewCodes={setNewCodes} />}
           {tab === 'coupons' && <Coupons coupons={coupons} plans={plans} call={call} />}
           {tab === 'guilds' && <BotGuilds list={botGuilds} call={call} />}
+          {tab === 'announce' && <Announcements list={announcements} call={call} />}
           {tab === 'settings' && <Settings platform={platform} call={call} roleGrants={roleGrants} />}
+          {tab === 'audit' && <AuditLog entries={auditLog} />}
         </div>
       </div>
     </>
@@ -287,6 +315,13 @@ function Subs({ subs, plans, guilds, call }) {
   );
 }
 
+// حالة الكود: مستخدم لو اتفعّل، «منتهي» لو عدى تاريخ صلاحيته وهو لسه متاح، غير كده «متاح»
+function codeStatus(c) {
+  if (c.used_by_guild) return ['مستخدم', ''];
+  if (c.expires_at && new Date(c.expires_at).getTime() < Date.now()) return ['منتهي', 'red'];
+  return ['متاح', 'green'];
+}
+
 function Codes({ codes, plans, call, newCodes, setNewCodes }) {
   const [g, setG] = useState({ plan_id: plans[0]?.id || '', days: 30, count: 5, kind: 'paid', note: '', expires_days: '' });
   async function gen() { const j = await call('gen_codes', g); if (j?.codes) setNewCodes(j.codes); }
@@ -309,14 +344,21 @@ function Codes({ codes, plans, call, newCodes, setNewCodes }) {
       </div>
       <div className="card">
         <h2>آخر الأكواد</h2>
+        {codes.length > 0 && (
+          <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 0, marginBottom: 10 }}>
+            <button type="button" className="btn sm ghost" onClick={() => downloadCsv('megz-codes.csv',
+              ['الكود', 'النوع', 'الخطة', 'الأيام', 'ينتهي', 'الحالة', 'ملاحظة'],
+              codes.map((c) => [c.code, c.kind === 'trial' ? 'تجريبي' : 'اشتراك', c.plan_name || '', c.days, c.expires_at ? new Date(c.expires_at).toISOString().slice(0, 10) : '', codeStatus(c)[0], c.note || '']))}>⬇️ تصدير CSV</button>
+          </div>
+        )}
         {!codes.length ? <div className="empty">مفيش أكواد.</div> : (
           <div className="table-wrap"><table>
             <thead><tr><th>الكود</th><th>النوع</th><th>الخطة</th><th>الأيام</th><th>ينتهي</th><th>الحالة</th><th /></tr></thead>
-            <tbody>{codes.map((c) => (
+            <tbody>{codes.map((c) => { const [stTxt, stCls] = codeStatus(c); return (
               <tr key={c.code}><td><code>{c.code}</code>{c.note ? <div className="muted" style={{ fontSize: '.75rem' }}>{c.note}</div> : null}</td><td>{c.kind === 'trial' ? 'تجريبي' : 'اشتراك'}</td><td>{c.plan_name}</td><td>{c.days}</td><td>{c.expires_at ? new Date(c.expires_at).toLocaleDateString('ar-EG') : '—'}</td>
-                <td><span className={`badge ${c.used_by_guild ? '' : 'green'}`}>{c.used_by_guild ? 'مستخدم' : 'متاح'}</span></td>
+                <td><span className={`badge ${stCls}`}>{stTxt}</span></td>
                 <td><button className="btn sm ghost" onClick={() => call('delete_code', { code: c.code })}>🗑️</button></td></tr>
-            ))}</tbody>
+            ); })}</tbody>
           </table></div>
         )}
       </div>
@@ -360,7 +402,7 @@ function Coupons({ coupons, plans, call }) {
 }
 
 function Settings({ platform, call, roleGrants = [] }) {
-  const [f, setF] = useState({ contact_link: platform.contact_link || '', contact_text: platform.contact_text || '', instapay_number: platform.instapay_number || '', instapay_name: platform.instapay_name || '', instapay_note: platform.instapay_note || '', notify_user_id: platform.notify_user_id || '', notify_channel_id: platform.notify_channel_id || '', reminder_channel_id: platform.reminder_channel_id || '', support_guild_id: platform.support_guild_id || '', subscriber_role_id: platform.subscriber_role_id || '', daily_checkin_amount: platform.daily_checkin_amount || '5' });
+  const [f, setF] = useState({ contact_link: platform.contact_link || '', contact_text: platform.contact_text || '', instapay_number: platform.instapay_number || '', instapay_name: platform.instapay_name || '', instapay_note: platform.instapay_note || '', notify_user_id: platform.notify_user_id || '', notify_channel_id: platform.notify_channel_id || '', reminder_channel_id: platform.reminder_channel_id || '', support_guild_id: platform.support_guild_id || '', subscriber_role_id: platform.subscriber_role_id || '', daily_checkin_amount: platform.daily_checkin_amount || '5', maintenance_on: !!platform.maintenance_on, maintenance_msg: platform.maintenance_msg || '' });
   return (
     <div className="card">
       <h2 style={{ marginTop: 16 }}>الراتب اليومي</h2>
@@ -406,7 +448,72 @@ function Settings({ platform, call, roleGrants = [] }) {
         <div className="hint">بيظهر كزر «اشترك الآن» في صفحة الاشتراك.</div></div>
       <div className="field"><label className="lbl">نص تحت الزر</label>
         <input type="text" placeholder="تواصل معنا وهنفعّل اشتراكك فورًا" value={f.contact_text} onChange={(e) => setF({ ...f, contact_text: e.target.value })} /></div>
+      <h2 style={{ marginTop: 16 }}>وضع الصيانة</h2>
+      <div className="row">
+        <div><b>تفعيل وضع الصيانة</b><div className="hint muted" style={{ fontSize: '.8rem' }}>بيظهر شريط صيانة في الصفحة الرئيسية ولوحات السيرفرات، والبوت بيرد على أوامر الأعضاء برسالة الصيانة (أوامرك إنت كمالك بتشتغل عادي).</div></div>
+        <label className="switch"><input type="checkbox" checked={!!f.maintenance_on} onChange={(e) => setF({ ...f, maintenance_on: e.target.checked })} /><span /></label>
+      </div>
+      <div className="field"><label className="lbl">رسالة الصيانة</label>
+        <input type="text" maxLength={300} placeholder="مثال: البوت في صيانة دلوقتي، هنرجع خلال ساعات 🙏" value={f.maintenance_msg} onChange={(e) => setF({ ...f, maintenance_msg: e.target.value })} />
+        <div className="hint">لو سبتها فاضية هتظهر رسالة افتراضية: «البوت في صيانة حاليًا، هنرجع قريب.»</div></div>
       <button className="btn primary" onClick={() => call('save_settings', f)}>حفظ</button>
+    </div>
+  );
+}
+
+function Announcements({ list, call }) {
+  const [title, setTitle] = useState('');
+  const [body, setBody] = useState('');
+  const st = { pending: ['بانتظار الإرسال', ''], sent: ['تم الإرسال', 'green'], failed: ['فشل الإرسال', 'red'] };
+  async function send() {
+    const j = await call('create_announcement', { title, body });
+    if (j) { setTitle(''); setBody(''); }
+  }
+  return (
+    <>
+      <div className="card" style={{ marginBottom: 16 }}>
+        <h2>إعلان جديد لكل السيرفرات</h2>
+        <p className="muted" style={{ marginBottom: 10 }}>البوت هيبعت الإعلان في كل سيرفر موجود فيه (روم الإعلانات/النظام لو متظبط، وخاص لمالك السيرفر لو مفيش روم مناسبة). الإرسال بيتم خلال ثواني من الحفظ.</p>
+        <div className="field"><label className="lbl">العنوان</label><input type="text" maxLength={120} placeholder="مثال: تحديث جديد في MeGz 🎉" value={title} onChange={(e) => setTitle(e.target.value)} /></div>
+        <div className="field"><label className="lbl">النص</label><textarea rows={4} maxLength={2000} placeholder="اكتب نص الإعلان…" value={body} onChange={(e) => setBody(e.target.value)} /></div>
+        <button className="btn primary" disabled={!title.trim()} onClick={send}>📣 إرسال الإعلان</button>
+      </div>
+      <div className="card">
+        <h2>الإعلانات السابقة</h2>
+        {!list.length ? <div className="empty">مفيش إعلانات لسه.</div> : (
+          <div className="table-wrap"><table>
+            <thead><tr><th>العنوان</th><th>الحالة</th><th>وصل لكام سيرفر</th><th>التاريخ</th><th /></tr></thead>
+            <tbody>{list.map((a) => (
+              <tr key={a.id}><td><b>{a.title}</b>{a.body ? <div className="muted" style={{ fontSize: '.78rem', whiteSpace: 'pre-wrap' }}>{a.body}</div> : null}</td>
+                <td><span className={`badge ${st[a.status]?.[1] || ''}`}>{st[a.status]?.[0] || a.status}</span></td>
+                <td>{a.status === 'sent' ? a.sent_count : '—'}</td>
+                <td className="muted">{new Date(a.created_at).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' })}</td>
+                <td><button className="btn sm ghost" onClick={async () => (await ask('تحذف الإعلان ده من السجل؟ (الإعلانات اللي اتبعتت خلاص مش هتتمسح من ديسكورد)')) && call('delete_announcement', { id: a.id })}>🗑️</button></td></tr>
+            ))}</tbody>
+          </table></div>
+        )}
+      </div>
+    </>
+  );
+}
+
+function AuditLog({ entries }) {
+  const OP_AR = { save_plan: 'حفظ خطة', delete_plan: 'حذف خطة', save_services: 'الخدمات المدفوعة', save_settings: 'إعدادات المنصة', approve_payment: 'موافقة دفع', reject_payment: 'رفض دفع', clear_payments: 'مسح الدفعات', reset_revenue: 'تصفير إيرادات', grant: 'منح اشتراك', revoke: 'إلغاء اشتراك', grant_user: 'صلاحية مستخدم', revoke_user: 'حذف صلاحية', gen_codes: 'توليد أكواد', delete_code: 'حذف كود', save_coupon: 'إنشاء كوبون', toggle_coupon: 'تبديل كوبون', delete_coupon: 'حذف كوبون', leave_guild: 'إخراج البوت', coins_adjust: 'تعديل عملات', coins_freeze: 'تجميد محفظة', coins_reverse: 'عكس عملية', create_announcement: 'إعلان جديد', delete_announcement: 'حذف إعلان' };
+  return (
+    <div className="card">
+      <h2>سجل العمليات</h2>
+      <p className="muted" style={{ marginBottom: 10 }}>آخر 100 عملية تعديل اتعملت من لوحة الأدمن (العمليات القديمة قبل التحديث ده مش مسجلة).</p>
+      {!entries.length ? <div className="empty">مفيش عمليات مسجلة لسه.</div> : (
+        <div className="table-wrap"><table>
+          <thead><tr><th>الوقت</th><th>العملية</th><th>المنفّذ</th><th>التفاصيل</th></tr></thead>
+          <tbody>{entries.map((e) => (
+            <tr key={e.id}><td className="muted" style={{ whiteSpace: 'nowrap' }}>{new Date(e.created_at).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' })}</td>
+              <td><span className="badge">{OP_AR[e.op] || e.op}</span></td>
+              <td>{e.actor_name || '—'}<div className="muted" dir="ltr" style={{ fontSize: '.72rem' }}>{e.actor_id}</div></td>
+              <td>{e.summary}</td></tr>
+          ))}</tbody>
+        </table></div>
+      )}
     </div>
   );
 }
@@ -573,6 +680,13 @@ function Revenue({ pays, monthly, subs = [] }) {
             <select value={status} onChange={(e) => setStatus(e.target.value)}><option value="all">الكل</option><option value="approved">مقبول</option><option value="rejected">مرفوض</option></select></div>
         </div>
         <p className="muted" style={{ marginBottom: 10 }}>المجموع المعروض (المقبول): <b>{fmt(sum)} ج</b></p>
+        {rows.length > 0 && (
+          <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 0, marginBottom: 10 }}>
+            <button type="button" className="btn sm ghost" onClick={() => downloadCsv('megz-payments.csv',
+              ['#', 'التاريخ', 'السيرفر', 'مقدم الطلب', 'الخطة', 'المبلغ (ج)', 'المرجع', 'الحالة'],
+              rows.map((r) => [r.id, r.decided_at ? new Date(r.decided_at).toISOString().slice(0, 10) : '', r.guild_name || r.guild_id, r.user_name || r.user_id, r.plan_name || '', r.amount_num != null ? r.amount_num : (r.amount_text || ''), r.reference || '', label[r.status]?.[0] || r.status]))}>⬇️ تصدير CSV</button>
+          </div>
+        )}
         {!rows.length ? <div className="empty">مفيش سجلات.</div> : (
           <div className="table-wrap"><table>
             <thead><tr><th>#</th><th>التاريخ</th><th>السيرفر</th><th>مقدّم الطلب</th><th>الخطة</th><th>المبلغ</th><th>المرجع</th><th>الحالة</th></tr></thead>
@@ -602,6 +716,13 @@ function BotGuilds({ list, call }) {
         <span className="chip on">جداد آخر 7 أيام: {fresh}</span>
         <span className="chip on">مشتركين: {subscribed}</span>
       </div>
+      {list.length > 0 && (
+        <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 0, marginBottom: 10 }}>
+          <button type="button" className="btn sm ghost" onClick={() => downloadCsv('megz-guilds.csv',
+            ['السيرفر', 'ID السيرفر', 'الأعضاء', 'المالك', 'ID المالك', 'الاشتراك', 'ينتهي', 'أول ظهور'],
+            list.map((g) => [g.name || '', g.id, g.members ?? '', g.owner_name || '', g.owner_id || '', g.plan || 'مجاني', g.expires_at ? new Date(g.expires_at).toISOString().slice(0, 10) : '', g.first_seen ? new Date(g.first_seen).toISOString().slice(0, 10) : '']))}>⬇️ تصدير CSV</button>
+        </div>
+      )}
       {!list.length ? <div className="empty">البوت مش في أي سيرفر دلوقتي (أو لسه ما بعتش البيانات).</div> : (
         <div className="table-wrap"><table>
           <thead><tr><th>السيرفر</th><th>الأعضاء</th><th>المالك</th><th>الاشتراك</th><th>أول ظهور</th><th></th></tr></thead>
