@@ -4,7 +4,7 @@ import { getPlatform, isPremium } from '@/lib/platform';
 import { SUPPORT_URL, INVITE_URL } from '@/lib/links';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'الدوكس | MeGz', description: 'شرح كل خدمات وأوامر MeGz والإعداد خطوة بخطوة.' };
+export const metadata = { title: 'الدليل | MeGz', description: 'شرح كل خدمات وأوامر MeGz والإعداد خطوة بخطوة.' };
 
 const STEPS = [
   ['أضف البوت', 'من زرار «إضافة البوت» واختار السيرفر. لازم تكون معاك صلاحية Manage Server.'],
@@ -20,7 +20,7 @@ export default async function Docs() {
   const cats = CATEGORIES.map(([ck, cl]) => ({ ck, cl, items: Object.entries(SVC).filter(([, v]) => v.cat === ck && !v.soon && !v.only) })).filter((c) => c.items.length);
   return (
     <div style={{ maxWidth: 900, margin: '0 auto', padding: '24px 14px' }}>
-      <h1>📚 الدوكس</h1>
+      <h1>📚 الدليل</h1>
       <p className="muted" style={{ margin: '4px 0 18px' }}>شرح خدمات MeGz وأوامرها. كل حاجة بتتظبط من لوحة التحكم من غير أوامر.</p>
       <div className="card" style={{ marginBottom: 14 }}>
         <h2>البداية السريعة</h2>
