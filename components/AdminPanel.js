@@ -472,6 +472,8 @@ function Announcements({ list, call, platform = {}, botGuilds = [] }) {
   // روم إعلانات الأدمن: اختيار محفوظ في إعدادات المنصة (سيرفر + روم) وبيخص السيرفر المختار بس
   const [gid, setGid] = useState(platform.announce_guild_id || '');
   const [cid, setCid] = useState(platform.announce_channel_id || '');
+  // إنشاء روم إعلانات تلقائياً: مفعّل افتراضياً — بيقف بس لو متخزّن صراحةً false
+  const [autoCreate, setAutoCreate] = useState(platform.announce_autocreate !== false);
   const [channels, setChannels] = useState(null);
   const [chErr, setChErr] = useState(false);
   useEffect(() => {
@@ -497,7 +499,7 @@ function Announcements({ list, call, platform = {}, botGuilds = [] }) {
     <>
       <div className="card" style={{ marginBottom: 16 }}>
         <h2>روم إعلانات الأدمن</h2>
-        <p className="muted" style={{ marginBottom: 10 }}>اختار سيرفر وروم، وإعلانات الأدمن هتتبعت في الروم دي قبل أي روم تانية — الاختيار بيخص السيرفر المختار بس (عادةً سيرفرك الرئيسي/الدعم). باقي السيرفرات بتكمّل بالترتيب المعتاد: روم إعلانات المستويات، روم النظام، وخاص مالك السيرفر.</p>
+        <p className="muted" style={{ marginBottom: 10 }}>اختار سيرفر وروم، وإعلانات الأدمن هتتبعت في الروم دي قبل أي روم تانية — الاختيار بيخص السيرفر المختار بس (عادةً سيرفرك الرئيسي/الدعم). في باقي السيرفرات البوت بيختار روم الإعلانات لوحده زي ما هو مشروح تحت.</p>
         <div className="item-grid">
           <div className="field"><label className="lbl">السيرفر</label>
             <select value={gid} onChange={(e) => pickGuild(e.target.value)}>
@@ -514,11 +516,16 @@ function Announcements({ list, call, platform = {}, botGuilds = [] }) {
             </select></div>
         </div>
         {chErr && <div className="hint">⚠️ مقدرتش أجيب رومات السيرفر ده — اتأكد إن البوت لسه موجود فيه وحاول تاني.</div>}
-        <button className="btn primary" onClick={() => call('save_settings', { announce_guild_id: gid, announce_channel_id: cid })}>حفظ</button>
+        <div className="row" style={{ marginTop: 12 }}>
+          <div><b>إنشاء روم إعلانات تلقائياً</b><div className="hint muted" style={{ fontSize: '.8rem' }}>لو سيرفر مفيهوش روم إعلانات، البوت ينشئ روم «📣・إعلانات» لوحده ويستخدمها للإعلانات (محتاج صلاحية إدارة الرومات في السيرفر). مفعّل افتراضياً.</div></div>
+          <label className="switch"><input type="checkbox" checked={autoCreate} onChange={(e) => setAutoCreate(e.target.checked)} /><span /></label>
+        </div>
+        <button className="btn primary" onClick={() => call('save_settings', { announce_guild_id: gid, announce_channel_id: cid, announce_autocreate: autoCreate })}>حفظ</button>
+        <p className="muted" style={{ marginTop: 10 }}>إزاي البوت بيختار الروم تلقائياً؟ في كل سيرفر بيدوّر على روم اسمها باين إنه للإعلانات (زي «إعلانات» أو announcements أو أخبار/news) وبيبعت فيها. لو ملقاش روم كده ومفتاح الإنشاء التلقائي مفعّل، بينشئ روم «📣・إعلانات» جديدة؛ ولو الإنشاء مش مفعّل أو فشل، بيستخدم روم النظام بتاعة السيرفر، وبعدها رسالة خاصة لمالك السيرفر. والروم اللي اخترتها فوق بتتقدّم على كل ده في السيرفر المختار بس.</p>
       </div>
       <div className="card" style={{ marginBottom: 16 }}>
         <h2>إعلان جديد لكل السيرفرات</h2>
-        <p className="muted" style={{ marginBottom: 10 }}>البوت هيبعت الإعلان في كل سيرفر موجود فيه (روم الإعلانات/النظام لو متظبط، وخاص لمالك السيرفر لو مفيش روم مناسبة). الإرسال بيتم خلال ثواني من الحفظ.</p>
+        <p className="muted" style={{ marginBottom: 10 }}>البوت هيبعت الإعلان في كل سيرفر موجود فيه، في روم إعلانات واحدة مخصصة لكل سيرفر (بيكتشفها من اسمها أو بينشئ «📣・إعلانات» لو الإنشاء التلقائي مفعّل، وخاص لمالك السيرفر لو مفيش روم مناسبة). الإرسال بيتم خلال ثواني من الحفظ.</p>
         <div className="field"><label className="lbl">العنوان</label><input type="text" maxLength={120} placeholder="مثال: تحديث جديد في MeGz 🎉" value={title} onChange={(e) => setTitle(e.target.value)} /></div>
         <div className="field"><label className="lbl">النص</label><textarea rows={4} maxLength={2000} placeholder="اكتب نص الإعلان…" value={body} onChange={(e) => setBody(e.target.value)} /></div>
         <button className="btn primary" disabled={!title.trim()} onClick={send}>📣 إرسال الإعلان</button>

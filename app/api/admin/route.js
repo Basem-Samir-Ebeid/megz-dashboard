@@ -65,6 +65,9 @@ export async function POST(req) {
       if (b.maintenance_on !== undefined) {
         await q("INSERT INTO platform_settings(key,value) VALUES('maintenance_on',$1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [JSON.stringify(!!b.maintenance_on)]);
       }
+      if (b.announce_autocreate !== undefined) {
+        await q("INSERT INTO platform_settings(key,value) VALUES('announce_autocreate',$1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [JSON.stringify(!!b.announce_autocreate)]);
+      }
       audit = `تحديث إعدادات المنصة${b.maintenance_on !== undefined ? ` — الصيانة ${b.maintenance_on ? 'مفعّلة' : 'مقفولة'}` : ''}`;
       break;
     case 'approve_payment': {
