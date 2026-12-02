@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { botWatch } from '@/lib/botwatch';
+import { recordSnapshots } from '@/lib/snapshots';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,5 +12,6 @@ export async function GET(req) {
     return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
   }
   const r = await botWatch();
-  return NextResponse.json({ ok: !r.error, ...(r.kind ? { event: r.kind } : {}) });
+  const snap = await recordSnapshots().catch(() => ({ error: true }));
+  return NextResponse.json({ ok: !r.error, ...(r.kind ? { event: r.kind } : {}), snapshots: snap.error ? 'error' : true });
 }

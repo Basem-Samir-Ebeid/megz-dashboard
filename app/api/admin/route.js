@@ -52,9 +52,11 @@ export async function POST(req) {
       break;
     case 'save_services': {
       const list = (Array.isArray(b.premium_services) ? b.premium_services : []).filter((k) => KEYS.includes(k));
+      const disabled = (Array.isArray(b.disabled_services) ? b.disabled_services : []).filter((k) => KEYS.includes(k));
       await q("INSERT INTO platform_settings(key,value) VALUES('premium_services',$1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [JSON.stringify(list)]);
       await q("INSERT INTO platform_settings(key,value) VALUES('all_premium',$1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [JSON.stringify(!!b.all_premium)]);
-      audit = `تحديث الخدمات المدفوعة (${list.length} خدمة${b.all_premium ? ' + وضع الكل بإشتراك' : ''})`;
+      await q("INSERT INTO platform_settings(key,value) VALUES('disabled_services',$1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [JSON.stringify(disabled)]);
+      audit = `تحديث الخدمات المدفوعة (${list.length} خدمة${b.all_premium ? ' + وضع الكل بإشتراك' : ''}، ${disabled.length} معطّلة عامًا)`;
       break;
     }
     case 'save_settings':
@@ -204,12 +206,48 @@ export async function POST(req) {
       const title = str(b.title, 120);
       const body = str(b.body, 2000);
       if (!title) return bad('اكتب عنوان الإعلان');
+      const sendAt = b.send_at ? new Date(b.send_at) : null;
+      const scheduled = sendAt && Number.isFinite(sendAt.getTime()) && sendAt.getTime() > Date.now() + 60000;
+      if (scheduled) {
+        await q("INSERT INTO platform_announcements(title,body,created_by,status,send_at) VALUES($1,$2,$3,'scheduled',$4)", [title, body, s.user.id, sendAt.toISOString()]);
+        audit = `إعلان مجدول: «${title}» (${sendAt.toISOString()})`;
+        await logAudit('create_announcement', audit);
+        return NextResponse.json({ ok: true, scheduled: true });
+      }
       const { rows: [a] } = await q('INSERT INTO platform_announcements(title,body,created_by) VALUES($1,$2,$3) RETURNING id', [title, body, s.user.id]);
       // الإرسال بيتم عن طريق البوت: أمر بثّ في bot_commands (guild_id فاضي = كل السيرفرات)
       await q('INSERT INTO bot_commands(guild_id,kind,payload,created_by,created_by_name) VALUES($1,$2,$3,$4,$5)',
         ['', 'announcement', JSON.stringify({ announcement_id: a.id, title, body }), s.user.id, s.user.name || null]);
       audit = `إعلان جديد: «${title}»`;
       break;
+    }
+    case 'dm_owner': {
+      const gid = str(b.guild_id, 25);
+      if (!/^\d{17,20}$/.test(gid)) return bad('البوت مش في السيرفر ده');
+      const { rows: [g] } = await q('SELECT name FROM bot_guilds WHERE guild_id=$1', [gid]);
+      if (!g) return bad('البوت مش في السيرفر ده');
+      const body = str(b.body, 2000);
+      if (!body) return bad('اكتب نص الرسالة');
+      await q('INSERT INTO bot_commands(guild_id,kind,payload,created_by,created_by_name) VALUES($1,$2,$3,$4,$5)',
+        [gid, 'dm_owner', JSON.stringify({ body }), s.user.id, s.user.name || null]);
+      audit = `رسالة خاصة لمالك سيرفر «${g.name}»`;
+      break;
+    }
+    case 'db_backup': {
+      try {
+        const { rows: tbls } = await q("SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE' ORDER BY 1");
+        const tables = {};
+        for (const t of tbls) {
+          const name = t.table_name;
+          const { rows } = await q(`SELECT * FROM "${name.replace(/"/g, '""')}"`);
+          tables[name] = rows;
+        }
+        const replacer = (k, v) => (v && typeof v === 'object' && v.type === 'Buffer' && Array.isArray(v.data) ? { __base64: Buffer.from(v.data).toString('base64') } : v);
+        const jsonString = JSON.stringify({ exported_at: new Date().toISOString(), tables }, replacer);
+        await logAudit('db_backup', `تنزيل نسخة احتياطية من البيانات (${tbls.length} جدول)`);
+        const date = new Date().toISOString().slice(0, 10);
+        return new NextResponse(jsonString, { headers: { 'Content-Type': 'application/json', 'Content-Disposition': `attachment; filename="megz-backup-${date}.json"` } });
+      } catch { return bad('فشل إنشاء النسخة', 500); }
     }
     case 'delete_announcement':
       await q('DELETE FROM platform_announcements WHERE id=$1', [Number(b.id)]);

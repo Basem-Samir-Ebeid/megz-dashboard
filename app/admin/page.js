@@ -39,8 +39,46 @@ export default async function Admin() {
        FROM payment_requests WHERE status='approved' AND decided_at IS NOT NULL GROUP BY 1 ORDER BY 1 DESC LIMIT 12`),
     q('SELECT c.code, c.percent, c.plan_id, c.max_uses, c.used_count, c.expires_at, c.active, c.note, p.name AS plan_name FROM coupons c LEFT JOIN plans p ON p.id=c.plan_id ORDER BY c.created_at DESC LIMIT 100'),
     q('SELECT id, op, actor_id, actor_name, summary, created_at FROM admin_audit ORDER BY id DESC LIMIT 100'),
-    q('SELECT id, title, body, status, sent_count, created_at, sent_at FROM platform_announcements ORDER BY id DESC LIMIT 50'),
+    q('SELECT id, title, body, status, sent_count, created_at, sent_at, send_at FROM platform_announcements ORDER BY id DESC LIMIT 50'),
   ]);
+  // رادار الاقتصاد + النمو + السيرفرات اللي سابت البوت
+  const [radarTotals, topRichRows, coinSnaps, growthRes, churnRes] = await Promise.all([
+    q('SELECT (SELECT COALESCE(SUM(balance),0) FROM coin_wallets) AS platform_total, (SELECT COUNT(*) FROM coin_wallets) AS platform_wallets, (SELECT COALESCE(SUM(balance),0) FROM users) AS guild_total'),
+    q('SELECT u.guild_id, u.user_id, u.balance, g.name AS guild_name FROM users u LEFT JOIN bot_guilds g ON g.guild_id=u.guild_id ORDER BY u.balance DESC LIMIT 20'),
+    q('SELECT day, total FROM coin_snapshots ORDER BY day ASC'),
+    q('SELECT day, guilds, members FROM (SELECT day, guilds, members FROM guild_snapshots ORDER BY day DESC LIMIT 90) s ORDER BY day ASC'),
+    q('SELECT id, guild_id, name, member_count, left_at FROM guild_churn ORDER BY id DESC LIMIT 20'),
+  ]).catch(() => [null, null, null, null, null]);
+  let radar = { platformTotal: 0, platformWallets: 0, guildTotal: 0, topRich: [], coinDelta: null };
+  if (radarTotals?.rows?.[0]) {
+    const t = radarTotals.rows[0];
+    const topRows = topRichRows?.rows || [];
+    const topUsers = await getUsers([...new Set(topRows.map((r) => r.user_id))]).catch(() => ({}));
+    let coinDelta = null;
+    const snaps = coinSnaps?.rows || [];
+    if (snaps.length >= 2) {
+      const latest = snaps[snaps.length - 1];
+      const spanDays = Math.round((new Date(latest.day).getTime() - new Date(snaps[0].day).getTime()) / 864e5);
+      if (spanDays >= 7) {
+        const target = new Date(latest.day).getTime() - 30 * 864e5;
+        let base = snaps[0];
+        for (const sn of snaps) { if (new Date(sn.day).getTime() <= target) base = sn; else break; }
+        const days = Math.max(1, Math.round((new Date(latest.day).getTime() - new Date(base.day).getTime()) / 864e5));
+        const baseTotal = Number(base.total) || 0;
+        const pct = baseTotal > 0 ? ((Number(latest.total) - baseTotal) / baseTotal) * 100 : (Number(latest.total) > 0 ? 100 : 0);
+        coinDelta = { pct: Math.round(pct * 10) / 10, days };
+      }
+    }
+    radar = {
+      platformTotal: Number(t.platform_total) || 0,
+      platformWallets: Number(t.platform_wallets) || 0,
+      guildTotal: Number(t.guild_total) || 0,
+      topRich: topRows.map((r) => ({ guild_id: r.guild_id, user_id: r.user_id, balance: Number(r.balance) || 0, guild_name: r.guild_name || null, user_name: topUsers[r.user_id]?.username || null })),
+      coinDelta,
+    };
+  }
+  const growth = (growthRes?.rows || []).map((r) => ({ day: r.day instanceof Date ? r.day.toISOString().slice(0, 10) : String(r.day).slice(0, 10), guilds: Number(r.guilds) || 0, members: Number(r.members) || 0 }));
+  const churn = churnRes?.rows || [];
   const sg = String(platform?.support_guild_id || '').trim();
   const supportRoles = /^\d{17,20}$/.test(sg) ? ((await getRoles(sg)) || []).filter((r) => r.id !== sg && !r.managed).sort((a, b) => b.position - a.position).map((r) => ({ id: r.id, name: r.name })) : [];
   const { rows: gl } = await q(`SELECT g.guild_id, g.name, g.icon, g.member_count, g.first_seen, g.updated_at, p.name AS plan_name, s.expires_at
@@ -51,7 +89,7 @@ export default async function Admin() {
   const services = Object.entries(SVC).filter(([, v]) => !v.soon).map(([key, v]) => ({ key, icon: v.icon, title: v.title, cat: v.cat }));
   return (
     <main className="container">
-      <AdminPanel plans={plans.rows} services={services} platform={platform} subs={subs.rows} codes={codes.rows} coupons={coupons.rows} guilds={guilds.rows} pays={pays.rows} grants={grants.rows} monthly={monthly.rows} roleGrants={roleGrants.rows} supportRoles={supportRoles} botGuilds={botGuilds} auditLog={auditLog.rows} announcements={announcements.rows} />
+      <AdminPanel plans={plans.rows} services={services} platform={platform} subs={subs.rows} codes={codes.rows} coupons={coupons.rows} guilds={guilds.rows} pays={pays.rows} grants={grants.rows} monthly={monthly.rows} roleGrants={roleGrants.rows} supportRoles={supportRoles} botGuilds={botGuilds} auditLog={auditLog.rows} announcements={announcements.rows} radar={radar} growth={growth} churn={churn} />
     </main>
   );
 }

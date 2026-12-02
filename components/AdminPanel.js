@@ -18,7 +18,7 @@ function downloadCsv(name, headers, rows) {
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
 
-export default function AdminPanel({ plans, services, platform, subs, codes, guilds, coupons = [], pays = [], grants = [], monthly = [], roleGrants = [], supportRoles = [], botGuilds = [], auditLog = [], announcements = [] }) {
+export default function AdminPanel({ plans, services, platform, subs, codes, guilds, coupons = [], pays = [], grants = [], monthly = [], roleGrants = [], supportRoles = [], botGuilds = [], auditLog = [], announcements = [], radar = null, growth = [], churn = [] }) {
   const router = useRouter();
   const [tab, setTab] = useState('overview');
   const [msg, setMsg] = useState(null);
@@ -71,7 +71,7 @@ export default function AdminPanel({ plans, services, platform, subs, codes, gui
         </aside>
         <div className="adm-main">
           {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginBottom: 12 }}>{msg.t}</div>}
-          {tab === 'overview' && <Overview pays={pays} monthly={monthly} subs={subs} botGuilds={botGuilds} go={setTab} />}
+          {tab === 'overview' && <Overview pays={pays} monthly={monthly} subs={subs} botGuilds={botGuilds} go={setTab} radar={radar} growth={growth} />}
           {tab === 'coins' && <CoinsAdmin call={call} />}
           {tab === 'pays' && <Pays pays={pays} call={call} />}
           {tab === 'revenue' && <Revenue pays={pays} monthly={monthly} subs={subs} />}
@@ -81,7 +81,7 @@ export default function AdminPanel({ plans, services, platform, subs, codes, gui
           {tab === 'subs' && <Subs subs={subs} plans={plans} guilds={guilds} call={call} />}
           {tab === 'codes' && <Codes codes={codes} plans={plans} call={call} newCodes={newCodes} setNewCodes={setNewCodes} />}
           {tab === 'coupons' && <Coupons coupons={coupons} plans={plans} call={call} />}
-          {tab === 'guilds' && <BotGuilds list={botGuilds} call={call} />}
+          {tab === 'guilds' && <BotGuilds list={botGuilds} call={call} churn={churn} />}
           {tab === 'announce' && <Announcements list={announcements} call={call} platform={platform} botGuilds={botGuilds} />}
           {tab === 'settings' && <Settings platform={platform} call={call} roleGrants={roleGrants} />}
           {tab === 'audit' && <AuditLog entries={auditLog} />}
@@ -101,7 +101,7 @@ const ICO = {
 };
 
 // نظرة عامة: أرقام سريعة من نفس البيانات اللي الصفحة بتجيبها للوحة (من غير أي استعلامات جديدة).
-function Overview({ pays, monthly, subs, botGuilds, go }) {
+function Overview({ pays, monthly, subs, botGuilds, go, radar = null, growth = [] }) {
   const fmt = (n) => Number(n || 0).toLocaleString('ar-EG');
   const pending = pays.filter((x) => x.status === 'pending');
   const approved = pays.filter((x) => x.status === 'approved');
@@ -168,6 +168,54 @@ function Overview({ pays, monthly, subs, botGuilds, go }) {
             <button type="button" className="btn sm" onClick={() => go('subs')}>إدارة الاشتراكات</button>
           </div>
         </div>
+      </div>
+      {radar && (
+        <div className="card" style={{ marginTop: 16 }}>
+          <h2>📡 رادار الاقتصاد</h2>
+          <div className="adm-stats">
+            <div className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>عملات المنصة المتداولة</span><span className="value" style={{ display: 'block' }}>{fmt(radar.platformTotal)}</span><span className="sub" style={{ display: 'block' }}>{fmt(radar.platformWallets)} محفظة</span></span></div>
+            <div className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>عملات اقتصاد السيرفرات</span><span className="value" style={{ display: 'block' }}>{fmt(radar.guildTotal)}</span><span className="sub" style={{ display: 'block' }}>مجموع أرصدة كل السيرفرات</span></span></div>
+            <div className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>مؤشر التضخم</span>{radar.coinDelta ? <><span className="value" style={{ display: 'block' }}>{radar.coinDelta.pct > 0 ? '+' : ''}{radar.coinDelta.pct}%</span><span className="sub" style={{ display: 'block' }}>خلال {radar.coinDelta.days} يوم</span></> : <span className="sub" style={{ display: 'block' }}>بيانات التضخم بتتجمع — ارجع بعد أيام</span>}</span></div>
+          </div>
+          <h3 style={{ marginTop: 14 }}>أغنى 10 عبر السيرفرات</h3>
+          {!(radar.topRich || []).length ? <div className="empty">مفيش أرصدة لسه.</div> : (
+            <div className="table-wrap"><table>
+              <thead><tr><th>#</th><th>المستخدم</th><th>السيرفر</th><th>الرصيد</th></tr></thead>
+              <tbody>{(radar.topRich || []).slice(0, 10).map((r, i) => (
+                <tr key={`${r.guild_id}-${r.user_id}`}><td>{i + 1}</td><td>{r.user_name || '—'}<div className="muted" dir="ltr" style={{ fontSize: '.72rem' }}>{r.user_id}</div></td><td>{r.guild_name || r.guild_id}</td><td>{fmt(r.balance)}</td></tr>
+              ))}</tbody>
+            </table></div>
+          )}
+        </div>
+      )}
+      <div className="card" style={{ marginTop: 16 }}>
+        <h2>📈 النمو</h2>
+        {(!growth || growth.length < 2) ? <div className="empty">لسه بنجمع بيانات</div> : (() => {
+          const maxG = Math.max(1, ...growth.map((x) => x.guilds));
+          const maxM = Math.max(1, ...growth.map((x) => x.members));
+          const barRow = (label, val, max, color) => (
+            <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+              <span className="muted" style={{ width: 90, fontSize: '.78rem' }}>{label}</span>
+              <div style={{ flex: 1, height: 10, borderRadius: 5, background: 'var(--card2, rgba(127,127,127,.15))' }}><div style={{ height: '100%', borderRadius: 5, background: color, width: `${Math.max(2, (val / max) * 100)}%` }} /></div>
+              <b style={{ minWidth: 50, textAlign: 'left' }}>{fmt(val)}</b>
+            </div>
+          );
+          const last = growth[growth.length - 1];
+          const first = growth[0];
+          return (
+            <>
+              <p className="muted" style={{ marginBottom: 10 }}>من {first.day} لحد {last.day} ({growth.length} يوم)</p>
+              {barRow('السيرفرات (أول)', first.guilds, maxG, 'var(--accent)')}
+              {barRow('السيرفرات (دلوقتي)', last.guilds, maxG, 'var(--accent)')}
+              {barRow('الأعضاء (أول)', first.members, maxM, '#4caf7d')}
+              {barRow('الأعضاء (دلوقتي)', last.members, maxM, '#4caf7d')}
+              <div style={{ display: 'flex', gap: 3, alignItems: 'flex-end', height: 80, marginTop: 12 }}>
+                {growth.map((x) => <div key={x.day} title={`${x.day}: ${x.guilds} سيرفر · ${fmt(x.members)} عضو`} style={{ flex: 1, height: `${Math.max(3, (x.guilds / maxG) * 100)}%`, background: 'var(--accent)', borderRadius: '3px 3px 0 0', minWidth: 2 }} />)}
+              </div>
+              <div className="hint" style={{ marginTop: 6 }}>الأعمدة = عدد السيرفرات كل يوم (مرّر عليها للتفاصيل).</div>
+            </>
+          );
+        })()}
       </div>
     </>
   );
@@ -246,7 +294,9 @@ function PlanCard({ plan, services, call, supportRoles = [], platform = {} }) {
 function Services({ services, platform, call }) {
   const [prem, setPrem] = useState(platform.premium_services || []);
   const [allPrem, setAllPrem] = useState(!!platform.all_premium);
+  const [disabled, setDisabled] = useState(platform.disabled_services || []);
   const toggle = (k) => setPrem((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]));
+  const toggleDisabled = (k) => setDisabled((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]));
   return (
     <div className="card">
       <h2>إيه اللي بإشتراك وإيه المجاني؟</h2>
@@ -259,20 +309,24 @@ function Services({ services, platform, call }) {
         <button className="btn sm" onClick={() => { setAllPrem(false); setPrem(services.map((x) => x.key)); }}>اختيار كل الخدمات بإشتراك</button>
         <span className="muted" style={{ fontSize: '.85rem' }}>{allPrem ? `الكل من ${services.length} بإشتراك` : `${prem.length} من ${services.length} بإشتراك`}</span>
       </div>
+      <div className="hint muted" style={{ fontSize: '.8rem', marginBottom: 8 }}>⛔ التعطيل العام بيقفل الخدمة على كل السيرفرات فورًا — مختلف عن «بإشتراك».</div>
       <div className="table-wrap"><table>
-        <thead><tr><th>الخدمة</th><th style={{ textAlign: 'center' }}>بإشتراك</th></tr></thead>
+        <thead><tr><th>الخدمة</th><th style={{ textAlign: 'center' }}>بإشتراك</th><th style={{ textAlign: 'center' }}>تعطيل عام</th></tr></thead>
         <tbody>{[...CATEGORIES.map(([ck, cl]) => [ck, cl, services.filter((s) => s.cat === ck)]), ['other', 'أخرى', services.filter((s) => !CATEGORIES.some(([ck]) => ck === s.cat))]].filter(([, , list]) => list.length).map(([ck, cl, list]) => [
-          <tr key={`h-${ck}`}><td colSpan={2} style={{ fontWeight: 700, background: 'var(--card2, rgba(127,127,127,.08))' }}>{cl}</td></tr>,
+          <tr key={`h-${ck}`}><td colSpan={3} style={{ fontWeight: 700, background: 'var(--card2, rgba(127,127,127,.08))' }}>{cl}</td></tr>,
           ...list.map((s) => (
-            <tr key={s.key}><td>{s.icon} {s.title}</td>
+            <tr key={s.key}><td>{s.icon} {s.title}{disabled.includes(s.key) ? <span className="badge red" style={{ marginInlineStart: 6 }}>⛔ معطّلة عامًا</span> : null}</td>
               <td style={{ textAlign: 'center' }}><label className="switch" style={{ display: 'inline-block' }}>
                 <input type="checkbox" checked={allPrem || prem.includes(s.key)} disabled={allPrem} onChange={() => toggle(s.key)} /><span />
+              </label></td>
+              <td style={{ textAlign: 'center' }}><label className="switch danger" style={{ display: 'inline-block' }} title="تعطيل عام">
+                <input type="checkbox" checked={disabled.includes(s.key)} onChange={() => toggleDisabled(s.key)} /><span style={disabled.includes(s.key) ? { background: '#c0392b' } : undefined} />
               </label></td></tr>
           )),
         ])}</tbody>
       </table></div>
       <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 12 }}>
-        <button className="btn primary" onClick={() => call('save_services', { premium_services: prem, all_premium: allPrem })}>حفظ</button>
+        <button className="btn primary" onClick={() => call('save_services', { premium_services: prem, all_premium: allPrem, disabled_services: disabled })}>حفظ</button>
         <span className="muted" style={{ fontSize: '.85rem' }}>التغيير بيتطبق على البوت خلال 30 ثانية.</span>
       </div>
     </div>
@@ -403,7 +457,30 @@ function Coupons({ coupons, plans, call }) {
 
 function Settings({ platform, call, roleGrants = [] }) {
   const [f, setF] = useState({ contact_link: platform.contact_link || '', contact_text: platform.contact_text || '', instapay_number: platform.instapay_number || '', instapay_name: platform.instapay_name || '', instapay_note: platform.instapay_note || '', notify_user_id: platform.notify_user_id || '', notify_channel_id: platform.notify_channel_id || '', reminder_channel_id: platform.reminder_channel_id || '', support_guild_id: platform.support_guild_id || '', subscriber_role_id: platform.subscriber_role_id || '', daily_checkin_amount: platform.daily_checkin_amount || '5', maintenance_on: !!platform.maintenance_on, maintenance_msg: platform.maintenance_msg || '' });
+  const [backupBusy, setBackupBusy] = useState(false);
+  const [backupMsg, setBackupMsg] = useState(null);
+  async function downloadBackup() {
+    setBackupBusy(true); setBackupMsg(null);
+    try {
+      const r = await fetch('/api/admin', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'db_backup' }) });
+      if (!r.ok) throw new Error('bad');
+      const blob = await r.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `megz-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      setBackupMsg({ ok: true, t: 'تم تنزيل النسخة الاحتياطية ✅' });
+    } catch { setBackupMsg({ ok: false, t: 'فشل إنشاء النسخة — حاول تاني' }); }
+    setBackupBusy(false);
+  }
   return (
+    <>
+    <div className="card" style={{ marginBottom: 16 }}>
+      <h2>النسخة الاحتياطية للبيانات</h2>
+      <p className="muted" style={{ marginBottom: 10 }}>تنزيل نسخة بيانات كاملة (JSON) من كل جداول المنصة. الاستعادة يدوية عند الحاجة — مفيش استعادة تلقائية.</p>
+      {backupMsg && <div className={`msg ${backupMsg.ok ? 'ok' : 'err'}`} style={{ marginBottom: 10 }}>{backupMsg.t}</div>}
+      <button className="btn primary" disabled={backupBusy} onClick={downloadBackup}>{backupBusy ? 'بنجهّز النسخة…' : '⬇️ تنزيل نسخة احتياطية'}</button>
+    </div>
     <div className="card">
       <h2 style={{ marginTop: 16 }}>الراتب اليومي</h2>
       <div className="field"><label className="lbl">عدد الكوينز في اليوم</label><input type="number" min="1" max="100000" value={f.daily_checkin_amount} onChange={(e) => setF({ ...f, daily_checkin_amount: e.target.value })} />
@@ -458,16 +535,18 @@ function Settings({ platform, call, roleGrants = [] }) {
         <div className="hint">لو سبتها فاضية هتظهر رسالة افتراضية: «البوت في صيانة حاليًا، هنرجع قريب.»</div></div>
       <button className="btn primary" onClick={() => call('save_settings', f)}>حفظ</button>
     </div>
+    </>
   );
 }
 
 function Announcements({ list, call, platform = {}, botGuilds = [] }) {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
-  const st = { pending: ['بانتظار الإرسال', ''], sent: ['تم الإرسال', 'green'], failed: ['فشل الإرسال', 'red'] };
+  const [sendAt, setSendAt] = useState('');
+  const st = { pending: ['جارٍ الإرسال', ''], sent: ['اتبعت', 'green'], failed: ['فشل الإرسال', 'red'], scheduled: ['مجدول', ''] };
   async function send() {
-    const j = await call('create_announcement', { title, body });
-    if (j) { setTitle(''); setBody(''); }
+    const j = await call('create_announcement', { title, body, send_at: sendAt ? new Date(sendAt).toISOString() : '' });
+    if (j) { setTitle(''); setBody(''); setSendAt(''); }
   }
   // روم إعلانات الأدمن: اختيار محفوظ في إعدادات المنصة (سيرفر + روم) وبيخص السيرفر المختار بس
   const [gid, setGid] = useState(platform.announce_guild_id || '');
@@ -528,6 +607,7 @@ function Announcements({ list, call, platform = {}, botGuilds = [] }) {
         <p className="muted" style={{ marginBottom: 10 }}>البوت هيبعت الإعلان في كل سيرفر موجود فيه، في روم إعلانات واحدة مخصصة لكل سيرفر (بيكتشفها من اسمها أو بينشئ «📣・إعلانات» لو الإنشاء التلقائي مفعّل، وخاص لمالك السيرفر لو مفيش روم مناسبة). الإرسال بيتم خلال ثواني من الحفظ.</p>
         <div className="field"><label className="lbl">العنوان</label><input type="text" maxLength={120} placeholder="مثال: تحديث جديد في MeGz 🎉" value={title} onChange={(e) => setTitle(e.target.value)} /></div>
         <div className="field"><label className="lbl">النص</label><textarea rows={4} maxLength={2000} placeholder="اكتب نص الإعلان…" value={body} onChange={(e) => setBody(e.target.value)} /></div>
+        <div className="field"><label className="lbl">الإرسال في وقت معين (اختياري — فاضي = فورًا)</label><input type="datetime-local" value={sendAt} onChange={(e) => setSendAt(e.target.value)} /></div>
         <button className="btn primary" disabled={!title.trim()} onClick={send}>📣 إرسال الإعلان</button>
       </div>
       <div className="card">
@@ -537,7 +617,7 @@ function Announcements({ list, call, platform = {}, botGuilds = [] }) {
             <thead><tr><th>العنوان</th><th>الحالة</th><th>وصل لكام سيرفر</th><th>التاريخ</th><th /></tr></thead>
             <tbody>{list.map((a) => (
               <tr key={a.id}><td><b>{a.title}</b>{a.body ? <div className="muted" style={{ fontSize: '.78rem', whiteSpace: 'pre-wrap' }}>{a.body}</div> : null}</td>
-                <td><span className={`badge ${st[a.status]?.[1] || ''}`}>{st[a.status]?.[0] || a.status}</span></td>
+                <td><span className={`badge ${st[a.status]?.[1] || ''}`}>{a.status === 'scheduled' && a.send_at ? `مجدول · ${new Date(a.send_at).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' })}` : (st[a.status]?.[0] || a.status)}</span></td>
                 <td>{a.status === 'sent' ? a.sent_count : '—'}</td>
                 <td className="muted">{new Date(a.created_at).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' })}</td>
                 <td><button className="btn sm ghost" onClick={async () => (await ask('تحذف الإعلان ده من السجل؟ (الإعلانات اللي اتبعتت خلاص مش هتتمسح من ديسكورد)')) && call('delete_announcement', { id: a.id })}>🗑️</button></td></tr>
@@ -550,7 +630,7 @@ function Announcements({ list, call, platform = {}, botGuilds = [] }) {
 }
 
 function AuditLog({ entries }) {
-  const OP_AR = { save_plan: 'حفظ خطة', delete_plan: 'حذف خطة', save_services: 'الخدمات المدفوعة', save_settings: 'إعدادات المنصة', approve_payment: 'موافقة دفع', reject_payment: 'رفض دفع', clear_payments: 'مسح الدفعات', reset_revenue: 'تصفير إيرادات', grant: 'منح اشتراك', revoke: 'إلغاء اشتراك', grant_user: 'صلاحية مستخدم', revoke_user: 'حذف صلاحية', gen_codes: 'توليد أكواد', delete_code: 'حذف كود', save_coupon: 'إنشاء كوبون', toggle_coupon: 'تبديل كوبون', delete_coupon: 'حذف كوبون', leave_guild: 'إخراج البوت', coins_adjust: 'تعديل عملات', coins_freeze: 'تجميد محفظة', coins_reverse: 'عكس عملية', create_announcement: 'إعلان جديد', delete_announcement: 'حذف إعلان' };
+  const OP_AR = { save_plan: 'حفظ خطة', delete_plan: 'حذف خطة', save_services: 'الخدمات المدفوعة', save_settings: 'إعدادات المنصة', approve_payment: 'موافقة دفع', reject_payment: 'رفض دفع', clear_payments: 'مسح الدفعات', reset_revenue: 'تصفير إيرادات', grant: 'منح اشتراك', revoke: 'إلغاء اشتراك', grant_user: 'صلاحية مستخدم', revoke_user: 'حذف صلاحية', gen_codes: 'توليد أكواد', delete_code: 'حذف كود', save_coupon: 'إنشاء كوبون', toggle_coupon: 'تبديل كوبون', delete_coupon: 'حذف كوبون', leave_guild: 'إخراج البوت', coins_adjust: 'تعديل عملات', coins_freeze: 'تجميد محفظة', coins_reverse: 'عكس عملية', create_announcement: 'إعلان جديد', delete_announcement: 'حذف إعلان', dm_owner: 'مراسلة مالك سيرفر', db_backup: 'نسخة احتياطية' };
   return (
     <div className="card">
       <h2>سجل العمليات</h2>
@@ -754,7 +834,9 @@ function Revenue({ pays, monthly, subs = [] }) {
   );
 }
 
-function BotGuilds({ list, call }) {
+function BotGuilds({ list, call, churn = [] }) {
+  const [dmFor, setDmFor] = useState(null);
+  const [dmText, setDmText] = useState('');
   const day = 864e5;
   const total = list.reduce((a, g) => a + (g.members || 0), 0);
   const fresh = list.filter((g) => g.first_seen && Date.now() - new Date(g.first_seen).getTime() < 7 * day).length;
@@ -785,12 +867,30 @@ function BotGuilds({ list, call }) {
               <td>{g.owner_id ? <>{g.owner_name || '—'}<div className="muted" dir="ltr" style={{ fontSize: '.72rem' }}>{g.owner_id}</div></> : '—'}</td>
               <td>{g.plan ? <span className="badge green">{g.plan}</span> : <span className="muted">مجاني</span>}{g.plan && g.expires_at ? <div className="muted" style={{ fontSize: '.72rem' }}>لحد {new Date(g.expires_at).toLocaleDateString('ar-EG')}</div> : null}</td>
               <td>{d(g.first_seen)}</td>
-              <td><button className="btn sm ghost" onClick={async () => (await ask(`⚠️ إخراج البوت من سيرفر «${g.name}»؟\nالبوت هيخرج منه خلال ثواني، وإعدادات السيرفر هتفضل محفوظة لو رجعته. تأكيد؟`)) && call('leave_guild', { guild_id: g.id })}>🚪 إخراج البوت</button></td>
+              <td><div className="item-actions" style={{ marginTop: 0, flexWrap: 'wrap' }}><button className="btn sm ghost" onClick={() => { setDmFor(dmFor === g.id ? null : g.id); setDmText(''); }}>💬 مراسلة المالك</button><button className="btn sm ghost" onClick={async () => (await ask(`⚠️ إخراج البوت من سيرفر «${g.name}»؟\nالبوت هيخرج منه خلال ثواني، وإعدادات السيرفر هتفضل محفوظة لو رجعته. تأكيد؟`)) && call('leave_guild', { guild_id: g.id })}>🚪 إخراج البوت</button></div>
+                {dmFor === g.id && (
+                  <div style={{ marginTop: 8, minWidth: 220 }}>
+                    <textarea rows={3} maxLength={2000} placeholder="اكتب رسالة لمالك السيرفر…" value={dmText} onChange={(e) => setDmText(e.target.value)} style={{ width: '100%' }} />
+                    <div className="item-actions" style={{ marginTop: 6, justifyContent: 'flex-start' }}>
+                      <button className="btn sm primary" disabled={!dmText.trim()} onClick={async () => { const j = await call('dm_owner', { guild_id: g.id, body: dmText }); if (j) { setDmFor(null); setDmText(''); } }}>إرسال</button>
+                      <button className="btn sm ghost" onClick={() => setDmFor(null)}>إلغاء</button>
+                    </div>
+                  </div>
+                )}</td>
             </tr>
           ))}</tbody>
         </table></div>
       )}
       <div className="hint" style={{ marginTop: 10 }}>البيانات من نبض البوت (بتتحدث كل شوية). "أول ظهور" للسيرفرات اللي كانت موجودة قبل التحديث ده = وقت تفعيل الصفحة، وللجداد بعده = وقت دخول البوت فعلًا. المالك بيتجاب من ديسكورد مباشرة (أول 100 سيرفر).</div>
+      <h3 style={{ marginTop: 18 }}>سيرفرات سابت البوت</h3>
+      {!churn.length ? <div className="empty">مفيش سيرفرات سابت البوت لسه.</div> : (
+        <div className="table-wrap"><table>
+          <thead><tr><th>السيرفر</th><th>الأعضاء</th><th>ساب إمتى</th></tr></thead>
+          <tbody>{churn.map((c) => (
+            <tr key={c.id}><td><b>{c.name || '—'}</b><div className="muted" dir="ltr" style={{ fontSize: '.72rem' }}>{c.guild_id}</div></td><td>{c.member_count != null ? Number(c.member_count).toLocaleString() : '—'}</td><td className="muted">{d(c.left_at)}</td></tr>
+          ))}</tbody>
+        </table></div>
+      )}
     </div>
   );
 }
