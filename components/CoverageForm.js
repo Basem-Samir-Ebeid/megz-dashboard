@@ -1,17 +1,28 @@
 'use client';
 import { useState } from 'react';
 
-export default function CoverageForm({ guildId, services, channels }) {
+export default function CoverageForm({ guildId, services, channels, bindValues: bindValuesProp }) {
   const labelOf = Object.fromEntries(services);
   const [extra, setExtra] = useState({}); // خدمات اتفعّلت من الصفحة دي في الجلسة دي
   const [picks, setPicks] = useState(() => Object.fromEntries(
-    channels.filter((c) => !c.services.length && c.suggestion).map((c) => [c.id, [...c.suggestion.services]])));
+    channels.filter((c) => !c.isCategory && !c.services.length && c.suggestion).map((c) => [c.id, [...c.suggestion.services]])));
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState(null);
+  // ===== الخدمة المستقلة: روابط اتعملت من الصفحة دي في الجلسة دي + قيم الخدمات القابلة للربط =====
+  const [bound, setBound] = useState({}); // channelId -> [{service, serviceLabel, field}]
+  const [bindValues, setBindValues] = useState(bindValuesProp || {});
+  const [bindBusy, setBindBusy] = useState('');
+  const [bindMsg, setBindMsg] = useState(null); // {cid, ok, t}
 
   const eff = (c) => extra[c.id] || c.services;
-  const covered = channels.filter((c) => eff(c).length);
-  const uncovered = channels.filter((c) => !eff(c).length);
+  const gateRows = channels.filter((c) => !c.isCategory);
+  const covered = gateRows.filter((c) => eff(c).length);
+  const uncovered = gateRows.filter((c) => !eff(c).length);
+  const catRows = channels.filter((c) => c.isCategory);
+
+  const effBindings = (c) => [...(c.bindings || []), ...(bound[c.id] || [])];
+  const withBind = channels.filter((c) => effBindings(c).length);
+  const bindable = channels.filter((c) => !effBindings(c).length && c.bindingSuggestion);
 
   const togglePick = (cid, k) => setPicks((p) => {
     const cur = new Set(p[cid] || []);
@@ -38,24 +49,104 @@ export default function CoverageForm({ guildId, services, channels }) {
     setBusy('');
   }
 
+  // ربط روم بخدمتها المستقلة: بيحفظ من نفس مسار حفظ إعدادات الخدمة نفسه
+  // (قيم الخدمة الحالية كاملة + تعديل حقل الروم بس)، فكل فحوصات الحفظ بتتطبق.
+  async function bind(c) {
+    const s = c.bindingSuggestion;
+    if (!s || s.mode !== 'bind') return;
+    const base = bindValues[s.service];
+    if (!base) { setBindMsg({ cid: c.id, ok: false, t: 'معرفتش أحمّل إعدادات الخدمة — افتح صفحة الخدمة واربط الروم من هناك.' }); return; }
+    setBindBusy(c.id); setBindMsg(null);
+    try {
+      const r = await fetch(`/api/guilds/${guildId}/config/${s.service}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ values: { ...base, [s.field]: c.id } }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) {
+        // تحديث نسخة القيم المحلية عشان أي ربط تاني لنفس الخدمة يبني على الحالة الجديدة
+        setBindValues((p) => ({ ...p, [s.service]: { ...(p[s.service] || {}), [s.field]: c.id } }));
+        setBound((p) => {
+          const next = { ...p };
+          // الحقل الواحد بياخد روم واحدة: أي ربط جلسة قديم لنفس الحقل بيتلغي من الروم التانية
+          for (const [cid, arr] of Object.entries(next)) {
+            const kept = (arr || []).filter((b) => !(b.service === s.service && b.field === s.fieldLabel));
+            if (kept.length) next[cid] = kept; else delete next[cid];
+          }
+          next[c.id] = [...(next[c.id] || []), { service: s.service, serviceLabel: s.serviceLabel, field: s.fieldLabel }];
+          return next;
+        });
+        setBindMsg({ cid: c.id, ok: true, t: 'اتربطت ✅ — بيتطبق خلال 30 ثانية.' });
+      } else setBindMsg({ cid: c.id, ok: false, t: j.error || 'حصل خطأ' });
+    } catch { setBindMsg({ cid: c.id, ok: false, t: 'مشكلة في الاتصال' }); }
+    setBindBusy('');
+  }
+
+  const bindChips = (c) => {
+    const bs = effBindings(c);
+    if (!bs.length) return <span className="badge red">ملهاش خدمة مستقلة</span>;
+    return bs.map((b, i) => (
+      <span key={i} className="badge" style={{ marginInlineEnd: 4 }} title={b.field || ''}>
+        {b.serviceLabel}{b.field ? <span className="muted"> · {b.field}</span> : ''}
+      </span>
+    ));
+  };
+
   let lastCat = null;
   return (
     <>
       <div className="card" style={{ marginBottom: 16 }}>
         <h2>🔍 فحص الرومات</h2>
         <p className="muted" style={{ marginBottom: 12, fontSize: '.9rem' }}>
-          الصفحة دي بتفحص كل رومات السيرفر وتبيّن كل روم مربوطة بأنهي خدمات وشغالة ولا لأ.
+          الصفحة دي بتفحص كل رومات السيرفر وتبيّن حاجتين مختلفتين: «خدمات مفعّلة فيها» وهي خدمات البوابة اللي بتشتغل جوه الروم (موسيقى، اقتصاد، مستويات...)،
+          و«خدمتها المستقلة» وهي إن الروم دي مربوطة بخدمة بعينها من إعداداتها (زي روم الترحيب لخدمة الترحيب وروم المغادرة لخدمة المغادرة).
           الروم اللي من غير أي خدمة بنقترح لها خدمات حسب اسمها — راجع الاقتراح وعدّله وفعّله لو مناسب.
         </p>
         <div className="grid g3">
-          <div className="card stat"><div className="label">📡 إجمالي الرومات</div><div className="value">{channels.length}</div><div className="sub">نصية وإعلانات وصوتية</div></div>
+          <div className="card stat"><div className="label">📡 إجمالي الرومات</div><div className="value">{channels.length}</div><div className="sub">نصية وإعلانات وصوتية وكاتيجوريات</div></div>
           <div className="card stat"><div className="label">🟢 شغالة</div><div className="value">{covered.length}</div><div className="sub">مربوطة بخدمة واحدة على الأقل</div></div>
           <div className="card stat"><div className="label">🔴 بدون خدمات</div><div className="value">{uncovered.length}</div><div className="sub">البوت مش بيقدم فيها أي خدمة</div></div>
+        </div>
+        <div className="grid g2" style={{ marginTop: 12 }}>
+          <div className="card stat"><div className="label">🏷️ ليها خدمة مستقلة</div><div className="value">{withBind.length}</div><div className="sub">الروم مربوطة بخدمة بعينها (ترحيب، مغادرة، سجلات...)</div></div>
+          <div className="card stat"><div className="label">⚪ ملهاش خدمة مستقلة</div><div className="value">{channels.length - withBind.length}</div><div className="sub">مش مربوطة بأي خدمة بعينها من إعداداتها</div></div>
         </div>
         <p className="muted" style={{ marginTop: 12, fontSize: '.85rem' }}>
           🔊 الرومات الصوتية بتظهر هنا كمان: تفعيل خدمة في روم صوتية بيتحكم في الأوامر اللي الأعضاء بيكتبوها في شات الروم الصوتية نفسها.
         </p>
       </div>
+
+      {!!bindable.length && (
+        <div className="card" style={{ marginBottom: 16 }}>
+          <h2>🏷️ ربط خدمة مستقلة</h2>
+          <p className="muted" style={{ marginBottom: 8, fontSize: '.9rem' }}>الرومات دي من غير خدمة مستقلة، واسمها بيدل على خدمة بعينها — اربطها من هنا أو افتح صفحة الخدمة لو الربط محتاج إعدادات أكتر.</p>
+          {bindable.map((c) => (
+            <div key={c.id} style={{ borderTop: '1px solid var(--border)', padding: '12px 0' }}>
+              <div className="row" style={{ justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                <span>
+                  <b>{c.type === 2 ? '🔊' : c.isCategory ? '📂' : '#'} {c.name}</b>{' '}
+                  <span className="badge red">ملهاش خدمة مستقلة</span>{' '}
+                  <span className="muted" style={{ fontSize: '.85rem' }}>الاقتراح: {c.bindingSuggestion.label}</span>
+                  {!!c.category && <span className="muted" style={{ fontSize: '.8rem' }}> · {c.category}</span>}
+                </span>
+                {c.bindingSuggestion.mode === 'bind' ? (
+                  <button className="btn sm primary" disabled={bindBusy === c.id} onClick={() => bind(c)}>
+                    {bindBusy === c.id ? 'بيربط…' : `ربط بـ${c.bindingSuggestion.label}`}
+                  </button>
+                ) : (
+                  <a className="btn sm" href={`/dashboard/${guildId}/s/${c.bindingSuggestion.service}`}>افتح الخدمة</a>
+                )}
+              </div>
+              {c.bindingSuggestion.mode === 'link' && (
+                <div className="muted" style={{ fontSize: '.8rem', marginTop: 6 }}>الخدمة دي إعداداتها أكتر من روم واحدة (لوحات/جداول)، فالربط بيتم من صفحتها.</div>
+              )}
+              {bindMsg?.cid === c.id && (
+                <div className={bindMsg.ok ? 'msg ok' : 'msg err'} style={{ marginTop: 6 }}>{bindMsg.t}</div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
 
       {!!uncovered.length && (
         <div className="card" style={{ marginBottom: 16 }}>
@@ -79,6 +170,7 @@ export default function CoverageForm({ guildId, services, channels }) {
                   <button key={k} type="button" className={`chip ${(picks[c.id] || []).includes(k) ? 'on' : ''}`} onClick={() => togglePick(c.id, k)}>{l}</button>
                 ))}
               </div>
+              <div style={{ marginTop: 8, fontSize: '.85rem' }}><span className="muted">خدمتها المستقلة: </span>{bindChips(c)}</div>
               {c.type === 2 && <div className="muted" style={{ fontSize: '.8rem', marginTop: 6 }}>الأوامر هنا بتتكتب في شات الروم الصوتية دي.</div>}
               {c.suggestion?.general && <div className="muted" style={{ fontSize: '.8rem', marginTop: 6 }}>معرفناش نحدد نوع الروم من اسمها، فاقترحنا كل الخدمات — شيل اللي مش مناسب.</div>}
             </div>
@@ -86,19 +178,20 @@ export default function CoverageForm({ guildId, services, channels }) {
         </div>
       )}
 
-      <div className="card">
+      <div className="card" style={{ marginBottom: 16 }}>
         <h2>🟢 رومات شغالة</h2>
         <div className="table-wrap">
           <table className="matrix">
-            <thead><tr><th>الروم</th><th>الخدمات</th><th>الحالة</th></tr></thead>
+            <thead><tr><th>الروم</th><th>خدمات مفعّلة فيها</th><th>خدمتها المستقلة</th><th>الحالة</th></tr></thead>
             <tbody>
               {covered.map((c) => {
                 const head = c.category !== lastCat ? (lastCat = c.category, true) : false;
                 return [
-                  head && <tr key={`cat-${c.category}`} className="cat"><td colSpan={3}>{c.category || 'بدون كاتيجوري'}</td></tr>,
+                  head && <tr key={`cat-${c.category}`} className="cat"><td colSpan={4}>{c.category || 'بدون كاتيجوري'}</td></tr>,
                   <tr key={c.id}>
                     <td>{c.type === 2 ? '🔊' : '#'} {c.name}</td>
                     <td>{eff(c).map((k) => <span key={k} className="badge" style={{ marginInlineEnd: 4 }}>{labelOf[k] || k}</span>)}</td>
+                    <td>{bindChips(c)}</td>
                     <td><span className="badge green">شغالة</span></td>
                   </tr>,
                 ];
@@ -109,6 +202,26 @@ export default function CoverageForm({ guildId, services, channels }) {
         {!covered.length && <div className="empty">مفيش رومات شغالة لسه.</div>}
         {!channels.length && <div className="empty">مفيش رومات.</div>}
       </div>
+
+      {!!catRows.length && (
+        <div className="card">
+          <h2>📂 الكاتيجوريات</h2>
+          <p className="muted" style={{ marginBottom: 8, fontSize: '.9rem' }}>الكاتيجوريات ملهاش خدمات بوابة، لكن ممكن تكون مربوطة بخدمة مستقلة (زي كاتيجوري التذاكر).</p>
+          <div className="table-wrap">
+            <table className="matrix">
+              <thead><tr><th>الكاتيجوري</th><th>خدمتها المستقلة</th></tr></thead>
+              <tbody>
+                {catRows.map((c) => (
+                  <tr key={c.id}>
+                    <td>📂 {c.name}</td>
+                    <td>{bindChips(c)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       <div className="savebar">
         <span className={`msg ${msg ? (msg.ok ? 'ok' : 'err') : ''}`}>{msg?.t || 'التفعيل من هنا بيضيف قاعدة للروم دي بس، ومش بيغيّر إعدادات أي روم تانية.'}</span>

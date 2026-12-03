@@ -4,7 +4,8 @@ import Topbar from '@/components/Topbar';
 import SettingsForm from '@/components/SettingsForm';
 import ChannelsForm from '@/components/ChannelsForm';
 import CoverageForm from '@/components/CoverageForm';
-import { suggestServices } from '@/lib/coverage';
+import { suggestServices, suggestBinding, BIND_TARGETS } from '@/lib/coverage';
+import { scanBindings } from '@/lib/bindings';
 import ServicesHub from '@/components/ServicesHub';
 import { getPlatform, getSub, isPremium, allowed } from '@/lib/platform';
 import { SVC, CATEGORIES } from '@/lib/schema';
@@ -243,27 +244,46 @@ async function Channels({ id }) {
 }
 
 async function Coverage({ id }) {
-  const [{ rows }, { rows: [st] }, chans] = await Promise.all([
+  const [{ rows }, { rows: [st] }, chans, bindingScan] = await Promise.all([
     q('SELECT channel_id, services FROM channel_rules WHERE guild_id=$1', [id]),
     q('SELECT channels_default_off FROM guild_settings WHERE guild_id=$1', [id]),
     getChannels(id),
+    scanBindings(id).catch(() => ({ byChannel: {}, valuesByService: {} })),
   ]);
   if (!chans) return <div className="card" style={{ borderColor: 'var(--red)' }}>مقدرتش أجيب الرومات — اتأكد من DISCORD_BOT_TOKEN في إعدادات الداشبورد.</div>;
   const defaultOff = !!st?.channels_default_off;
   const saved = Object.fromEntries(rows.map((r) => [r.channel_id, r.services || []]));
   const cats = Object.fromEntries(chans.filter((c) => c.type === 4).map((c) => [c.id, c]));
-  const scan = chans.filter((c) => c.type === 0 || c.type === 5 || c.type === 2)
+  const scan = chans.filter((c) => c.type === 0 || c.type === 5 || c.type === 2 || c.type === 4)
     .map((c) => {
-      const eff = saved[c.id] ?? (defaultOff ? [] : ALL);
+      const isCategory = c.type === 4;
+      // الكاتيجوريات ملهاش «خدمات بوابة» (البوابة بتتطبق على الرومات اللي الأوامر بتتكتب فيها)
+      const eff = isCategory ? [] : (saved[c.id] ?? (defaultOff ? [] : ALL));
+      const bindings = bindingScan.byChannel[c.id] || [];
+      const targetId = bindings.length ? null : suggestBinding(c.name, c.type);
+      const t = targetId ? BIND_TARGETS[targetId] : null;
       return {
-        id: c.id, name: c.name, type: c.type,
-        category: cats[c.parent_id]?.name || '', cp: cats[c.parent_id]?.position ?? -1, pos: c.position,
+        id: c.id, name: c.name, type: c.type, isCategory,
+        category: isCategory ? '' : (cats[c.parent_id]?.name || ''),
+        cp: isCategory ? c.position : (cats[c.parent_id]?.position ?? -1),
+        pos: isCategory ? -1 : c.position,
         explicit: saved[c.id] !== undefined, services: eff,
-        suggestion: eff.length ? null : suggestServices(c.name),
+        suggestion: (!isCategory && !eff.length) ? suggestServices(c.name) : null,
+        bindings,
+        bindingSuggestion: t ? { target: targetId, service: t.service, field: t.field || null, mode: t.mode, label: t.label, serviceLabel: t.serviceLabel, fieldLabel: t.fieldLabel || '' } : null,
       };
     })
     .sort((a, b) => a.cp - b.cp || a.pos - b.pos);
-  return <CoverageForm guildId={id} services={SERVICES} channels={scan} />;
+  // قيم الخدمات اللي ليها اقتراح ربط فعلي على الصفحة دي بس (بتتبعت للعميل عشان
+  // الربط يتم من نفس مسار حفظ إعدادات الخدمة: قيم كاملة + تعديل حقل واحد)
+  const bindValues = {};
+  for (const c of scan) {
+    const s = c.bindingSuggestion;
+    if (s?.mode === 'bind' && bindingScan.valuesByService[s.service] && !(s.service in bindValues)) {
+      bindValues[s.service] = bindingScan.valuesByService[s.service];
+    }
+  }
+  return <CoverageForm guildId={id} services={SERVICES} channels={scan} bindValues={bindValues} />;
 }
 
 async function Leaderboard({ id }) {
