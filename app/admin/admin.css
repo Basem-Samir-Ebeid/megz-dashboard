@@ -214,11 +214,96 @@
 /* ---------- Small screens: sidebar collapses to a top scroll row ---------- */
 @media (max-width: 1023px) {
   .adm-shell .container { width: min(1460px, 100% - 24px); padding-top: 22px; }
-  .adm-layout { grid-template-columns: 1fr; gap: 16px; }
+  .adm-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .adm-side { position: static; padding: 10px; }
   .adm-nav { flex-direction: row; overflow-x: auto; padding-bottom: 2px; }
   .adm-nav-item { width: auto; white-space: nowrap; flex: none; }
   .adm-nav-item.active::before { display: none; }
   .adm-title { font-size: 1.3rem; }
   .adm-crown { width: 42px; height: 42px; border-radius: 12px; }
+}
+
+/* ---------- Phones (≤640px): fix the mobile layout end-to-end ----------
+   Diagnosis (390×844, container content = 366px, card content = 322px):
+   - .adm-head was a no-wrap flex row: title + two .btn.sm actions needed
+     ~380px+ and squeezed/overflowed the 366px row.
+   - .adm-ov-grid kept minmax(330px,1fr): below a 354px viewport the 330px
+     minimum is wider than the container and forces page-level overflow;
+     inside cards the same fixed minimums (.g2 280px / .item-grid 220px in
+     globals.css) overflow the 322px card content box.
+   - Tables: globals sets table{width:100%} with no min-width, so 5–7 column
+     tables (payments, guilds, audit, codes) were crushed into ~46–64px
+     columns — IDs/dates/buttons wrapped character-by-character. The
+     CoinsAdmin ledger table (.wl-led) is not even inside a .table-wrap.
+   - .adm-stats minmax(205px,1fr) forced a single column of six tall cards.
+   - .btn.sm tap height was ~32px (< 40px minimum usable target).
+   All rules below are scoped to .adm-shell and to ≤640px, so the desktop
+   obsidian+gold design is untouched. */
+@media (max-width: 640px) {
+  /* No page-level horizontal scroll, ever; wide things scroll in their box. */
+  .adm-shell { overflow-x: clip; }
+  .adm-main, .adm-layout, .adm-side { min-width: 0; max-width: 100%; }
+
+  /* Header wraps: title on its own row, actions on the next. */
+  .adm-head { flex-wrap: wrap; gap: 10px 12px; margin-bottom: 16px; }
+  .adm-head-actions { flex-wrap: wrap; }
+  .adm-title { font-size: 1.18rem; gap: 10px; }
+  .adm-sub { font-size: .86rem; }
+
+  /* Sidebar becomes a compact, finger-friendly horizontal nav strip. */
+  .adm-side { padding: 8px; border-radius: 13px; }
+  .adm-nav { gap: 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .adm-nav::-webkit-scrollbar { display: none; }
+  .adm-nav-item { min-height: 44px; padding: 10px 14px; font-size: .9rem; }
+
+  /* Cards breathe less; grids lose their fixed minimums and stack cleanly. */
+  .adm-shell .card { padding: 16px; border-radius: 14px; }
+  .adm-ov-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .adm-shell .g2 { grid-template-columns: minmax(0, 1fr); }
+  .adm-shell .item-grid { grid-template-columns: minmax(0, 1fr); }
+  .adm-shell .wl-grid { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
+
+  /* Stat cards: two per row, icon on top, smaller numerals. */
+  .adm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .adm-stat { flex-direction: column; gap: 8px; }
+  .adm-ico { width: 34px; height: 34px; border-radius: 10px; }
+  .adm-ico svg { width: 18px; height: 18px; }
+  .adm-shell .stat .value { font-size: 1.35rem; }
+  .adm-shell .stat .label { font-size: .76rem; }
+  .adm-shell .stat .sub { font-size: .72rem; }
+  .adm-shell .wl-stat b { font-size: 1.25rem; }
+
+  /* Tables keep a readable minimum width and scroll INSIDE their wrapper
+     instead of being crushed to the card width. */
+  .adm-shell .table-wrap { max-width: 100%; -webkit-overflow-scrolling: touch; }
+  .adm-shell .table-wrap table { min-width: 560px; font-size: .85rem; }
+  .adm-shell th, .adm-shell td { padding: 9px 10px; }
+  /* The coins ledger table has no .table-wrap in CoinsAdmin.js — give the
+     table itself the scroll box so it cannot crush or overflow the card. */
+  .adm-shell .wl-led { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .adm-shell .wl-led tbody { display: table; width: 100%; min-width: 480px; }
+
+  /* Long Discord IDs / codes / dates break instead of stretching the page. */
+  .adm-shell code { word-break: break-all; }
+  .adm-shell td [dir="ltr"], .adm-shell .ucell [dir="ltr"] { word-break: break-all; }
+
+  /* Tap targets ≥40px and form rows that wrap instead of overflowing:
+     the payments row carries 80/90/140px fixed-width inline inputs. */
+  .adm-shell .btn.sm { min-height: 40px; padding: 8px 14px; }
+  .adm-shell .chip { min-height: 36px; display: inline-flex; align-items: center; }
+  .adm-shell .item-actions input { max-width: 100%; flex: 1 1 110px; }
+  .adm-shell .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .adm-shell .btns input, .adm-shell .btns select { max-width: 100% !important; flex: 1 1 140px; }
+  .adm-shell .row { flex-wrap: wrap; }
+
+  /* Login gate fits small screens. */
+  .adm-shell .gate { padding: 28px 20px; margin-top: 5vh; }
+}
+
+/* Very small phones (≤380px): stat cards go back to one per row so the
+   two-column values never clip, and table minimum drops a notch. */
+@media (max-width: 380px) {
+  .adm-stats { grid-template-columns: minmax(0, 1fr); }
+  .adm-stat { flex-direction: row; }
+  .adm-shell .table-wrap table { min-width: 500px; }
 }
