@@ -274,16 +274,17 @@ async function Coverage({ id }) {
       };
     })
     .sort((a, b) => a.cp - b.cp || a.pos - b.pos);
-  // قيم الخدمات اللي ليها اقتراح ربط فعلي على الصفحة دي بس (بتتبعت للعميل عشان
-  // الربط يتم من نفس مسار حفظ إعدادات الخدمة: قيم كاملة + تعديل حقل واحد)
+  // قيم كل الخدمات اللي ليها هدف ربط فعلي (mode=bind) في كتالوج BIND_TARGETS —
+  // مش بس اللي ليها اقتراح حسب الاسم — عشان صاحب السيرفر يقدر يربط أي روم بأي
+  // خدمة مستقلة من صف الروم نفسه (الربط بيتم من نفس مسار حفظ إعدادات الخدمة:
+  // قيم كاملة + تعديل حقل واحد).
   const bindValues = {};
-  for (const c of scan) {
-    const s = c.bindingSuggestion;
-    if (s?.mode === 'bind' && bindingScan.valuesByService[s.service] && !(s.service in bindValues)) {
-      bindValues[s.service] = bindingScan.valuesByService[s.service];
+  for (const t of Object.values(BIND_TARGETS)) {
+    if (t.mode === 'bind' && bindingScan.valuesByService[t.service] && !(t.service in bindValues)) {
+      bindValues[t.service] = bindingScan.valuesByService[t.service];
     }
   }
-  return <CoverageForm guildId={id} services={SERVICES} channels={scan} bindValues={bindValues} />;
+  return <CoverageForm guildId={id} services={SERVICES} channels={scan} bindValues={bindValues} bindTargets={BIND_TARGETS} />;
 }
 
 async function Leaderboard({ id }) {
