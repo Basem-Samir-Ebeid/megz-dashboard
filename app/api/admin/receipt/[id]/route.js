@@ -7,8 +7,9 @@ export const dynamic = 'force-dynamic';
 
 // صورة إيصال التحويل: للمالك فقط (بعد دخول لوحة المالك)
 export async function GET(_req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const s = await getSession();
-  if (!s || !isOwner(s.user.id) || !gateOk(s.id)) return new Response('forbidden', { status: 403 });
+  if (!s || !isOwner(s.user.id) || !(await gateOk(s.id))) return new Response('forbidden', { status: 403 });
   const id = Number(params.id);
   if (!Number.isInteger(id)) return new Response('not found', { status: 404 });
   await ensure();

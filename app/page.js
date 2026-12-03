@@ -7,12 +7,17 @@ import { getLang } from '@/lib/lang';
 import { tr } from '@/lib/en';
 import { SVC } from '@/lib/schema';
 import { getPlatform, isPremium } from '@/lib/platform';
+import { inviteUrl } from '@/lib/discord';
 import PricingSection from '@/components/PricingSection';
 import StarsCanvas from '@/components/StarsCanvas';
 
+// ملحوظة أداء (من مراجعة 2026-12-03): الصفحة دي مقصود تفضل force-dynamic ومش بتتحوّل ISR،
+// لأنها بتقرأ جلسة المستخدم الحالي (getSession → Topbar بحالة تسجيل الدخول + signedIn لقسم الأسعار)
+// وsearchParams — كاش ISR هيشارك حالة مستخدم مع باقي الزوار. بانر الصيانة كمان لازم يظهر فورًا.
 export const dynamic = 'force-dynamic';
 
-const INVITE_URL = 'https://discord.com/oauth2/authorize?client_id=1572890309623283842&scope=bot%20applications.commands&permissions=1100337245430';
+// رابط الدعوة من المصدر الواحد في lib/discord.js (inviteUrl/INVITE_PERMS)
+const INVITE_URL = inviteUrl();
 
 // أيقونة ديسكورد داخل العنوان الرئيسي للهيرو
 const DiscordGlyph = () => (
@@ -164,7 +169,8 @@ async function getPricing() {
 }
 
 export default async function Home({ searchParams }) {
-  const lang = getLang();
+  searchParams = await searchParams;
+  const lang = await getLang();
   const t = (x) => tr(lang, x);
   const en = lang === 'en';
   const [session, st, pricing, platform] = await Promise.all([getSession().catch(() => null), getStatus(), getPricing(), getPlatform().catch(() => null)]);

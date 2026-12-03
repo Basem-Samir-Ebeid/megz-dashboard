@@ -8,8 +8,8 @@ import UserMenu from '@/components/UserMenu';
 import LiveBadge from '@/components/LiveBadge';
 import BotBell from '@/components/BotBell';
 
-export default function Topbar({ user, owner, guildId }) {
-  const lang = getLang();
+export default async function Topbar({ user, owner, guildId }) {
+  const lang = await getLang();
   const t = (s) => tr(lang, s);
   const avatar = user?.avatar
     ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`

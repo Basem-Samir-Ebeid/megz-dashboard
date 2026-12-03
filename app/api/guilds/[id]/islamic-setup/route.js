@@ -14,6 +14,7 @@ const PLAN = [
 const norm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, '-');
 
 export async function POST(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const g = await guard(req, params.id);
   if (g.res) return g.res;
   const gid = params.id;
@@ -54,7 +55,7 @@ export async function POST(req, { params }) {
       if (!list.length) { notes.push('مواقيت الصلاة: مفيش مواعيد لسه، اختار الروم وأنت بتضيف أول موعد.'); continue; }
       v.schedules = list.map((s) => ({ ...s, channel: ids.prayer }));
     } else v.channel = ids[svc];
-    await saveValues(gid, svc, v);
+    try { await saveValues(gid, svc, v); } catch (e) { if (e?.code === 'RISKY_ROLE') { notes.push(e.message); continue; } throw e; }
     linked.push(svc);
   }
   await logActivity(gid, g.session.user, 'islamic', `إعداد الخدمات الإسلامية (جديد: ${created.length}، موجود: ${reused.length})`);

@@ -8,9 +8,9 @@ const DUR = { en: 'Duration: ', fr: 'Durée : ', es: 'Duración: ', tr: 'Süre: 
 const FREE = { en: 'free services', fr: 'services gratuits', es: 'servicios gratis', tr: 'ücretsiz hizmet', it: 'servizi gratuiti' };
 
 // خطط وأسعار على الصفحة الرئيسية (عرض بس، الاشتراك نفسه من لوحة التحكم)
-export default function PricingSection({ plans, freeCount, signedIn }) {
+export default async function PricingSection({ plans, freeCount, signedIn }) {
   if (!plans.length) return null;
-  const lang = getLang();
+  const lang = await getLang();
   const t = (x) => tr(lang, x);
   const titleOf = (k) => (k === '*' ? t('كل الخدمات المدفوعة') : `${SVC[k]?.icon || ''} ${t(SVC[k]?.title || k)}`);
   const days = (n) => {

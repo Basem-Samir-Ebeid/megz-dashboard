@@ -5,7 +5,7 @@ import { q, ensure } from '@/lib/db';
 import { isOwner, getPlatform } from '@/lib/platform';
 import { getRoles, getOwnerIds, getUsers, iconUrl } from '@/lib/discord';
 import { SVC } from '@/lib/schema';
-import { gateOk } from '@/lib/adminGate';
+import { gateOk, gateConfigured } from '@/lib/adminGate';
 import AdminLogin from '@/components/AdminLogin';
 
 export const dynamic = 'force-dynamic';
@@ -18,7 +18,7 @@ export default async function Admin() {
       <main className="container"><div className="card empty">🔒 الصفحة دي لمالك البوت بس.<br /><span className="muted" style={{ fontSize: '.85rem' }}>لو إنت المالك: ضيف الـ ID بتاعك في متغير OWNER_IDS على Vercel وأعد النشر.</span><div style={{ marginTop: 12 }}>الـ ID بتاع حسابك على ديسكورد:<br /><code style={{ fontSize: '1.1rem', userSelect: 'all' }}>{s.user.id}</code></div></div></main>
     );
   }
-  if (!gateOk(s.id)) {
+  if (!(await gateOk(s.id))) {
     return (
       <main className="container"><AdminLogin /></main>
     );
@@ -87,8 +87,14 @@ export default async function Admin() {
   const ownerUsers = await getUsers(Object.values(owners).filter(Boolean)).catch(() => ({}));
   const botGuilds = gl.map((g) => ({ id: g.guild_id, name: g.name, icon: iconUrl(g.guild_id, g.icon, 64), members: g.member_count, first_seen: g.first_seen, updated_at: g.updated_at, plan: g.plan_name, expires_at: g.expires_at, owner_id: owners[g.guild_id] || null, owner_name: ownerUsers[owners[g.guild_id]]?.username || null }));
   const services = Object.entries(SVC).filter(([, v]) => !v.soon).map(([key, v]) => ({ key, icon: v.icon, title: v.title, cat: v.cat }));
+  const panelGateOff = !gateConfigured();
   return (
     <main className="container">
+      {panelGateOff && (
+        <div className="card" role="alert" style={{ borderColor: 'var(--red)', marginBottom: 16 }}>
+          ⚠️ <b>تحذير أمني:</b> طبقة كلمة سر لوحة المالك مش مضبوطة — متغيرات <code>OWNER_PANEL_USER</code> و<code>OWNER_PANEL_PASS</code> مش موجودة، فالدخول للوحة دي معتمد على فحص <code>OWNER_IDS</code> بس. اضبط المتغيرين على Vercel وأعد النشر عشان طبقة الحماية التانية تشتغل.
+        </div>
+      )}
       <AdminPanel plans={plans.rows} services={services} platform={platform} subs={subs.rows} codes={codes.rows} coupons={coupons.rows} guilds={guilds.rows} pays={pays.rows} grants={grants.rows} monthly={monthly.rows} roleGrants={roleGrants.rows} supportRoles={supportRoles} botGuilds={botGuilds} auditLog={auditLog.rows} announcements={announcements.rows} radar={radar} growth={growth} churn={churn} />
     </main>
   );

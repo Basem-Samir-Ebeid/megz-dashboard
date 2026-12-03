@@ -5,11 +5,45 @@ import CardIcons from '@/components/CardIcons';
 import DialogHost from '@/components/Dialog';
 import Effects from '@/components/Effects';
 import { getLang } from '@/lib/lang';
+import { SITE_URL } from '@/lib/links';
+
+const SITE_DESC = 'MeGz — بوت ديسكورد عربي متكامل: إدارة وإشراف وحماية وتذاكر وموسيقى ومستويات واقتصاد وخدمات إسلامية، وكل الإعدادات من لوحة تحكم ويب واحدة.';
 
 export const metadata = {
-  title: 'MeGz — لوحة التحكم',
-  description: 'لوحة إدارة سيرفرك الخاص مع بوت MeGz',
+  metadataBase: new URL(SITE_URL),
+  title: { default: 'MeGz — لوحة التحكم', template: '%s | MeGz' },
+  description: SITE_DESC,
   manifest: '/manifest.webmanifest',
+  alternates: { canonical: '/' },
+  openGraph: {
+    title: 'MeGz — بوت ديسكورد ولوحة تحكم سيرفرك',
+    description: SITE_DESC,
+    url: '/',
+    siteName: 'MeGz',
+    type: 'website',
+    locale: 'ar_EG',
+    // مفيش /og.png مخصص في public/ — بنستخدم لوجو الموقع نفسه (/logo.png، نفس اللي في الـmanifest والشاشة الافتتاحية)
+    images: [{ url: '/logo.png', width: 512, height: 512, alt: 'MeGz' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'MeGz — بوت ديسكورد ولوحة تحكم سيرفرك',
+    description: SITE_DESC,
+    images: ['/logo.png'],
+  },
+};
+
+// بيانات منظمة (JSON-LD) لصفحة البوت لمحركات البحث
+const JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'MeGz',
+  url: SITE_URL,
+  description: SITE_DESC,
+  inLanguage: 'ar',
+  applicationCategory: 'CommunicationApplication',
+  operatingSystem: 'Web',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EGP' },
 };
 
 export const viewport = {
@@ -21,11 +55,12 @@ const SKIN_JS = "try{var d=document.documentElement,L=localStorage,k=L.getItem('
 
 const THEME_JS = "try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}";
 
-export default function RootLayout({ children }) {
-  const lang = getLang();
+export default async function RootLayout({ children }) {
+  const lang = await getLang();
   return (
     <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} data-theme="dark" suppressHydrationWarning>
       <head>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_JS }} />
         <script dangerouslySetInnerHTML={{ __html: SKIN_JS }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />

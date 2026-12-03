@@ -30,8 +30,8 @@ function Block({ d, lang }) {
 
 const LANG_NAMES = { ar: 'العربية', en: 'English', fr: 'Français', es: 'Español', tr: 'Türkçe', it: 'Italiano' };
 
-export default function LegalPage({ doc }) {
-  const cur = getLang();
+export default async function LegalPage({ doc }) {
+  const cur = await getLang();
   const langs = Object.keys(LANG_NAMES).filter((l) => doc[l]).sort((a, b) => (a === cur ? -1 : b === cur ? 1 : 0));
   return (
     <div style={{ maxWidth: 860, margin: '0 auto', padding: '24px 14px' }}>

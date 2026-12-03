@@ -1,9 +1,8 @@
 import Link from 'next/link';
 import { getLang } from '@/lib/lang';
-import { SUPPORT_URL } from '@/lib/links';
+import { SUPPORT_URL, INVITE_URL } from '@/lib/links';
 import { tr } from '@/lib/en';
 
-const INVITE_URL = 'https://discord.com/oauth2/authorize?client_id=1572890309623283842&scope=bot%20applications.commands&permissions=1100337245430';
 
 const I = {
   home: <path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h4.5v-5h4v5h4.5V10" />,
@@ -14,8 +13,8 @@ function Ico({ d }) {
   return <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{I[d]}</svg>;
 }
 
-export default function Footer() {
-  const lang = getLang();
+export default async function Footer() {
+  const lang = await getLang();
   const t = (s) => tr(lang, s);
   return (
     <footer className="site-footer">

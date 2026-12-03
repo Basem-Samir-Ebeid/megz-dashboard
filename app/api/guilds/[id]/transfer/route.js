@@ -10,6 +10,7 @@ const usable = (key, gid) => SVC[key]?.fields?.length && !SVC[key].soon && (!SVC
 
 // تصدير: ملف JSON بكل إعدادات الخدمات (بدون أي أسرار، الإعدادات بس)
 export async function GET(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const g = await guard(req, params.id);
   if (g.res) return g.res;
   const services = {};
@@ -23,6 +24,7 @@ export async function GET(req, { params }) {
 
 // استيراد: بيمرّ على كل خدمة ويتحقق منها بنفس قواعد الحفظ العادي
 export async function POST(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const g = await guard(req, params.id);
   if (g.res) return g.res;
   let b;
@@ -32,8 +34,8 @@ export async function POST(req, { params }) {
   const done = [], skipped = [];
   for (const [key, values] of Object.entries(data.services)) {
     if (!usable(key, params.id) || !values || typeof values !== 'object') { skipped.push(key); continue; }
-    await saveValues(params.id, key, values);
-    done.push(key);
+    try { await saveValues(params.id, key, values); done.push(key); }
+    catch (e) { if (e?.code === 'RISKY_ROLE') { skipped.push(key); continue; } throw e; }
   }
   await logActivity(params.id, g.session.user, 'settings', `استيراد إعدادات (${done.length} خدمة${data.guild_id && data.guild_id !== params.id ? '، من سيرفر تاني' : ''})`);
   return NextResponse.json({ ok: true, imported: done.length, skipped: skipped.length });

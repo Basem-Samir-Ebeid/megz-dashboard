@@ -10,6 +10,7 @@ export const dynamic = 'force-dynamic';
 const MAP = { welcome: ['welcome', 'image_'], leave: ['welcome', 'leave_image_'], boost: ['boosts', 'image_'], rank: ['levels', 'image_'], info: ['welcome', 'info_image_'] };
 
 export async function POST(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   let body;
   try { body = await req.json(); } catch { return bad('بيانات غير صالحة'); }
   const m = MAP[body?.kind];
@@ -23,7 +24,7 @@ export async function POST(req, { params }) {
   const values = await readValues(params.id, m[0]);
   values[m[1] + 'template'] = t;
   if (t >= 0 && body.enable) values[m[1] + 'enabled'] = true;
-  await saveValues(params.id, m[0], values);
+  try { await saveValues(params.id, m[0], values); } catch (e) { if (e?.code === 'RISKY_ROLE') return bad(e.message); throw e; }
   await logActivity(params.id, g.session.user, m[0], `تطبيق قالب كارت (${body.kind}) #${t + 1}`);
   return NextResponse.json({ ok: true });
 }
