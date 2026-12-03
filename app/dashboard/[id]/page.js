@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 import Topbar from '@/components/Topbar';
 import SettingsForm from '@/components/SettingsForm';
 import ChannelsForm from '@/components/ChannelsForm';
+import CoverageForm from '@/components/CoverageForm';
+import { suggestServices } from '@/lib/coverage';
 import ServicesHub from '@/components/ServicesHub';
 import { getPlatform, getSub, isPremium, allowed } from '@/lib/platform';
 import { SVC, CATEGORIES } from '@/lib/schema';
@@ -19,7 +21,7 @@ import { computeHealth } from '@/lib/healthscore';
 
 export const dynamic = 'force-dynamic';
 
-const TABS = [['services', '🧩 الخدمات'], ['overview', '📊 نظرة عامة'], ['settings', '⚙️ الإعدادات'], ['channels', '📡 القنوات'], ['leaderboard', '🏆 المتصدرين'], ['warnings', '⚠️ التحذيرات']];
+const TABS = [['services', '🧩 الخدمات'], ['overview', '📊 نظرة عامة'], ['settings', '⚙️ الإعدادات'], ['channels', '📡 القنوات'], ['coverage', '🔍 فحص الرومات'], ['leaderboard', '🏆 المتصدرين'], ['warnings', '⚠️ التحذيرات']];
 
 function User({ u, id }) {
   return (
@@ -240,6 +242,30 @@ async function Channels({ id }) {
   return <ChannelsForm guildId={id} services={SERVICES} channels={text} initial={initial} defaultOff={defaultOff} />;
 }
 
+async function Coverage({ id }) {
+  const [{ rows }, { rows: [st] }, chans] = await Promise.all([
+    q('SELECT channel_id, services FROM channel_rules WHERE guild_id=$1', [id]),
+    q('SELECT channels_default_off FROM guild_settings WHERE guild_id=$1', [id]),
+    getChannels(id),
+  ]);
+  if (!chans) return <div className="card" style={{ borderColor: 'var(--red)' }}>مقدرتش أجيب الرومات — اتأكد من DISCORD_BOT_TOKEN في إعدادات الداشبورد.</div>;
+  const defaultOff = !!st?.channels_default_off;
+  const saved = Object.fromEntries(rows.map((r) => [r.channel_id, r.services || []]));
+  const cats = Object.fromEntries(chans.filter((c) => c.type === 4).map((c) => [c.id, c]));
+  const scan = chans.filter((c) => c.type === 0 || c.type === 5 || c.type === 2)
+    .map((c) => {
+      const eff = saved[c.id] ?? (defaultOff ? [] : ALL);
+      return {
+        id: c.id, name: c.name, type: c.type,
+        category: cats[c.parent_id]?.name || '', cp: cats[c.parent_id]?.position ?? -1, pos: c.position,
+        explicit: saved[c.id] !== undefined, services: eff,
+        suggestion: eff.length ? null : suggestServices(c.name),
+      };
+    })
+    .sort((a, b) => a.cp - b.cp || a.pos - b.pos);
+  return <CoverageForm guildId={id} services={SERVICES} channels={scan} />;
+}
+
 async function Leaderboard({ id }) {
   const pub = await readValues(id, 'levels').then((v) => !!v.public_page).catch(() => false);
   const [lv, co] = await Promise.all([
@@ -341,6 +367,7 @@ export default async function GuildPage({ params, searchParams }) {
             {tab === 'overview' && <Overview id={g.id} bg={bg} />}
             {tab === 'settings' && <Settings id={g.id} />}
             {tab === 'channels' && <Channels id={g.id} />}
+            {tab === 'coverage' && <Coverage id={g.id} />}
             {tab === 'leaderboard' && <Leaderboard id={g.id} />}
             {tab === 'warnings' && <Warnings id={g.id} />}
           </>

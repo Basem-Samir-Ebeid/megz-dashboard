@@ -25,6 +25,7 @@ export default async function GuildLayout({ children, params }) {
     { label: 'تصدير واستيراد', icon: '📦', path: `${base}/transfer` },
     { label: 'إدارة الاشتراك', icon: '👑', path: `${base}/subscription`, crown: true },
     { label: 'القنوات', icon: '📡', path: base, tab: 'channels' },
+    { label: 'فحص الرومات', icon: '🔍', path: base, tab: 'coverage' },
     { label: 'الإعدادات', icon: '⚙️', path: base, tab: 'settings' },
     { label: 'المتصدرين', icon: '🏆', path: base, tab: 'leaderboard' },
     { label: 'التحذيرات', icon: '⚠️', path: base, tab: 'warnings' },
