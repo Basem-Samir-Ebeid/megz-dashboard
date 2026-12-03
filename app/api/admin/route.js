@@ -9,6 +9,7 @@ import { gateOk } from '@/lib/adminGate';
 import { normCode } from '@/lib/coupons';
 import { botRaw, getUsers, getChannels } from '@/lib/discord';
 import { credit, getWallet, ledger, reversePurchase } from '@/lib/coins';
+import { enqueueBotCommand, enqueueWebhookEvent } from '@/lib/botCommands';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,7 +23,7 @@ export async function POST(req) {
   if (origin && new URL(origin).host !== req.headers.get('host')) return bad('forbidden', 403);
   const s = await getSession();
   if (!s || !isOwner(s.user.id)) return bad('للمالك فقط', 403);
-  if (!gateOk(s.id)) return bad('سجّل دخول Admin الأول', 401);
+  if (!(await gateOk(s.id))) return bad('سجّل دخول Admin الأول', 401);
   let b;
   try { b = await req.json(); } catch { return bad('بيانات غير صالحة'); }
   await ensure();
@@ -216,8 +217,12 @@ export async function POST(req) {
       }
       const { rows: [a] } = await q('INSERT INTO platform_announcements(title,body,created_by) VALUES($1,$2,$3) RETURNING id', [title, body, s.user.id]);
       // الإرسال بيتم عن طريق البوت: أمر بثّ في bot_commands (guild_id فاضي = كل السيرفرات)
-      await q('INSERT INTO bot_commands(guild_id,kind,payload,created_by,created_by_name) VALUES($1,$2,$3,$4,$5)',
-        ['', 'announcement', JSON.stringify({ announcement_id: a.id, title, body }), s.user.id, s.user.name || null]);
+      await enqueueBotCommand('', 'announcement', { announcement_id: a.id, title, body }, s.user.id, s.user.name || null);
+      // أحداث ويبهوك لكل سيرفر معروف (البوت بيوصّلها للويبهوكات المشتركة في announcement)
+      try {
+        const { rows: gs } = await q('SELECT guild_id FROM bot_guilds');
+        for (const g of gs) await enqueueWebhookEvent(g.guild_id, 'announcement', { announcement_id: a.id, title, body });
+      } catch { /* الويبهوكات إضافية، متوقفش إنشاء الإعلان */ }
       audit = `إعلان جديد: «${title}»`;
       break;
     }
@@ -228,8 +233,7 @@ export async function POST(req) {
       if (!g) return bad('البوت مش في السيرفر ده');
       const body = str(b.body, 2000);
       if (!body) return bad('اكتب نص الرسالة');
-      await q('INSERT INTO bot_commands(guild_id,kind,payload,created_by,created_by_name) VALUES($1,$2,$3,$4,$5)',
-        [gid, 'dm_owner', JSON.stringify({ body }), s.user.id, s.user.name || null]);
+      await enqueueBotCommand(gid, 'dm_owner', { body }, s.user.id, s.user.name || null);
       audit = `رسالة خاصة لمالك سيرفر «${g.name}»`;
       break;
     }

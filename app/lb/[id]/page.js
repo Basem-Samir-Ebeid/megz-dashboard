@@ -7,12 +7,17 @@ import { fmt } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }) {
+  params = await params; // Next 15: params is a Promise
   const g = await publicGuild(params.id);
   return { title: g ? `المتصدرين — ${g.name}` : 'MeGz', description: g ? `قائمة المتصدرين في ${g.name}` : '' };
 }
 const TABS = [['level', '⭐ المستويات'], ['games', '🎮 الألعاب'], ['money', '💰 الاقتصاد']];
 
 export default async function PublicBoard({ params, searchParams }) {
+  params = await params; // Next 15: params is a Promise
+  searchParams = await searchParams; // Next 15: searchParams is a Promise
+  params = await params; // Next 15: params is a Promise
+  searchParams = await searchParams; // Next 15: searchParams is a Promise
   const g = await publicGuild(params.id);
   if (!g) notFound();
   const by = TABS.some(([k]) => k === searchParams?.by) ? searchParams.by : 'level';
@@ -42,6 +47,7 @@ export default async function PublicBoard({ params, searchParams }) {
                 <td><Link href={`/lb/${g.id}/${r.user_id}`} className="ucell"><img src={avatarOf(names[r.user_id])} alt="" /><span>{names[r.user_id]?.username || r.user_id}</span></Link></td>
                 <td>{by === 'level' ? <>لفل <b>{r.level}</b></> : by === 'games' ? <b>{fmt(r.points)} نقطة</b> : <b>{fmt(r.balance)}</b>}</td>
                 {by === 'level' && <td className="muted">{fmt(r.xp)} XP</td>}
+                <td><Link href={`/profile/${g.id}/${r.user_id}`} className="muted">الملف ↗</Link></td>
               </tr>
             ))}
           </tbody></table></div>
