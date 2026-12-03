@@ -5,6 +5,7 @@ import MobileNav from '@/components/MobileNav';
 import { getLang } from '@/lib/lang';
 import { tr } from '@/lib/en';
 import UserMenu from '@/components/UserMenu';
+import { getWallet } from '@/lib/coins';
 import LiveBadge from '@/components/LiveBadge';
 import BotBell from '@/components/BotBell';
 
@@ -14,6 +15,28 @@ export default async function Topbar({ user, owner, guildId }) {
   const avatar = user?.avatar
     ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`
     : 'https://cdn.discordapp.com/embed/avatars/0.png';
+  // عناوين قائمة البروفايل: بتترجم هنا (UserMenu كمبوننت عميل) بنفس tr بتاعة الشريط، وبتتبعت جاهزة
+  const menuLabels = {
+    admin: t('لوحة الأدمن'),
+    dashboard: t('لوحة التحكم'),
+    daily: t('الراتب اليومي'),
+    wallet: t('محفظتي'),
+    subscription: t('إدارة الاشتراك'),
+    redeem: t('تفعيل الرمز'),
+    commands: t('الأوامر'),
+    help: t('المساعدة'),
+    logout: t('تسجيل الخروج'),
+    profileMenu: t('قائمة البروفايل'),
+  };
+  // نقطة الراتب اليومي: لو آخر استلام مش النهاردة (بتوقيت القاهرة) يبقى الراتب لسه متاح — أي خطأ بيخفي النقطة وميكسرش الهيدر
+  let dailyReady = false;
+  if (user) {
+    try {
+      const w = await getWallet(user.id);
+      const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+      dailyReady = w.lc !== today;
+    } catch { dailyReady = false; }
+  }
   const NAV = [
     { href: '/', label: t('الرئيسية') },
     { href: '/#features', label: t('المميزات') },
@@ -32,7 +55,7 @@ export default async function Topbar({ user, owner, guildId }) {
           <Prefs lang={lang} />
           {user ? (
             <div className="user">
-              <UserMenu name={user.name} avatar={avatar} en={lang === 'en'} owner={owner} />
+              <UserMenu name={user.name} avatar={avatar} owner={owner} labels={menuLabels} dailyReady={dailyReady} />
             </div>
           ) : (
             <a href="/api/auth/login" className="btn sm primary">{t('تسجيل الدخول')}</a>

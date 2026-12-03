@@ -839,6 +839,7 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 .umenu-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 10px; color: var(--text); text-decoration: none; font-size: .92rem; font-weight: 600; }
 .umenu-item:hover { background: var(--panel2, rgba(127,127,127,.1)); }
 .umenu-item em { font-style: normal; }
+.umenu-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #e8b339; margin-inline-start: 8px; vertical-align: middle; box-shadow: 0 0 0 3px rgba(232,179,57,.18); }
 .umenu-item.gold { color: #e8b339; }
 .umenu-item.red { color: var(--red, #e5484d); }
 @media (max-width: 640px) { .umenu-btn span { display: none; } }
