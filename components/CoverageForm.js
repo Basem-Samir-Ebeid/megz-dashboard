@@ -88,6 +88,103 @@ export default function CoverageForm({ guildId, services, channels, bindValues: 
     setBindBusy('');
   }
 
+  // ===== إعلان الروم: بانر دليل بيتنشر في الروم نفسها عن طريق جسر البوت =====
+  // (نفس مسار «إرسال رسالة من البوت»: أمر send_message في bot_commands والبوت
+  // بينفّذه خلال ثواني — بنراجع حالته بالاستطلاع زي SendForm بالظبط.)
+  const [annOpen, setAnnOpen] = useState('');
+  const [annForm, setAnnForm] = useState({}); // cid -> {title, body, showSvc, pin}
+  const [annBusy, setAnnBusy] = useState('');
+  const [annMsg, setAnnMsg] = useState(null); // {cid, ok, t}
+
+  const annOf = (c) => annForm[c.id] || {
+    title: `MeGz | ${effBindings(c)[0]?.serviceLabel || c.name}`,
+    body: '', showSvc: true, pin: false,
+  };
+  const setAnnField = (c, k, v) => setAnnForm((p) => ({ ...p, [c.id]: { ...annOf(c), [k]: v } }));
+
+  // سطر «الروم دي بتاعة إيه» اللي بيتحط في آخر الإعلان: الخدمة المستقلة لو
+  // مربوطة، وإلا خدمات البوابة المفعّلة فيها، وإلا الاقتراح حسب الاسم.
+  const serviceLine = (c) => {
+    const bs = effBindings(c);
+    if (bs.length) return `📌 هذه الروم مخصصة لخدمة: ${[...new Set(bs.map((b) => b.serviceLabel))].join('، ')}`;
+    const gates = eff(c);
+    if (gates.length) return `📌 الخدمات المفعّلة في الروم دي: ${gates.map((k) => labelOf[k] || k).join('، ')}`;
+    if (c.bindingSuggestion) return `📌 الخدمة المقترحة للروم دي: ${c.bindingSuggestion.serviceLabel}`;
+    if (c.suggestion?.services?.length) return `📌 الخدمات المقترحة للروم دي: ${c.suggestion.services.map((k) => labelOf[k] || k).join('، ')}`;
+    return '';
+  };
+
+  async function watchBanner(cid, cmdId) {
+    for (let i = 0; i < 25; i++) {
+      await new Promise((res) => setTimeout(res, 1000));
+      try {
+        const r = await fetch(`/api/guilds/${guildId}/send`);
+        const j = await r.json();
+        const cmd = (j.commands || []).find((x) => x.id === cmdId);
+        if (cmd?.status === 'done') { setAnnMsg({ cid, ok: true, t: `تم النشر ✅ — ${cmd.result || ''}` }); setAnnBusy(''); return; }
+        if (cmd?.status === 'error') { setAnnMsg({ cid, ok: false, t: `فشل النشر: ${cmd.result || 'سبب غير معروف'}` }); setAnnBusy(''); return; }
+      } catch {}
+    }
+    setAnnMsg({ cid, ok: false, t: 'اتطلب النشر بس البوت لسه منفّذش — اتأكد إن البوت شغال.' });
+    setAnnBusy('');
+  }
+
+  async function postBanner(c) {
+    const a = annOf(c);
+    const body = a.body.trim();
+    if (!body) { setAnnMsg({ cid: c.id, ok: false, t: 'اكتب نص الإعلان الأول' }); return; }
+    let desc = body;
+    if (a.showSvc) { const line = serviceLine(c); if (line) desc = `${body}\n\n${line}`; }
+    setAnnBusy(c.id); setAnnMsg(null);
+    try {
+      const r = await fetch(`/api/guilds/${guildId}/send`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          channel_id: c.id, pin: a.pin,
+          embed: { title: a.title.trim(), description: desc, color: '#d4a017', footer: 'دليل القسم • MeGz' },
+        }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setAnnMsg({ cid: c.id, ok: false, t: j.error || 'حصل خطأ' }); setAnnBusy(''); return; }
+      setAnnMsg({ cid: c.id, ok: true, t: 'اتطلب النشر — بيتنفّذ خلال ثواني…' });
+      watchBanner(c.id, j.id);
+    } catch { setAnnMsg({ cid: c.id, ok: false, t: 'مشكلة في الاتصال' }); setAnnBusy(''); }
+  }
+
+  const bannerBtn = (c) => (
+    <button className="btn sm" onClick={() => setAnnOpen((p) => (p === c.id ? '' : c.id))}>📣 إعلان الروم</button>
+  );
+
+  // محرر الإعلان اللي بيفتح جوه صف الروم: عنوان + نص + سطر الخدمة + تثبيت اختياري
+  const bannerForm = (c) => {
+    const a = annOf(c);
+    const line = a.showSvc ? serviceLine(c) : '';
+    return (
+      <div style={{ marginTop: 10, border: '1px solid var(--border)', borderRadius: 10, padding: 12 }}>
+        <div className="field"><label className="lbl">عنوان الإعلان</label>
+          <input type="text" maxLength={250} value={a.title} onChange={(e) => setAnnField(c, 'title', e.target.value)} /></div>
+        <div className="field"><label className="lbl">نص الإعلان</label>
+          <textarea rows={5} maxLength={3000} value={a.body} onChange={(e) => setAnnField(c, 'body', e.target.value)} placeholder="اكتب دليل الروم وقوانينها…" /></div>
+        <label className="row" style={{ gap: 8, alignItems: 'center', marginTop: 4 }}>
+          <input type="checkbox" checked={a.showSvc} onChange={(e) => setAnnField(c, 'showSvc', e.target.checked)} style={{ width: 'auto' }} />
+          <span>إظهار خدمة الروم في الإعلان</span>
+        </label>
+        {line && <div className="muted" style={{ fontSize: '.8rem', marginTop: 4 }}>{line}</div>}
+        <label className="row" style={{ gap: 8, alignItems: 'center', marginTop: 6 }}>
+          <input type="checkbox" checked={a.pin} onChange={(e) => setAnnField(c, 'pin', e.target.checked)} style={{ width: 'auto' }} />
+          <span>ثبّت الرسالة بعد النشر</span>
+        </label>
+        <div className="row" style={{ gap: 8, marginTop: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+          <button className="btn sm primary" disabled={annBusy === c.id || !a.body.trim()} onClick={() => postBanner(c)}>
+            {annBusy === c.id ? 'بينشر…' : 'نشر في الروم'}
+          </button>
+          <span className="muted" style={{ fontSize: '.8rem' }}>الرسالة بتتنشر بإمبد ذهبي وفوتر «دليل القسم • MeGz» زي بانرات الأدلة.</span>
+        </div>
+        {annMsg?.cid === c.id && <div className={annMsg.ok ? 'msg ok' : 'msg err'} style={{ marginTop: 8 }}>{annMsg.t}</div>}
+      </div>
+    );
+  };
+
   // أدوات الربط اللي بتظهر في صف أي روم ملهاش خدمة مستقلة: قايمة بكل الخدمات
   // المستقلة المناسبة لنوع الروم (الاقتراح حسب الاسم متعلّم ومختار افتراضيًا)
   // + زر «ربط» للأهداف أحادية الحقل، أو «افتح الخدمة» للأهداف المعقّدة.
@@ -148,6 +245,7 @@ export default function CoverageForm({ guildId, services, channels, bindValues: 
           و«خدمتها المستقلة» وهي إن الروم دي مربوطة بخدمة بعينها من إعداداتها (زي روم الترحيب لخدمة الترحيب وروم المغادرة لخدمة المغادرة).
           الروم اللي من غير أي خدمة بنقترح لها خدمات حسب اسمها — راجع الاقتراح وعدّله وفعّله لو مناسب.
           والروم اللي ملهاش خدمة مستقلة تقدر تربطها من صفها على طول: اختار الخدمة من القايمة اللي قدامها ودوس «ربط».
+          وكل روم قدامها زر «📣 إعلان الروم» عشان تنشر فيها بانر دليل بعنوان ونص من اختيارك، وبيبيّن خدمة الروم تلقائيًا.
         </p>
         <div className="grid g3">
           <div className="card stat"><div className="label">📡 إجمالي الرومات</div><div className="value">{channels.length}</div><div className="sub">نصية وإعلانات وصوتية وكاتيجوريات</div></div>
@@ -186,6 +284,8 @@ export default function CoverageForm({ guildId, services, channels, bindValues: 
                 ))}
               </div>
               <div style={{ marginTop: 8, fontSize: '.85rem' }}><span className="muted">خدمتها المستقلة: </span>{bindCell(c)}</div>
+              <div className="row" style={{ marginTop: 10, gap: 8 }}>{bannerBtn(c)}</div>
+              {annOpen === c.id && bannerForm(c)}
               {c.type === 2 && <div className="muted" style={{ fontSize: '.8rem', marginTop: 6 }}>الأوامر هنا بتتكتب في شات الروم الصوتية دي.</div>}
               {c.suggestion?.general && <div className="muted" style={{ fontSize: '.8rem', marginTop: 6 }}>معرفناش نحدد نوع الروم من اسمها، فاقترحنا كل الخدمات — شيل اللي مش مناسب.</div>}
             </div>
@@ -197,18 +297,22 @@ export default function CoverageForm({ guildId, services, channels, bindValues: 
         <h2>🟢 رومات شغالة</h2>
         <div className="table-wrap">
           <table className="matrix">
-            <thead><tr><th>الروم</th><th>خدمات مفعّلة فيها</th><th>خدمتها المستقلة</th><th>الحالة</th></tr></thead>
+            <thead><tr><th>الروم</th><th>خدمات مفعّلة فيها</th><th>خدمتها المستقلة</th><th>الحالة</th><th>إعلان</th></tr></thead>
             <tbody>
               {covered.map((c) => {
                 const head = c.category !== lastCat ? (lastCat = c.category, true) : false;
                 return [
-                  head && <tr key={`cat-${c.category}`} className="cat"><td colSpan={4}>{c.category || 'بدون كاتيجوري'}</td></tr>,
+                  head && <tr key={`cat-${c.category}`} className="cat"><td colSpan={5}>{c.category || 'بدون كاتيجوري'}</td></tr>,
                   <tr key={c.id}>
                     <td>{c.type === 2 ? '🔊' : '#'} {c.name}</td>
                     <td>{eff(c).map((k) => <span key={k} className="badge" style={{ marginInlineEnd: 4 }}>{labelOf[k] || k}</span>)}</td>
                     <td>{bindCell(c)}</td>
                     <td><span className="badge green">شغالة</span></td>
+                    <td>{bannerBtn(c)}</td>
                   </tr>,
+                  annOpen === c.id && (
+                    <tr key={`${c.id}-banner`}><td colSpan={5}>{bannerForm(c)}</td></tr>
+                  ),
                 ];
               })}
             </tbody>
