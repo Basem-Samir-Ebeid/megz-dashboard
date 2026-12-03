@@ -7,11 +7,13 @@ import { fmt } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }) {
+  params = await params; // Next 15: params is a Promise
   const g = await publicGuild(params.id);
   return { title: g ? `بروفايل عضو — ${g.name}` : 'MeGz' };
 }
 
 export default async function PublicProfile({ params }) {
+  params = await params; // Next 15: params is a Promise
   const g = await publicGuild(params.id);
   if (!g || !okId(params.uid)) notFound();
   const { rows: [u] } = await q('SELECT level, xp, balance::text AS balance FROM users WHERE guild_id=$1 AND user_id=$2', [g.id, params.uid]);

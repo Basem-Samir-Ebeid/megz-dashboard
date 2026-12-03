@@ -12,6 +12,7 @@ const KIND_L = { bans: 'حظر', unban: 'فك حظر', kick: 'طرد', timeout: 
 const dur = (ms) => { const m = Math.round(ms / 60000); return m < 60 ? `${m} د` : m < 1440 ? `${(m / 60).toFixed(1)} س` : `${(m / 1440).toFixed(1)} يوم`; };
 
 export default async function Moderation({ params }) {
+  params = await params; // Next 15: params is a Promise
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
   if (!hasGuild(s, params.id, 'moderation')) redirect('/dashboard');

@@ -9,6 +9,7 @@ export const dynamic = 'force-dynamic';
 const SNOW = /^\d{17,20}$/;
 
 export async function GET(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const g = await guard(req, params.id, 'reactionroles');
   if (g.res) return g.res;
   const { rows: [cmd] } = await q("SELECT id, status, result FROM bot_commands WHERE guild_id=$1 AND kind='reactionrole_bind' ORDER BY id DESC LIMIT 1", [params.id]);
@@ -16,6 +17,7 @@ export async function GET(req, { params }) {
 }
 
 export async function POST(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const g = await guard(req, params.id, 'reactionroles');
   if (g.res) return g.res;
   let b;

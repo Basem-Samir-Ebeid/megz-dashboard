@@ -8,6 +8,7 @@ export const dynamic = 'force-dynamic';
 const ACTIONS = ['pause', 'resume', 'skip', 'prev', 'stop', 'shuffle', 'volume', 'loop', 'play', 'clear', 'remove'];
 
 export async function GET(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const g = await guard(req, params.id, 'music', 'music');
   if (g.res) return g.res;
   const [{ rows: [st] }, { rows: cmds }] = await Promise.all([
@@ -19,6 +20,7 @@ export async function GET(req, { params }) {
 }
 
 export async function POST(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const g = await guard(req, params.id, 'music', 'music');
   if (g.res) return g.res;
   let b;

@@ -25,15 +25,17 @@ async function getPage(id) {
 }
 
 export async function generateMetadata({ params }) {
+  params = await params; // Next 15: params is a Promise
   const p = await getPage(params.id);
   if (!p) return { title: 'MeGz' };
   return { title: `${p.cfg.headline || p.name} — انضم لينا`, description: p.cfg.sub || `صفحة دعوة ${p.name}`, robots: { index: false } };
 }
 
 export default async function InvitePage({ params }) {
+  params = await params; // Next 15: params is a Promise
   const p = await getPage(params.id);
   if (!p) notFound();
-  const lang = getLang();
+  const lang = await getLang();
   const t = (x) => tr(lang, x);
   const { cfg } = p;
   const icon = p.icon ? iconUrl(p.id, p.icon, 256) : null;

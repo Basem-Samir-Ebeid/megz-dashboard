@@ -71,6 +71,7 @@ async function Reports({ id }) {
 }
 
 export default async function ServicePage({ params }) {
+  params = await params; // Next 15: params is a Promise
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
   const g = s.guilds.find((x) => x.id === params.id);

@@ -9,6 +9,7 @@ const ID = /^\d{17,20}$/;
 const SEC = { staffdm: 'staffdm', economy: 'economy', members: 'members', moderation: 'moderation', entrance: undefined, manager: undefined };
 
 export async function GET(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const sp = new URL(req.url).searchParams;
   const sec = sp.get('sec') || 'manager';
   if (!(sec in SEC)) return bad('قسم غير معروف');

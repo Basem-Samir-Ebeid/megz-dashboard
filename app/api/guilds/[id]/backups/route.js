@@ -7,6 +7,7 @@ import { logActivity } from '@/lib/platform';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const g = await guard(req, params.id, 'backup');
   if (g.res) return g.res;
   const { rows } = await q("SELECT id, kind, status, result, payload, created_at FROM bot_commands WHERE guild_id=$1 AND kind LIKE 'backup_%' ORDER BY id DESC LIMIT 4", [params.id]);
@@ -16,6 +17,7 @@ export async function GET(req, { params }) {
 // معاينة/استعادة الناقص (رتب ورومات، واختياريًا إعدادات البوت): بتضيف اللي مش موجود ومبتحذفش ولا تعدّل هيكل موجود.
 // القوالب: أي نسخة ليها «كود قالب» (TPL-XXXXXXXX) يقدر أي سيرفر يطبّقه بالكود — الهيكل + الإعدادات.
 export async function POST(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const g = await guard(req, params.id, 'backup');
   if (g.res) return g.res;
   let b;

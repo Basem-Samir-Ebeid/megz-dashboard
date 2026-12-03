@@ -11,6 +11,10 @@ export const dynamic = 'force-dynamic';
 const lastDays = (DAYS) => Array.from({ length: DAYS }, (_, i) => new Date(Date.now() - (DAYS - 1 - i) * 864e5).toISOString().slice(0, 10));
 
 export default async function StatsPage({ params, searchParams }) {
+  params = await params; // Next 15: params is a Promise
+  searchParams = await searchParams; // Next 15: searchParams is a Promise
+  params = await params; // Next 15: params is a Promise
+  searchParams = await searchParams; // Next 15: searchParams is a Promise
   const DAYS = [7, 30, 90].includes(Number(searchParams?.range)) ? Number(searchParams.range) : 30;
   const s = await getSession();
   if (!s) redirect('/api/auth/login');

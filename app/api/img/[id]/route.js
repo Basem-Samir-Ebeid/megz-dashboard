@@ -3,6 +3,7 @@ import { q, ensure } from '@/lib/db';
 export const dynamic = 'force-dynamic';
 
 export async function GET(_req, { params }) {
+  params = await params; // Next 15: params is a Promise
   if (!/^[a-f0-9]{32}$/.test(params.id)) return new Response('not found', { status: 404 });
   await ensure();
   const { rows } = await q('SELECT mime, data FROM images WHERE id=$1', [params.id]);

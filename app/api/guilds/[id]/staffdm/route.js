@@ -11,6 +11,7 @@ const ID = /^\d{17,20}$/;
 const MAXPICK = 25;
 
 export async function GET(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const g = await guard(req, params.id, null, 'staffdm');
   if (g.res) return g.res;
   const sp = new URL(req.url).searchParams;
@@ -42,6 +43,7 @@ export async function GET(req, { params }) {
 }
 
 export async function POST(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const g = await guard(req, params.id, null, 'staffdm');
   if (g.res) return g.res;
   let b;

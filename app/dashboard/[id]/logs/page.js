@@ -10,6 +10,10 @@ export const dynamic = 'force-dynamic';
 const KINDS = Object.fromEntries(LOG_GROUPS.flatMap(([, evs]) => evs));
 
 export default async function Logs({ params, searchParams }) {
+  params = await params; // Next 15: params is a Promise
+  searchParams = await searchParams; // Next 15: searchParams is a Promise
+  params = await params; // Next 15: params is a Promise
+  searchParams = await searchParams; // Next 15: searchParams is a Promise
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
   if (!hasGuild(s, params.id, 'logs')) redirect('/dashboard');

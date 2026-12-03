@@ -6,6 +6,7 @@ import { q, ensure } from '@/lib/db';
 export const dynamic = 'force-dynamic';
 
 export default async function Store({ params }) {
+  params = await params; // Next 15: params is a Promise
   if (!/^\d{17,20}$/.test(params.id)) return <div style={{ padding: 40 }}>رابط غير صالح.</div>;
   await ensure();
   const { rows } = await q('SELECT name FROM bot_guilds WHERE guild_id=$1', [params.id]);

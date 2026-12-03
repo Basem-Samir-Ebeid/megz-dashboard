@@ -25,6 +25,7 @@ async function sweep(gid) {
 
 // GET ?audio=ID: تحميل الملف للمعاينة في المتصفح. من غيره: قايمة الملفات
 export async function GET(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const sp = new URL(req.url).searchParams;
   if (sp.has('audio')) {
     const s = await getSession();
@@ -41,6 +42,7 @@ export async function GET(req, { params }) {
 }
 
 export async function POST(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const g = await guard(req, params.id);
   if (g.res) return g.res;
   await ensure();

@@ -10,6 +10,7 @@ const SNOW = /^\d{17,20}$/;
 const norm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, '-');
 
 export async function POST(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const g = await guard(req, params.id);
   if (g.res) return g.res;
   const gid = params.id;

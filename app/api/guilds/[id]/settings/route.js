@@ -9,6 +9,7 @@ const ID_KEYS = ['welcome_channel', 'leave_channel', 'log_channel', 'autorole', 
 const bad = (error, status = 400) => NextResponse.json({ error }, { status });
 
 export async function POST(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const origin = req.headers.get('origin');
   if (origin && new URL(origin).host !== req.headers.get('host')) return bad('forbidden', 403);
   if (!(req.headers.get('content-type') || '').includes('application/json')) return bad('bad request');

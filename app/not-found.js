@@ -7,7 +7,7 @@ import { tr } from '@/lib/en';
 export const metadata = { title: '404 — MeGz' };
 
 export default async function NotFound() {
-  const lang = getLang();
+  const lang = await getLang();
   const t = (s) => tr(lang, s);
   const session = await getSession().catch(() => null);
   return (

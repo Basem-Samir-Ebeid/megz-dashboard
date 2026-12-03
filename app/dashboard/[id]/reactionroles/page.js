@@ -8,6 +8,7 @@ import { getPlatform, getSub, allowed } from '@/lib/platform';
 export const dynamic = 'force-dynamic';
 
 export default async function ReactionRoles({ params }) {
+  params = await params; // Next 15: params is a Promise
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
   if (!hasGuild(s, params.id)) redirect('/dashboard');

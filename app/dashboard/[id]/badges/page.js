@@ -22,9 +22,10 @@ const BADGES = {
 };
 
 export default async function BadgesPage({ params }) {
+  params = await params; // Next 15: params is a Promise
   const s = await getSession();
   if (!s?.user) redirect('/api/auth/login');
-  const lang = getLang();
+  const lang = await getLang();
   const t = (x) => tr(lang, x);
   await ensure();
   const { rows } = await q('SELECT user_id, badge, awarded_at FROM badges WHERE guild_id=$1 ORDER BY awarded_at DESC LIMIT 100', [params.id]).catch(() => ({ rows: [] }));

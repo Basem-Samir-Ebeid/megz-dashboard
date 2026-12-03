@@ -8,6 +8,7 @@ export const dynamic = 'force-dynamic';
 const ID = /^\d{17,20}$/;
 
 export async function GET(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const g = await guard(req, params.id, null, 'members');
   if (g.res) return g.res;
   let out = [], after = '', truncated = false;
@@ -33,6 +34,7 @@ export async function GET(req, { params }) {
 }
 
 export async function POST(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const g = await guard(req, params.id, null, 'members');
   if (g.res) return g.res;
   let b;

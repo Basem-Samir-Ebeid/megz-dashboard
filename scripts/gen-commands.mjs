@@ -1,3 +1,8 @@
+// ⚠️ LEGACY / FALLBACK ONLY — لم يعد المصدر الأساسي لقائمة الأوامر.
+// المصدر الأساسي دلوقتي: البوت بينشر قائمته الحقيقية في جدول bot_meta
+// (المفتاح 'commands') عند الإقلاع، و lib/commandsData.js بيقرأها من هناك.
+// السكربت ده بيولّد lib/commands.json بس كنسخة احتياطية (fallback) لو صف
+// bot_meta مش موجود — شغّله يدويًا من وقت للتاني عشان النسخة الاحتياطية تفضل قريبة.
 // يولّد lib/commands.json من ملفات أوامر البوت (ريبو megz-bot).
 // الاستخدام: node scripts/gen-commands.mjs [مسار ريبو البوت]  (افتراضي ../bk)
 import { createRequire } from 'node:module';

@@ -6,6 +6,7 @@ import { ensure } from '@/lib/db';
 export const dynamic = 'force-dynamic';
 
 export default async function IslamicSetupPage({ params }) {
+  params = await params; // Next 15: params is a Promise
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
   if (!hasGuild(s, params.id)) redirect('/dashboard');

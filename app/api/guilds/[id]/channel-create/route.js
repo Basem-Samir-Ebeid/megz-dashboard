@@ -11,6 +11,7 @@ const KINDS = { channel: { match: [0, 5], make: 0 }, voice: { match: [2, 13], ma
 const norm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, '-');
 
 export async function POST(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   let b;
   try { b = await req.clone().json(); } catch { return bad('بيانات غير صالحة'); }
   const service = String(b.service || '');

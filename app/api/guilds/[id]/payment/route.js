@@ -16,6 +16,7 @@ function sniff(b) {
 
 // طلب اشتراك بعد تحويل InstaPay يدوي. التفعيل بيتم بس بموافقة المالك من /admin.
 export async function POST(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const g = await guard(req, params.id);
   if (g.res) return g.res;
   let body;

@@ -11,6 +11,8 @@ import { getSession } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { iconUrl, avatarOf, getChannels, getRoles, getUsers, getGuildInfo } from '@/lib/discord';
 import Bars from '@/components/Bars';
+import ApiKeysCard from '@/components/ApiKeysCard';
+import ReferralCard from '@/components/ReferralCard';
 import { fmt, ago, uptime } from '@/lib/format';
 import { readValues } from '@/lib/config';
 import { computeHealth } from '@/lib/healthscore';
@@ -94,6 +96,46 @@ async function HealthCard({ id }) {
   );
 }
 
+// بطاقة «اكتمال الإعداد»: نسبة الخدمات اللي اتحفظ لها إعدادات فعلية من كل الخدمات
+// المتاحة للسيرفر (مشتقة من lib/schema.js + صفوف service_config) وأهم الخطوات الناقصة.
+async function SetupCompletion({ id }) {
+  let rows = [];
+  try { ({ rows } = await q('SELECT service FROM service_config WHERE guild_id=$1', [id])); } catch { return null; }
+  const configured = new Set(rows.map((r) => r.service));
+  const eligible = Object.entries(SVC).filter(([, v]) => !v.soon && (!v.only || v.only.includes(id)));
+  const done = eligible.filter(([k]) => configured.has(k));
+  const missing = eligible.filter(([k]) => !configured.has(k));
+  const pct = eligible.length ? Math.round((done.length / eligible.length) * 100) : 100;
+  const color = pct >= 70 ? 'var(--green, #2ecc71)' : pct >= 40 ? 'var(--gold, #f5b301)' : 'var(--red)';
+  return (
+    <div className="card" style={{ marginBottom: 16 }}>
+      <h2>🧭 اكتمال الإعداد <span className="sub" style={{ fontSize: '.8rem', fontWeight: 400 }}>{done.length} من {eligible.length} خدمة اتظبطت</span></h2>
+      <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
+        <div style={{ textAlign: 'center', minWidth: 90 }}>
+          <div style={{ fontSize: '2.2rem', fontWeight: 800, color }}>{pct}%</div>
+          <div className="muted" style={{ fontSize: '.8rem' }}>مكتمل</div>
+        </div>
+        <div style={{ flex: 1, minWidth: 220 }}>
+          <div style={{ height: 8, borderRadius: 4, background: 'var(--panel2)', overflow: 'hidden' }}><div style={{ height: '100%', width: `${pct}%`, background: color }} /></div>
+          {missing.length === 0 ? (
+            <p className="muted" style={{ marginTop: 10 }}>🎉 كل الخدمات المتاحة اتظبطت — السيرفر جاهز بالكامل.</p>
+          ) : (
+            <>
+              <p style={{ margin: '10px 0 6px', fontSize: '.9rem' }}><b>أهم الخطوات الناقصة:</b></p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {missing.slice(0, 5).map(([k, v]) => (
+                  <div key={k} className="check"><span>⬜ {v.icon} {v.title}<span className="sub" style={{ marginInlineStart: 8 }}>{v.desc}</span></span><Link href={`/dashboard/${id}/s/${k}`} className="st btn sm">إعداد</Link></div>
+                ))}
+              </div>
+              {missing.length > 5 && <p className="muted" style={{ marginTop: 8 }}>…وكمان {missing.length - 5} خدمة لسه من غير إعدادات محفوظة — هتلاقيها في تبويب «الخدمات».</p>}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 async function Overview({ id, bg }) {
   const [users, warns, coins, gws, st, set] = await Promise.all([
     q('SELECT COUNT(*)::int AS c FROM users WHERE guild_id=$1', [id]),
@@ -133,6 +175,9 @@ async function Overview({ id, bg }) {
   ];
   return (
     <>
+      <SetupCompletion id={id} />
+      <ReferralCard guildId={id} />
+      <ApiKeysCard guildId={id} />
       <HealthCard id={id} />
       <LiveStats id={id} bg={bg} />
       <div className="grid g3">
@@ -262,6 +307,10 @@ async function Warnings({ id }) {
 }
 
 export default async function GuildPage({ params, searchParams }) {
+  params = await params; // Next 15: params is a Promise
+  searchParams = await searchParams; // Next 15: searchParams is a Promise
+  params = await params; // Next 15: params is a Promise
+  searchParams = await searchParams; // Next 15: searchParams is a Promise
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
   const g = s.guilds.find((x) => x.id === params.id);

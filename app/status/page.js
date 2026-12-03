@@ -15,7 +15,7 @@ const UNITS = {
 const LASTED = { en: 'Lasted', fr: 'A duré', es: 'Duró', tr: 'Sürdü:', it: 'È durato' };
 
 export default async function Status() {
-  const lang = getLang();
+  const lang = await getLang();
   const t = (x) => tr(lang, x);
   const U = UNITS[lang] || UNITS.en;
   const fmtDur = (ms) => { const m = Math.floor(ms / 60000); const d = Math.floor(m / 1440); const h = Math.floor((m % 1440) / 60); return d ? `${d} ${U[0]} ${h} ${U[1]}` : h ? `${h} ${U[1]} ${m % 60} ${U[2]}` : `${m} ${U[2]}`; };

@@ -14,6 +14,10 @@ const when = (d) => (d ? new Date(d).toLocaleString('ar-EG', { dateStyle: 'mediu
 const created = (id) => { try { return new Date(Number((BigInt(id) >> 22n) + 1420070400000n)); } catch { return null; } };
 
 export default async function Profile({ params, searchParams }) {
+  params = await params; // Next 15: params is a Promise
+  searchParams = await searchParams; // Next 15: searchParams is a Promise
+  params = await params; // Next 15: params is a Promise
+  searchParams = await searchParams; // Next 15: searchParams is a Promise
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
   if (!hasGuild(s, params.id, 'members')) redirect('/dashboard');

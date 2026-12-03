@@ -13,6 +13,7 @@ const OK_MIME = /^audio\/(mpeg|mp3|ogg|wav|x-wav|wave|webm|mp4|x-m4a|aac)$/;
 
 // تحميل الملف للمعاينة في المتصفح (GET ?audio=ID) أو قايمة المقاطع والأشخاص
 export async function GET(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const sp = new URL(req.url).searchParams;
   if (sp.has('audio')) {
     const s = await getSession();
@@ -30,6 +31,7 @@ export async function GET(req, { params }) {
 }
 
 export async function POST(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const g = await guard(req, params.id);
   if (g.res) return g.res;
   let b;

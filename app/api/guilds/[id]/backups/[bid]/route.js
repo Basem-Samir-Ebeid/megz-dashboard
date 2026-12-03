@@ -5,6 +5,7 @@ import { q, ensure } from '@/lib/db';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const s = await getSession();
   if (!s || !hasGuild(s, params.id)) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   await ensure();

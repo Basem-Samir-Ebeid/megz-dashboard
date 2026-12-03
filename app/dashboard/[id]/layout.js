@@ -8,6 +8,7 @@ import { SVC, CATEGORIES } from '@/lib/schema';
 export const dynamic = 'force-dynamic';
 
 export default async function GuildLayout({ children, params }) {
+  params = await params; // Next 15: params is a Promise
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
   const me = s.guilds.find((g) => g.id === params.id);

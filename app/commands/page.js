@@ -2,13 +2,14 @@ import CommandsBrowser from '@/components/CommandsBrowser';
 import { getSession } from '@/lib/session';
 import { isOwner } from '@/lib/platform';
 import Topbar from '@/components/Topbar';
-import commands from '@/lib/commands.json';
+import { getCommands } from '@/lib/commandsData';
 
-export const dynamic = 'force-dynamic';
+// قائمة الأوامر بيحرّكها البوت نفسه (bot_meta) — إعادة تحقق كل 10 دقايق تكفي
+export const revalidate = 600;
 export const metadata = { title: 'الأوامر | MeGz', description: 'كل أوامر MeGz مقسّمة حسب الفئة مع بحث سريع.' };
 
 export default async function CommandsPage() {
-  const s = await getSession();
+  const [s, commands] = await Promise.all([getSession(), getCommands()]);
   return (
     <>
       <Topbar user={s?.user} owner={s ? isOwner(s.user.id) : false} />

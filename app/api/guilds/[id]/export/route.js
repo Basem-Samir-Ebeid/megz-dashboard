@@ -17,6 +17,7 @@ const cell = (v) => {
 const csv = (head, rows) => '\uFEFF' + [head, ...rows].map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
 
 export async function GET(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const type = new URL(req.url).searchParams.get('type') || '';
   if (!(type in SECTION)) return bad('نوع التصدير غير معروف');
   const g = await guard(req, params.id, null, SECTION[type]);

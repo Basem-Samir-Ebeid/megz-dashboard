@@ -19,6 +19,7 @@ async function base(req, id) {
 }
 
 export async function GET(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const b = await base(req, params.id);
   if (b.res) return b.res;
   const url = new URL(req.url);
@@ -35,6 +36,7 @@ export async function GET(req, { params }) {
 }
 
 export async function POST(req, { params }) {
+  params = await params; // Next 15: params is a Promise
   const b = await base(req, params.id);
   if (b.res) return b.res;
   if (!(req.headers.get('content-type') || '').includes('application/json')) return bad('bad request');
