@@ -1,4 +1,5 @@
 import BackupRestore from '@/components/BackupRestore';
+import CreateRoomsForm from '@/components/CreateRoomsForm';
 import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
 import ServiceForm from '@/components/ServiceForm';
@@ -34,6 +35,13 @@ async function Backups({ id }) {
 async function BackupRestoreBox({ id }) {
   const { rows } = await q('SELECT id, created_at, code FROM backups WHERE guild_id=$1 ORDER BY id DESC LIMIT 10', [id]);
   return <BackupRestore guildId={id} backups={rows.map((r) => ({ id: r.id, code: r.code || null, created_at: r.created_at.toISOString ? r.created_at.toISOString() : r.created_at }))} />;
+}
+
+async function CreateRooms({ id }) {
+  const chans = await getChannels(id);
+  const categories = (chans || []).filter((c) => c.type === 4).sort((a, b) => a.position - b.position)
+    .map((c) => ({ id: c.id, name: c.name }));
+  return <CreateRoomsForm guildId={id} categories={categories} />;
 }
 
 async function Giveaways({ id }) {
@@ -142,6 +150,7 @@ export default async function ServicePage({ params }) {
           {svc.note && <div className="card" style={{ marginBottom: 16 }}>ℹ️ {svc.note}</div>}
           <StateControls guildId={g.id} service={params.service} enabled={st?.enabled !== false} commands={commands} disabledCommands={st?.disabled_commands || []} />
           <ServiceForm guildId={g.id} service={params.service} svc={svc} initial={initial} ctx={ctx} />
+          {svc.extra === 'createrooms' && <CreateRooms id={g.id} />}
           {svc.extra === 'backups' && <><Backups id={g.id} /><BackupRestoreBox id={g.id} /></>}
           {svc.extra === 'giveaways' && <Giveaways id={g.id} />}
           {svc.extra === 'reports' && <Reports id={g.id} />}
