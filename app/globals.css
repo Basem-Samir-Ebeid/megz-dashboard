@@ -1109,6 +1109,29 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
   .status-rows .row { flex-wrap: wrap; row-gap: 2px; }
 }
 
+/* ===== التوب بار على الموبايل: منع انضغاط الأفاتار وازدحام العناصر ===== */
+@media (max-width: 640px) {
+  /* عناصر الشريط ما تتضغطش أبدًا — التصغير ييجي من الحواف والمسافات بس */
+  .topbar-start, .topbar-end, .prefs, .bell, .umenu, .live-badge { flex: none; }
+  .topbar .back-btn { width: 34px; height: 34px; padding: 0; justify-content: center; flex: none; }
+  .topbar .back-btn span { display: none; }
+  .bell-btn { width: 34px; height: 34px; flex: none; }
+  .prefs .icon-btn { width: 32px; height: 32px; }
+  .lang-btn { height: 32px; padding: 0 7px; }
+  .umenu-btn { padding: 3px; flex: none; }
+  .umenu-btn img { width: 28px; height: 28px; flex: none; object-fit: cover; }
+  .umenu-caret { display: none; }
+}
+@media (max-width: 480px) {
+  .topbar { margin: 8px 8px 0; }
+  .topbar-in { height: 56px; padding-inline: 8px; gap: 6px; }
+  .topbar-start { gap: 6px; }
+  .topbar-end { gap: 6px; }
+  .brand { font-size: 0; gap: 0; }
+  .brand .logo { width: 32px; height: 32px; }
+  .live-badge { display: none; }
+}
+
 /* ===== servers picker (/dashboard): premium section ===== */
 .srv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 26px; }
 .srv-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
