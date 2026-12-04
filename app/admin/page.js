@@ -79,6 +79,12 @@ export default async function Admin() {
   }
   const growth = (growthRes?.rows || []).map((r) => ({ day: r.day instanceof Date ? r.day.toISOString().slice(0, 10) : String(r.day).slice(0, 10), guilds: Number(r.guilds) || 0, members: Number(r.members) || 0 }));
   const churn = churnRes?.rows || [];
+  // حالة البوت (النبض) لقسم «تشغيل البوت» + النسخ المخزنة + سجل محاولات دخول اللوحة
+  const { rows: [botStatusRow] } = await q('SELECT * FROM bot_status WHERE id=1').catch(() => ({ rows: [] }));
+  const backupsRes = await q('SELECT id, created_at, size_bytes FROM backup_exports ORDER BY id DESC LIMIT 30').catch(() => ({ rows: [] }));
+  await q(`CREATE TABLE IF NOT EXISTS admin_login_log (
+    id BIGSERIAL PRIMARY KEY, at TIMESTAMPTZ NOT NULL DEFAULT now(), ip TEXT, ok BOOLEAN NOT NULL, username TEXT)`).catch(() => {});
+  const loginLogRes = await q('SELECT id, at, ip, ok, username FROM admin_login_log ORDER BY id DESC LIMIT 50').catch(() => ({ rows: [] }));
   const sg = String(platform?.support_guild_id || '').trim();
   const supportRoles = /^\d{17,20}$/.test(sg) ? ((await getRoles(sg)) || []).filter((r) => r.id !== sg && !r.managed).sort((a, b) => b.position - a.position).map((r) => ({ id: r.id, name: r.name })) : [];
   const { rows: gl } = await q(`SELECT g.guild_id, g.name, g.icon, g.member_count, g.first_seen, g.updated_at, p.name AS plan_name, s.expires_at
@@ -95,7 +101,7 @@ export default async function Admin() {
           ⚠️ <b>تحذير أمني:</b> طبقة كلمة سر لوحة المالك مش مضبوطة — متغيرات <code>OWNER_PANEL_USER</code> و<code>OWNER_PANEL_PASS</code> مش موجودة، فالدخول للوحة دي معتمد على فحص <code>OWNER_IDS</code> بس. اضبط المتغيرين على Vercel وأعد النشر عشان طبقة الحماية التانية تشتغل.
         </div>
       )}
-      <AdminPanel plans={plans.rows} services={services} platform={platform} subs={subs.rows} codes={codes.rows} coupons={coupons.rows} guilds={guilds.rows} pays={pays.rows} grants={grants.rows} monthly={monthly.rows} roleGrants={roleGrants.rows} supportRoles={supportRoles} botGuilds={botGuilds} auditLog={auditLog.rows} announcements={announcements.rows} radar={radar} growth={growth} churn={churn} />
+      <AdminPanel plans={plans.rows} services={services} platform={platform} subs={subs.rows} codes={codes.rows} coupons={coupons.rows} guilds={guilds.rows} pays={pays.rows} grants={grants.rows} monthly={monthly.rows} roleGrants={roleGrants.rows} supportRoles={supportRoles} botGuilds={botGuilds} auditLog={auditLog.rows} announcements={announcements.rows} radar={radar} growth={growth} churn={churn} botStatus={botStatusRow || null} backups={backupsRes.rows} loginLog={loginLogRes.rows} />
     </main>
   );
 }

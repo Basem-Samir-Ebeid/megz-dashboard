@@ -10,6 +10,7 @@ import { normCode } from '@/lib/coupons';
 import { botRaw, getUsers, getChannels } from '@/lib/discord';
 import { credit, getWallet, ledger, reversePurchase } from '@/lib/coins';
 import { enqueueBotCommand, enqueueWebhookEvent } from '@/lib/botCommands';
+import { buildDbBackup, createStoredBackup } from '@/lib/backup';
 
 export const dynamic = 'force-dynamic';
 
@@ -239,19 +240,25 @@ export async function POST(req) {
     }
     case 'db_backup': {
       try {
-        const { rows: tbls } = await q("SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE' ORDER BY 1");
-        const tables = {};
-        for (const t of tbls) {
-          const name = t.table_name;
-          const { rows } = await q(`SELECT * FROM "${name.replace(/"/g, '""')}"`);
-          tables[name] = rows;
-        }
-        const replacer = (k, v) => (v && typeof v === 'object' && v.type === 'Buffer' && Array.isArray(v.data) ? { __base64: Buffer.from(v.data).toString('base64') } : v);
-        const jsonString = JSON.stringify({ exported_at: new Date().toISOString(), tables }, replacer);
-        await logAudit('db_backup', `تنزيل نسخة احتياطية من البيانات (${tbls.length} جدول)`);
+        const { jsonString, tableCount } = await buildDbBackup();
+        await logAudit('db_backup', `تنزيل نسخة احتياطية من البيانات (${tableCount} جدول)`);
         const date = new Date().toISOString().slice(0, 10);
         return new NextResponse(jsonString, { headers: { 'Content-Type': 'application/json', 'Content-Disposition': `attachment; filename="megz-backup-${date}.json"` } });
       } catch { return bad('فشل إنشاء النسخة', 500); }
+    }
+    case 'create_backup': {
+      // نسخة مخزنة في backup_exports (نفس تخزين الكرون الأسبوعي) — بتظهر في تبويب «النسخ الاحتياطي»
+      try {
+        const bk = await createStoredBackup();
+        await logAudit('create_backup', `إنشاء نسخة احتياطية مخزنة (#${bk.id}، ${bk.tableCount} جدول، ${Math.max(1, Math.round(bk.size / 1024))} KB)`);
+        return NextResponse.json({ ok: true, id: bk.id, size_bytes: bk.size });
+      } catch { return bad('فشل إنشاء النسخة', 500); }
+    }
+    case 'restart_bot': {
+      // البوت بينفّذها من bridge: بيعلّم الأمر «تم» وبيخرج خروج نضيف، والواتش دوج بيرجّعه
+      await enqueueBotCommand('', 'restart_bot', {}, s.user.id, s.user.name || null);
+      audit = 'طلب إعادة تشغيل البوت من اللوحة';
+      break;
     }
     case 'delete_announcement':
       await q('DELETE FROM platform_announcements WHERE id=$1', [Number(b.id)]);
