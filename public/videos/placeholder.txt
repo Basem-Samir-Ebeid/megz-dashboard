@@ -1,0 +1,1 @@
+This folder holds the homepage hero video (megz-promo.mp4) and its poster. The media files are uploaded via the GitHub web UI because the connector push only accepts text files.
