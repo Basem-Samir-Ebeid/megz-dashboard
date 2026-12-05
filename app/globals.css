@@ -955,6 +955,7 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 .hs-dots i:nth-child(3) { background: #1aa75a; }
 .hs-url { flex: 1; text-align: center; direction: ltr; font-size: .74rem; color: var(--muted); background: var(--panel); border: 1px solid var(--border); border-radius: 99px; padding: 4px 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hs-body { display: grid; grid-template-columns: 168px 1fr; min-height: 240px; }
+.hs-video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #05030f; }
 .hs-side { border-inline-end: 1px solid var(--border); background: var(--panel2); padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; }
 .hs-brand { display: flex; align-items: center; gap: 8px; padding: 2px 8px 10px; color: var(--text); font-size: .92rem; }
 .hs-brand img { border-radius: 7px; }

@@ -118,35 +118,14 @@ const FAQ = [
   ['لو واجهتني مشكلة أعمل إيه؟', 'ادخل سيرفر الدعم بتاعنا على ديسكورد (الرابط في آخر الصفحة) واسأل هناك، وكمان صفحة «الدليل» فيها شرح لكل خدمة وطريقة تفعيلها.'],
 ];
 
-// معاينة خفيفة للوحة التحكم مرسومة بـ CSS بنفس هوية الموقع (سايدبار + كروت خدمات حقيقية من SVC)
-const HS_SIDE = ['welcome', 'levels', 'tickets', 'giveaways', 'music', 'protection'];
-const HS_CARDS = ['welcome', 'levels', 'tickets', 'music', 'giveaways', 'economy'];
-const HeroShot = ({ t }) => (
-  <div className="hero-shot" aria-hidden="true">
+// إطار متصفح خفيف بنفس هوية الموقع، وجواه الفيديو التعريفي للبوت بدل معاينة الخدمات القديمة
+const HeroShot = () => (
+  <div className="hero-shot">
     <div className="hs-bar">
       <span className="hs-dots"><i /><i /><i /></span>
       <span className="hs-url">megz-dashboard.vercel.app/dashboard</span>
     </div>
-    <div className="hs-body">
-      <div className="hs-side">
-        <div className="hs-brand"><img src="/logo.png" alt="" width="22" height="22" /><b>MeGz</b></div>
-        {HS_SIDE.map((k, ix) => (
-          <div key={k} className={`hs-nav${ix === 0 ? ' active' : ''}`}><span className="hs-ico">{SVC[k]?.icon}</span><span>{t(SVC[k]?.title || k)}</span></div>
-        ))}
-      </div>
-      <div className="hs-main">
-        <div className="hs-title">{t('كل الخدمات')}</div>
-        <div className="hs-grid">
-          {HS_CARDS.map((k, ix) => (
-            <div key={k} className="hs-card">
-              <span className="hs-ico lg">{SVC[k]?.icon}</span>
-              <span className="hs-name">{t(SVC[k]?.title || k)}</span>
-              <span className={`hs-toggle${ix < 4 ? ' on' : ''}`}><i /></span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
+    <video className="hs-video" src="/videos/megz-promo.mp4" poster="/videos/megz-promo-poster.jpg" autoPlay muted loop playsInline controls preload="metadata" />
   </div>
 );
 
