@@ -1,5 +1,6 @@
 import BackupRestore from '@/components/BackupRestore';
 import CreateRoomsForm from '@/components/CreateRoomsForm';
+import MusicControl from '@/components/MusicControl';
 import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
 import ServiceForm from '@/components/ServiceForm';
@@ -154,6 +155,7 @@ export default async function ServicePage({ params }) {
           {svc.extra === 'backups' && <><Backups id={g.id} /><BackupRestoreBox id={g.id} /></>}
           {svc.extra === 'giveaways' && <Giveaways id={g.id} />}
           {svc.extra === 'reports' && <Reports id={g.id} />}
+          {svc.extra === 'musiccontrol' && <MusicControl guildId={g.id} />}
           {svc.extra === 'eventlog' && <FCard icon="🧾" title="سجل الأحداث" sub="جدول بكل الأحداث المسجّلة (آخر 30 يوم) مع بحث وفلتر." style={{ marginTop: 16 }}><Link href={`/dashboard/${g.id}/logs`} className="btn primary" style={{ marginBottom: 14 }}>فتح سجل الأحداث</Link></FCard>}
         </>
       )}

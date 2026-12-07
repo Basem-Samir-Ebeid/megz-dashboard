@@ -29,7 +29,6 @@ export default async function GuildLayout({ children, params }) {
     { label: 'الإعدادات', icon: '⚙️', path: base, tab: 'settings' },
     { label: 'المتصدرين', icon: '🏆', path: base, tab: 'leaderboard' },
     { label: 'التحذيرات', icon: '⚠️', path: base, tab: 'warnings' },
-    { label: 'تحكم الموسيقى', sec: 'music', icon: '🎛️', path: `${base}/music`, crown: isPremium(p, 'music'), locked: isPremium(p, 'music') && !allowed(p, sub, 'music') },
     { label: 'طاقم الداشبورد', icon: '🧑‍💼', path: `${base}/staff`, sec: 'staff' },
     { label: 'إدارة الاقتصاد', sec: 'economy', icon: '💰', path: `${base}/economy` },
     { label: 'متجر النقاط', icon: '🛒', path: `${base}/shop` },
