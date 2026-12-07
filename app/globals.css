@@ -1179,3 +1179,41 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
   .srv-card, .srv-card::before { transition: none; }
   .srv-card:hover { transform: none; }
 }
+
+/* ===== قوائم التوب بار على الشاشات الضيقة: تثبيت على الشاشة بدل التموضع جنب الزرار ===== */
+/* السبب: القوائم دي absolute ومتثبتة بـ inset-inline-end:0 جنب عناصر صغيرة (الجرس/اللغة/الثيم)،
+   فعلى الموبايل عرضها بيعدّي حافة الشاشة وبيتقص بره الـ viewport (أوضحها قائمة الجرس).
+   الحل: على الشاشات الضيقة بنثبّتها على الـ viewport نفسه بهوامش آمنة 12px من الناحيتين،
+   فبتفضل جوه الشاشة بالكامل مهما كان اتجاه الصفحة (RTL/LTR) والنص بيلف طبيعي.
+   التوب بار sticky وارتفاعه من أول الشاشة ≈ 84px (و≈ 74px عند ≤480px) فالقائمة بتتفتح تحته على طول.
+   الديسكتوب مش بيتأثر خالص — القواعد دي جوه ميديا كويري بس. */
+@media (max-width: 640px) {
+  .bell-menu, .lang-pop, .skin-pop, .umenu-pop {
+    position: fixed;
+    top: 86px;
+    inset-inline-start: 12px;
+    inset-inline-end: 12px;
+    width: auto;
+    min-width: 0;
+    max-height: calc(100dvh - 98px);
+    overflow-y: auto;
+  }
+}
+@media (max-width: 480px) {
+  .bell-menu, .lang-pop, .skin-pop, .umenu-pop { top: 76px; max-height: calc(100dvh - 88px); }
+}
+/* قائمة التنقل (الهامبرجر) بتظهر لحد 1100px وبنفس نمط التثبيت الخاطئ جنب زرار في طرف الشاشة */
+@media (max-width: 1100px) {
+  .mnav-panel {
+    position: fixed;
+    top: 86px;
+    inset-inline-start: 12px;
+    inset-inline-end: auto;
+    width: min(280px, calc(100vw - 24px));
+    max-height: calc(100dvh - 98px);
+    overflow-y: auto;
+  }
+}
+@media (max-width: 480px) {
+  .mnav-panel { top: 76px; max-height: calc(100dvh - 88px); }
+}
