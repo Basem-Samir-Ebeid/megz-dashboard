@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { ask } from './Dialog';
 import { bizStats } from '@/lib/bizstats';
 import CoinsAdmin from './CoinsAdmin';
+import OwnerEntrance from './OwnerEntrance';
 import { CATEGORIES } from '@/lib/schema';
 
 const TABS = [['overview', 'نظرة عامة'], ['coins', 'العملات'], ['pays', 'طلبات الدفع'], ['revenue', 'الإيرادات'], ['plans', 'الخطط'], ['services', 'الخدمات'], ['subs', 'الاشتراكات'], ['users', 'المستخدمين'], ['codes', 'الأكواد'], ['coupons', 'الخصومات'], ['guilds', 'السيرفرات'], ['announce', 'الإعلانات'], ['backups', 'النسخ الاحتياطي'], ['settings', 'الإعدادات'], ['audit', 'سجل العمليات']];
@@ -142,6 +143,7 @@ function Overview({ pays, monthly, subs, botGuilds, go, radar = null, growth = [
         </div>
       </div>
       <BotOps status={botStatus} call={call} />
+      <OwnerEntrance />
       <div className="adm-ov-grid">
         <div className="card">
           <h2>أحدث طلبات الدفع</h2>
