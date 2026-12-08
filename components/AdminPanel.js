@@ -485,9 +485,9 @@ function Settings({ platform, call, roleGrants = [], loginLog = [] }) {
       <button className="btn primary" disabled={backupBusy} onClick={downloadBackup}>{backupBusy ? 'بنجهّز النسخة…' : '⬇️ تنزيل نسخة احتياطية'}</button>
     </div>
     <div className="card">
-      <h2 style={{ marginTop: 16 }}>الراتب اليومي</h2>
+      <h2 style={{ marginTop: 16 }}>الهدايا اليومية</h2>
       <div className="field"><label className="lbl">عدد الكوينز في اليوم</label><input type="number" min="1" max="100000" value={f.daily_checkin_amount} onChange={(e) => setF({ ...f, daily_checkin_amount: e.target.value })} />
-        <div className="hint">العضو بيستلم راتبه مرة في اليوم من قائمة البروفايل (🎁 الراتب اليومي) أو من محفظته.</div></div>
+        <div className="hint">العضو بيستلم هديته مرة في اليوم من قائمة البروفايل (🎁 الهدايا اليومية) أو من محفظته.</div></div>
       <h2 style={{ marginTop: 16 }}>الدفع عن طريق InstaPay</h2>
       <div className="item-grid">
         <div className="field"><label className="lbl">رقم InstaPay (الموبايل أو العنوان)</label><input type="text" value={f.instapay_number} onChange={(e) => setF({ ...f, instapay_number: e.target.value })} /></div>

@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-// صفحة الراتب اليومي: كارت هدية كبير + زر الاستلام (نفس API بتاع المحفظة)
+// صفحة الهدايا اليومية: كارت هدية كبير + زر الاستلام (نفس API بتاع المحفظة)
 export default function DailyClaim({ claimed, streak, balance, amount }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -24,7 +24,7 @@ export default function DailyClaim({ claimed, streak, balance, amount }) {
       <div className="daily-gift">{done ? '✅' : '🎁'}</div>
       {done ? (
         <>
-          <h2 style={{ margin: '6px 0' }}>استلمت راتبك النهارده ✅</h2>
+          <h2 style={{ margin: '6px 0' }}>استلمت هديتك النهارده ✅</h2>
           {got && got.amount > 0 && <p className="daily-amount">+{got.amount} كوينز</p>}
           {streak > 1 && <p className="muted">🔥 {streak} يوم ورا بعض</p>}
           <p className="muted">رصيدك الحالي: <b>{got?.balance ?? balance}</b> كوينز</p>
@@ -34,7 +34,7 @@ export default function DailyClaim({ claimed, streak, balance, amount }) {
         <>
           <h2 style={{ margin: '6px 0' }}>احصل على هديتك اليومية</h2>
           <p className="muted">كل يوم بتستلم <b>{amount}</b> كوينز هدية في محفظتك، وسجل دخولك كل يوم عشان التتابع 🔥</p>
-          <button className="btn primary daily-btn" disabled={busy} onClick={claim}>{busy ? 'بنضيف...' : '🎁 استلم راتبك'}</button>
+          <button className="btn primary daily-btn" disabled={busy} onClick={claim}>{busy ? 'بنضيف...' : '🎁 استلم هديتك'}</button>
           {err && <div className="msg err" style={{ marginTop: 10 }}>{err}</div>}
         </>
       )}

@@ -17,8 +17,8 @@ export default async function DailyPage() {
     <>
       <Topbar user={s.user} owner={isOwner(s.user.id)} />
       <main className="container">
-        <h1 style={{ textAlign: 'center' }}>🎁 الراتب اليومي</h1>
-        <p className="muted" style={{ textAlign: 'center', margin: '4px 0 22px' }}>راتبك بيتضاف لمحفظتك مباشرة أول ما تستلمه.</p>
+        <h1 style={{ textAlign: 'center' }}>🎁 الهدايا اليومية</h1>
+        <p className="muted" style={{ textAlign: 'center', margin: '4px 0 22px' }}>هديتك بتتضاف لمحفظتك مباشرة أول ما تستلمه.</p>
         <DailyClaim claimed={w.lc === today} streak={w.streak || 0} balance={w.balance} amount={amount} />
       </main>
     </>

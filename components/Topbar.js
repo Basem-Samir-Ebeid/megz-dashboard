@@ -19,7 +19,7 @@ export default async function Topbar({ user, owner, guildId }) {
   const menuLabels = {
     admin: t('لوحة الأدمن'),
     dashboard: t('لوحة التحكم'),
-    daily: t('الراتب اليومي'),
+    daily: t('الهدايا اليومية'),
     wallet: t('محفظتي'),
     subscription: t('إدارة الاشتراك'),
     redeem: t('تفعيل الرمز'),
@@ -28,7 +28,7 @@ export default async function Topbar({ user, owner, guildId }) {
     logout: t('تسجيل الخروج'),
     profileMenu: t('قائمة البروفايل'),
   };
-  // نقطة الراتب اليومي: لو آخر استلام مش النهاردة (بتوقيت القاهرة) يبقى الراتب لسه متاح — أي خطأ بيخفي النقطة وميكسرش الهيدر
+  // نقطة الهدايا اليومية: لو آخر استلام مش النهاردة (بتوقيت القاهرة) يبقى لسه متاح — أي خطأ بيخفي النقطة وميكسرش الهيدر
   let dailyReady = false;
   if (user) {
     try {
