@@ -7,9 +7,10 @@ import { getChannels, createChannel } from '@/lib/discord';
 export const dynamic = 'force-dynamic';
 
 const CATEGORY = 'الخدمات الإسلامية';
-// خدمة ← اسم الروم
+// خدمة ← [اسم الروم، النوع: 0 = نصي، 2 = صوتي]
 const PLAN = [
-  ['adhkar', 'الأذكار'], ['duas', 'الأدعية'], ['quran', 'الآيات-القرآنية'], ['learnverse', 'علمني-آية'], ['mushaf', 'المصحف'], ['prayer', 'مواقيت-الصلاة'], ['occasions', 'المناسبات-الإسلامية'], ['quiz', 'المسابقة-الدينية'],
+  ['adhkar', 'الأذكار', 0], ['duas', 'الأدعية', 0], ['quran', 'الآيات-القرآنية', 0], ['learnverse', 'علمني-آية', 0], ['mushaf', 'المصحف', 0], ['prayer', 'مواقيت-الصلاة', 0], ['occasions', 'المناسبات-الإسلامية', 0], ['quiz', 'المسابقة-الدينية', 0],
+  ['quranradio', 'إذاعة-القرآن', 2],
 ];
 const norm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, '-');
 
@@ -32,15 +33,15 @@ export async function POST(req, { params }) {
   }
 
   const ids = {};
-  for (const [svc, name] of PLAN) {
-    // الأولوية لروم بنفس الاسم جوه الكاتيجوري، وبعدها أي روم نصي بنفس الاسم (من غير تكرار)
-    const same = chans.filter((c) => (c.type === 0 || c.type === 5) && norm(c.name) === norm(name));
+  for (const [svc, name, type] of PLAN) {
+    // الأولوية لروم بنفس الاسم جوه الكاتيجوري، وبعدها أي روم بنفس الاسم والنوع (من غير تكرار)
+    const same = chans.filter((c) => (type === 2 ? c.type === 2 : (c.type === 0 || c.type === 5)) && norm(c.name) === norm(name));
     let ch = same.find((c) => c.parent_id === cat.id) || same[0];
-    if (ch) reused.push(`#${ch.name}`);
+    if (ch) reused.push(type === 2 ? `🔊 ${ch.name}` : `#${ch.name}`);
     else {
-      const r = await createChannel(gid, { name, type: 0, parent_id: cat.id }, reason);
+      const r = await createChannel(gid, { name, type, parent_id: cat.id }, reason);
       if (!r.ok) return bad(`${created.length ? `اتعمل: ${created.join('، ')}. ` : ''}فشل إنشاء روم «${name}»: ${r.status === 403 ? 'البوت محتاج صلاحية Manage Channels' : r.error}`, r.status === 403 ? 403 : 502);
-      ch = r.data; created.push(`#${ch.name}`);
+      ch = r.data; created.push(type === 2 ? `🔊 ${ch.name}` : `#${ch.name}`);
       chans.push(ch);
     }
     ids[svc] = ch.id;
