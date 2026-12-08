@@ -59,11 +59,20 @@
 
 .adm-side {
   position: sticky; top: 22px;
+  /* السايد بار له ارتفاع محدود واسكرول مستقل بالطول والعرض: مهما زادت
+     الأقسام، اللي تحت الشاشة يتوصل له من غير ما يضيع ورا الـsticky. */
+  max-height: calc(100dvh - 44px);
+  overflow-x: auto; overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   background: linear-gradient(180deg, #12151f 0%, #0c0f16 100%);
   border: 1px solid var(--border); border-radius: 16px;
   padding: 14px;
   box-shadow: 0 16px 36px rgba(0, 0, 0, .35);
 }
+.adm-side::-webkit-scrollbar { width: 8px; height: 8px; }
+.adm-side::-webkit-scrollbar-thumb { background: rgba(216, 180, 90, .3); border-radius: 8px; }
+.adm-side::-webkit-scrollbar-track { background: transparent; }
 .adm-nav { display: flex; flex-direction: column; gap: 4px; }
 .adm-nav-item {
   position: relative;
@@ -72,7 +81,8 @@
   border: 1px solid transparent; border-radius: 11px;
   background: transparent; color: var(--muted);
   font: inherit; font-weight: 700; font-size: .93rem;
-  cursor: pointer; text-align: start; transition: color .16s, background .16s, border-color .16s;
+  cursor: pointer; text-align: start; white-space: nowrap;
+  transition: color .16s, background .16s, border-color .16s;
 }
 .adm-nav-item:hover { color: var(--text); background: rgba(255, 255, 255, .045); }
 .adm-nav-item.active {
@@ -215,7 +225,7 @@
 @media (max-width: 1023px) {
   .adm-shell .container { width: min(1460px, 100% - 24px); padding-top: 22px; }
   .adm-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .adm-side { position: static; padding: 10px; }
+  .adm-side { position: static; padding: 10px; max-height: none; overflow: visible; }
   .adm-nav { flex-direction: row; overflow-x: auto; padding-bottom: 2px; }
   .adm-nav-item { width: auto; white-space: nowrap; flex: none; }
   .adm-nav-item.active::before { display: none; }
