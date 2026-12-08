@@ -7,7 +7,7 @@ import CoinsAdmin from './CoinsAdmin';
 import OwnerEntrance from './OwnerEntrance';
 import { CATEGORIES } from '@/lib/schema';
 
-const TABS = [['overview', 'نظرة عامة'], ['coins', 'العملات'], ['pays', 'طلبات الدفع'], ['revenue', 'الإيرادات'], ['plans', 'الخطط'], ['services', 'الخدمات'], ['subs', 'الاشتراكات'], ['users', 'المستخدمين'], ['codes', 'الأكواد'], ['coupons', 'الخصومات'], ['guilds', 'السيرفرات'], ['announce', 'الإعلانات'], ['backups', 'النسخ الاحتياطي'], ['settings', 'الإعدادات'], ['audit', 'سجل العمليات']];
+const TABS = [['overview', 'نظرة عامة'], ['botops', '🖥️ تشغيل البوت'], ['entrance', '🎙️ دخلة المالك'], ['coins', 'العملات'], ['pays', 'طلبات الدفع'], ['revenue', 'الإيرادات'], ['plans', 'الخطط'], ['services', 'الخدمات'], ['subs', 'الاشتراكات'], ['users', 'المستخدمين'], ['codes', 'الأكواد'], ['coupons', 'الخصومات'], ['guilds', 'السيرفرات'], ['announce', 'الإعلانات'], ['backups', 'النسخ الاحتياطي'], ['settings', 'الإعدادات'], ['audit', 'سجل العمليات']];
 
 // تنزيل CSV من بيانات موجودة أصلًا في الصفحة (من غير أي طلب للسيرفر) — BOM عشان الإكسل يقرأ العربي صح
 function downloadCsv(name, headers, rows) {
@@ -74,6 +74,8 @@ export default function AdminPanel({ plans, services, platform, subs, codes, gui
         <div className="adm-main">
           {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginBottom: 12 }}>{msg.t}</div>}
           {tab === 'overview' && <Overview pays={pays} monthly={monthly} subs={subs} botGuilds={botGuilds} go={setTab} radar={radar} growth={growth} botStatus={botStatus} call={call} />}
+          {tab === 'botops' && <BotOps status={botStatus} call={call} />}
+          {tab === 'entrance' && <OwnerEntrance />}
           {tab === 'coins' && <CoinsAdmin call={call} />}
           {tab === 'pays' && <Pays pays={pays} call={call} />}
           {tab === 'revenue' && <Revenue pays={pays} monthly={monthly} subs={subs} />}
@@ -142,8 +144,6 @@ function Overview({ pays, monthly, subs, botGuilds, go, radar = null, growth = [
           <span><span className="label" style={{ display: 'block' }}>السيرفرات</span><span className="value" style={{ display: 'block' }}>{fmt(botGuilds.length)}</span><span className="sub" style={{ display: 'block' }}>إجمالي الأعضاء {members.toLocaleString('ar-EG')}</span></span>
         </div>
       </div>
-      <BotOps status={botStatus} call={call} />
-      <OwnerEntrance />
       <div className="adm-ov-grid">
         <div className="card">
           <h2>أحدث طلبات الدفع</h2>
