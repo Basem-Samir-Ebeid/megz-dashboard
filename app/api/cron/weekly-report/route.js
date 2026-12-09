@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { weeklyReport } from '@/lib/weeklyreport';
-import { guildDigests } from '@/lib/guilddigest';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,7 +10,7 @@ export async function GET(req) {
   if (secret && req.headers.get('authorization') !== `Bearer ${secret}`) {
     return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
   }
+  // ملخصات السيرفرات الأسبوعية (weeklydigest سابقًا) اتدمجت في خدمة التقرير الأسبوعي بتاعة البوت (weeklyreport) — الكرون ده بقى لتقرير المنصة بس.
   const r = await weeklyReport();
-  const d = await guildDigests().catch(() => ({ error: 'digest' }));
-  return NextResponse.json({ ok: !r.error, ...(r.sent !== undefined ? { sent: r.sent } : {}), ...(r.skipped ? { skipped: r.skipped } : {}), digests: d.sent ?? 0, ...(d.failed ? { digest_failed: d.failed } : {}), ...(d.error ? { digest_error: d.error } : {}) });
+  return NextResponse.json({ ok: !r.error, ...(r.sent !== undefined ? { sent: r.sent } : {}), ...(r.skipped ? { skipped: r.skipped } : {}) });
 }
