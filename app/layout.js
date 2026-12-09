@@ -4,6 +4,7 @@ import LangDom from '@/components/LangDom';
 import CardIcons from '@/components/CardIcons';
 import DialogHost from '@/components/Dialog';
 import Effects from '@/components/Effects';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import { getLang } from '@/lib/lang';
 import { SITE_URL } from '@/lib/links';
 
@@ -75,6 +76,7 @@ export default async function RootLayout({ children }) {
         <CardIcons />
         <DialogHost />
         <Effects />
+        <SpeedInsights />
       </body>
     </html>
   );
