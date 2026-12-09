@@ -18,6 +18,23 @@ async function logAttempt(ip, username, ok) {
   } catch { /* التسجيل إضافي — مبيكسرش الدخول */ }
 }
 
+// تحقق Cloudflare Turnstile — بيشتغل بس لو TURNSTILE_SECRET_KEY مضبوط على Vercel.
+// من غير المفتاح الدخول بيكمل زي ما هو (مفيش قفل على المالك قبل ما المفاتيح تتركب).
+async function turnstileOk(token, ip) {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) return true;
+  if (!token) return false;
+  try {
+    const fd = new FormData();
+    fd.append('secret', secret);
+    fd.append('response', String(token));
+    if (ip && ip !== 'unknown') fd.append('remoteip', ip);
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: fd });
+    const j = await r.json().catch(() => ({}));
+    return !!j.success;
+  } catch { return false; }
+}
+
 export async function POST(req) {
   const origin = req.headers.get('origin');
   if (origin && new URL(origin).host !== req.headers.get('host')) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
@@ -30,6 +47,12 @@ export async function POST(req) {
   if (t.until > Date.now()) {
     await logAttempt(ip, b.username, false);
     return NextResponse.json({ error: 'محاولات كتير. جرّب بعد شوية.' }, { status: 429 });
+  }
+  if (!(await turnstileOk(b.turnstileToken, ip))) {
+    t.n += 1; if (t.n >= 5) { t.until = Date.now() + 15 * 60000; t.n = 0; }
+    tries.set(ip, t);
+    await logAttempt(ip, b.username, false);
+    return NextResponse.json({ error: 'تحقق «أنا مش روبوت» فشل — استنى المربع يعلّم وجرّب تاني.' }, { status: 401 });
   }
   if (!checkCreds(String(b.username || ''), String(b.password || ''))) {
     t.n += 1; if (t.n >= 5) { t.until = Date.now() + 15 * 60000; t.n = 0; }

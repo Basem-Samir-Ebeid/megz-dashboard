@@ -1,6 +1,9 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+
+// مفتاح Turnstile العام (مش سر — بيتبني في الواجهة). لو مش مضبوط، نموذج الدخول بيشتغل زي ما هو من غير تحقق.
+const TS_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '';
 
 export default function AdminLogin() {
   const router = useRouter();
@@ -8,12 +11,43 @@ export default function AdminLogin() {
   const [p, setP] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [tsToken, setTsToken] = useState('');
+  const tsBox = useRef(null);
+  const tsWidget = useRef(null);
+
+  useEffect(() => {
+    if (!TS_KEY || !tsBox.current) return;
+    let cancelled = false;
+    const render = () => {
+      if (cancelled || !window.turnstile || tsWidget.current !== null) return;
+      tsWidget.current = window.turnstile.render(tsBox.current, {
+        sitekey: TS_KEY,
+        callback: (t) => setTsToken(t),
+        'expired-callback': () => setTsToken(''),
+        'error-callback': () => setTsToken(''),
+      });
+    };
+    if (window.turnstile) render();
+    else {
+      const sc = document.createElement('script');
+      sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+      sc.async = true; sc.defer = true; sc.onload = render;
+      document.head.appendChild(sc);
+    }
+    return () => { cancelled = true; };
+  }, []);
+
   async function submit(e) {
     e.preventDefault(); setBusy(true); setErr('');
     try {
-      const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u, password: p }) });
+      const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u, password: p, turnstileToken: tsToken }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok) router.refresh(); else setErr(j.error || 'حصل خطأ');
+      if (r.ok) router.refresh();
+      else {
+        setErr(j.error || 'حصل خطأ');
+        // توكن Turnstile بيتصلّح مرة واحدة — جدّده لأي محاولة تانية
+        if (window.turnstile && tsWidget.current !== null) { try { window.turnstile.reset(tsWidget.current); } catch { /* */ } setTsToken(''); }
+      }
     } catch { setErr('مشكلة في الاتصال'); }
     setBusy(false);
   }
@@ -26,8 +60,9 @@ export default function AdminLogin() {
         <input type="text" autoComplete="username" value={u} onChange={(e) => setU(e.target.value)} autoFocus required /></div>
       <div className="field"><label className="lbl">كلمة السر</label>
         <input type="password" autoComplete="current-password" value={p} onChange={(e) => setP(e.target.value)} required /></div>
+      {TS_KEY && <div ref={tsBox} style={{ marginBottom: 10 }} />}
       {err && <div className="msg err" style={{ marginBottom: 10 }}>{err}</div>}
-      <button className="btn primary" style={{ width: '100%', justifyContent: 'center' }} disabled={busy}>{busy ? 'بيتحقق…' : 'دخول'}</button>
+      <button className="btn primary" style={{ width: '100%', justifyContent: 'center' }} disabled={busy || (!!TS_KEY && !tsToken)}>{busy ? 'بيتحقق…' : 'دخول'}</button>
     </form>
   );
 }
