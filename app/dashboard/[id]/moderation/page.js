@@ -34,9 +34,9 @@ export default async function Moderation({ params }) {
     safe(q('SELECT user_id, COUNT(*)::int AS n FROM warnings WHERE guild_id=$1 GROUP BY user_id', [id])),
   ]);
   const [ratSum, ratStaff, ratRecent] = await Promise.all([
-    safe(q('SELECT COUNT(*) FILTER (WHERE stars IS NOT NULL)::int AS n, COUNT(*)::int AS asked, COALESCE(AVG(stars),0)::float AS avg, COUNT(*) FILTER (WHERE stars=5)::int AS s5, COUNT(*) FILTER (WHERE stars=4)::int AS s4, COUNT(*) FILTER (WHERE stars=3)::int AS s3, COUNT(*) FILTER (WHERE stars=2)::int AS s2, COUNT(*) FILTER (WHERE stars=1)::int AS s1 FROM ticket_ratings WHERE guild_id=$1', [id])),
-    safe(q('SELECT claimed_by, COUNT(*)::int AS n, AVG(stars)::float AS avg FROM ticket_ratings WHERE guild_id=$1 AND stars IS NOT NULL AND claimed_by IS NOT NULL GROUP BY claimed_by ORDER BY avg DESC, n DESC LIMIT 10', [id])),
-    safe(q('SELECT number, user_id, claimed_by, stars, comment, rated_at FROM ticket_ratings WHERE guild_id=$1 AND stars IS NOT NULL ORDER BY rated_at DESC LIMIT 15', [id])),
+    safe(q('SELECT COUNT(*) FILTER (WHERE stars IS NOT NULL)::int AS n, COUNT(*)::int AS asked, COALESCE(AVG(stars),0)::float AS avg, COUNT(*) FILTER (WHERE stars=5)::int AS s5, COUNT(*) FILTER (WHERE stars=4)::int AS s4, COUNT(*) FILTER (WHERE stars=3)::int AS s3, COUNT(*) FILTER (WHERE stars=2)::int AS s2, COUNT(*) FILTER (WHERE stars=1)::int AS s1 FROM ticket_ratings WHERE guild_id=$1 AND voided IS NOT TRUE', [id])),
+    safe(q('SELECT claimed_by, COUNT(*)::int AS n, AVG(stars)::float AS avg FROM ticket_ratings WHERE guild_id=$1 AND stars IS NOT NULL AND claimed_by IS NOT NULL AND voided IS NOT TRUE GROUP BY claimed_by ORDER BY avg DESC, n DESC LIMIT 10', [id])),
+    safe(q('SELECT number, user_id, claimed_by, stars, comment, rated_at FROM ticket_ratings WHERE guild_id=$1 AND stars IS NOT NULL AND voided IS NOT TRUE ORDER BY rated_at DESC LIMIT 15', [id])),
   ]);
   const k = Object.fromEntries(kinds.rows.map((r) => [r.kind, r.n]));
   const t = tk.rows[0] || {};
