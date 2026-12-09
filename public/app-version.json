@@ -1,0 +1,6 @@
+{
+  "versionCode": 8,
+  "versionName": "7.0",
+  "apkUrl": "https://muse.ai/files/1520034991186706/29579075428412265/8ue3l87c0xki5a16pm6ijb9n/megz-dashboard-v7.apk",
+  "notes": "v7: blob downloads, runtime mic/cam permissions, popup routing, WebView hardening, lifecycle, splash timeout, no pull-refresh on /admin, download guards, error-screen browser escape, biometric lock, launcher shortcuts, update banner."
+}
