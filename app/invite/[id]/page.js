@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { q, ensure } from '@/lib/db';
 import { readValues } from '@/lib/config';
-import { iconUrl } from '@/lib/discord';
+import { iconUrl, getUsers, avatarOf } from '@/lib/discord';
 import { okId } from '@/lib/publicpage';
 import { fmt } from '@/lib/format';
 import StarsCanvas from '@/components/StarsCanvas';
@@ -38,6 +38,22 @@ export default async function InvitePage({ params }) {
   const lang = await getLang();
   const t = (x) => tr(lang, x);
   const { cfg } = p;
+  // أقسام اختيارية (مقفولة افتراضيًا): إحصائيات السيرفر + أفضل 10 بالمستويات
+  let activeMembers = null;
+  let leaders = [];
+  if (cfg.show_stats) {
+    const { rows: [u] } = await q('SELECT COUNT(*)::int AS c FROM users WHERE guild_id=$1', [p.id]).catch(() => ({ rows: [null] }));
+    activeMembers = u?.c ?? null;
+  }
+  if (cfg.show_leaderboard) {
+    const { rows } = await q(
+      'SELECT user_id, level, xp FROM users WHERE guild_id=$1 AND (level>0 OR xp>0) ORDER BY level DESC, xp DESC LIMIT 10', [p.id]
+    ).catch(() => ({ rows: [] }));
+    if (rows.length) {
+      const names = await getUsers(rows.map((r) => r.user_id)).catch(() => ({}));
+      leaders = rows.map((r) => ({ ...r, name: names[r.user_id]?.username || r.user_id, avatar: avatarOf(names[r.user_id]) }));
+    }
+  }
   const icon = p.icon ? iconUrl(p.id, p.icon, 256) : null;
   const space = cfg.style !== 'clean';
   return (
@@ -53,8 +69,27 @@ export default async function InvitePage({ params }) {
         {cfg.show_members && p.members > 0 && (
           <div className="invpg-members"><span className="invpg-dot" />{fmt(p.members)} {t('عضو')}</div>
         )}
+        {cfg.show_stats && (
+          <div className="invpg-stats">
+            <div className="invpg-stat"><b>{fmt(p.members)}</b><span>{t('عضو')}</span></div>
+            {activeMembers != null && <div className="invpg-stat"><b>{fmt(activeMembers)}</b><span>{t('عضو متفاعل')}</span></div>}
+          </div>
+        )}
         <a className="invpg-join" href={cfg.invite_url} target="_blank" rel="noopener noreferrer">{t('انضم للسيرفر')}</a>
         <div className="invpg-hint">{t('بيفتح ديسكورد في تاب جديد')}</div>
+        {cfg.show_leaderboard && leaders.length > 0 && (
+          <div className="invpg-lb">
+            <div className="invpg-lb-title">🏆 {t('أفضل الأعضاء')}</div>
+            {leaders.map((r, n) => (
+              <div key={r.user_id} className="invpg-lb-row">
+                <span className="invpg-lb-rank">{['🥇', '🥈', '🥉'][n] || n + 1}</span>
+                <img src={r.avatar} alt="" width="26" height="26" />
+                <span className="invpg-lb-name">{r.name}</span>
+                <span className="invpg-lb-lv">{t('لفل')} {fmt(r.level)}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
       <Link className="invpg-brand" href="/">{t('بواسطة MeGz')}</Link>
     </div>

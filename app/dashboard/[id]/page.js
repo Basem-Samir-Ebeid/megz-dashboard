@@ -16,6 +16,10 @@ import { iconUrl, avatarOf, getChannels, getRoles, getUsers, getGuildInfo } from
 import Bars from '@/components/Bars';
 import ApiKeysCard from '@/components/ApiKeysCard';
 import ReferralCard from '@/components/ReferralCard';
+import SubReferralCard from '@/components/SubReferralCard';
+import PacksCard from '@/components/PacksCard';
+import { cookies } from 'next/headers';
+import { bindReferral } from '@/lib/refshare';
 import { fmt, ago, uptime } from '@/lib/format';
 import { readValues } from '@/lib/config';
 import { computeHealth } from '@/lib/healthscore';
@@ -180,6 +184,8 @@ async function Overview({ id, bg }) {
     <>
       <SetupCompletion id={id} />
       <ReferralCard guildId={id} />
+      <SubReferralCard guildId={id} />
+      <PacksCard guildId={id} />
       <ApiKeysCard guildId={id} />
       <HealthCard id={id} />
       <LiveStats id={id} bg={bg} />
@@ -365,6 +371,14 @@ export default async function GuildPage({ params, searchParams }) {
   if (g.staff) redirect(`/dashboard/${params.id}/${g.sections?.[0] === 'music' ? 'music' : g.sections?.[0] || 'stats'}`);
   await ensure();
   const { rows: [bg] } = await q('SELECT * FROM bot_guilds WHERE guild_id=$1', [g.id]);
+  // ربط إحالة الاشتراكات: لو الزائر جاي من رابط /r/<code> (كوكي megz_ref) والسيرفر جديد
+  // وعمّره ما اشترك، بنسجل الإحالة هنا بهدوء (أي فشل مش بيأثر على فتح اللوحة).
+  if (bg) {
+    try {
+      const ref = (await cookies()).get('megz_ref')?.value;
+      if (ref) await bindReferral(g.id, ref);
+    } catch { /* الإحالة إضافية */ }
+  }
   const tab = TABS.some(([k]) => k === searchParams.tab) ? searchParams.tab : 'services';
   const icon = iconUrl(g.id, g.icon, 128);
   const [plat, sub] = tab === 'services' ? await Promise.all([getPlatform(), getSub(g.id)]) : [null, null];

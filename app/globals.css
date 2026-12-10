@@ -1223,3 +1223,24 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 .home-final-cta h2 { font-size: 1.875rem; margin: 0 0 12px; }
 .home-final-cta p { color: var(--muted); max-width: 560px; margin: 0 auto 24px; line-height: 1.8; }
 .home-final-cta .cta { justify-content: center; }
+
+/* شهادات الصفحة الرئيسية (موجة النمو 2026-12-10) */
+.home-testimonials { margin: 56px 0 0; }
+.home-testimonials .sec { text-align: center; }
+.testi-card { display: flex; flex-direction: column; gap: 10px; }
+.testi-stars { font-size: 1rem; letter-spacing: 2px; }
+.testi-text { margin: 0; line-height: 1.9; color: var(--text); flex: 1; }
+.testi-guild { color: var(--gold, #f5b301); font-weight: 700; font-size: .875rem; }
+
+/* صفحة الدعوة العامة: إحصائيات + متصدرين اختياريين */
+.invpg-stats { margin-top: 14px; display: flex; gap: 10px; }
+.invpg-stat { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 1px solid color-mix(in srgb, var(--inv-accent) 30%, transparent); border-radius: 14px; padding: 8px 18px; background: color-mix(in srgb, var(--inv-accent) 10%, transparent); }
+.invpg-stat b { font-size: 1.25rem; color: #fff; }
+.invpg-stat span { font-size: .75rem; color: #b9b3e0; }
+.invpg-lb { margin-top: 22px; width: 100%; text-align: start; border-top: 1px solid color-mix(in srgb, var(--inv-accent) 22%, transparent); padding-top: 16px; }
+.invpg-lb-title { font-weight: 800; color: #fff; margin-bottom: 10px; text-align: center; }
+.invpg-lb-row { display: flex; align-items: center; gap: 9px; padding: 5px 4px; }
+.invpg-lb-row img { border-radius: 50%; }
+.invpg-lb-rank { width: 26px; text-align: center; }
+.invpg-lb-name { flex: 1; color: #e6e2ff; font-size: .875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.invpg-lb-lv { color: #b9b3e0; font-size: .75rem; font-weight: 700; }

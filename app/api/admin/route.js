@@ -5,6 +5,7 @@ import { q, ensure } from '@/lib/db';
 import { isOwner } from '@/lib/platform';
 import { SVC } from '@/lib/schema';
 import { activate, queueSubRole, dmCustomer } from '@/lib/subs';
+import { onPaymentApproved } from '@/lib/refshare';
 import { gateOk } from '@/lib/adminGate';
 import { normCode } from '@/lib/coupons';
 import { botRaw, getUsers, getChannels } from '@/lib/discord';
@@ -98,6 +99,9 @@ export async function POST(req) {
           }
         }
       } catch {}
+      // إحالة الاشتراكات: تطبيق أرصدة السيرفر المعلّقة + مكافأة المُحيل على أول دفع معتمد.
+      // أي فشل هنا مش بيأثر على اعتماد الدفع نفسه أبدًا.
+      await onPaymentApproved(r.guild_id).catch(() => {});
       break;
     }
     case 'reject_payment': {

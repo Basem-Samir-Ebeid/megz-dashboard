@@ -101,6 +101,10 @@ export default async function Admin() {
           ⚠️ <b>تحذير أمني:</b> طبقة كلمة سر لوحة المالك مش مضبوطة — متغيرات <code>OWNER_PANEL_USER</code> و<code>OWNER_PANEL_PASS</code> مش موجودة، فالدخول للوحة دي معتمد على فحص <code>OWNER_IDS</code> بس. اضبط المتغيرين على Vercel وأعد النشر عشان طبقة الحماية التانية تشتغل.
         </div>
       )}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
+        <a href="/admin/business" className="btn sm">📊 الأعمال — الاشتراكات والإيرادات</a>
+        <a href="/admin/testimonials" className="btn sm">⭐ مراجعة آراء المستخدمين</a>
+      </div>
       <AdminPanel plans={plans.rows} services={services} platform={platform} subs={subs.rows} codes={codes.rows} coupons={coupons.rows} guilds={guilds.rows} pays={pays.rows} grants={grants.rows} monthly={monthly.rows} roleGrants={roleGrants.rows} supportRoles={supportRoles} botGuilds={botGuilds} auditLog={auditLog.rows} announcements={announcements.rows} radar={radar} growth={growth} churn={churn} botStatus={botStatusRow || null} backups={backupsRes.rows} loginLog={loginLogRes.rows} />
     </main>
   );

@@ -9,6 +9,7 @@ import { SVC } from '@/lib/schema';
 import { getPlatform, isPremium } from '@/lib/platform';
 import { inviteUrl } from '@/lib/discord';
 import PricingSection from '@/components/PricingSection';
+import TestimonialsSection from '@/components/TestimonialsSection';
 import StarsCanvas from '@/components/StarsCanvas';
 
 // ملحوظة أداء (من مراجعة 2026-12-03): الصفحة دي مقصود تفضل force-dynamic ومش بتتحوّل ISR،
@@ -235,6 +236,7 @@ export default async function Home({ searchParams }) {
             </details>
           ))}
         </section>
+        <TestimonialsSection t={t} />
         <section className="home-final-cta">
           <h2>{t('جاهز تدير سيرفرك باحتراف؟')}</h2>
           <p>{t('أضف MeGz لسيرفرك في دقيقة واحدة، وفعّل أول خدمة من لوحة التحكم فورًا — مجانًا.')}</p>
