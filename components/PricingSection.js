@@ -28,13 +28,21 @@ export default async function PricingSection({ plans, freeCount, signedIn }) {
             <h3>{t('مجاني')}</h3>
             <div className="price">0</div>
             <p className="muted">{t('الميزات الأساسية لأي سيرفر.')}</p>
-            <ul className="plan-list"><li>{lang === 'ar' ? `${freeCount} خدمة مجانية` : `${freeCount} ${FREE[lang] || FREE.en}`}</li><li>{t('لوحة تحكم كاملة')}</li></ul>
+            <ul className="plan-list"><li>{lang === 'ar' ? `${freeCount} خدمة مجانية من أصل ${Object.keys(SVC).length}` : `${freeCount} ${FREE[lang] || FREE.en}`}</li><li>{t('لوحة تحكم كاملة')}</li></ul>
             <a href={signedIn ? '/dashboard' : '/api/auth/login'} className="btn primary sm" style={{ marginTop: 14 }}>{t('ابدأ مجانًا')}</a>
           </div>
         )}
         {plans.map((pl) => {
           const raw = pl.features || [];
-          const f = raw.includes('*') ? (paidKeys.length ? paidKeys : raw) : raw;
+          let f = raw;
+          if (raw.includes('*')) {
+            // خطة الكل (*): رتّب الخدمات بحيث تتصدّر الخدمات غير الموجودة في أكبر خطة تانية، ثم الزائدة عن أصغر خطة — عشان معاينة أول 8 شرائح متبقاش نسخة من خطة أرخص (مراجعة التصميم 2026-12-10)
+            const others = plans.filter((x) => !(x.features || []).includes('*')).map((x) => x.features || []);
+            const biggest = others.reduce((a, b) => (b.length > a.length ? b : a), []);
+            const smallest = others.reduce((a, b) => (b.length < a.length ? b : a), others[0] || []);
+            const all = paidKeys.length ? paidKeys : raw;
+            f = [...all.filter((k) => !biggest.includes(k)), ...all.filter((k) => biggest.includes(k) && !smallest.includes(k)), ...all.filter((k) => smallest.includes(k))];
+          }
           const shown = f;
           return (
             <div key={pl.id} className={`card plan${pl.highlighted ? ' featured' : ''}`}>
