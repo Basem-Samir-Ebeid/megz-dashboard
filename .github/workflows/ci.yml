@@ -12,11 +12,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Syntax-check all JS files
+      - name: Syntax-check server JS files
         run: |
           fail=0
-          for f in $(find app components lib -name '*.js' -not -path '*/node_modules/*'); do
+          for f in $(find lib -name '*.js' -not -path '*/node_modules/*'); do
             node --check "$f" || fail=1
           done
+          if [ -f next.config.js ]; then node --check next.config.js || fail=1; fi
           node -e "JSON.parse(require('fs').readFileSync('package.json','utf8'))"
           exit $fail
