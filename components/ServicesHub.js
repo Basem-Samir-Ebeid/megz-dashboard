@@ -14,7 +14,8 @@ export default function ServicesHub({ guildId, categories, services }) {
     return n;
   });
 
-  const match = (s) => !search || `${s.title} ${s.desc}`.includes(search);
+  const plain = (t) => t.replace(/\u0337/g, '');
+  const match = (s) => !search || plain(`${s.title} ${s.desc}`).includes(plain(search));
   const Card = ({ s }) => (
     <div className={`svc ${s.soon ? 'soon' : ''} ${s.locked ? 'locked' : ''}`}>
       <button className={`pin ${pins.includes(s.key) ? 'on' : ''}`} onClick={() => togglePin(s.key)} title="تثبيت">📌</button>
