@@ -8,27 +8,27 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import { getLang } from '@/lib/lang';
 import { SITE_URL } from '@/lib/links';
 
-const SITE_DESC = 'MeGz — بوت ديسكورد عربي متكامل: إدارة وإشراف وحماية وتذاكر وموسيقى ومستويات واقتصاد وخدمات إسلامية، وكل الإعدادات من لوحة تحكم ويب واحدة.';
+const SITE_DESC = 'M̷e̷G̷z̷ — بوت ديسكورد عربي متكامل: إدارة وإشراف وحماية وتذاكر وموسيقى ومستويات واقتصاد وخدمات إسلامية، وكل الإعدادات من لوحة تحكم ويب واحدة.';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: 'MeGz — لوحة التحكم', template: '%s | MeGz' },
+  title: { default: 'M̷e̷G̷z̷ — لوحة التحكم', template: '%s | M̷e̷G̷z̷' },
   description: SITE_DESC,
   manifest: '/manifest.webmanifest',
   alternates: { canonical: '/' },
   openGraph: {
-    title: 'MeGz — بوت ديسكورد ولوحة تحكم سيرفرك',
+    title: 'M̷e̷G̷z̷ — بوت ديسكورد ولوحة تحكم سيرفرك',
     description: SITE_DESC,
     url: '/',
-    siteName: 'MeGz',
+    siteName: 'M̷e̷G̷z̷',
     type: 'website',
     locale: 'ar_EG',
     // مفيش /og.png مخصص في public/ — بنستخدم لوجو الموقع نفسه (/logo.png، نفس اللي في الـmanifest والشاشة الافتتاحية)
-    images: [{ url: '/logo.png', width: 512, height: 512, alt: 'MeGz' }],
+    images: [{ url: '/logo.png', width: 512, height: 512, alt: 'M̷e̷G̷z̷' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'MeGz — بوت ديسكورد ولوحة تحكم سيرفرك',
+    title: 'M̷e̷G̷z̷ — بوت ديسكورد ولوحة تحكم سيرفرك',
     description: SITE_DESC,
     images: ['/logo.png'],
   },
@@ -38,7 +38,7 @@ export const metadata = {
 const JSON_LD = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
-  name: 'MeGz',
+  name: 'M̷e̷G̷z̷',
   url: SITE_URL,
   description: SITE_DESC,
   inLanguage: 'ar',

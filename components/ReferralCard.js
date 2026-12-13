@@ -30,7 +30,7 @@ export default function ReferralCard({ guildId }) {
   return (
     <div className="card" style={{ marginBottom: 16 }}>
       <h3 style={{ marginTop: 0 }}>🎁 برنامج الإحالة</h3>
-      <p className="muted">ادعُ أصحاب سيرفرات تانية يجربوا MeGz بكودك، ولما سيرفرهم يسجل الكود هنا بتكسب <b>{reward}</b> عملة منصة.</p>
+      <p className="muted">ادعُ أصحاب سيرفرات تانية يجربوا M̷e̷G̷z̷ بكودك، ولما سيرفرهم يسجل الكود هنا بتكسب <b>{reward}</b> عملة منصة.</p>
       {code && <p>كود الإحالة بتاعك: <b style={{ letterSpacing: 2 }}>{code}</b></p>}
       {referral
         ? <p className="muted">السيرفر ده اتسجل بإحالة من كود <b>{referral.code}</b>{referral.rewarded ? ' والمكافأة اتدفعت ✅' : ''}</p>

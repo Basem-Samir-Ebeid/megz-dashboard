@@ -4,7 +4,7 @@ import { pool, ensure } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
-// ويبهوك top.gg: مكافأة تصويت بعملات MeGz. مقفول لحد ما يتحط TOPGG_WEBHOOK_SECRET في Vercel.
+// ويبهوك top.gg: مكافأة تصويت بعملات M̷e̷G̷z̷. مقفول لحد ما يتحط TOPGG_WEBHOOK_SECRET في Vercel.
 // في top.gg حط الرابط: https://megz-dashboard.vercel.app/api/topgg ونفس السر في خانة Authorization.
 const REWARD = 50, WEEKEND_MULT = 2;
 

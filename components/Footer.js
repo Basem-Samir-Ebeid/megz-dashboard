@@ -20,7 +20,7 @@ export default async function Footer() {
     <footer className="site-footer">
       <div className="footer-in">
         <div className="footer-brand">
-          <div className="brand"><img src="/logo.png" alt="" className="logo" width="40" height="40" />MeGz</div>
+          <div className="brand"><img src="/logo.png" alt="" className="logo" width="40" height="40" />M̷e̷G̷z̷</div>
           <p>{t('عدّل كل إعدادات السيرفر من الداشبورد بدون أوامر.')}</p>
         </div>
         <nav className="footer-links" aria-label="footer">
@@ -53,10 +53,10 @@ export default async function Footer() {
             <Link href="/status">{t('حالة البوت')}</Link>
           </div>
         </div>
-        <div className="footer-wordmark" aria-hidden="true">MeGz</div>
+        <div className="footer-wordmark" aria-hidden="true">M̷e̷G̷z̷</div>
       </div>
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} MeGz</span>
+        <span>© {new Date().getFullYear()} M̷e̷G̷z̷</span>
         <span>{t('صُنع لمجتمعك · تحكم آمن عبر Discord')}</span>
       </div>
     </footer>

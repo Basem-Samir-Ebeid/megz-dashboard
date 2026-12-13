@@ -22,7 +22,7 @@ export default function SubReferralCard({ guildId }) {
   return (
     <div className="card" style={{ marginBottom: 16 }}>
       <h3 style={{ marginTop: 0 }}>🔗 إحالة الاشتراكات — اكسب {data.rewardDays} يوم</h3>
-      <p className="muted">شارك رابط سيرفرك مع أصحاب سيرفرات تانية. لو سيرفر جديد ضاف MeGz من رابطك واشترك لأول مرة، بيوصلك <b>{data.rewardDays} يوم</b> زيادة على اشتراكك — تمديد فوري لو اشتراكك شغال، أو رصيد بيُطبق مع أول تجديد.</p>
+      <p className="muted">شارك رابط سيرفرك مع أصحاب سيرفرات تانية. لو سيرفر جديد ضاف M̷e̷G̷z̷ من رابطك واشترك لأول مرة، بيوصلك <b>{data.rewardDays} يوم</b> زيادة على اشتراكك — تمديد فوري لو اشتراكك شغال، أو رصيد بيُطبق مع أول تجديد.</p>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         <input readOnly value={data.link} onFocus={(e) => e.target.select()} style={{ flex: '1 1 280px', direction: 'ltr' }} />
         <button type="button" className="btn" onClick={copy}>{copied ? 'اتنسخ ✅' : 'نسخ الرابط'}</button>

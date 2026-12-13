@@ -44,7 +44,7 @@ export default function TemplateStudio({ guildId, guildName, current, unlocked: 
     } catch { setMsg({ ok: false, t: 'مشكلة في الاتصال' }); }
     setBusy(false);
   }
-  const opts = { template: sel, kind, title: TITLE[kind], subtitle: SUB[kind], username: 'Basem', serverName: guildName || 'MeGz', memberCount: 1234, info: kind === 'info' ? INFO_SAMPLE : undefined };
+  const opts = { template: sel, kind, title: TITLE[kind], subtitle: SUB[kind], username: 'Basem', serverName: guildName || 'M̷e̷G̷z̷', memberCount: 1234, info: kind === 'info' ? INFO_SAMPLE : undefined };
   return (
     <div>
       <div className="tp-tabs">{KINDS.map(([k, l]) => <button type="button" key={k} className={`tp-tab ${kind === k ? 'on' : ''}`} onClick={() => changeKind(k)}>{l}{cur[k].t >= 0 ? ' ✓' : ''}</button>)}</div>

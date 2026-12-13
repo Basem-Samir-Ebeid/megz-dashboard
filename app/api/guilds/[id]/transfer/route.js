@@ -30,7 +30,7 @@ export async function POST(req, { params }) {
   let b;
   try { b = await req.json(); } catch { return bad('بيانات غير صالحة'); }
   const data = b?.data;
-  if (!data || data.megz_settings !== 1 || typeof data.services !== 'object') return bad('الملف ده مش ملف إعدادات MeGz.');
+  if (!data || data.megz_settings !== 1 || typeof data.services !== 'object') return bad('الملف ده مش ملف إعدادات M̷e̷G̷z̷.');
   const done = [], skipped = [];
   for (const [key, values] of Object.entries(data.services)) {
     if (!usable(key, params.id) || !values || typeof values !== 'object') { skipped.push(key); continue; }

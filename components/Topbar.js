@@ -48,7 +48,7 @@ export default async function Topbar({ user, owner, guildId }) {
   return (
     <header className="topbar">
       <div className="topbar-in">
-        <div className="topbar-start"><BackButton label={t('رجوع')} /><Link href="/" className="brand"><img src="/logo.png" alt="" className="logo" width="40" height="40" />MeGz</Link><LiveBadge en={lang === 'en'} /></div>
+        <div className="topbar-start"><BackButton label={t('رجوع')} /><Link href="/" className="brand"><img src="/logo.png" alt="" className="logo" width="40" height="40" />M̷e̷G̷z̷</Link><LiveBadge en={lang === 'en'} /></div>
         <div className="topbar-end">
           {!guildId ? <MobileNav links={NAV} label={t('القائمة')} /> : null}
           {guildId && user ? <BotBell guildId={guildId} userId={user.id} /> : null}

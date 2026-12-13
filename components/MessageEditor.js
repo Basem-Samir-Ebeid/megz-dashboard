@@ -9,7 +9,7 @@ const SAMPLE = {
 };
 export const fillSample = (t, guild) => String(t || '').replace(/\[(\w+)\]|\{(\w+)\}/g, (m, a, b) => {
   const k = a || b;
-  return k === 'serverName' ? (guild || 'MeGz') : (SAMPLE[k] ?? m);
+  return k === 'serverName' ? (guild || 'M̷e̷G̷z̷') : (SAMPLE[k] ?? m);
 });
 
 function Md({ text }) {
@@ -84,7 +84,7 @@ export default function MessageEditor({ f, value, onChange, guildName, guildId }
         <div className="dc">
           <div className="dc-av">M</div>
           <div className="dc-body">
-            <div className="dc-name">MeGz <span className="dc-app">APP</span></div>
+            <div className="dc-name">M̷e̷G̷z̷ <span className="dc-app">APP</span></div>
             {m.content ? <div className="dc-text"><Md text={fillSample(m.content, guildName)} /></div> : null}
             {embeds.map((e, i) => (
               <div key={i} className="dc-embed" style={{ borderInlineStartColor: e.color || '#7c5cff' }}>

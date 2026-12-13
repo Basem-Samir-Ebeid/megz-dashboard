@@ -714,7 +714,7 @@ function Announcements({ list, call, platform = {}, botGuilds = [] }) {
       <div className="card" style={{ marginBottom: 16 }}>
         <h2>إعلان جديد لكل السيرفرات</h2>
         <p className="muted" style={{ marginBottom: 10 }}>البوت هيبعت الإعلان في كل سيرفر موجود فيه، في روم إعلانات واحدة مخصصة لكل سيرفر (بيكتشفها من اسمها أو بينشئ «📣・إعلانات» لو الإنشاء التلقائي مفعّل، وخاص لمالك السيرفر لو مفيش روم مناسبة). الإرسال بيتم خلال ثواني من الحفظ.</p>
-        <div className="field"><label className="lbl">العنوان</label><input type="text" maxLength={120} placeholder="مثال: تحديث جديد في MeGz 🎉" value={title} onChange={(e) => setTitle(e.target.value)} /></div>
+        <div className="field"><label className="lbl">العنوان</label><input type="text" maxLength={120} placeholder="مثال: تحديث جديد في M̷e̷G̷z̷ 🎉" value={title} onChange={(e) => setTitle(e.target.value)} /></div>
         <div className="field"><label className="lbl">النص</label><textarea rows={4} maxLength={2000} placeholder="اكتب نص الإعلان…" value={body} onChange={(e) => setBody(e.target.value)} /></div>
         <div className="field"><label className="lbl">الإرسال في وقت معين (اختياري — فاضي = فورًا)</label><input type="datetime-local" value={sendAt} onChange={(e) => setSendAt(e.target.value)} /></div>
         <button className="btn primary" disabled={!title.trim()} onClick={send}>📣 إرسال الإعلان</button>

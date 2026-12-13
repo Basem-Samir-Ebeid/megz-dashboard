@@ -4,7 +4,7 @@ import { SUPPORT_URL, INVITE_URL } from '@/lib/links';
 
 // مركز التوثيق مولّد من lib/schema.js نفسه — أي خدمة جديدة بتظهر هنا تلقائيًا.
 // الصفحات ثابتة (static) بالكامل: مفيش استعلامات DB وقت الطلب.
-export const metadata = { title: 'الدليل | MeGz', description: 'شرح كل خدمات وأوامر MeGz والإعداد خطوة بخطوة.' };
+export const metadata = { title: 'الدليل | M̷e̷G̷z̷', description: 'شرح كل خدمات وأوامر M̷e̷G̷z̷ والإعداد خطوة بخطوة.' };
 
 const STEPS = [
   ['أضف البوت', 'من زرار «إضافة البوت» واختار السيرفر. لازم تكون معاك صلاحية Manage Server.'],
@@ -18,7 +18,7 @@ export default function Docs() {
   return (
     <div style={{ maxWidth: 900, margin: '0 auto', padding: '24px 14px' }}>
       <h1>📚 الدليل</h1>
-      <p className="muted" style={{ margin: '4px 0 18px' }}>شرح خدمات MeGz وأوامرها. كل حاجة بتتظبط من لوحة التحكم من غير أوامر. اختار خدمة عشان تلاقي شرحها وخطوات إعدادها بالتفصيل.</p>
+      <p className="muted" style={{ margin: '4px 0 18px' }}>شرح خدمات M̷e̷G̷z̷ وأوامرها. كل حاجة بتتظبط من لوحة التحكم من غير أوامر. اختار خدمة عشان تلاقي شرحها وخطوات إعدادها بالتفصيل.</p>
       <div className="card" style={{ marginBottom: 14 }}>
         <h2>البداية السريعة</h2>
         <ol style={{ paddingInlineStart: 22, lineHeight: 2 }}>{STEPS.map(([t, d]) => <li key={t}><b>{t}</b>: {d}</li>)}</ol>

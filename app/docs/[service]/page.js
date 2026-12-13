@@ -11,8 +11,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }) {
   params = await params; // Next 15: params is a Promise
   const v = SVC[params.service];
-  if (!v) return { title: 'الدليل | MeGz' };
-  return { title: `${v.title} | دليل MeGz`, description: v.desc || `شرح إعداد خدمة ${v.title} في MeGz خطوة بخطوة.` };
+  if (!v) return { title: 'الدليل | M̷e̷G̷z̷' };
+  return { title: `${v.title} | دليل M̷e̷G̷z̷`, description: v.desc || `شرح إعداد خدمة ${v.title} في M̷e̷G̷z̷ خطوة بخطوة.` };
 }
 
 const TYPE_AR = {

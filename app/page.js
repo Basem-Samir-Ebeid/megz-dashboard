@@ -27,7 +27,7 @@ const DiscordGlyph = () => (
   </svg>
 );
 
-// ثقب أسود مرسوم خصيصًا للهيرو (SVG أصلي بألوان MeGz) — حلقة بنفسجية-بيضاء متوهجة، قلب داكن، موجة ضوئية، وخط عدسة أفقي
+// ثقب أسود مرسوم خصيصًا للهيرو (SVG أصلي بألوان M̷e̷G̷z̷) — حلقة بنفسجية-بيضاء متوهجة، قلب داكن، موجة ضوئية، وخط عدسة أفقي
 const BlackHole = () => (
   <div className="hero-hole hh-float" aria-hidden="true">
     <svg viewBox="0 0 240 240" width="100%" height="100%">
@@ -127,10 +127,10 @@ const STEPS = [
 ];
 
 const FAQ = [
-  ['هل MeGz مجاني؟', 'أيوه، تقدر تضيف البوت وتستخدم الخدمات المجانية من غير ما تدفع حاجة. الخدمات المدفوعة موجودة في خطط الاشتراك (Go وPrime وMêGz) وبتتفعل من لوحة التحكم.'],
+  ['هل M̷e̷G̷z̷ مجاني؟', 'أيوه، تقدر تضيف البوت وتستخدم الخدمات المجانية من غير ما تدفع حاجة. الخدمات المدفوعة موجودة في خطط الاشتراك (Go وPrime وMêGz) وبتتفعل من لوحة التحكم.'],
   ['إزاي أضيف البوت لسيرفري؟', 'دوس على زرار «أضف البوت لسيرفرك» في أول الصفحة، واختار السيرفر من صفحة ديسكورد واديله الصلاحيات المطلوبة. لازم يكون عندك صلاحية «إدارة السيرفر» في السيرفر ده.'],
   ['إزاي أظبط إعدادات البوت؟', 'سجّل دخولك في لوحة التحكم بحساب ديسكورد، اختار سيرفرك، وفعّل أو عدّل أي خدمة من صفحتها. التعديلات بتتطبق على البوت تلقائيًا خلال 30 ثانية بالكتير.'],
-  ['البوت فيه كام خدمة؟', 'MeGz فيه {n} خدمة: إدارة وإشراف، حماية تلقائية، تذاكر، موسيقى، مستويات واقتصاد، قيف اواي، خدمات إسلامية وغيرها — وكل خدمة ليها إعداداتها الخاصة في لوحة التحكم.'],
+  ['البوت فيه كام خدمة؟', 'M̷e̷G̷z̷ فيه {n} خدمة: إدارة وإشراف، حماية تلقائية، تذاكر، موسيقى، مستويات واقتصاد، قيف اواي، خدمات إسلامية وغيرها — وكل خدمة ليها إعداداتها الخاصة في لوحة التحكم.'],
   ['هل لازم أعرف أوامر عشان أستخدمه؟', 'لا، أغلب الإعدادات بتتعمل من لوحة التحكم على الويب من غير أوامر. وفيه أوامر سلاش جاهزة للإدارة والأعضاء لو حابب تستخدمها جوه ديسكورد.'],
   ['إيه الفرق بين الخطة المجانية والمدفوعة؟', 'الخطة المجانية فيها الخدمات الأساسية لأي سيرفر. الخطط المدفوعة (Go وPrime وMêGz) بتفتح الخدمات المقفولة بعلامة التاج في لوحة التحكم، والاشتراك بيتم من صفحة «إدارة الاشتراك» في لوحة سيرفرك.'],
   ['لو واجهتني مشكلة أعمل إيه؟', 'ادخل سيرفر الدعم بتاعنا على ديسكورد (الرابط في آخر الصفحة) واسأل هناك، وكمان صفحة «الدليل» فيها شرح لكل خدمة وطريقة تفعيلها.'],
@@ -181,7 +181,7 @@ export default async function Home({ searchParams }) {
           <BlackHole />
           <div className="hero-space-in">
             <h1>{t('بوت واحد يدير سيرفرك')}<br />{t('على الديسكورد')}{' '}<DiscordGlyph />{' '}{t('بالكامل')}</h1>
-            <p>{t('يشرف MeGz على سيرفرك، ويرحّب بالأعضاء الجدد، ويدير التذاكر والقيف اواي، ويتابع المستويات، وكل الإعدادات من لوحة التحكم.')}</p>
+            <p>{t('يشرف M̷e̷G̷z̷ على سيرفرك، ويرحّب بالأعضاء الجدد، ويدير التذاكر والقيف اواي، ويتابع المستويات، وكل الإعدادات من لوحة التحكم.')}</p>
             {searchParams.error && <p style={{ color: 'var(--red)' }}>{t('فشل تسجيل الدخول، حاول تاني.')}</p>}
             <div className="cta hero-ctas">
               <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" className="btn primary lg">{t('أضف البوت لسيرفرك')}</a>
@@ -198,8 +198,8 @@ export default async function Home({ searchParams }) {
           <div className="card stat"><div className="label">{t('سرعة الاستجابة (ms)')}</div><div className="value">{st.ping ? fmt(Math.round(st.ping)) : '—'}</div></div>
         </section>
         <section id="features" className="home-features">
-          <div className="glow-logo"><img src="/logo.png" alt="MeGz" width="120" height="120" /></div>
-          <h2 className="home-features-title">{t('ليه MeGz؟')}</h2>
+          <div className="glow-logo"><img src="/logo.png" alt="M̷e̷G̷z̷" width="120" height="120" /></div>
+          <h2 className="home-features-title">{t('ليه M̷e̷G̷z̷؟')}</h2>
           <div className="grid feat4">
             {FEATURES4.map(([i, ti, d], ix) => (
               <div key={ti} className={`card feat4-card feat4-${ix + 1}`} tabIndex={0}><div className="ico">{ICONS[i]}</div><div className="fc"><h3>{t(ti)}</h3><p>{t(d)}</p></div></div>
@@ -215,7 +215,7 @@ export default async function Home({ searchParams }) {
           </details>
         </section>
         <section className="home-how">
-          <h2 className="home-features-title">{t('إزاي بيشتغل MeGz؟')}</h2>
+          <h2 className="home-features-title">{t('إزاي بيشتغل M̷e̷G̷z̷؟')}</h2>
           <div className="grid how3">
             {STEPS.map(([ti, d], ix) => (
               <div key={ti} className="card how-card">
@@ -239,7 +239,7 @@ export default async function Home({ searchParams }) {
         <TestimonialsSection t={t} />
         <section className="home-final-cta">
           <h2>{t('جاهز تدير سيرفرك باحتراف؟')}</h2>
-          <p>{t('أضف MeGz لسيرفرك في دقيقة واحدة، وفعّل أول خدمة من لوحة التحكم فورًا — مجانًا.')}</p>
+          <p>{t('أضف M̷e̷G̷z̷ لسيرفرك في دقيقة واحدة، وفعّل أول خدمة من لوحة التحكم فورًا — مجانًا.')}</p>
           <div className="cta hero-ctas">
             <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" className="btn primary lg">{t('أضف البوت لسيرفرك')}</a>
             <a href="/invite/1560809762466172989" className="btn ghost lg">{t('جرّب البوت في سيرفرنا')}</a>

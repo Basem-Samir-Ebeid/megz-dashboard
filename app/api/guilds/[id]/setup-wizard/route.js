@@ -32,7 +32,7 @@ export async function POST(req, { params }) {
     if (same) { reused.push(type === 4 ? same.name : `#${same.name}`); return same.id; }
     const b = { name, type };
     if (priv) b.permission_overwrites = [{ id: gid, type: 0, deny: '1024' }, { id: app, type: 1, allow: '52224' }];
-    const r = await createChannel(gid, b, 'MeGz: الإعداد السريع');
+    const r = await createChannel(gid, b, 'M̷e̷G̷z̷: الإعداد السريع');
     if (!r.ok) throw new Error(r.status === 403 ? 'البوت محتاج صلاحية Manage Channels عشان يعمل الروم.' : `ديسكورد رفض: ${r.error}`);
     chans.push(r.data); created.push(type === 4 ? r.data.name : `#${r.data.name}`);
     return r.data.id;
