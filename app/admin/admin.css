@@ -337,3 +337,44 @@
   cursor: pointer; text-align: start;
 }
 .adm-search-item:hover { background: var(--tint); }
+
+/* ---------- الوضع الفاتح للوحة (اختياري، بيتحفظ في المتصفح) ----------
+   نفس الهوية الذهبية بس على خلفية فاتحة مقروءة؛ الداكن هو الافتراضي. */
+.adm-shell.adm-light {
+  --bg: #f6f3ec;
+  --panel: #fffdf8;
+  --panel2: #f1ebdd;
+  --border: #ddd2b8;
+  --border-hover: #b98c2e;
+  --text: #2a2415;
+  --muted: #6f6752;
+  --accent: #b98c2e;
+  --accent2: #96701f;
+  --accent-text: #7a5c14;
+  --green: #12805c;
+  --red: #d63a52;
+  --yellow: #b97e10;
+  --panel-glass: rgba(255, 253, 248, .95);
+  --tint: rgba(185, 140, 46, .07);
+  --card-grad: rgba(185, 140, 46, .14);
+  --gold: #b98c2e;
+  --gold-hi: #d8b45a;
+  --gold-deep: #96701f;
+  --gold-soft: rgba(185, 140, 46, .14);
+  --gold-line: rgba(185, 140, 46, .45);
+  background:
+    radial-gradient(920px 480px at 85% -140px, rgba(216, 180, 90, .25), transparent 62%),
+    linear-gradient(180deg, #faf7ef 0%, #f6f3ec 380px);
+}
+.adm-shell.adm-light .adm-side { background: linear-gradient(180deg, #fffdf8 0%, #f4eedd 100%); box-shadow: 0 16px 36px rgba(120, 95, 30, .14); }
+.adm-shell.adm-light .adm-nav-item:hover { background: rgba(185, 140, 46, .08); }
+.adm-shell.adm-light .adm-nav-item.active { color: #6d5210; }
+.adm-shell.adm-light .stat .value, .adm-shell.adm-light .wl-stat b { color: #3a2f14; }
+.adm-shell.adm-light th { background: #f1ebdd; color: #5c5138; }
+.adm-shell.adm-light td { border-bottom-color: rgba(185, 160, 100, .35); }
+.adm-shell.adm-light input, .adm-shell.adm-light select, .adm-shell.adm-light textarea {
+  background: #fffefb; border-color: #d8cba6; color: var(--text);
+}
+.adm-shell.adm-light .lbl { color: #5c5138; }
+.adm-shell.adm-light .badge.green { color: #0d6e4f; }
+.adm-shell.adm-light .badge.red { color: #b02a40; }

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/session';
 import { q } from '@/lib/db';
 import { adminRoleForSession } from '@/lib/adminRoles';
-import { ensureAdminChat, cleanBody, threadFor } from '@/lib/adminChat';
+import { ensureAdminChat, cleanBody, threadFor, ensureCannedReplies, listCannedReplies } from '@/lib/adminChat';
 import { dmCustomer } from '@/lib/subs';
 
 export const dynamic = 'force-dynamic';
@@ -33,7 +33,7 @@ export async function GET(req) {
             (ARRAY_AGG(sender ORDER BY id DESC))[1] AS last_sender
      FROM admin_chat_messages GROUP BY user_id
      ORDER BY unread DESC, last_at DESC LIMIT 100`);
-  return NextResponse.json({ conversations: rows, role });
+  return NextResponse.json({ conversations: rows, canned: await listCannedReplies(), role });
 }
 
 export async function POST(req) {
@@ -46,6 +46,28 @@ export async function POST(req) {
   if (role === 'viewer') return bad('صلاحيتك (مشاهد) للعرض بس، الرد للمالك والمشرف.', 403);
   let b;
   try { b = await req.json(); } catch { return bad('بيانات غير صالحة'); }
+  // إدارة الردود الجاهزة (إضافة/حذف) — للمالك والمشرف بس (المشاهد اتمنع فوق)
+  if (b.action === 'canned_add' || b.action === 'canned_delete') {
+    await ensureCannedReplies();
+    if (b.action === 'canned_add') {
+      const title = String(b.title || '').trim().slice(0, 80);
+      const cbody = cleanBody(b.body);
+      if (!title || !cbody) return bad('اكتب عنوان الرد ونصه الأول');
+      const { rows: [n] } = await q('SELECT COUNT(*)::int AS n FROM admin_canned_replies');
+      if ((n?.n || 0) >= 50) return bad('وصلت لحد الردود الجاهزة (50)، احذف واحد الأول');
+      const { rows: [row] } = await q('INSERT INTO admin_canned_replies(title,body,created_by) VALUES($1,$2,$3) RETURNING id, title, body',
+        [title, cbody, String(s.user.id)]);
+      await q('INSERT INTO admin_audit(op,actor_id,actor_name,summary) VALUES($1,$2,$3,$4)',
+        ['canned_reply_add', s.user.id, s.user.name || null, `إضافة رد جاهز: ${title}`]).catch(() => {});
+      return NextResponse.json({ canned: row });
+    }
+    const cid = Number(b.id);
+    if (!Number.isInteger(cid) || cid <= 0) return bad('رد جاهز غير صالح');
+    await q('DELETE FROM admin_canned_replies WHERE id=$1', [cid]);
+    await q('INSERT INTO admin_audit(op,actor_id,actor_name,summary) VALUES($1,$2,$3,$4)',
+      ['canned_reply_delete', s.user.id, s.user.name || null, `حذف رد جاهز #${cid}`]).catch(() => {});
+    return NextResponse.json({ ok: true });
+  }
   const uid = String(b.user_id || '');
   if (!/^\d{17,20}$/.test(uid)) return bad('مستخدم غير صالح');
   const body = cleanBody(b.body);

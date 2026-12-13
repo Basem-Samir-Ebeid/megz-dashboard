@@ -107,6 +107,21 @@ export default async function Admin() {
   const services = Object.entries(SVC).filter(([, v]) => !v.soon).map(([key, v]) => ({ key, icon: v.icon, title: v.title, cat: v.cat }));
   const panelGateOff = isOwn && !gateConfigured();
   const chatUnread = await unreadForAdmin();
+  // إحصائيات الأوامر من command_usage (البوت بيسجل يوميًا لكل سيرفر وأمر)
+  const [cmdTop, cmdGuilds, cmdDaily] = await Promise.all([
+    q(`SELECT command, SUM(uses)::int AS uses FROM command_usage
+       WHERE day >= CURRENT_DATE - INTERVAL '30 days' GROUP BY command ORDER BY uses DESC LIMIT 20`),
+    q(`SELECT c.guild_id, g.name AS guild_name, SUM(c.uses)::int AS uses FROM command_usage c
+       LEFT JOIN bot_guilds g ON g.guild_id=c.guild_id
+       WHERE c.day >= CURRENT_DATE - INTERVAL '30 days' GROUP BY c.guild_id, g.name ORDER BY uses DESC LIMIT 20`),
+    q(`SELECT day, SUM(uses)::int AS uses FROM command_usage
+       WHERE day >= CURRENT_DATE - INTERVAL '13 days' GROUP BY day ORDER BY day ASC`),
+  ]).catch(() => [null, null, null]);
+  const cmdStats = {
+    top: cmdTop?.rows || [],
+    guilds: cmdGuilds?.rows || [],
+    daily: (cmdDaily?.rows || []).map((r) => ({ day: r.day instanceof Date ? r.day.toISOString().slice(0, 10) : String(r.day).slice(0, 10), uses: Number(r.uses) || 0 })),
+  };
   return (
     <main className="container">
       {panelGateOff && (
@@ -120,7 +135,7 @@ export default async function Admin() {
         <a href="/admin/testimonials" className="btn sm">⭐ مراجعة آراء المستخدمين</a>
       </div>
       )}
-      <AdminPanel role={role} plans={isOwn ? plans.rows : plans.rows.map((x) => ({ id: x.id, name: x.name }))} services={isOwn ? services : []} platform={isOwn ? platform : {}} subs={subs.rows} codes={isOwn ? codes.rows : []} coupons={isOwn ? coupons.rows : []} guilds={guilds.rows} pays={pays.rows} grants={isOwn ? grants.rows : []} monthly={isOwn ? monthly.rows : []} roleGrants={isOwn ? roleGrants.rows : []} supportRoles={isOwn ? supportRoles : []} botGuilds={botGuilds} auditLog={isOwn ? auditLog.rows : []} announcements={isOwn ? announcements.rows : []} radar={isOwn ? radar : null} growth={isOwn ? growth : []} churn={isOwn ? churn : []} botStatus={botStatusRow || null} backups={isOwn ? backupsRes.rows : []} loginLog={isOwn ? loginLogRes.rows : []} recentErrors={errorsRes.rows} dbHealth={dbHealth} adminRoles={adminRoles} chatUnread={chatUnread} />
+      <AdminPanel role={role} plans={isOwn ? plans.rows : plans.rows.map((x) => ({ id: x.id, name: x.name }))} services={isOwn ? services : []} platform={isOwn ? platform : {}} subs={subs.rows} codes={isOwn ? codes.rows : []} coupons={isOwn ? coupons.rows : []} guilds={guilds.rows} pays={pays.rows} grants={isOwn ? grants.rows : []} monthly={isOwn ? monthly.rows : []} roleGrants={isOwn ? roleGrants.rows : []} supportRoles={isOwn ? supportRoles : []} botGuilds={botGuilds} auditLog={isOwn ? auditLog.rows : []} announcements={isOwn ? announcements.rows : []} radar={isOwn ? radar : null} growth={isOwn ? growth : []} churn={isOwn ? churn : []} botStatus={botStatusRow || null} backups={isOwn ? backupsRes.rows : []} loginLog={isOwn ? loginLogRes.rows : []} recentErrors={errorsRes.rows} dbHealth={dbHealth} adminRoles={adminRoles} chatUnread={chatUnread} cmdStats={cmdStats} />
     </main>
   );
 }
