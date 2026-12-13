@@ -10,6 +10,8 @@ export default function AdminChat({ role = 'owner', onUnread }) {
   const [text, setText] = useState('');
   const [err, setErr] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [canned, setCanned] = useState([]);
+  const [cannedTitle, setCannedTitle] = useState('');
   const boxRef = useRef(null);
   const selRef = useRef(null);
   selRef.current = sel;
@@ -20,6 +22,7 @@ export default function AdminChat({ role = 'owner', onUnread }) {
       const j = await r.json().catch(() => ({}));
       if (r.ok) {
         setConvs(j.conversations || []);
+        if (j.canned) setCanned(j.canned);
         onUnread?.((j.conversations || []).reduce((a, c) => a + (c.unread || 0), 0));
       }
     } catch { /* الدورة الجاية */ }
@@ -58,6 +61,25 @@ export default function AdminChat({ role = 'owner', onUnread }) {
     finally { setBusy(false); }
   }
 
+  async function cannedAction(payload) {
+    try {
+      const r = await fetch('/api/admin/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setErr(j.error || 'حصل خطأ'); return null; }
+      return j;
+    } catch { setErr('حصل خطأ في الاتصال، جرّب تاني.'); return null; }
+  }
+  async function addCanned() {
+    const title = cannedTitle.trim(); const body = text.trim();
+    if (!title || !body) { setErr('اكتب عنوان الرد الجاهز ونصه في خانة الرد الأول'); return; }
+    const j = await cannedAction({ action: 'canned_add', title, body });
+    if (j?.canned) { setCanned((c) => [...c, j.canned]); setCannedTitle(''); setErr(null); }
+  }
+  async function delCanned(id) {
+    const j = await cannedAction({ action: 'canned_delete', id });
+    if (j) setCanned((c) => c.filter((x) => x.id !== id));
+  }
+
   const fmt = (d) => new Date(d).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' });
   const selConv = convs.find((c) => c.user_id === sel);
   return (
@@ -94,15 +116,32 @@ export default function AdminChat({ role = 'owner', onUnread }) {
                 ))}
               </div>
               {err && <div className="msg err" style={{ marginTop: 8 }}>{err}</div>}
+              {role !== 'viewer' && canned.length > 0 && (
+                <div className="chips" style={{ marginTop: 12 }}>
+                  {canned.map((c) => (
+                    <span key={c.id} className="chip" style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+                      <button type="button" onClick={() => setText(c.body)} title={c.body} style={{ background: 'none', border: 0, color: 'inherit', cursor: 'pointer', font: 'inherit', padding: 0 }}>⚡ {c.title}</button>
+                      <button type="button" onClick={() => delCanned(c.id)} title="حذف الرد الجاهز" style={{ background: 'none', border: 0, color: 'inherit', cursor: 'pointer', padding: 0 }}>✕</button>
+                    </span>
+                  ))}
+                </div>
+              )}
               {role === 'viewer' ? (
                 <div className="muted" style={{ marginTop: 12 }}>صلاحيتك (مشاهد) للعرض بس — الرد للمالك والمشرف.</div>
               ) : (
+                <>
                 <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
                   <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} rows={2}
                     placeholder="اكتب الرد…" style={{ flex: 1, resize: 'vertical' }}
                     onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }} />
                   <button type="button" className="btn primary" onClick={send} disabled={busy || !text.trim()}>{busy ? '…' : 'رد 📩'}</button>
                 </div>
+                <div style={{ display: 'flex', gap: 8, marginTop: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <input type="text" value={cannedTitle} onChange={(e) => setCannedTitle(e.target.value)} maxLength={80}
+                    placeholder="عنوان رد جاهز جديد (النص من خانة الرد)" style={{ flex: '1 1 220px' }} />
+                  <button type="button" className="btn sm ghost" onClick={addCanned} disabled={!cannedTitle.trim() || !text.trim()}>💾 حفظ كرَد جاهز</button>
+                </div>
+                </>
               )}
             </>
           )}

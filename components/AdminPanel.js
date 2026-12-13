@@ -8,7 +8,7 @@ import OwnerEntrance from './OwnerEntrance';
 import AdminChat from './AdminChat';
 import { CATEGORIES } from '@/lib/schema';
 
-const TABS = [['overview', 'نظرة عامة'], ['chat', '💬 رسائل الإدارة'], ['botops', '🖥️ تشغيل البوت'], ['entrance', '🎙️ دخلة المالك'], ['coins', 'العملات'], ['pays', 'طلبات الدفع'], ['revenue', 'الإيرادات'], ['plans', 'الخطط'], ['services', 'الخدمات'], ['subs', 'الاشتراكات'], ['users', 'المستخدمين'], ['codes', 'الأكواد'], ['coupons', 'الخصومات'], ['guilds', 'السيرفرات'], ['announce', 'الإعلانات'], ['backups', 'النسخ الاحتياطي'], ['settings', 'الإعدادات'], ['audit', 'سجل العمليات']];
+const TABS = [['overview', 'نظرة عامة'], ['chat', '💬 رسائل الإدارة'], ['botops', '🖥️ تشغيل البوت'], ['entrance', '🎙️ دخلة المالك'], ['coins', 'العملات'], ['pays', 'طلبات الدفع'], ['revenue', 'الإيرادات'], ['cmdstats', '📊 إحصائيات الأوامر'], ['plans', 'الخطط'], ['services', 'الخدمات'], ['subs', 'الاشتراكات'], ['users', 'المستخدمين'], ['codes', 'الأكواد'], ['coupons', 'الخصومات'], ['guilds', 'السيرفرات'], ['announce', 'الإعلانات'], ['backups', 'النسخ الاحتياطي'], ['settings', 'الإعدادات'], ['audit', 'سجل العمليات']];
 
 // تنزيل CSV من بيانات موجودة أصلًا في الصفحة (من غير أي طلب للسيرفر) — BOM عشان الإكسل يقرأ العربي صح
 function downloadCsv(name, headers, rows) {
@@ -20,16 +20,27 @@ function downloadCsv(name, headers, rows) {
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
 
-export default function AdminPanel({ role = 'owner', plans, services, platform, subs, codes, guilds, coupons = [], pays = [], grants = [], monthly = [], roleGrants = [], supportRoles = [], botGuilds = [], auditLog = [], announcements = [], radar = null, growth = [], churn = [], botStatus = null, backups = [], loginLog = [], recentErrors = [], dbHealth = null, adminRoles = [], chatUnread = 0 }) {
+export default function AdminPanel({ role = 'owner', plans, services, platform, subs, codes, guilds, coupons = [], pays = [], grants = [], monthly = [], roleGrants = [], supportRoles = [], botGuilds = [], auditLog = [], announcements = [], radar = null, growth = [], churn = [], botStatus = null, backups = [], loginLog = [], recentErrors = [], dbHealth = null, adminRoles = [], chatUnread = 0, cmdStats = null }) {
   const router = useRouter();
   const [tab, setTab] = useState('overview');
   const [msg, setMsg] = useState(null);
   const [newCodes, setNewCodes] = useState([]);
   const [chatBadge, setChatBadge] = useState(chatUnread);
+  const [profileId, setProfileId] = useState(null);
+  const [light, setLight] = useState(false);
+  // وضع فاتح/داكن للوحة بس: بيتبدل كلاس على .adm-shell وبيتحفظ في المتصفح
+  useEffect(() => {
+    const saved = (() => { try { return localStorage.getItem('megz-admin-theme'); } catch { return null; } })();
+    if (saved === 'light') setLight(true);
+  }, []);
+  useEffect(() => {
+    document.querySelector('.adm-shell')?.classList.toggle('adm-light', light);
+    try { localStorage.setItem('megz-admin-theme', light ? 'light' : 'dark'); } catch { /* تجاهل */ }
+  }, [light]);
   const pendingCount = pays.filter((x) => x.status === 'pending').length;
   const activeSubs = subs.filter((x) => !x.suspended_at);
   // تبويبات حسب الدور: المشرف/المشاهد بيشوفوا اللي يخص شغلهم بس (الفحص الحقيقي على السيرفر)
-  const visibleTabs = role === 'owner' ? TABS : TABS.filter(([k]) => ['overview', 'chat', 'botops', 'pays', 'subs', 'guilds'].includes(k));
+  const visibleTabs = role === 'owner' ? TABS : TABS.filter(([k]) => ['overview', 'chat', 'botops', 'pays', 'cmdstats', 'subs', 'guilds'].includes(k));
 
   // رسالة «تم» بتختفي لوحدها بعد ثواني (الأخطاء بتقعد أطول شوية)
   useEffect(() => {
@@ -60,7 +71,8 @@ export default function AdminPanel({ role = 'owner', plans, services, platform, 
           <p className="adm-sub">الخطط والاشتراكات والمدفوعات وكل إعدادات المنصة — من مكان واحد.</p>
         </div>
         <div className="adm-head-actions">
-          <AdminSearch go={setTab} />
+          <AdminSearch go={setTab} onUser={role !== 'viewer' ? setProfileId : null} />
+          <button type="button" className="btn sm ghost" onClick={() => setLight((v) => !v)} title="تبديل الوضع الفاتح/الداكن">{light ? '🌙 داكن' : '☀️ فاتح'}</button>
           <a className="btn sm ghost" href="/">🌐 الموقع</a>
           <button type="button" className="btn sm ghost" onClick={logout}>🚪 خروج</button>
         </div>
@@ -86,7 +98,8 @@ export default function AdminPanel({ role = 'owner', plans, services, platform, 
           {tab === 'coins' && <CoinsAdmin call={call} />}
           {tab === 'pays' && <Pays pays={pays} call={call} />}
           {tab === 'revenue' && <Revenue pays={pays} monthly={monthly} subs={subs} />}
-          {tab === 'users' && <UserGrants grants={grants} services={services} call={call} />}
+          {tab === 'cmdstats' && <CmdStats stats={cmdStats} />}
+          {tab === 'users' && <UserGrants grants={grants} services={services} call={call} onProfile={setProfileId} />}
           {tab === 'plans' && <Plans plans={plans} services={services} call={call} supportRoles={supportRoles} platform={platform} goServices={() => setTab('services')} />}
           {tab === 'services' && <Services services={services} platform={platform} call={call} />}
           {tab === 'subs' && <Subs subs={subs} plans={plans} guilds={guilds} call={call} />}
@@ -99,6 +112,7 @@ export default function AdminPanel({ role = 'owner', plans, services, platform, 
           {tab === 'audit' && <AuditLog entries={auditLog} />}
         </div>
       </div>
+      {profileId && <UserProfileModal userId={profileId} onClose={() => setProfileId(null)} />}
     </>
   );
 }
@@ -251,10 +265,13 @@ function Overview({ pays, monthly, subs, botGuilds, go, radar = null, growth = [
               {barRow('السيرفرات (دلوقتي)', last.guilds, maxG, 'var(--accent)')}
               {barRow('الأعضاء (أول)', first.members, maxM, '#4caf7d')}
               {barRow('الأعضاء (دلوقتي)', last.members, maxM, '#4caf7d')}
-              <div style={{ display: 'flex', gap: 3, alignItems: 'flex-end', height: 80, marginTop: 12 }}>
-                {growth.map((x) => <div key={x.day} title={`${x.day}: ${x.guilds} سيرفر · ${fmt(x.members)} عضو`} style={{ flex: 1, height: `${Math.max(3, (x.guilds / maxG) * 100)}%`, background: 'var(--accent)', borderRadius: '3px 3px 0 0', minWidth: 2 }} />)}
+              <div style={{ marginTop: 12 }}>
+                <LineChart labels={growth.map((x) => x.day.slice(5))} series={[
+                  { label: 'السيرفرات', color: '#d8b45a', values: growth.map((x) => x.guilds) },
+                  { label: 'الأعضاء', color: '#4caf7d', values: growth.map((x) => x.members) },
+                ]} />
               </div>
-              <div className="hint" style={{ marginTop: 6 }}>الأعمدة = عدد السيرفرات كل يوم (مرّر عليها للتفاصيل).</div>
+              <div className="hint" style={{ marginTop: 6 }}>كل خط متقيّس على أقصى قيمة ليه (مرّر على النقط للتفاصيل).</div>
             </>
           );
         })()}
@@ -468,6 +485,9 @@ function Codes({ codes, plans, call, newCodes, setNewCodes }) {
             <button type="button" className="btn sm ghost" onClick={() => downloadCsv('megz-codes.csv',
               ['الكود', 'النوع', 'الخطة', 'الأيام', 'ينتهي', 'الحالة', 'ملاحظة'],
               codes.map((c) => [c.code, c.kind === 'trial' ? 'تجريبي' : 'اشتراك', c.plan_name || '', c.days, c.expires_at ? new Date(c.expires_at).toISOString().slice(0, 10) : '', codeStatus(c)[0], c.note || '']))}>⬇️ تصدير CSV</button>
+            <button type="button" className="btn sm ghost" onClick={() => downloadXlsx('megz-codes.xlsx',
+              ['الكود', 'النوع', 'الخطة', 'الأيام', 'ينتهي', 'الحالة', 'ملاحظة'],
+              codes.map((c) => [c.code, c.kind === 'trial' ? 'تجريبي' : 'اشتراك', c.plan_name || '', c.days, c.expires_at ? new Date(c.expires_at).toISOString().slice(0, 10) : '', codeStatus(c)[0], c.note || '']))}>⬇️ تصدير Excel</button>
           </div>
         )}
         {!codes.length ? <div className="empty">مفيش أكواد.</div> : (
@@ -744,7 +764,7 @@ function Announcements({ list, call, platform = {}, botGuilds = [] }) {
 }
 
 function AuditLog({ entries }) {
-  const OP_AR = { save_plan: 'حفظ خطة', delete_plan: 'حذف خطة', save_services: 'الخدمات المدفوعة', save_settings: 'إعدادات المنصة', approve_payment: 'موافقة دفع', reject_payment: 'رفض دفع', clear_payments: 'مسح الدفعات', reset_revenue: 'تصفير إيرادات', grant: 'منح اشتراك', revoke: 'إلغاء اشتراك', grant_user: 'صلاحية مستخدم', revoke_user: 'حذف صلاحية', gen_codes: 'توليد أكواد', delete_code: 'حذف كود', save_coupon: 'إنشاء كوبون', toggle_coupon: 'تبديل كوبون', delete_coupon: 'حذف كوبون', leave_guild: 'إخراج البوت', coins_adjust: 'تعديل عملات', coins_freeze: 'تجميد محفظة', coins_reverse: 'عكس عملية', create_announcement: 'إعلان جديد', delete_announcement: 'حذف إعلان', dm_owner: 'مراسلة مالك سيرفر', db_backup: 'نسخة احتياطية', create_backup: 'إنشاء نسخة مخزنة', restart_bot: 'إعادة تشغيل البوت', extend_sub: 'تمديد اشتراك', suspend_sub: 'إيقاف مؤقت لاشتراك', resume_sub: 'استئناف اشتراك', set_admin_role: 'تعيين دور أدمن', remove_admin_role: 'حذف دور أدمن' };
+  const OP_AR = { save_plan: 'حفظ خطة', delete_plan: 'حذف خطة', save_services: 'الخدمات المدفوعة', save_settings: 'إعدادات المنصة', approve_payment: 'موافقة دفع', reject_payment: 'رفض دفع', clear_payments: 'مسح الدفعات', reset_revenue: 'تصفير إيرادات', grant: 'منح اشتراك', revoke: 'إلغاء اشتراك', grant_user: 'صلاحية مستخدم', revoke_user: 'حذف صلاحية', gen_codes: 'توليد أكواد', delete_code: 'حذف كود', save_coupon: 'إنشاء كوبون', toggle_coupon: 'تبديل كوبون', delete_coupon: 'حذف كوبون', leave_guild: 'إخراج البوت', coins_adjust: 'تعديل عملات', coins_freeze: 'تجميد محفظة', coins_reverse: 'عكس عملية', create_announcement: 'إعلان جديد', delete_announcement: 'حذف إعلان', dm_owner: 'مراسلة مالك سيرفر', db_backup: 'نسخة احتياطية', create_backup: 'إنشاء نسخة مخزنة', restart_bot: 'إعادة تشغيل البوت', extend_sub: 'تمديد اشتراك', suspend_sub: 'إيقاف مؤقت لاشتراك', resume_sub: 'استئناف اشتراك', set_admin_role: 'تعيين دور أدمن', remove_admin_role: 'حذف دور أدمن', admin_chat_reply: 'رد رسائل الإدارة', canned_reply_add: 'إضافة رد جاهز', canned_reply_delete: 'حذف رد جاهز' };
   return (
     <div className="card">
       <h2>سجل العمليات</h2>
@@ -800,7 +820,7 @@ function Pays({ pays, call }) {
   );
 }
 
-function UserGrants({ grants, services, call }) {
+function UserGrants({ grants, services, call, onProfile }) {
   const [g, setG] = useState({ user_id: '', mode: 'allow', all: true, services: [], days: '', note: '' });
   const toggle = (k) => setG((p) => ({ ...p, services: p.services.includes(k) ? p.services.filter((x) => x !== k) : [...p.services, k] }));
   const title = (k) => (k === '*' ? 'كل الخدمات' : services.find((s) => s.key === k)?.title || k);
@@ -833,7 +853,9 @@ function UserGrants({ grants, services, call }) {
                 <td>{(u.services || []).map(title).join('، ')}</td>
                 <td className="muted">{u.expires_at ? new Date(u.expires_at).toLocaleDateString('ar-EG') : 'دايم'}</td>
                 <td className="muted">{u.note}</td>
-                <td><button className="btn sm ghost" onClick={() => call('revoke_user', { user_id: u.user_id })}>حذف</button></td></tr>
+                <td><div className="item-actions" style={{ marginTop: 0, flexWrap: 'wrap' }}>
+                  {onProfile && <button className="btn sm ghost" onClick={() => onProfile(u.user_id)}>👤 الملف</button>}
+                  <button className="btn sm ghost" onClick={() => call('revoke_user', { user_id: u.user_id })}>حذف</button></div></td></tr>
             ))}</tbody>
           </table></div>
         )}
@@ -907,6 +929,12 @@ function Revenue({ pays, monthly, subs = [] }) {
       <Insights pays={pays} subs={subs} />
       <div className="card" style={{ marginBottom: 16 }}>
         <h2>تقرير الإيرادات الشهري</h2>
+        {monthly.length >= 2 && (
+          <div style={{ marginBottom: 14 }}>
+            <LineChart labels={[...monthly].reverse().map((m) => m.month)}
+              series={[{ label: 'الإيراد الشهري (ج)', color: '#d8b45a', values: [...monthly].reverse().map((m) => m.total) }]} />
+          </div>
+        )}
         {!monthly.length ? <div className="empty">مفيش مدفوعات مقبولة لسه.</div> : (
           <div className="table-wrap"><table>
             <thead><tr><th>الشهر</th><th>عدد العمليات</th><th>الإيراد (ج)</th><th /></tr></thead>
@@ -930,7 +958,10 @@ function Revenue({ pays, monthly, subs = [] }) {
           <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 0, marginBottom: 10 }}>
             <button type="button" className="btn sm ghost" onClick={() => downloadCsv('megz-payments.csv',
               ['#', 'التاريخ', 'السيرفر', 'مقدم الطلب', 'الخطة', 'المبلغ (ج)', 'المرجع', 'الحالة'],
-              rows.map((r) => [r.id, r.decided_at ? new Date(r.decided_at).toISOString().slice(0, 10) : '', r.guild_name || r.guild_id, r.user_name || r.user_id, r.plan_name || '', r.amount_num != null ? r.amount_num : (r.amount_text || ''), r.reference || '', label[r.status]?.[0] || r.status]))}>⬇️ تصدير CSV</button>
+              rows.map((r) => [r.id, r.decided_at ? new Date(r.decided_at).toISOString().slice(0, 10) : '', r.guild_name || r.guild_id, r.user_name || r.user_id, r.plan_name || '', r.amount_num != null ? Number(r.amount_num) : (r.amount_text || ''), r.reference || '', label[r.status]?.[0] || r.status]))}>⬇️ تصدير CSV</button>
+            <button type="button" className="btn sm ghost" onClick={() => downloadXlsx('megz-payments.xlsx',
+              ['#', 'التاريخ', 'السيرفر', 'مقدم الطلب', 'الخطة', 'المبلغ (ج)', 'المرجع', 'الحالة'],
+              rows.map((r) => [r.id, r.decided_at ? new Date(r.decided_at).toISOString().slice(0, 10) : '', r.guild_name || r.guild_id, r.user_name || r.user_id, r.plan_name || '', r.amount_num != null ? Number(r.amount_num) : (r.amount_text || ''), r.reference || '', label[r.status]?.[0] || r.status]))}>⬇️ تصدير Excel</button>
           </div>
         )}
         {!rows.length ? <div className="empty">مفيش سجلات.</div> : (
@@ -969,6 +1000,9 @@ function BotGuilds({ list, call, churn = [] }) {
           <button type="button" className="btn sm ghost" onClick={() => downloadCsv('megz-guilds.csv',
             ['السيرفر', 'ID السيرفر', 'الأعضاء', 'المالك', 'ID المالك', 'الاشتراك', 'ينتهي', 'أول ظهور'],
             list.map((g) => [g.name || '', g.id, g.members ?? '', g.owner_name || '', g.owner_id || '', g.plan || 'مجاني', g.expires_at ? new Date(g.expires_at).toISOString().slice(0, 10) : '', g.first_seen ? new Date(g.first_seen).toISOString().slice(0, 10) : '']))}>⬇️ تصدير CSV</button>
+          <button type="button" className="btn sm ghost" onClick={() => downloadXlsx('megz-guilds.xlsx',
+            ['السيرفر', 'ID السيرفر', 'الأعضاء', 'المالك', 'ID المالك', 'الاشتراك', 'ينتهي', 'أول ظهور'],
+            list.map((g) => [g.name || '', g.id, g.members ?? '', g.owner_name || '', g.owner_id || '', g.plan || 'مجاني', g.expires_at ? new Date(g.expires_at).toISOString().slice(0, 10) : '', g.first_seen ? new Date(g.first_seen).toISOString().slice(0, 10) : '']))}>⬇️ تصدير Excel</button>
         </div>
       )}
       {!list.length ? <div className="empty">البوت مش في أي سيرفر دلوقتي (أو لسه ما بعتش البيانات).</div> : (
@@ -1114,7 +1148,221 @@ function Backups({ list, call }) {
 }
 
 // ===== بحث شامل في هيدر اللوحة: مستخدمين / سيرفرات / أكواد / اشتراكات =====
-function AdminSearch({ go }) {
+
+// ===== رسم بياني خطي/مساحي SVG خفيف (من غير مكتبات) =====
+// series: [{label, color, values:[numbers]}] — كل سلسلة بتتقيّس على أقصى قيمة فيها
+// لو اختلفت المقاييس جدًا (سيرفرات مقابل أعضاء)، والقيم الحقيقية في الـtitle.
+function LineChart({ labels = [], series = [], height = 160 }) {
+  const W = 720, H = height, P = 28;
+  const n = Math.max(...series.map((s) => s.values.length), 0);
+  if (n < 2) return <div className="empty">لسه بنجمع بيانات</div>;
+  const x = (i) => P + (i / (n - 1)) * (W - P * 2);
+  const paths = series.map((s) => {
+    const max = Math.max(1, ...s.values);
+    const y = (v) => H - P - (v / max) * (H - P * 2);
+    const pts = s.values.map((v, i) => [x(i), y(v)]);
+    const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+    return { ...s, pts, line, area: `${line} L${x(n - 1).toFixed(1)},${H - P} L${x(0).toFixed(1)},${H - P} Z` };
+  });
+  return (
+    <div>
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block' }} role="img">
+        {[0.25, 0.5, 0.75, 1].map((f) => (
+          <line key={f} x1={P} x2={W - P} y1={H - P - f * (H - P * 2)} y2={H - P - f * (H - P * 2)} stroke="rgba(127,127,127,.18)" strokeWidth="1" />
+        ))}
+        {paths.map((s) => (
+          <g key={s.label}>
+            <path d={s.area} fill={s.color} opacity="0.14" />
+            <path d={s.line} fill="none" stroke={s.color} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />
+            {s.pts.map((p, i) => (
+              <circle key={i} cx={p[0]} cy={p[1]} r="3" fill={s.color}>
+                <title>{`${labels[i] || ''} · ${s.label}: ${Number(s.values[i] || 0).toLocaleString('ar-EG')}`}</title>
+              </circle>
+            ))}
+          </g>
+        ))}
+        <text x={P} y={H - 8} fontSize="11" fill="var(--muted)">{labels[0] || ''}</text>
+        <text x={W - P} y={H - 8} fontSize="11" fill="var(--muted)" textAnchor="end">{labels[n - 1] || ''}</text>
+      </svg>
+      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 4 }}>
+        {series.map((s) => (
+          <span key={s.label} className="muted" style={{ fontSize: '.82rem' }}>
+            <span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, background: s.color, marginInlineEnd: 6 }} />
+            {s.label} (آخر قيمة: {Number(s.values[s.values.length - 1] || 0).toLocaleString('ar-EG')})
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ===== تصدير Excel حقيقي (.xlsx) من غير مكتبات: OOXML + ZIP بطريقة store =====
+const CRC_TABLE = (() => {
+  const t = new Int32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c; }
+  return t;
+})();
+function crc32(bytes) {
+  let c = -1;
+  for (let i = 0; i < bytes.length; i++) c = (c >>> 8) ^ CRC_TABLE[(c ^ bytes[i]) & 0xff];
+  return (c ^ -1) >>> 0;
+}
+function zipStore(files) {
+  const enc = new TextEncoder();
+  const chunks = []; const central = []; let offset = 0;
+  for (const [name, text] of files) {
+    const data = enc.encode(text); const nameB = enc.encode(name); const crc = crc32(data);
+    const head = new DataView(new ArrayBuffer(30));
+    head.setUint32(0, 0x04034b50, true); head.setUint16(4, 20, true); head.setUint16(8, 0, true);
+    head.setUint32(14, crc, true); head.setUint32(18, data.length, true); head.setUint32(22, data.length, true);
+    head.setUint16(26, nameB.length, true);
+    chunks.push(new Uint8Array(head.buffer), nameB, data);
+    const cen = new DataView(new ArrayBuffer(46));
+    cen.setUint32(0, 0x02014b50, true); cen.setUint16(4, 20, true); cen.setUint16(6, 20, true);
+    cen.setUint32(16, crc, true); cen.setUint32(20, data.length, true); cen.setUint32(24, data.length, true);
+    cen.setUint16(28, nameB.length, true); cen.setUint32(42, offset, true);
+    central.push(new Uint8Array(cen.buffer), nameB);
+    offset += 30 + nameB.length + data.length;
+  }
+  const cenSize = central.reduce((a, c) => a + c.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cenSize, true); end.setUint32(16, offset, true);
+  return new Blob([...chunks, ...central, new Uint8Array(end.buffer)],
+    { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function downloadXlsx(name, headers, rows) {
+  const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const col = (i) => { let s = ''; i += 1; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  const cell = (v, r, c) => {
+    const ref = `${col(c)}${r}`;
+    if (typeof v === 'number' && Number.isFinite(v)) return `<c r="${ref}"><v>${v}</v></c>`;
+    return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+  };
+  const sheetRows = [headers, ...rows].map((row, r) =>
+    `<row r="${r + 1}">${row.map((v, c) => cell(v, r + 1, c)).join('')}</row>`).join('');
+  const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" rightToLeft="1"/></sheetViews><sheetData>${sheetRows}</sheetData></worksheet>`;
+  const blob = zipStore([
+    ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`],
+    ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="البيانات" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`],
+    ['xl/worksheets/sheet1.xml', sheet],
+  ]);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+
+// ===== إحصائيات الأوامر (command_usage: آخر 30 يوم + منحنى آخر 14 يوم) =====
+function CmdStats({ stats }) {
+  const fmt = (n) => Number(n || 0).toLocaleString('ar-EG');
+  const top = stats?.top || []; const guilds = stats?.guilds || []; const daily = stats?.daily || [];
+  const total = daily.reduce((a, d) => a + d.uses, 0);
+  const bar = (label, val, max) => (
+    <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+      <span style={{ width: 170, fontSize: '.85rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</span>
+      <div style={{ flex: 1, height: 10, borderRadius: 5, background: 'var(--card2, rgba(127,127,127,.15))' }}>
+        <div style={{ height: '100%', borderRadius: 5, background: 'var(--accent)', width: `${Math.max(2, (val / max) * 100)}%` }} />
+      </div>
+      <b style={{ minWidth: 56, textAlign: 'left' }}>{fmt(val)}</b>
+    </div>
+  );
+  return (
+    <>
+      <div className="card" style={{ marginBottom: 16 }}>
+        <h2>📊 استخدام الأوامر آخر 14 يوم</h2>
+        <p className="muted" style={{ marginBottom: 10 }}>إجمالي الاستخدامات في الفترة: <b>{fmt(total)}</b></p>
+        <LineChart labels={daily.map((d) => d.day.slice(5))} series={[{ label: 'استخدامات الأوامر', color: '#d8b45a', values: daily.map((d) => d.uses) }]} />
+      </div>
+      <div className="adm-ov-grid">
+        <div className="card">
+          <h2>أكتر أوامر مستخدمة (30 يوم)</h2>
+          {!top.length ? <div className="empty">مفيش بيانات استخدام لسه.</div> :
+            top.map((c) => bar(c.command, c.uses, Math.max(1, ...top.map((x) => x.uses))))}
+        </div>
+        <div className="card">
+          <h2>أنشط السيرفرات (30 يوم)</h2>
+          {!guilds.length ? <div className="empty">مفيش بيانات استخدام لسه.</div> :
+            guilds.map((g) => bar(g.guild_name || g.guild_id, g.uses, Math.max(1, ...guilds.map((x) => x.uses))))}
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ===== ملف مستخدم موحد (مودال): صلاحية + دفعات + اشتراكات + رسائل إدارة =====
+function UserProfileModal({ userId, onClose }) {
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState(null);
+  useEffect(() => {
+    let live = true;
+    fetch(`/api/admin/user-profile?user_id=${userId}`, { cache: 'no-store' })
+      .then(async (r) => { const j = await r.json().catch(() => ({})); if (!live) return; if (r.ok) setData(j); else setErr(j.error || 'حصل خطأ'); })
+      .catch(() => { if (live) setErr('حصل خطأ في الاتصال'); });
+    return () => { live = false; };
+  }, [userId]);
+  const fmt = (n) => Number(n || 0).toLocaleString('ar-EG');
+  const d = (x) => (x ? new Date(x).toLocaleDateString('ar-EG', { timeZone: 'Africa/Cairo' }) : '—');
+  const label = { pending: ['بانتظار المراجعة', ''], approved: ['اتفعّل', 'green'], rejected: ['مرفوض', 'red'] };
+  return (
+    <div role="dialog" aria-modal="true" onClick={onClose}
+      style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.55)', zIndex: 60, display: 'grid', placeItems: 'center', padding: 16 }}>
+      <div className="card" onClick={(e) => e.stopPropagation()}
+        style={{ width: 'min(760px, 100%)', maxHeight: '88vh', overflowY: 'auto' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+          <h2 style={{ margin: 0 }}>👤 ملف المستخدم</h2>
+          <button type="button" className="btn sm ghost" onClick={onClose}>✕ إغلاق</button>
+        </div>
+        {err && <div className="msg err" style={{ marginTop: 12 }}>{err}</div>}
+        {!data && !err && <div className="empty" style={{ marginTop: 12 }}>بيحمّل…</div>}
+        {data && (
+          <>
+            <p style={{ marginTop: 10 }}><b>{data.user.name || '—'}</b> <span className="muted" dir="ltr">({data.user.user_id})</span>
+              {data.user.first_seen && <span className="muted"> · أول ظهور {d(data.user.first_seen)} · آخر ظهور {d(data.user.last_seen)}</span>}</p>
+            <h3 style={{ marginTop: 16 }}>الصلاحية الخاصة</h3>
+            {!data.grant ? <div className="empty">مفيش صلاحية خاصة.</div> : (
+              <p><span className={`badge ${data.grant.mode === 'allow' ? 'green' : 'red'}`}>{data.grant.mode === 'allow' ? 'سماح' : 'منع'}</span>
+                {' '}{(data.grant.services || []).join('، ')} · ينتهي: {data.grant.expires_at ? d(data.grant.expires_at) : 'دايم'}
+                {data.grant.note ? ` · ${data.grant.note}` : ''}</p>
+            )}
+            <h3 style={{ marginTop: 16 }}>اشتراكات سيرفراته</h3>
+            {!data.subscriptions.length ? <div className="empty">مفيش اشتراكات مرتبطة بدفعاته.</div> : (
+              <div className="table-wrap"><table>
+                <thead><tr><th>السيرفر</th><th>الخطة</th><th>ينتهي</th><th>الحالة</th></tr></thead>
+                <tbody>{data.subscriptions.map((s) => (
+                  <tr key={s.guild_id}><td>{s.guild_name || s.guild_id}</td><td>{s.plan_name || '—'}</td><td>{d(s.expires_at)}</td>
+                    <td>{s.suspended_at ? <span className="badge red">موقوف مؤقتًا</span> : <span className="badge green">شغال</span>}</td></tr>
+                ))}</tbody>
+              </table></div>
+            )}
+            <h3 style={{ marginTop: 16 }}>طلبات الدفع</h3>
+            {!data.payments.length ? <div className="empty">مفيش طلبات دفع.</div> : (
+              <div className="table-wrap"><table>
+                <thead><tr><th>#</th><th>التاريخ</th><th>السيرفر</th><th>الخطة</th><th>المبلغ</th><th>الحالة</th></tr></thead>
+                <tbody>{data.payments.map((r) => (
+                  <tr key={r.id}><td>{r.id}</td><td>{d(r.created_at)}</td><td>{r.guild_name || r.guild_id}</td><td>{r.plan_name || '—'}</td>
+                    <td>{r.amount_num != null ? `${fmt(r.amount_num)} ج` : (r.amount_text || '—')}</td>
+                    <td><span className={`badge ${label[r.status]?.[1] || ''}`}>{label[r.status]?.[0] || r.status}</span></td></tr>
+                ))}</tbody>
+              </table></div>
+            )}
+            <h3 style={{ marginTop: 16 }}>آخر رسائل الإدارة</h3>
+            {!data.messages.length ? <div className="empty">مفيش رسائل.</div> : data.messages.map((m, i) => (
+              <div key={i} style={{ border: '1px solid rgba(127,127,127,.25)', borderRadius: 10, padding: '8px 10px', marginBottom: 6 }}>
+                <div className="muted" style={{ fontSize: '.75rem' }}>{m.sender === 'admin' ? '👑 الإدارة' : 'المستخدم'} · {d(m.created_at)}</div>
+                <div style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{m.body}</div>
+              </div>
+            ))}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function AdminSearch({ go, onUser }) {
   const [q, setQ] = useState('');
   const [res, setRes] = useState(null);
   const [open, setOpen] = useState(false);
@@ -1150,10 +1398,10 @@ function AdminSearch({ go }) {
       } catch { /* تجاهل: البحث بيتجدد مع الكتابة */ }
     }, 250);
   }
-  function pick(tab) { setOpen(false); setQ(''); setRes(null); go(tab); }
+  function pick(it) { setOpen(false); setQ(''); setRes(null); if (it.userId) { if (onUser) onUser(it.userId); } else go(it.tab); }
   // قائمة مسطحة للتنقل بالكيبورد (أسهم + Enter)
   const flat = !res ? [] : [
-    ...res.users.map((u) => ({ tab: 'users', group: '👤 المستخدمين', main: u.name || '—', sub: u.id, mono: true })),
+    ...res.users.map((u) => ({ tab: 'users', userId: u.id, group: '👤 المستخدمين', main: u.name || '—', sub: u.id, mono: true })),
     ...res.guilds.map((g) => ({ tab: 'guilds', group: '🌐 السيرفرات', main: g.name || '—', sub: g.members != null ? `${Number(g.members).toLocaleString('ar-EG')} عضو` : '' })),
     ...res.codes.map((c) => ({ tab: 'codes', group: '🎟️ الأكواد', main: c.code, mono: true, sub: `${c.plan_name} · ${c.days} يوم${c.used_by_guild ? ' · مستخدم' : ''}` })),
     ...res.subs.map((s) => ({ tab: 'subs', group: '✨ الاشتراكات', main: s.guild_name || s.guild_id, sub: `${s.plan_name}${s.expires_at ? ` · لحد ${new Date(s.expires_at).toLocaleDateString('ar-EG', { timeZone: 'Africa/Cairo' })}` : ''}` })),
@@ -1163,7 +1411,7 @@ function AdminSearch({ go }) {
     if (!open || !flat.length) return;
     if (e.key === 'ArrowDown') { e.preventDefault(); setSel((v) => (v + 1) % flat.length); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setSel((v) => (v - 1 + flat.length) % flat.length); }
-    else if (e.key === 'Enter') { e.preventDefault(); pick(flat[sel].tab); }
+    else if (e.key === 'Enter') { e.preventDefault(); pick(flat[sel]); }
   }
   let lastGroup = null;
   return (
@@ -1181,7 +1429,7 @@ function AdminSearch({ go }) {
               <div key={`${it.tab}-${i}`}>
                 {head && <div className="adm-search-group">{head}</div>}
                 <button type="button" className="adm-search-item" style={i === sel ? { background: 'var(--tint, rgba(212,175,55,.14))' } : undefined}
-                  onMouseEnter={() => setSel(i)} onClick={() => pick(it.tab)}>
+                  onMouseEnter={() => setSel(i)} onClick={() => pick(it)}>
                   {it.mono ? <code dir="ltr">{it.main}</code> : <span>{it.main}</span>}
                   <span className="muted" style={{ fontSize: '.75rem' }}>{it.sub}</span>
                 </button>
