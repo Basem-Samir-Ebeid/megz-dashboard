@@ -195,6 +195,11 @@ function Field({ f, value, onChange, ctx, all, onItemAction }) {
         <div className="field"><label className="lbl">{f.label}</label>
           <input type="number" min={f.min} max={f.max} value={value ?? ''} onChange={(e) => onChange(e.target.value === '' ? '' : Number(e.target.value))} /><Hint f={f} /></div>
       );
+    case 'time':
+      return (
+        <div className="field"><label className="lbl">{f.label}</label>
+          <input type="time" value={value || f.def || ''} onChange={(e) => onChange(e.target.value)} /><Hint f={f} /></div>
+      );
     case 'color':
       return (
         <div className="field"><label className="lbl">{f.label}</label>
