@@ -4,6 +4,7 @@ import { q } from '@/lib/db';
 import { adminRoleForSession } from '@/lib/adminRoles';
 import { ensureAdminChat, cleanBody, threadFor, ensureCannedReplies, listCannedReplies } from '@/lib/adminChat';
 import { dmCustomer } from '@/lib/subs';
+import { ensureAdminExtra } from '@/lib/adminExtra';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,16 +25,32 @@ export async function GET(req) {
     }
     return NextResponse.json({ messages, role });
   }
+  await ensureAdminExtra();
   const { rows } = await q(
-    `SELECT user_id,
-            MAX(user_name) AS user_name,
-            COUNT(*) FILTER (WHERE sender='user' AND read_by_admin=FALSE)::int AS unread,
-            MAX(created_at) AS last_at,
-            (ARRAY_AGG(body ORDER BY id DESC))[1] AS last_body,
-            (ARRAY_AGG(sender ORDER BY id DESC))[1] AS last_sender
-     FROM admin_chat_messages GROUP BY user_id
+    `SELECT m.user_id,
+            MAX(m.user_name) AS user_name,
+            COUNT(*) FILTER (WHERE m.sender='user' AND m.read_by_admin=FALSE)::int AS unread,
+            MAX(m.created_at) AS last_at,
+            (ARRAY_AGG(m.body ORDER BY m.id DESC))[1] AS last_body,
+            (ARRAY_AGG(m.sender ORDER BY m.id DESC))[1] AS last_sender,
+            COALESCE(MAX(t.status), 'open') AS status,
+            EXTRACT(EPOCH FROM (
+              MIN(m.created_at) FILTER (WHERE m.sender='admin')
+              - MIN(m.created_at) FILTER (WHERE m.sender='user')
+            )) / 60 AS first_response_min
+     FROM admin_chat_messages m
+     LEFT JOIN admin_chat_threads t ON t.user_id = m.user_id
+     GROUP BY m.user_id
      ORDER BY unread DESC, last_at DESC LIMIT 100`);
-  return NextResponse.json({ conversations: rows, canned: await listCannedReplies(), role });
+  const answered = rows.filter((r) => r.first_response_min != null && Number(r.first_response_min) >= 0);
+  const stats = {
+    open: rows.filter((r) => r.status !== 'resolved').length,
+    resolved: rows.filter((r) => r.status === 'resolved').length,
+    avgFirstResponseMin: answered.length
+      ? Math.round(answered.reduce((a, r) => a + Number(r.first_response_min), 0) / answered.length)
+      : null,
+  };
+  return NextResponse.json({ conversations: rows, canned: await listCannedReplies(), stats, role });
 }
 
 export async function POST(req) {
@@ -46,6 +63,21 @@ export async function POST(req) {
   if (role === 'viewer') return bad('صلاحيتك (مشاهد) للعرض بس، الرد للمالك والمشرف.', 403);
   let b;
   try { b = await req.json(); } catch { return bad('بيانات غير صالحة'); }
+  // حالة المحادثة: إغلاق/إعادة فتح (للمالك والمشرف بس — المشاهد اتمنع فوق)
+  if (b.action === 'resolve' || b.action === 'reopen') {
+    const cuid = String(b.user_id || '');
+    if (!/^\d{17,20}$/.test(cuid)) return bad('مستخدم غير صالح');
+    await ensureAdminExtra();
+    const status = b.action === 'resolve' ? 'resolved' : 'open';
+    await q(`INSERT INTO admin_chat_threads(user_id,status,resolved_at,resolved_by,updated_at)
+             VALUES($1,$2,CASE WHEN $2='resolved' THEN NOW() ELSE NULL END,$3,NOW())
+             ON CONFLICT (user_id) DO UPDATE SET status=EXCLUDED.status,
+               resolved_at=EXCLUDED.resolved_at, resolved_by=EXCLUDED.resolved_by, updated_at=NOW()`,
+      [cuid, status, String(s.user.id)]);
+    await q('INSERT INTO admin_audit(op,actor_id,actor_name,summary) VALUES($1,$2,$3,$4)',
+      ['admin_chat_' + b.action, s.user.id, s.user.name || null, `${status === 'resolved' ? 'إغلاق' : 'إعادة فتح'} محادثة رسائل الإدارة للمستخدم ${cuid}`]).catch(() => {});
+    return NextResponse.json({ ok: true, status });
+  }
   // إدارة الردود الجاهزة (إضافة/حذف) — للمالك والمشرف بس (المشاهد اتمنع فوق)
   if (b.action === 'canned_add' || b.action === 'canned_delete') {
     await ensureCannedReplies();
@@ -78,6 +110,9 @@ export async function POST(req) {
      VALUES($1,'admin',$2,$3,$4,TRUE) RETURNING id, sender, author_name, body, created_at`,
     [uid, String(s.user.id), s.user.name || null, body]);
   await q("UPDATE admin_chat_messages SET read_by_admin=TRUE WHERE user_id=$1 AND sender='user' AND read_by_admin=FALSE", [uid]).catch(() => {});
+  await ensureAdminExtra().then(() => q(
+    "INSERT INTO admin_chat_threads(user_id,status,updated_at) VALUES($1,'open',NOW()) ON CONFLICT (user_id) DO UPDATE SET status='open', resolved_at=NULL, updated_at=NOW()",
+    [uid])).catch(() => {});
   await q('INSERT INTO admin_audit(op,actor_id,actor_name,summary) VALUES($1,$2,$3,$4)',
     ['admin_chat_reply', s.user.id, s.user.name || null, `رد على رسائل الإدارة للمستخدم ${uid}`]).catch(() => {});
   // تنبيه المستخدم إن الإدارة ردت (best-effort)

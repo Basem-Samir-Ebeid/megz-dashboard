@@ -12,6 +12,8 @@ export default function AdminChat({ role = 'owner', onUnread }) {
   const [busy, setBusy] = useState(false);
   const [canned, setCanned] = useState([]);
   const [cannedTitle, setCannedTitle] = useState('');
+  const [stats, setStats] = useState(null);
+  const [filter, setFilter] = useState('');
   const boxRef = useRef(null);
   const selRef = useRef(null);
   selRef.current = sel;
@@ -23,6 +25,7 @@ export default function AdminChat({ role = 'owner', onUnread }) {
       if (r.ok) {
         setConvs(j.conversations || []);
         if (j.canned) setCanned(j.canned);
+        if (j.stats) setStats(j.stats);
         onUnread?.((j.conversations || []).reduce((a, c) => a + (c.unread || 0), 0));
       }
     } catch { /* الدورة الجاية */ }
@@ -80,33 +83,56 @@ export default function AdminChat({ role = 'owner', onUnread }) {
     if (j) setCanned((c) => c.filter((x) => x.id !== id));
   }
 
+  async function setStatus(uid, action) {
+    const j = await cannedAction({ action, user_id: uid });
+    if (j) loadList();
+  }
+
   const fmt = (d) => new Date(d).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' });
   const selConv = convs.find((c) => c.user_id === sel);
   return (
     <div className="card">
       <h2>💬 رسائل الإدارة</h2>
       <p className="muted" style={{ marginTop: 4 }}>رسائل المستخدمين للإدارة من صفحة «رسائل الإدارة». غير المقروء بيظهر الأول.</p>
+      {stats && (
+        <p className="muted" style={{ marginTop: 6 }}>
+          📂 مفتوحة: <b>{stats.open}</b> · ✅ محلولة: <b>{stats.resolved}</b>
+          {stats.avgFirstResponseMin != null && <> · ⏱️ متوسط أول رد: <b>{stats.avgFirstResponseMin >= 60 ? `${Math.round(stats.avgFirstResponseMin / 60 * 10) / 10} ساعة` : `${stats.avgFirstResponseMin} دقيقة`}</b></>}
+        </p>
+      )}
+      <div style={{ marginTop: 10 }}>
+        <input type="text" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="🔎 فلترة المحادثات بالاسم أو نص آخر رسالة…" style={{ width: '100%' }} />
+      </div>
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 12 }}>
         <div style={{ flex: '1 1 260px', maxWidth: 360, display: 'flex', flexDirection: 'column', gap: 6, maxHeight: '60vh', overflowY: 'auto' }}>
           {!convs.length && <div className="empty">مفيش محادثات لسه.</div>}
-          {convs.map((c) => (
+          {convs.filter((c) => !filter || `${c.user_name || ''} ${c.last_body || ''} ${c.user_id}`.toLowerCase().includes(filter.toLowerCase())).map((c) => (
             <button key={c.user_id} type="button" onClick={() => open(c.user_id)}
               style={{ textAlign: 'start', border: `1px solid ${sel === c.user_id ? 'rgba(212,175,55,.8)' : 'rgba(127,127,127,.3)'}`, borderRadius: 10, padding: '8px 10px', background: 'transparent', color: 'inherit', cursor: 'pointer' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                 <b>{c.user_name || c.user_id}</b>
-                {c.unread > 0 && <span className="adm-badge">{c.unread}</span>}
+                <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+                  <span className={`badge ${c.status === 'resolved' ? 'green' : ''}`}>{c.status === 'resolved' ? '✅ محلولة' : '📂 مفتوحة'}</span>
+                  {c.unread > 0 && <span className="adm-badge">{c.unread}</span>}
+                </span>
               </div>
               <div className="muted" style={{ fontSize: '.8rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {c.last_sender === 'admin' ? '👑 ' : ''}{c.last_body}
               </div>
-              <div className="muted" style={{ fontSize: '.72rem' }}>{fmt(c.last_at)}</div>
+              <div className="muted" style={{ fontSize: '.72rem' }}>{fmt(c.last_at)}{c.first_response_min != null && Number(c.first_response_min) >= 0 ? ` · أول رد بعد ${Math.round(Number(c.first_response_min))} دقيقة` : ''}</div>
             </button>
           ))}
         </div>
         <div style={{ flex: '2 1 320px', display: 'flex', flexDirection: 'column' }}>
           {!sel ? <div className="empty">اختار محادثة من القائمة عشان تقراها وترد.</div> : (
             <>
-              <div style={{ marginBottom: 8 }}><b>{selConv?.user_name || sel}</b> <span className="muted" style={{ fontSize: '.8rem' }}>({sel})</span></div>
+              <div style={{ marginBottom: 8, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                <b>{selConv?.user_name || sel}</b> <span className="muted" style={{ fontSize: '.8rem' }}>({sel})</span>
+                <span className={`badge ${selConv?.status === 'resolved' ? 'green' : ''}`}>{selConv?.status === 'resolved' ? '✅ محلولة' : '📂 مفتوحة'}</span>
+                {role !== 'viewer' && (selConv?.status === 'resolved'
+                  ? <button type="button" className="btn sm ghost" onClick={() => setStatus(sel, 'reopen')}>📂 إعادة فتح</button>
+                  : <button type="button" className="btn sm ghost" onClick={() => setStatus(sel, 'resolve')}>✅ تعليم كمحلولة</button>)}
+              </div>
               <div ref={boxRef} style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: '50vh', overflowY: 'auto', padding: '8px 4px' }}>
                 {messages.map((m) => (
                   <div key={m.id} style={{ alignSelf: m.sender === 'admin' ? 'flex-start' : 'flex-end', maxWidth: '85%', background: m.sender === 'admin' ? 'rgba(212,175,55,.14)' : 'rgba(127,127,127,.14)', border: '1px solid rgba(212,175,55,.35)', borderRadius: 14, padding: '8px 12px' }}>

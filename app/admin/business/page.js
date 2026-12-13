@@ -7,6 +7,7 @@ import { gateOk } from '@/lib/adminGate';
 import { SVC } from '@/lib/schema';
 import AdminLogin from '@/components/AdminLogin';
 import { fmt } from '@/lib/format';
+import { trialFunnel } from '@/lib/adminExtra';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,6 +49,7 @@ export default async function Business() {
   const revNow = revMap[nowM] || { total: 0, n: 0 };
   const revPrev = revMap[prevM] || { total: 0, n: 0 };
   const activeTotal = byPlan.rows.reduce((a, r) => a + r.n, 0);
+  const funnel = await trialFunnel();
 
   return (
     <main className="container">
@@ -67,6 +69,20 @@ export default async function Business() {
         <div className="card stat"><div className="label">🆓 سيرفرات على الخطة المجانية</div><div className="value">{fmt(freeCount.rows[0].n)}</div>
           <div className="sub">من غير اشتراك نشط حاليًا</div></div>
       </div>
+
+      {funnel && (
+        <div className="card" style={{ marginTop: 16 }}>
+          <h2 style={{ marginTop: 0 }}>🎯 قمع التجريبي ← المدفوع</h2>
+          <div className="grid g3">
+            <div className="card stat"><div className="label">أكواد تجريبية</div><div className="value">{fmt(funnel.trialCodes)}</div><div className="sub">اتفعّل منها {fmt(funnel.trialUsed)}</div></div>
+            <div className="card stat"><div className="label">سيرفرات جرّبت</div><div className="value">{fmt(funnel.trialGuilds)}</div><div className="sub">سيرفرات فريدة استخدمت تجريبي</div></div>
+            <div className="card stat"><div className="label">اتحوّلوا لمدفوع</div><div className="value">{fmt(funnel.converted)}</div><div className="sub">نسبة التحويل {funnel.rate}%</div></div>
+          </div>
+          <div style={{ height: 10, borderRadius: 5, background: 'var(--card2, rgba(127,127,127,.15))', marginTop: 12 }}>
+            <div style={{ height: '100%', borderRadius: 5, background: 'var(--accent)', width: `${Math.min(100, funnel.rate)}%` }} />
+          </div>
+        </div>
+      )}
 
       <div className="grid g2" style={{ marginTop: 16 }}>
         <div className="card">

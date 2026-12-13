@@ -8,7 +8,7 @@ import OwnerEntrance from './OwnerEntrance';
 import AdminChat from './AdminChat';
 import { CATEGORIES } from '@/lib/schema';
 
-const TABS = [['overview', 'نظرة عامة'], ['chat', '💬 رسائل الإدارة'], ['botops', '🖥️ تشغيل البوت'], ['entrance', '🎙️ دخلة المالك'], ['coins', 'العملات'], ['pays', 'طلبات الدفع'], ['revenue', 'الإيرادات'], ['cmdstats', '📊 إحصائيات الأوامر'], ['plans', 'الخطط'], ['services', 'الخدمات'], ['subs', 'الاشتراكات'], ['users', 'المستخدمين'], ['codes', 'الأكواد'], ['coupons', 'الخصومات'], ['guilds', 'السيرفرات'], ['announce', 'الإعلانات'], ['backups', 'النسخ الاحتياطي'], ['settings', 'الإعدادات'], ['audit', 'سجل العمليات']];
+const TABS = [['overview', 'نظرة عامة'], ['chat', '💬 رسائل الإدارة'], ['botops', '🖥️ تشغيل البوت'], ['entrance', '🎙️ دخلة المالك'], ['coins', 'العملات'], ['pays', 'طلبات الدفع'], ['revenue', 'الإيرادات'], ['cmdstats', '📊 إحصائيات الأوامر'], ['growth', '🎯 النمو والمتابعة'], ['plans', 'الخطط'], ['services', 'الخدمات'], ['subs', 'الاشتراكات'], ['users', 'المستخدمين'], ['codes', 'الأكواد'], ['coupons', 'الخصومات'], ['guilds', 'السيرفرات'], ['announce', 'الإعلانات'], ['backups', 'النسخ الاحتياطي'], ['settings', 'الإعدادات'], ['audit', 'سجل العمليات']];
 
 // تنزيل CSV من بيانات موجودة أصلًا في الصفحة (من غير أي طلب للسيرفر) — BOM عشان الإكسل يقرأ العربي صح
 function downloadCsv(name, headers, rows) {
@@ -20,7 +20,7 @@ function downloadCsv(name, headers, rows) {
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
 
-export default function AdminPanel({ role = 'owner', plans, services, platform, subs, codes, guilds, coupons = [], pays = [], grants = [], monthly = [], roleGrants = [], supportRoles = [], botGuilds = [], auditLog = [], announcements = [], radar = null, growth = [], churn = [], botStatus = null, backups = [], loginLog = [], recentErrors = [], dbHealth = null, adminRoles = [], chatUnread = 0, cmdStats = null }) {
+export default function AdminPanel({ role = 'owner', plans, services, platform, subs, codes, guilds, coupons = [], pays = [], grants = [], monthly = [], roleGrants = [], supportRoles = [], botGuilds = [], auditLog = [], announcements = [], radar = null, growth = [], churn = [], botStatus = null, backups = [], loginLog = [], recentErrors = [], dbHealth = null, adminRoles = [], chatUnread = 0, cmdStats = null, extra = null }) {
   const router = useRouter();
   const [tab, setTab] = useState('overview');
   const [msg, setMsg] = useState(null);
@@ -40,7 +40,7 @@ export default function AdminPanel({ role = 'owner', plans, services, platform, 
   const pendingCount = pays.filter((x) => x.status === 'pending').length;
   const activeSubs = subs.filter((x) => !x.suspended_at);
   // تبويبات حسب الدور: المشرف/المشاهد بيشوفوا اللي يخص شغلهم بس (الفحص الحقيقي على السيرفر)
-  const visibleTabs = role === 'owner' ? TABS : TABS.filter(([k]) => ['overview', 'chat', 'botops', 'pays', 'cmdstats', 'subs', 'guilds'].includes(k));
+  const visibleTabs = role === 'owner' ? TABS : TABS.filter(([k]) => ['overview', 'chat', 'botops', 'pays', 'cmdstats', 'subs', 'guilds', ...(role === 'moderator' ? ['growth'] : [])].includes(k));
 
   // رسالة «تم» بتختفي لوحدها بعد ثواني (الأخطاء بتقعد أطول شوية)
   useEffect(() => {
@@ -91,7 +91,7 @@ export default function AdminPanel({ role = 'owner', plans, services, platform, 
         </aside>
         <div className="adm-main">
           {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginBottom: 12 }}>{msg.t}</div>}
-          {tab === 'overview' && <Overview pays={pays} monthly={monthly} subs={activeSubs} botGuilds={botGuilds} go={setTab} radar={radar} growth={growth} botStatus={botStatus} call={call} recentErrors={recentErrors} suspendedCount={subs.length - activeSubs.length} chatUnread={chatBadge} />}
+          {tab === 'overview' && <Overview pays={pays} monthly={monthly} subs={activeSubs} botGuilds={botGuilds} go={setTab} radar={radar} growth={growth} botStatus={botStatus} call={call} recentErrors={recentErrors} suspendedCount={subs.length - activeSubs.length} chatUnread={chatBadge} extra={extra} />}
           {tab === 'chat' && <AdminChat role={role} onUnread={setChatBadge} />}
           {tab === 'botops' && <BotOps status={botStatus} call={call} dbHealth={dbHealth} recentErrors={recentErrors} role={role} />}
           {tab === 'entrance' && <OwnerEntrance />}
@@ -102,7 +102,8 @@ export default function AdminPanel({ role = 'owner', plans, services, platform, 
           {tab === 'users' && <UserGrants grants={grants} services={services} call={call} onProfile={setProfileId} />}
           {tab === 'plans' && <Plans plans={plans} services={services} call={call} supportRoles={supportRoles} platform={platform} goServices={() => setTab('services')} />}
           {tab === 'services' && <Services services={services} platform={platform} call={call} />}
-          {tab === 'subs' && <Subs subs={subs} plans={plans} guilds={guilds} call={call} />}
+          {tab === 'subs' && <Subs subs={subs} plans={plans} guilds={guilds} call={call} role={role} />}
+          {tab === 'growth' && <Growth extra={extra} monthly={monthly} call={call} role={role} />}
           {tab === 'codes' && <Codes codes={codes} plans={plans} call={call} newCodes={newCodes} setNewCodes={setNewCodes} />}
           {tab === 'coupons' && <Coupons coupons={coupons} plans={plans} call={call} />}
           {tab === 'guilds' && <BotGuilds list={botGuilds} call={call} churn={churn} />}
@@ -128,12 +129,16 @@ const ICO = {
 
 
 // تنبيهات موحدة: دفعات معلقة + اشتراكات قربت تنتهي + موقوفة مؤقتًا + آخر أخطاء (بوت/داشبورد)
-function AlertsCard({ pending, soon, recentErrors = [], suspendedCount = 0, chatUnread = 0, go }) {
+function AlertsCard({ pending, soon, recentErrors = [], suspendedCount = 0, chatUnread = 0, go, extra = null }) {
   const dayAgo = Date.now() - 864e5;
   const fresh = recentErrors.filter((e) => new Date(e.created_at).getTime() > dayAgo);
   const items = [];
   if (chatUnread) items.push({ icon: '💬', text: `${chatUnread} رسالة إدارة غير مقروءة`, tab: 'chat', cls: '' });
   if (pending.length) items.push({ icon: '💳', text: `${pending.length} طلب دفع مستني مراجعة`, tab: 'pays', cls: '' });
+  const suspicious = pending.filter((x) => x.flags?.length).length;
+  if (suspicious) items.push({ icon: '🚩', text: `${suspicious} طلب دفع مشبوه/مكرر محتاج تدقيق`, tab: 'pays', cls: 'red' });
+  const overdueTasks = (extra?.tasks || []).filter((t) => !t.done && t.due_at && new Date(t.due_at).getTime() < Date.now()).length;
+  if (overdueTasks) items.push({ icon: '📌', text: `${overdueTasks} مهمة داخلية عدّى معادها`, tab: 'growth', cls: 'red' });
   const urgent = soon.filter((s) => s.days <= 3);
   if (urgent.length) items.push({ icon: '⏰', text: `${urgent.length} اشتراك هينتهي خلال 3 أيام`, tab: 'subs', cls: 'red' });
   else if (soon.length) items.push({ icon: '⏰', text: `${soon.length} اشتراك هينتهي خلال 14 يوم`, tab: 'subs', cls: '' });
@@ -156,7 +161,7 @@ function AlertsCard({ pending, soon, recentErrors = [], suspendedCount = 0, chat
 }
 
 // نظرة عامة: أرقام سريعة من نفس البيانات اللي الصفحة بتجيبها للوحة (من غير أي استعلامات جديدة).
-function Overview({ pays, monthly, subs, botGuilds, go, radar = null, growth = [], botStatus = null, call, recentErrors = [], suspendedCount = 0, chatUnread = 0 }) {
+function Overview({ pays, monthly, subs, botGuilds, go, radar = null, growth = [], botStatus = null, call, recentErrors = [], suspendedCount = 0, chatUnread = 0, extra = null }) {
   const fmt = (n) => Number(n || 0).toLocaleString('ar-EG');
   const pending = pays.filter((x) => x.status === 'pending');
   const approved = pays.filter((x) => x.status === 'approved');
@@ -168,7 +173,7 @@ function Overview({ pays, monthly, subs, botGuilds, go, radar = null, growth = [
   const label = { pending: ['بانتظار المراجعة', ''], approved: ['اتفعّل', 'green'], rejected: ['مرفوض', 'red'] };
   return (
     <>
-      <AlertsCard pending={pending} soon={soon} recentErrors={recentErrors} suspendedCount={suspendedCount} chatUnread={chatUnread} go={go} />
+      <AlertsCard pending={pending} soon={soon} recentErrors={recentErrors} suspendedCount={suspendedCount} chatUnread={chatUnread} go={go} extra={extra} />
       <div className="adm-stats">
         <button type="button" className="card stat adm-stat adm-stat-link" onClick={() => go('pays')}>
           <span className="adm-ico">{ICO.clock}</span>
@@ -392,7 +397,7 @@ function Services({ services, platform, call }) {
   );
 }
 
-function Subs({ subs, plans, guilds, call }) {
+function Subs({ subs, plans, guilds, call, role = 'owner' }) {
   const [g, setG] = useState({ guild_id: '', plan_id: plans[0]?.id || '', days: 30 });
   const active = subs.filter((x) => !x.suspended_at);
   const suspended = subs.filter((x) => x.suspended_at);
@@ -426,6 +431,12 @@ function Subs({ subs, plans, guilds, call }) {
                   <button className="btn sm ghost" onClick={async () => { const d = window.prompt('تمديد كام يوم؟', '30'); if (d && Number(d) > 0) await call('extend_sub', { guild_id: s.guild_id, days: Number(d) }); }}>تمديد…</button>
                   <button className="btn sm ghost" onClick={async () => (await ask('إيقاف مؤقت للاشتراك؟\nالمميزات المدفوعة هتقف فورًا، والمدة المتبقية هتتحفظ وترجع عند الاستئناف.')) && call('suspend_sub', { guild_id: s.guild_id })}>⏸️ إيقاف مؤقت</button>
                   <button className="btn sm ghost" onClick={async () => (await ask('إلغاء الاشتراك نهائيًا؟')) && call('revoke', { guild_id: s.guild_id })}>إلغاء</button>
+                  {role === 'owner' && <button className="btn sm ghost" onClick={async () => {
+                    const quote = await call('refund_quote', { guild_id: s.guild_id });
+                    if (!quote) return;
+                    const reason = window.prompt(`استرداد اشتراك «${s.guild_name || s.guild_id}»\nالأيام المتبقية: ${quote.remaining_days} يوم\nقيمة الاسترداد: ${quote.amount} ج\n\nاكتب سبب الاسترداد (هيتسجل ويتلغي الاشتراك):`);
+                    if (reason && reason.trim()) await call('refund_sub', { guild_id: s.guild_id, reason: reason.trim() });
+                  }}>↩️ استرداد</button>}
                 </div></td></tr>
             ))}</tbody>
           </table></div>
@@ -785,6 +796,8 @@ function AuditLog({ entries }) {
 }
 
 function Pays({ pays, call }) {
+  const [filter, setFilter] = useState('');
+  const shown = pays.filter((r) => !filter || `${r.guild_name || ''} ${r.user_name || ''} ${r.reference || ''} ${r.id}`.toLowerCase().includes(filter.toLowerCase()));
   const [notes, setNotes] = useState({});
   const [days, setDays] = useState({});
   const [amts, setAmts] = useState({});
@@ -796,14 +809,16 @@ function Pays({ pays, call }) {
         <button className="btn sm ghost" onClick={async () => (await ask('⚠️ مسح كل طلبات الدفع (المعلّقة والمقبولة والمرفوضة) نهائيًا؟\nمش هيتلغي أي اشتراك شغّال. التراجع مش ممكن.')) && call('clear_payments')}>🗑️ مسح طلبات الدفع</button>
         <button className="btn sm ghost" onClick={async () => (await ask('⚠️ تصفير كل أرقام الإيرادات؟\nالطلبات والاشتراكات هتفضل، بس المبالغ هتتصفّر. التراجع مش ممكن.')) && call('reset_revenue')}>♻️ ريسيت للإيرادات</button>
       </div>
-      <p className="muted" style={{ marginBottom: 10 }}>اتأكد إن التحويل وصلك على InstaPay قبل الموافقة. الموافقة بتفعّل الاشتراك للسيرفر فورًا.</p>
+      <p className="muted" style={{ marginBottom: 10 }}>اتأكد إن التحويل وصلك على InstaPay قبل الموافقة. الموافقة بتفعّل الاشتراك للسيرفر فورًا. الطلبات المشبوهة/المكررة عليها تحذير 🚩 تلقائي.</p>
+      <div style={{ marginBottom: 10 }}><input type="text" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="🔎 بحث في طلبات الدفع (سيرفر، مستخدم، مرجع، رقم)…" style={{ width: '100%' }} /></div>
       {!pays.length ? <div className="empty">مفيش طلبات.</div> : (
         <div className="table-wrap"><table>
           <thead><tr><th>#</th><th>السيرفر</th><th>مقدّم الطلب</th><th>الخطة</th><th>المبلغ</th><th>المرجع</th><th>الحالة</th><th /></tr></thead>
           <tbody>{pays.map((r) => (
             <tr key={r.id}>
               <td>{r.id}</td><td>{r.guild_name || r.guild_id}</td><td>{r.user_name || r.user_id}</td><td>{r.plan_name}</td><td>{r.amount_text}{r.coupon_code && <div><span className="badge green">🏷️ {r.coupon_code} (-{r.discount_pct}%)</span></div>}</td><td>{r.reference}{r.has_receipt && <> <a href={`/api/admin/receipt/${r.id}`} target="_blank" rel="noreferrer" className="badge">🧾 الإيصال</a></>}</td>
-              <td><span className={`badge ${label[r.status]?.[1] || ''}`}>{label[r.status]?.[0] || r.status}</span>{r.note ? <div className="muted" style={{ fontSize: '.75rem' }}>{r.note}</div> : null}</td>
+              <td><span className={`badge ${label[r.status]?.[1] || ''}`}>{label[r.status]?.[0] || r.status}</span>{r.note ? <div className="muted" style={{ fontSize: '.75rem' }}>{r.note}</div> : null}
+                {(r.flags || []).map((f, i) => <div key={i} style={{ color: 'var(--red, #e05252)', fontSize: '.78rem', marginTop: 4 }}>{f}</div>)}</td>
               <td>{r.status === 'pending' && (
                 <div className="item-actions" style={{ marginTop: 0, flexWrap: 'wrap' }}>
                   <input type="number" min="1" style={{ width: 80 }} placeholder={String(r.days || 30)} value={days[r.id] || ''} onChange={(e) => setDays({ ...days, [r.id]: e.target.value })} title="عدد الأيام" />
@@ -1293,6 +1308,237 @@ function CmdStats({ stats }) {
 }
 
 // ===== ملف مستخدم موحد (مودال): صلاحية + دفعات + اشتراكات + رسائل إدارة =====
+// تبويب «النمو والمتابعة»: قمع تجريبي، استرجاع عملاء، تقويم تجديدات + هدف إيراد،
+// إجراءات جماعية بشرائح، بحث نصي، ملاحظات CRM، مهام داخلية، سجل استردادات.
+function Growth({ extra, monthly = [], call, role = 'owner' }) {
+  const fmt = (n) => Number(n || 0).toLocaleString('ar-EG');
+  const [seg, setSeg] = useState('expiring3');
+  const [segBody, setSegBody] = useState('');
+  const [segDays, setSegDays] = useState(7);
+  const [goal, setGoal] = useState(extra?.revenueGoal || '');
+  const [note, setNote] = useState({ target_type: 'user', target_id: '', body: '' });
+  const [task, setTask] = useState({ title: '', due_at: '' });
+  const [term, setTerm] = useState('');
+  const [results, setResults] = useState(null);
+  if (!extra) return <div className="card empty">البيانات دي مش متاحة لصلاحيتك.</div>;
+  const { funnel, winback, notes = [], tasks = [], refunds = [], renewals = [] } = extra;
+  const curRevenue = monthly[0]?.total || 0;
+  const goalNum = Number(extra.revenueGoal) || 0;
+  const goalPct = goalNum > 0 ? Math.min(100, Math.round((curRevenue / goalNum) * 100)) : 0;
+  // تقويم التجديدات: تجميع حسب اليوم (توقيت القاهرة) لآخر 31 يوم جايين
+  const byDay = {};
+  for (const r of renewals) {
+    const day = new Date(r.expires_at).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+    (byDay[day] ||= []).push(r);
+  }
+  const days = Object.keys(byDay).sort();
+  async function doSearch() {
+    if (term.trim().length < 2) return;
+    const j = await call('search_text', { q: term.trim() });
+    if (j) setResults(j);
+  }
+  return (
+    <>
+      {funnel && (
+        <div className="card" style={{ marginBottom: 16 }}>
+          <h2>🎯 قمع التجريبي ← المدفوع</h2>
+          <div className="grid g3">
+            <div className="card stat"><div className="label">أكواد تجريبية</div><div className="value">{fmt(funnel.trialCodes)}</div><div className="sub">اتفعّل منها {fmt(funnel.trialUsed)}</div></div>
+            <div className="card stat"><div className="label">سيرفرات جرّبت</div><div className="value">{fmt(funnel.trialGuilds)}</div><div className="sub">سيرفرات فريدة</div></div>
+            <div className="card stat"><div className="label">اتحوّلوا لمدفوع</div><div className="value">{fmt(funnel.converted)}</div><div className="sub">نسبة التحويل {funnel.rate}%</div></div>
+          </div>
+          <div style={{ height: 10, borderRadius: 5, background: 'var(--card2, rgba(127,127,127,.15))', marginTop: 12 }}>
+            <div style={{ height: '100%', borderRadius: 5, background: 'var(--accent)', width: `${Math.min(100, funnel.rate)}%` }} />
+          </div>
+        </div>
+      )}
+
+      <div className="card" style={{ marginBottom: 16 }}>
+        <h2>🔎 بحث في الرسائل وطلبات الدفع</h2>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <input type="text" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="كلمة من رسالة شات أو مرجع تحويل أو ملاحظة…" style={{ flex: '1 1 260px' }}
+            onKeyDown={(e) => { if (e.key === 'Enter') doSearch(); }} />
+          <button type="button" className="btn primary" onClick={doSearch}>بحث</button>
+        </div>
+        {results && (
+          <div style={{ marginTop: 12 }}>
+            <h3>💬 رسائل شات ({results.messages.length})</h3>
+            {!results.messages.length ? <div className="empty">مفيش نتائج.</div> : results.messages.map((m) => (
+              <div key={m.id} style={{ padding: '6px 0', borderBottom: '1px solid rgba(127,127,127,.2)' }}>
+                <b>{m.sender === 'admin' ? '👑 الإدارة' : (m.user_name || m.user_id)}</b>
+                <span className="muted" style={{ fontSize: '.78rem' }}> · {new Date(m.created_at).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo' })}</span>
+                <div style={{ whiteSpace: 'pre-wrap' }}>{m.body}</div>
+              </div>
+            ))}
+            <h3 style={{ marginTop: 14 }}>💳 طلبات دفع ({results.payments.length})</h3>
+            {!results.payments.length ? <div className="empty">مفيش نتائج.</div> : (
+              <div className="table-wrap"><table>
+                <thead><tr><th>#</th><th>السيرفر</th><th>المستخدم</th><th>المرجع</th><th>المبلغ</th><th>الحالة</th></tr></thead>
+                <tbody>{results.payments.map((r) => (
+                  <tr key={r.id}><td>{r.id}</td><td>{r.guild_name || r.guild_id}</td><td>{r.user_name || '—'}</td><td>{r.reference}</td><td>{r.amount_text}</td><td>{r.status}</td></tr>
+                ))}</tbody>
+              </table></div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="card" style={{ marginBottom: 16 }}>
+        <h2>📅 تقويم التجديدات (31 يوم جايين){role === 'owner' && ' + هدف الإيراد'}</h2>
+        {role === 'owner' && (
+          <div style={{ marginBottom: 14 }}>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+              <span>🎯 هدف إيراد الشهر: <b>{goalNum ? `${fmt(goalNum)} ج` : 'مش متحدد'}</b> · الحالي {fmt(curRevenue)} ج{goalNum > 0 && ` (${goalPct}%)`}</span>
+              <input type="number" min="0" value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="الهدف بالجنيه" style={{ width: 140 }} />
+              <button type="button" className="btn sm" onClick={() => call('save_settings', { revenue_goal: String(goal || 0) })}>حفظ الهدف</button>
+            </div>
+            {goalNum > 0 && (
+              <div style={{ height: 12, borderRadius: 6, background: 'var(--card2, rgba(127,127,127,.15))', marginTop: 10 }}>
+                <div style={{ height: '100%', borderRadius: 6, background: goalPct >= 100 ? '#4caf7d' : 'var(--accent)', width: `${goalPct}%` }} />
+              </div>
+            )}
+          </div>
+        )}
+        {!days.length ? <div className="empty">مفيش تجديدات في الـ31 يوم الجايين.</div> : days.map((day) => (
+          <div key={day} style={{ marginBottom: 10 }}>
+            <b>{new Date(`${day}T12:00:00`).toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' })}</b>
+            <span className="badge" style={{ marginInlineStart: 8 }}>{byDay[day].length} تجديد</span>
+            <div className="muted" style={{ fontSize: '.85rem', marginTop: 4 }}>
+              {byDay[day].map((r) => `${r.guild_name || r.guild_id} (${r.plan_name || '—'})`).join(' · ')}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="card" style={{ marginBottom: 16 }}>
+        <h2>🧲 استرجاع العملاء (Win-back)</h2>
+        <h3>اشتراكات انتهت آخر 90 يوم</h3>
+        {!winback?.expired?.length ? <div className="empty">مفيش.</div> : (
+          <div className="table-wrap"><table>
+            <thead><tr><th>السيرفر</th><th>الخطة</th><th>انتهى</th><th /></tr></thead>
+            <tbody>{winback.expired.map((r) => (
+              <tr key={r.guild_id}><td>{r.guild_name || r.guild_id}</td><td>{r.plan_name || '—'}</td>
+                <td className="muted">{new Date(r.expires_at).toLocaleDateString('ar-EG')}</td>
+                <td>{role === 'owner' && <button type="button" className="btn sm" onClick={async () => {
+                  const j = await call('winback_coupon', { guild_id: r.guild_id, percent: 20 });
+                  if (j?.code) window.alert(`اتعمل كوبون ${j.code} (خصم 20%، 14 يوم) واتبعت لمالك السيرفر على الخاص.`);
+                }}>🎟️ كوبون استرجاع 20%</button>}</td></tr>
+            ))}</tbody>
+          </table></div>
+        )}
+        <h3 style={{ marginTop: 14 }}>سيرفرات سابت البوت</h3>
+        {!winback?.churned?.length ? <div className="empty">مفيش.</div> : (
+          <div className="table-wrap"><table>
+            <thead><tr><th>السيرفر</th><th>الأعضاء</th><th>ساب إمتى</th></tr></thead>
+            <tbody>{winback.churned.map((r, i) => (
+              <tr key={`${r.guild_id}-${i}`}><td>{r.guild_name || r.guild_id}</td><td>{fmt(r.member_count)}</td>
+                <td className="muted">{new Date(r.left_at).toLocaleDateString('ar-EG')}</td></tr>
+            ))}</tbody>
+          </table></div>
+        )}
+        <p className="muted" style={{ fontSize: '.82rem' }}>كوبون الاسترجاع بيتبعت لمالك السيرفر على الخاص من البوت (لو البوت لسه في السيرفر).</p>
+      </div>
+
+      <div className="card" style={{ marginBottom: 16 }}>
+        <h2>📣 إجراءات جماعية بشرائح</h2>
+        <div className="item-grid">
+          <div className="field"><label className="lbl">الشريحة</label>
+            <select value={seg} onChange={(e) => setSeg(e.target.value)}>
+              <option value="expiring3">هينتهوا خلال 3 أيام</option>
+              <option value="expiring14">هينتهوا خلال 14 يوم</option>
+              <option value="expired30">انتهوا آخر 30 يوم</option>
+              <option value="free_active">سيرفرات مجانية نشطة</option>
+              <option value="paid_active">مشتركين شغالين</option>
+            </select></div>
+          <div className="field"><label className="lbl">تمديد (أيام)</label>
+            <input type="number" min="1" max="365" value={segDays} onChange={(e) => setSegDays(e.target.value)} /></div>
+        </div>
+        <div className="field"><label className="lbl">نص رسالة المراسلة (بتروح لمالك كل سيرفر في الشريحة على الخاص)</label>
+          <textarea rows={3} maxLength={2000} value={segBody} onChange={(e) => setSegBody(e.target.value)} placeholder="اكتب الرسالة…" style={{ width: '100%' }} /></div>
+        <div className="item-actions" style={{ justifyContent: 'flex-start' }}>
+          <button type="button" className="btn primary" disabled={!segBody.trim()} onClick={async () => {
+            if (await ask('مراسلة مالكين الشريحة دي كلهم على الخاص؟')) await call('segment_action', { segment: seg, action: 'message', body: segBody.trim() });
+          }}>📩 مراسلة الشريحة</button>
+          <button type="button" className="btn" onClick={async () => {
+            if (await ask(`تمديد اشتراكات الشريحة دي ${segDays} يوم؟`)) await call('segment_action', { segment: seg, action: 'extend', days: Number(segDays) });
+          }}>➕ تمديد الشريحة</button>
+        </div>
+        <p className="muted" style={{ fontSize: '.82rem' }}>سقف 100 سيرفر في العملية الواحدة، وكل عملية بتتسجل في سجل العمليات.</p>
+      </div>
+
+      <div className="grid g2" style={{ marginBottom: 16 }}>
+        <div className="card">
+          <h2>📌 مهام داخلية</h2>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+            <input type="text" value={task.title} onChange={(e) => setTask({ ...task, title: e.target.value })} placeholder="مهمة جديدة…" maxLength={300} style={{ flex: '1 1 180px' }} />
+            <input type="datetime-local" value={task.due_at} onChange={(e) => setTask({ ...task, due_at: e.target.value })} title="معاد التذكير" />
+            <button type="button" className="btn sm primary" disabled={!task.title.trim()} onClick={async () => {
+              const j = await call('add_task', { title: task.title.trim(), due_at: task.due_at || null });
+              if (j) setTask({ title: '', due_at: '' });
+            }}>إضافة</button>
+          </div>
+          {!tasks.length ? <div className="empty">مفيش مهام.</div> : tasks.map((t) => {
+            const overdue = !t.done && t.due_at && new Date(t.due_at).getTime() < Date.now();
+            return (
+              <div key={t.id} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '6px 0', borderBottom: '1px solid rgba(127,127,127,.2)' }}>
+                <input type="checkbox" checked={!!t.done} onChange={() => call('toggle_task', { id: t.id })} />
+                <span style={{ flex: 1, textDecoration: t.done ? 'line-through' : 'none', opacity: t.done ? .6 : 1 }}>
+                  {t.title}
+                  {t.due_at && <span className="muted" style={{ fontSize: '.78rem' }}> · ⏰ {new Date(t.due_at).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo' })}{overdue ? ' (عدّى معادها!)' : ''}</span>}
+                </span>
+                <button type="button" className="btn sm ghost" onClick={() => call('delete_task', { id: t.id })}>حذف</button>
+              </div>
+            );
+          })}
+        </div>
+        <div className="card">
+          <h2>🗒️ ملاحظات CRM</h2>
+          <div className="item-grid">
+            <div className="field"><label className="lbl">النوع</label>
+              <select value={note.target_type} onChange={(e) => setNote({ ...note, target_type: e.target.value })}>
+                <option value="user">مستخدم</option><option value="guild">سيرفر</option>
+              </select></div>
+            <div className="field"><label className="lbl">Discord ID</label>
+              <input type="text" value={note.target_id} onChange={(e) => setNote({ ...note, target_id: e.target.value })} /></div>
+          </div>
+          <div className="field"><label className="lbl">الملاحظة</label>
+            <textarea rows={2} maxLength={1000} value={note.body} onChange={(e) => setNote({ ...note, body: e.target.value })} placeholder="وعدته بخصم، عنده مشكلة متكررة…" style={{ width: '100%' }} /></div>
+          <button type="button" className="btn sm primary" disabled={!note.target_id.trim() || !note.body.trim()} onClick={async () => {
+            const j = await call('add_note', note);
+            if (j) setNote({ ...note, body: '' });
+          }}>حفظ الملاحظة</button>
+          <div style={{ marginTop: 12 }}>
+            {!notes.length ? <div className="empty">مفيش ملاحظات.</div> : notes.map((n) => (
+              <div key={n.id} style={{ padding: '6px 0', borderBottom: '1px solid rgba(127,127,127,.2)' }}>
+                <span className="badge">{n.target_type === 'guild' ? 'سيرفر' : 'مستخدم'} {n.target_id}</span>
+                <span className="muted" style={{ fontSize: '.78rem' }}> · {n.author_name || ''} · {new Date(n.created_at).toLocaleDateString('ar-EG')}</span>
+                <div style={{ whiteSpace: 'pre-wrap' }}>{n.body}</div>
+                <button type="button" className="btn sm ghost" onClick={() => call('delete_note', { id: n.id })}>حذف</button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {role === 'owner' && (
+        <div className="card">
+          <h2>↩️ سجل الاستردادات</h2>
+          {!refunds.length ? <div className="empty">مفيش استردادات مسجلة. الاسترداد بيتم من تبويب «الاشتراكات» بزر «استرداد».</div> : (
+            <div className="table-wrap"><table>
+              <thead><tr><th>التاريخ</th><th>السيرفر</th><th>الخطة</th><th>أيام متبقية</th><th>المبلغ</th><th>السبب</th><th>بواسطة</th></tr></thead>
+              <tbody>{refunds.map((r) => (
+                <tr key={r.id}><td className="muted">{new Date(r.created_at).toLocaleDateString('ar-EG')}</td>
+                  <td>{r.guild_name || r.guild_id}</td><td>{r.plan_name || '—'}</td><td>{r.remaining_days}</td>
+                  <td>{fmt(r.amount)} ج</td><td>{r.reason}</td><td>{r.actor_name || '—'}</td></tr>
+              ))}</tbody>
+            </table></div>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
 function UserProfileModal({ userId, onClose }) {
   const [data, setData] = useState(null);
   const [err, setErr] = useState(null);

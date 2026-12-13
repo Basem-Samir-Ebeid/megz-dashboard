@@ -12,6 +12,7 @@ import { botRaw, getUsers, getChannels } from '@/lib/discord';
 import { credit, getWallet, ledger, reversePurchase } from '@/lib/coins';
 import { enqueueBotCommand, enqueueWebhookEvent } from '@/lib/botCommands';
 import { buildDbBackup, createStoredBackup } from '@/lib/backup';
+import { ensureAdminExtra, segmentGuilds, SEGMENTS } from '@/lib/adminExtra';
 
 export const dynamic = 'force-dynamic';
 
@@ -67,7 +68,7 @@ export async function POST(req) {
       break;
     }
     case 'save_settings':
-      for (const [k, max] of [['daily_checkin_amount', 10], ['contact_link', 300], ['contact_text', 200], ['instapay_number', 40], ['instapay_name', 80], ['instapay_note', 300], ['notify_user_id', 30], ['notify_channel_id', 30], ['reminder_channel_id', 30], ['support_guild_id', 30], ['subscriber_role_id', 30], ['maintenance_msg', 300], ['announce_guild_id', 30], ['announce_channel_id', 30]]) {
+      for (const [k, max] of [['daily_checkin_amount', 10], ['contact_link', 300], ['contact_text', 200], ['instapay_number', 40], ['instapay_name', 80], ['instapay_note', 300], ['notify_user_id', 30], ['notify_channel_id', 30], ['reminder_channel_id', 30], ['support_guild_id', 30], ['subscriber_role_id', 30], ['maintenance_msg', 300], ['announce_guild_id', 30], ['announce_channel_id', 30], ['revenue_goal', 12]]) {
         if (b[k] === undefined) continue;
         await q('INSERT INTO platform_settings(key,value) VALUES($1,$2) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value', [k, JSON.stringify(str(b[k], max))]);
       }
@@ -88,7 +89,11 @@ export async function POST(req) {
       await queueSubRole(r.user_id, r.guild_id, r.plan_id);
       const parsed = parseFloat(String(r.amount_text || '').replace(/[^\d.]/g, ''));
       const amt = b.amount === '' || b.amount == null ? (Number.isFinite(parsed) ? parsed : null) : Math.max(0, Math.min(1e7, Number(b.amount) || 0));
-      await q("UPDATE payment_requests SET status='approved', decided_at=NOW(), decided_by=$2, days=$3, note=$4, amount_num=$5 WHERE id=$1", [r.id, s.user.id, days, str(b.note, 200), amt]);
+      await ensureAdminExtra().catch(() => {});
+      const receiptToken = crypto.randomBytes(18).toString('hex');
+      await q("UPDATE payment_requests SET status='approved', decided_at=NOW(), decided_by=$2, days=$3, note=$4, amount_num=$5, receipt_token=COALESCE(receipt_token,$6) WHERE id=$1", [r.id, s.user.id, days, str(b.note, 200), amt, receiptToken]).catch(async () => {
+        await q("UPDATE payment_requests SET status='approved', decided_at=NOW(), decided_by=$2, days=$3, note=$4, amount_num=$5 WHERE id=$1", [r.id, s.user.id, days, str(b.note, 200), amt]);
+      });
       audit = `موافقة على طلب دفع #${r.id} (سيرفر ${r.guild_id}، ${days} يوم)`;
       if (r.coupon_code) await q('UPDATE coupons SET used_count = used_count + 1 WHERE code=$1', [r.coupon_code]).catch(() => {});
       // رسالة خاصة للعميل (لو الخاص مقفول منتجاهل بهدوء)
@@ -98,7 +103,9 @@ export async function POST(req) {
           const dm = await botRaw('POST', '/users/@me/channels', { recipient_id: String(r.user_id) });
           if (dm.ok && dm.data?.id) {
             const end = new Date(ex.expires_at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Cairo' });
-            const content = `🎉 اشتراكك اتفعّل! شكراً ليك 💜\nالخطة: **${ex.plan_name || '—'}**\nمستمر لحد: **${end}**\nلو احتجت أي مساعدة كلّمنا في أي وقت.`;
+            const host = req.headers.get('host');
+            const receiptUrl = host ? `https://${host}/receipt/${receiptToken}` : '';
+            const content = `🎉 اشتراكك اتفعّل! شكراً ليك 💜\nالخطة: **${ex.plan_name || '—'}**\nمستمر لحد: **${end}**${receiptUrl ? `\n🧾 إيصالك: ${receiptUrl}` : ''}\nلو احتجت أي مساعدة كلّمنا في أي وقت.`;
             await botRaw('POST', `/channels/${dm.data.id}/messages`, { content });
           }
         }
@@ -385,6 +392,137 @@ export async function POST(req) {
     case 'remove_admin_role':
       await q('DELETE FROM admin_roles WHERE user_id=$1', [str(b.user_id, 25)]);
       audit = `حذف دور أدمن المستخدم ${str(b.user_id, 25)}`;
+      break;
+
+    case 'search_text': {
+      // بحث نصي في رسائل الشات وطلبات الدفع القديمة (قراءة بس)
+      const term = str(b.q, 80);
+      if (term.length < 2) return bad('اكتب كلمتين على الأقل للبحث');
+      await ensureAdminExtra().catch(() => {});
+      const like = `%${term.replace(/[%_\\]/g, '\\$&')}%`;
+      const [msgs, pays] = await Promise.all([
+        q(`SELECT id, user_id, user_name, sender, body, created_at FROM admin_chat_messages
+           WHERE body ILIKE $1 ORDER BY id DESC LIMIT 30`, [like]).catch(() => ({ rows: [] })),
+        q(`SELECT r.id, r.guild_id, g.name AS guild_name, r.user_name, r.reference, r.note, r.status, r.amount_text, r.created_at
+           FROM payment_requests r LEFT JOIN bot_guilds g ON g.guild_id=r.guild_id
+           WHERE r.reference ILIKE $1 OR r.note ILIKE $1 OR r.user_name ILIKE $1
+           ORDER BY r.id DESC LIMIT 30`, [like]),
+      ]);
+      return NextResponse.json({ ok: true, messages: msgs.rows, payments: pays.rows });
+    }
+    case 'refund_quote': {
+      const gid = str(b.guild_id, 25);
+      const { rows: [r] } = await q(
+        `SELECT s.expires_at, s.suspended_at, s.suspended_remaining_s, p.name AS plan_name, p.price_num, p.duration_days, g.name AS guild_name
+         FROM subscriptions s LEFT JOIN plans p ON p.id=s.plan_id LEFT JOIN bot_guilds g ON g.guild_id=s.guild_id
+         WHERE s.guild_id=$1`, [gid]);
+      if (!r) return bad('مفيش اشتراك للسيرفر ده');
+      const remainS = r.suspended_at ? Number(r.suspended_remaining_s) || 0
+        : Math.max(0, (new Date(r.expires_at).getTime() - Date.now()) / 1000);
+      const remainingDays = Math.floor(remainS / 86400);
+      const price = Number(r.price_num) || 0;
+      const perDay = price > 0 && r.duration_days ? price / Number(r.duration_days) : 0;
+      return NextResponse.json({ ok: true, guild_name: r.guild_name, plan_name: r.plan_name,
+        remaining_days: remainingDays, amount: Math.round(perDay * remainingDays * 100) / 100 });
+    }
+    case 'refund_sub': {
+      // استرداد منظم: حساب قيمة الأيام المتبقية + سبب + تسجيل + إلغاء الاشتراك (للمالك بس)
+      const gid = str(b.guild_id, 25);
+      const reason = str(b.reason, 300);
+      if (!reason) return bad('اكتب سبب الاسترداد');
+      await ensureAdminExtra();
+      const { rows: [r] } = await q(
+        `SELECT s.expires_at, s.suspended_at, s.suspended_remaining_s, p.name AS plan_name, p.price_num, p.duration_days, g.name AS guild_name
+         FROM subscriptions s LEFT JOIN plans p ON p.id=s.plan_id LEFT JOIN bot_guilds g ON g.guild_id=s.guild_id
+         WHERE s.guild_id=$1`, [gid]);
+      if (!r) return bad('مفيش اشتراك للسيرفر ده');
+      const remainS = r.suspended_at ? Number(r.suspended_remaining_s) || 0
+        : Math.max(0, (new Date(r.expires_at).getTime() - Date.now()) / 1000);
+      const remainingDays = Math.floor(remainS / 86400);
+      const price = Number(r.price_num) || 0;
+      const amount = price > 0 && r.duration_days
+        ? Math.round((price / Number(r.duration_days)) * remainingDays * 100) / 100 : 0;
+      await q('DELETE FROM subscriptions WHERE guild_id=$1', [gid]);
+      await q(`INSERT INTO payment_refunds(guild_id,guild_name,plan_name,remaining_days,amount,reason,actor_id,actor_name)
+               VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
+        [gid, r.guild_name || null, r.plan_name || null, remainingDays, amount, reason, s.user.id, s.user.name || null]);
+      audit = `استرداد اشتراك سيرفر «${r.guild_name || gid}» (${remainingDays} يوم متبقي، ${amount} ج) — السبب: ${reason}`;
+      break;
+    }
+    case 'winback_coupon': {
+      // كوبون استرجاع خاص بضغطة: كوبون 20% لمرة واحدة + رسالة لمالك السيرفر (للمالك بس)
+      const gid = str(b.guild_id, 25);
+      if (!/^\d{17,20}$/.test(gid)) return bad('ID السيرفر غلط');
+      const pct = int(b.percent, 5, 90, 20);
+      const code = `WB-${crypto.randomBytes(3).toString('hex')}`.toUpperCase();
+      await q(`INSERT INTO coupons(code,percent,plan_id,max_uses,expires_at,note)
+               VALUES($1,$2,NULL,1,NOW()+make_interval(days => 14),$3)`,
+        [code, pct, `استرجاع سيرفر ${gid}`]);
+      const body = str(b.body, 1500) ||
+        `وحشتنا! 💜 عملنالك كوبون خصم خاص ${pct}% على أي خطة: **${code}** (صالح 14 يوم، لمرة واحدة). جدّد اشتراكك من الداشبورد واستخدم الكوبون عند الدفع.`;
+      await enqueueBotCommand(gid, 'dm_owner', { body }, s.user.id, s.user.name || null).catch(() => {});
+      audit = `كوبون استرجاع ${code} (${pct}%) لسيرفر ${gid}`;
+      await logAudit('winback_coupon', audit);
+      return NextResponse.json({ ok: true, code });
+    }
+    case 'segment_action': {
+      // إجراءات جماعية بشرائح: مراسلة مالكين الشريحة أو تمديد اشتراكاتهم
+      const segment = str(b.segment, 30);
+      const guildIds = await segmentGuilds(segment);
+      if (!guildIds) return bad('شريحة غير صالحة');
+      if (!guildIds.length) return bad('الشريحة دي فاضية دلوقتي');
+      if (b.action === 'extend') {
+        const days = int(b.days, 1, 365, 7);
+        await q(`UPDATE subscriptions SET expires_at = CASE WHEN expires_at > NOW()
+                   THEN expires_at + make_interval(days => $2) ELSE NOW() + make_interval(days => $2) END
+                 WHERE guild_id = ANY($1) AND suspended_at IS NULL`, [guildIds, days]);
+        audit = `تمديد جماعي ${days} يوم لشريحة «${SEGMENTS[segment]}» (${guildIds.length} سيرفر)`;
+      } else {
+        const body = str(b.body, 2000);
+        if (!body) return bad('اكتب نص الرسالة');
+        for (const gid of guildIds) {
+          await enqueueBotCommand(gid, 'dm_owner', { body }, s.user.id, s.user.name || null).catch(() => {});
+        }
+        audit = `مراسلة جماعية لشريحة «${SEGMENTS[segment]}» (${guildIds.length} سيرفر)`;
+      }
+      break;
+    }
+    case 'add_note': {
+      const type = b.target_type === 'guild' ? 'guild' : 'user';
+      const tid = str(b.target_id, 25);
+      const body = str(b.body, 1000);
+      if (!/^\d{17,20}$/.test(tid)) return bad('ID غير صالح');
+      if (!body) return bad('اكتب الملاحظة');
+      await ensureAdminExtra();
+      await q('INSERT INTO admin_notes(target_type,target_id,body,author_id,author_name) VALUES($1,$2,$3,$4,$5)',
+        [type, tid, body, s.user.id, s.user.name || null]);
+      audit = `ملاحظة CRM على ${type === 'guild' ? 'سيرفر' : 'مستخدم'} ${tid}`;
+      break;
+    }
+    case 'delete_note':
+      await ensureAdminExtra();
+      await q('DELETE FROM admin_notes WHERE id=$1', [Number(b.id)]);
+      audit = `حذف ملاحظة CRM #${Number(b.id)}`;
+      break;
+    case 'add_task': {
+      const title = str(b.title, 300);
+      if (!title) return bad('اكتب عنوان المهمة');
+      const due = b.due_at ? new Date(b.due_at) : null;
+      await ensureAdminExtra();
+      await q('INSERT INTO admin_tasks(title,due_at,created_by) VALUES($1,$2,$3)',
+        [title, due && Number.isFinite(due.getTime()) ? due.toISOString() : null, s.user.id]);
+      audit = `مهمة داخلية جديدة: ${title}`;
+      break;
+    }
+    case 'toggle_task':
+      await ensureAdminExtra();
+      await q('UPDATE admin_tasks SET done = NOT done, done_at = CASE WHEN done THEN NULL ELSE NOW() END WHERE id=$1', [Number(b.id)]);
+      audit = `تبديل حالة مهمة داخلية #${Number(b.id)}`;
+      break;
+    case 'delete_task':
+      await ensureAdminExtra();
+      await q('DELETE FROM admin_tasks WHERE id=$1', [Number(b.id)]);
+      audit = `حذف مهمة داخلية #${Number(b.id)}`;
       break;
     default: return bad('عملية غير معروفة');
   }
