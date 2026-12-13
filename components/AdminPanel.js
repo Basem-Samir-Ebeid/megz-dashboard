@@ -19,12 +19,15 @@ function downloadCsv(name, headers, rows) {
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
 
-export default function AdminPanel({ plans, services, platform, subs, codes, guilds, coupons = [], pays = [], grants = [], monthly = [], roleGrants = [], supportRoles = [], botGuilds = [], auditLog = [], announcements = [], radar = null, growth = [], churn = [], botStatus = null, backups = [], loginLog = [] }) {
+export default function AdminPanel({ role = 'owner', plans, services, platform, subs, codes, guilds, coupons = [], pays = [], grants = [], monthly = [], roleGrants = [], supportRoles = [], botGuilds = [], auditLog = [], announcements = [], radar = null, growth = [], churn = [], botStatus = null, backups = [], loginLog = [], recentErrors = [], dbHealth = null, adminRoles = [] }) {
   const router = useRouter();
   const [tab, setTab] = useState('overview');
   const [msg, setMsg] = useState(null);
   const [newCodes, setNewCodes] = useState([]);
   const pendingCount = pays.filter((x) => x.status === 'pending').length;
+  const activeSubs = subs.filter((x) => !x.suspended_at);
+  // تبويبات حسب الدور: المشرف/المشاهد بيشوفوا اللي يخص شغلهم بس (الفحص الحقيقي على السيرفر)
+  const visibleTabs = role === 'owner' ? TABS : TABS.filter(([k]) => ['overview', 'botops', 'pays', 'subs', 'guilds'].includes(k));
 
   // رسالة «تم» بتختفي لوحدها بعد ثواني (الأخطاء بتقعد أطول شوية)
   useEffect(() => {
@@ -51,7 +54,7 @@ export default function AdminPanel({ plans, services, platform, subs, codes, gui
     <>
       <header className="adm-head">
         <div>
-          <h1 className="adm-title"><span className="adm-crown" aria-hidden="true">👑</span> لوحة تحكم المالك</h1>
+          <h1 className="adm-title"><span className="adm-crown" aria-hidden="true">👑</span> لوحة تحكم المالك{role !== 'owner' && <span className="badge" style={{ marginInlineStart: 8 }}>{role === 'moderator' ? 'مشرف' : 'مشاهد'}</span>}</h1>
           <p className="adm-sub">الخطط والاشتراكات والمدفوعات وكل إعدادات المنصة — من مكان واحد.</p>
         </div>
         <div className="adm-head-actions">
@@ -63,7 +66,7 @@ export default function AdminPanel({ plans, services, platform, subs, codes, gui
       <div className="adm-layout">
         <aside className="adm-side">
           <nav className="adm-nav" aria-label="أقسام لوحة التحكم">
-            {TABS.map(([k, l]) => (
+            {visibleTabs.map(([k, l]) => (
               <button key={k} type="button" className={`adm-nav-item ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)}>
                 <span>{l}</span>
                 {k === 'pays' && pendingCount > 0 && <span className="adm-badge">{pendingCount}</span>}
@@ -73,8 +76,8 @@ export default function AdminPanel({ plans, services, platform, subs, codes, gui
         </aside>
         <div className="adm-main">
           {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginBottom: 12 }}>{msg.t}</div>}
-          {tab === 'overview' && <Overview pays={pays} monthly={monthly} subs={subs} botGuilds={botGuilds} go={setTab} radar={radar} growth={growth} botStatus={botStatus} call={call} />}
-          {tab === 'botops' && <BotOps status={botStatus} call={call} />}
+          {tab === 'overview' && <Overview pays={pays} monthly={monthly} subs={activeSubs} botGuilds={botGuilds} go={setTab} radar={radar} growth={growth} botStatus={botStatus} call={call} recentErrors={recentErrors} suspendedCount={subs.length - activeSubs.length} />}
+          {tab === 'botops' && <BotOps status={botStatus} call={call} dbHealth={dbHealth} recentErrors={recentErrors} role={role} />}
           {tab === 'entrance' && <OwnerEntrance />}
           {tab === 'coins' && <CoinsAdmin call={call} />}
           {tab === 'pays' && <Pays pays={pays} call={call} />}
@@ -88,7 +91,7 @@ export default function AdminPanel({ plans, services, platform, subs, codes, gui
           {tab === 'guilds' && <BotGuilds list={botGuilds} call={call} churn={churn} />}
           {tab === 'announce' && <Announcements list={announcements} call={call} platform={platform} botGuilds={botGuilds} />}
           {tab === 'backups' && <Backups list={backups} call={call} />}
-          {tab === 'settings' && <Settings platform={platform} call={call} roleGrants={roleGrants} loginLog={loginLog} />}
+          {tab === 'settings' && <Settings platform={platform} call={call} roleGrants={roleGrants} loginLog={loginLog} adminRoles={adminRoles} />}
           {tab === 'audit' && <AuditLog entries={auditLog} />}
         </div>
       </div>
@@ -105,8 +108,36 @@ const ICO = {
   globe: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8.8" /><path d="M3.2 12h17.6M12 3.2c2.5 2.6 3.8 5.6 3.8 8.8s-1.3 6.2-3.8 8.8c-2.5-2.6-3.8-5.6-3.8-8.8s1.3-6.2 3.8-8.8z" /></svg>,
 };
 
+
+// تنبيهات موحدة: دفعات معلقة + اشتراكات قربت تنتهي + موقوفة مؤقتًا + آخر أخطاء (بوت/داشبورد)
+function AlertsCard({ pending, soon, recentErrors = [], suspendedCount = 0, go }) {
+  const dayAgo = Date.now() - 864e5;
+  const fresh = recentErrors.filter((e) => new Date(e.created_at).getTime() > dayAgo);
+  const items = [];
+  if (pending.length) items.push({ icon: '💳', text: `${pending.length} طلب دفع مستني مراجعة`, tab: 'pays', cls: '' });
+  const urgent = soon.filter((s) => s.days <= 3);
+  if (urgent.length) items.push({ icon: '⏰', text: `${urgent.length} اشتراك هينتهي خلال 3 أيام`, tab: 'subs', cls: 'red' });
+  else if (soon.length) items.push({ icon: '⏰', text: `${soon.length} اشتراك هينتهي خلال 14 يوم`, tab: 'subs', cls: '' });
+  if (suspendedCount) items.push({ icon: '⏸️', text: `${suspendedCount} اشتراك موقوف مؤقتًا`, tab: 'subs', cls: '' });
+  if (fresh.length) items.push({ icon: '🚨', text: `${fresh.length} خطأ في آخر 24 ساعة (آخرها: ${fresh[0].source === 'bot' ? 'البوت' : 'الداشبورد'} — ${fresh[0].where_at || ''})`, tab: 'botops', cls: 'red' });
+  return (
+    <div className="card" style={{ marginBottom: 16 }}>
+      <h2>🔔 التنبيهات</h2>
+      {!items.length ? <div className="empty">مفيش تنبيهات — كل حاجة تمام ✅</div> : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
+          {items.map((a, i) => (
+            <button key={i} type="button" className="adm-search-item" style={{ border: '1px solid var(--border, rgba(127,127,127,.25))', borderRadius: 10 }} onClick={() => go(a.tab)}>
+              <span>{a.icon} {a.text}</span><span className={`badge ${a.cls}`}>افتح</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // نظرة عامة: أرقام سريعة من نفس البيانات اللي الصفحة بتجيبها للوحة (من غير أي استعلامات جديدة).
-function Overview({ pays, monthly, subs, botGuilds, go, radar = null, growth = [], botStatus = null, call }) {
+function Overview({ pays, monthly, subs, botGuilds, go, radar = null, growth = [], botStatus = null, call, recentErrors = [], suspendedCount = 0 }) {
   const fmt = (n) => Number(n || 0).toLocaleString('ar-EG');
   const pending = pays.filter((x) => x.status === 'pending');
   const approved = pays.filter((x) => x.status === 'approved');
@@ -118,6 +149,7 @@ function Overview({ pays, monthly, subs, botGuilds, go, radar = null, growth = [
   const label = { pending: ['بانتظار المراجعة', ''], approved: ['اتفعّل', 'green'], rejected: ['مرفوض', 'red'] };
   return (
     <>
+      <AlertsCard pending={pending} soon={soon} recentErrors={recentErrors} suspendedCount={suspendedCount} go={go} />
       <div className="adm-stats">
         <button type="button" className="card stat adm-stat adm-stat-link" onClick={() => go('pays')}>
           <span className="adm-ico">{ICO.clock}</span>
@@ -340,6 +372,8 @@ function Services({ services, platform, call }) {
 
 function Subs({ subs, plans, guilds, call }) {
   const [g, setG] = useState({ guild_id: '', plan_id: plans[0]?.id || '', days: 30 });
+  const active = subs.filter((x) => !x.suspended_at);
+  const suspended = subs.filter((x) => x.suspended_at);
   return (
     <>
       <div className="card" style={{ marginBottom: 16 }}>
@@ -359,15 +393,36 @@ function Subs({ subs, plans, guilds, call }) {
       </div>
       <div className="card">
         <h2>الاشتراكات الشغالة</h2>
-        {!subs.length ? <div className="empty">مفيش اشتراكات.</div> : (
+        {!active.length ? <div className="empty">مفيش اشتراكات شغالة.</div> : (
           <div className="table-wrap"><table>
-            <thead><tr><th>السيرفر</th><th>الخطة</th><th>ينتهي</th><th /></tr></thead>
-            <tbody>{subs.map((s) => (
+            <thead><tr><th>السيرفر</th><th>الخطة</th><th>ينتهي</th><th>إجراءات سريعة</th></tr></thead>
+            <tbody>{active.map((s) => (
               <tr key={s.guild_id}><td>{s.guild_name || <>سيرفر لسه البوت مش فيه <small className="muted" style={{ opacity: .6 }}>{s.guild_id}</small></>}</td><td>{s.plan_name}</td>
                 <td className="muted">{new Date(s.expires_at).toLocaleDateString('ar-EG')}</td>
-                <td><button className="btn sm ghost" onClick={() => call('revoke', { guild_id: s.guild_id })}>إلغاء</button></td></tr>
+                <td><div className="item-actions" style={{ marginTop: 0, flexWrap: 'wrap' }}>
+                  <button className="btn sm ghost" onClick={() => call('extend_sub', { guild_id: s.guild_id, days: 30 })}>➕ 30 يوم</button>
+                  <button className="btn sm ghost" onClick={async () => { const d = window.prompt('تمديد كام يوم؟', '30'); if (d && Number(d) > 0) await call('extend_sub', { guild_id: s.guild_id, days: Number(d) }); }}>تمديد…</button>
+                  <button className="btn sm ghost" onClick={async () => (await ask('إيقاف مؤقت للاشتراك؟\nالمميزات المدفوعة هتقف فورًا، والمدة المتبقية هتتحفظ وترجع عند الاستئناف.')) && call('suspend_sub', { guild_id: s.guild_id })}>⏸️ إيقاف مؤقت</button>
+                  <button className="btn sm ghost" onClick={async () => (await ask('إلغاء الاشتراك نهائيًا؟')) && call('revoke', { guild_id: s.guild_id })}>إلغاء</button>
+                </div></td></tr>
             ))}</tbody>
           </table></div>
+        )}
+        {suspended.length > 0 && (
+          <>
+            <h2 style={{ marginTop: 18 }}>⏸️ اشتراكات موقوفة مؤقتًا</h2>
+            <div className="table-wrap"><table>
+              <thead><tr><th>السيرفر</th><th>الخطة</th><th>المدة المحفوظة</th><th /></tr></thead>
+              <tbody>{suspended.map((s) => (
+                <tr key={s.guild_id}><td>{s.guild_name || s.guild_id}</td><td>{s.plan_name}</td>
+                  <td className="muted">{Math.ceil((Number(s.suspended_remaining_s) || 0) / 86400)} يوم</td>
+                  <td><div className="item-actions" style={{ marginTop: 0, flexWrap: 'wrap' }}>
+                    <button className="btn sm" onClick={() => call('resume_sub', { guild_id: s.guild_id })}>▶️ استئناف</button>
+                    <button className="btn sm ghost" onClick={() => call('extend_sub', { guild_id: s.guild_id, days: 30 })}>➕ 30 يوم</button>
+                  </div></td></tr>
+              ))}</tbody>
+            </table></div>
+          </>
         )}
       </div>
     </>
@@ -460,7 +515,7 @@ function Coupons({ coupons, plans, call }) {
   );
 }
 
-function Settings({ platform, call, roleGrants = [], loginLog = [] }) {
+function Settings({ platform, call, roleGrants = [], loginLog = [], adminRoles = [] }) {
   const [f, setF] = useState({ contact_link: platform.contact_link || '', contact_text: platform.contact_text || '', instapay_number: platform.instapay_number || '', instapay_name: platform.instapay_name || '', instapay_note: platform.instapay_note || '', notify_user_id: platform.notify_user_id || '', notify_channel_id: platform.notify_channel_id || '', reminder_channel_id: platform.reminder_channel_id || '', support_guild_id: platform.support_guild_id || '', subscriber_role_id: platform.subscriber_role_id || '', daily_checkin_amount: platform.daily_checkin_amount || '5', maintenance_on: !!platform.maintenance_on, maintenance_msg: platform.maintenance_msg || '' });
   const [backupBusy, setBackupBusy] = useState(false);
   const [backupMsg, setBackupMsg] = useState(null);
@@ -541,6 +596,11 @@ function Settings({ platform, call, roleGrants = [], loginLog = [] }) {
       <button className="btn primary" onClick={() => call('save_settings', f)}>حفظ</button>
     </div>
     <div className="card" style={{ marginTop: 16 }}>
+      <h2>👥 أدوار الأدمن (مشرف / مشاهد)</h2>
+      <p className="muted" style={{ marginBottom: 10 }}>المشرف يقدر يعرض اللوحة ويوافق/يرفض طلبات الدفع ويمدّد أو يوقف الاشتراكات مؤقتًا — من غير إعدادات ولا أسعار ولا حذف. المشاهد عرض بس. الدخول بحساب Discord بتاعهم (من غير كلمة سر اللوحة بتاعتك)، وكل عملية بتتسجل باسمهم في سجل العمليات.</p>
+      <AdminRolesManager list={adminRoles} call={call} />
+    </div>
+    <div className="card" style={{ marginTop: 16 }}>
       <h2>🔐 محاولات الدخول للوحة</h2>
       <p className="muted" style={{ marginBottom: 10 }}>آخر 50 محاولة دخول بكلمة سر اللوحة — الناجحة والفاشلة. كلمة السر نفسها مش بتتسجل أبدًا.</p>
       {!loginLog.length ? <div className="empty">مفيش محاولات مسجلة لسه.</div> : (
@@ -554,6 +614,36 @@ function Settings({ platform, call, roleGrants = [], loginLog = [] }) {
         </table></div>
       )}
     </div>
+    </>
+  );
+}
+
+
+function AdminRolesManager({ list = [], call }) {
+  const [f, setF] = useState({ user_id: '', role: 'moderator', note: '' });
+  const roleAr = { moderator: 'مشرف', viewer: 'مشاهد' };
+  return (
+    <>
+      <div className="item-grid">
+        <div className="field"><label className="lbl">Discord ID بتاع الشخص</label><input type="text" inputMode="numeric" dir="ltr" value={f.user_id} onChange={(e) => setF({ ...f, user_id: e.target.value.replace(/\D/g, '') })} /></div>
+        <div className="field"><label className="lbl">الدور</label>
+          <select value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>
+            <option value="moderator">مشرف — دفعات واشتراكات</option>
+            <option value="viewer">مشاهد — عرض بس</option>
+          </select></div>
+        <div className="field"><label className="lbl">ملاحظة (اختياري)</label><input type="text" maxLength={120} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></div>
+      </div>
+      <button className="btn primary" onClick={async () => { const j = await call('set_admin_role', f); if (j) setF({ user_id: '', role: 'moderator', note: '' }); }}>إضافة / تحديث الدور</button>
+      {!list.length ? <div className="empty" style={{ marginTop: 12 }}>مفيش أدمنز تانيين — إنت بس اللي بتدخل اللوحة.</div> : (
+        <div className="table-wrap" style={{ marginTop: 14 }}><table>
+          <thead><tr><th>الشخص</th><th>الدور</th><th>ملاحظة</th><th /></tr></thead>
+          <tbody>{list.map((r) => (
+            <tr key={r.user_id}><td>{r.name || '—'}<div className="muted" dir="ltr" style={{ fontSize: '.72rem' }}>{r.user_id}</div></td>
+              <td><span className="badge green">{roleAr[r.role] || r.role}</span></td><td className="muted">{r.note || '—'}</td>
+              <td><button className="btn sm ghost" onClick={async () => (await ask('حذف دور الأدمن ده؟ هيفقد دخول اللوحة فورًا.')) && call('remove_admin_role', { user_id: r.user_id })}>🗑️ حذف</button></td></tr>
+          ))}</tbody>
+        </table></div>
+      )}
     </>
   );
 }
@@ -649,7 +739,7 @@ function Announcements({ list, call, platform = {}, botGuilds = [] }) {
 }
 
 function AuditLog({ entries }) {
-  const OP_AR = { save_plan: 'حفظ خطة', delete_plan: 'حذف خطة', save_services: 'الخدمات المدفوعة', save_settings: 'إعدادات المنصة', approve_payment: 'موافقة دفع', reject_payment: 'رفض دفع', clear_payments: 'مسح الدفعات', reset_revenue: 'تصفير إيرادات', grant: 'منح اشتراك', revoke: 'إلغاء اشتراك', grant_user: 'صلاحية مستخدم', revoke_user: 'حذف صلاحية', gen_codes: 'توليد أكواد', delete_code: 'حذف كود', save_coupon: 'إنشاء كوبون', toggle_coupon: 'تبديل كوبون', delete_coupon: 'حذف كوبون', leave_guild: 'إخراج البوت', coins_adjust: 'تعديل عملات', coins_freeze: 'تجميد محفظة', coins_reverse: 'عكس عملية', create_announcement: 'إعلان جديد', delete_announcement: 'حذف إعلان', dm_owner: 'مراسلة مالك سيرفر', db_backup: 'نسخة احتياطية', create_backup: 'إنشاء نسخة مخزنة', restart_bot: 'إعادة تشغيل البوت' };
+  const OP_AR = { save_plan: 'حفظ خطة', delete_plan: 'حذف خطة', save_services: 'الخدمات المدفوعة', save_settings: 'إعدادات المنصة', approve_payment: 'موافقة دفع', reject_payment: 'رفض دفع', clear_payments: 'مسح الدفعات', reset_revenue: 'تصفير إيرادات', grant: 'منح اشتراك', revoke: 'إلغاء اشتراك', grant_user: 'صلاحية مستخدم', revoke_user: 'حذف صلاحية', gen_codes: 'توليد أكواد', delete_code: 'حذف كود', save_coupon: 'إنشاء كوبون', toggle_coupon: 'تبديل كوبون', delete_coupon: 'حذف كوبون', leave_guild: 'إخراج البوت', coins_adjust: 'تعديل عملات', coins_freeze: 'تجميد محفظة', coins_reverse: 'عكس عملية', create_announcement: 'إعلان جديد', delete_announcement: 'حذف إعلان', dm_owner: 'مراسلة مالك سيرفر', db_backup: 'نسخة احتياطية', create_backup: 'إنشاء نسخة مخزنة', restart_bot: 'إعادة تشغيل البوت', extend_sub: 'تمديد اشتراك', suspend_sub: 'إيقاف مؤقت لاشتراك', resume_sub: 'استئناف اشتراك', set_admin_role: 'تعيين دور أدمن', remove_admin_role: 'حذف دور أدمن' };
   return (
     <div className="card">
       <h2>سجل العمليات</h2>
@@ -915,7 +1005,7 @@ function BotGuilds({ list, call, churn = [] }) {
 }
 
 // ===== تشغيل البوت: حالة النبض من bot_status (نفس مصدر صفحة /status) + زرار ريستارت =====
-function BotOps({ status, call }) {
+function BotOps({ status, call, dbHealth = null, recentErrors = [], role = 'owner' }) {
   const [busy, setBusy] = useState(false);
   const fmtDT = (v) => (v ? new Date(v).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Cairo' }) : '—');
   const fmtDur = (sec) => {
@@ -928,11 +1018,32 @@ function BotOps({ status, call }) {
     if (m || !parts.length) parts.push(`${m.toLocaleString('ar-EG')} دقيقة`);
     return parts.join(' و');
   };
+  const sysCards = (
+    <>
+      <div className="adm-stats" style={{ marginTop: 12, marginBottom: 4 }}>
+        <div className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>قاعدة البيانات</span><span style={{ display: 'block', marginTop: 4 }}><span className={`badge ${dbHealth?.ok ? 'green' : 'red'}`}>{dbHealth?.ok ? '🟢 شغالة' : '🔴 مش بترد'}</span></span><span className="sub" style={{ display: 'block' }}>{dbHealth?.ms != null ? `زمن الاستعلام ${dbHealth.ms}ms` : '—'}</span></span></div>
+        <div className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>أخطاء حديثة</span><span className="value" style={{ display: 'block', fontSize: '1.35rem' }}>{recentErrors.length}</span><span className="sub" style={{ display: 'block' }}>آخر {recentErrors.length} خطأ مسجل (بوت + داشبورد)</span></span></div>
+      </div>
+      <h3 style={{ marginTop: 14 }}>آخر الأخطاء</h3>
+      {!recentErrors.length ? <div className="empty">مفيش أخطاء مسجلة 🎉</div> : (
+        <div className="table-wrap"><table>
+          <thead><tr><th>الوقت</th><th>المصدر</th><th>المكان</th><th>الخطأ</th></tr></thead>
+          <tbody>{recentErrors.map((e) => (
+            <tr key={e.id}><td className="muted" style={{ whiteSpace: 'nowrap' }}>{fmtDT(e.created_at)}</td>
+              <td><span className={`badge ${e.source === 'bot' ? 'red' : ''}`}>{e.source === 'bot' ? '🤖 البوت' : '🌐 الداشبورد'}</span></td>
+              <td><code dir="ltr" style={{ fontSize: '.72rem' }}>{e.where_at || '—'}</code></td>
+              <td className="muted" style={{ fontSize: '.78rem', maxWidth: 420, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={e.message || ''}>{String(e.message || '').split('\n')[0]}</td></tr>
+          ))}</tbody>
+        </table></div>
+      )}
+    </>
+  );
   if (!status) {
     return (
       <div className="card" style={{ marginBottom: 16 }}>
         <h2>🖥️ تشغيل البوت</h2>
         <div className="empty">مفيش بيانات نبض من البوت لسه.</div>
+        {sysCards}
       </div>
     );
   }
@@ -956,9 +1067,10 @@ function BotOps({ status, call }) {
         <div className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>آخر نبض</span><span className="value" style={{ display: 'block', fontSize: '1.05rem' }}>{fmtDT(status.last_heartbeat)}</span><span className="sub" style={{ display: 'block' }}>النبض بيتحدث كل 30 ثانية</span></span></div>
       </div>
       <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 10 }}>
-        <button type="button" className="btn sm" disabled={busy} onClick={restart}>{busy ? 'جارٍ الإرسال…' : '🔄 إعادة تشغيل البوت'}</button>
+        {role === 'owner' && <button type="button" className="btn sm" disabled={busy} onClick={restart}>{busy ? 'جارٍ الإرسال…' : '🔄 إعادة تشغيل البوت'}</button>}
         <span className="hint">الريستارت بيتنفّذ بأمر من البوت نفسه (خروج نضيف)، والواتش دوج على الجهاز بيرجّعه تلقائيًا.</span>
       </div>
+      {sysCards}
     </div>
   );
 }
@@ -1001,13 +1113,25 @@ function AdminSearch({ go }) {
   const [q, setQ] = useState('');
   const [res, setRes] = useState(null);
   const [open, setOpen] = useState(false);
+  const [sel, setSel] = useState(0);
   const timer = useRef(null);
   const box = useRef(null);
+  const inputRef = useRef(null);
   useEffect(() => {
     const off = (e) => { if (box.current && !box.current.contains(e.target)) setOpen(false); };
     document.addEventListener('pointerdown', off);
-    return () => document.removeEventListener('pointerdown', off);
-  }, []);
+    // Ctrl+K / Cmd+K: فتح البحث من أي مكان في اللوحة
+    const hot = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        inputRef.current?.focus();
+        inputRef.current?.select();
+        if (res) setOpen(true);
+      }
+    };
+    document.addEventListener('keydown', hot);
+    return () => { document.removeEventListener('pointerdown', off); document.removeEventListener('keydown', hot); };
+  }, [res]);
   function onChange(e) {
     const v = e.target.value;
     setQ(v);
@@ -1017,36 +1141,49 @@ function AdminSearch({ go }) {
       try {
         const r = await fetch(`/api/admin/search?q=${encodeURIComponent(v.trim())}`);
         const j = await r.json().catch(() => null);
-        if (r.ok && j) { setRes(j); setOpen(true); }
+        if (r.ok && j) { setRes(j); setOpen(true); setSel(0); }
       } catch { /* تجاهل: البحث بيتجدد مع الكتابة */ }
     }, 250);
   }
   function pick(tab) { setOpen(false); setQ(''); setRes(null); go(tab); }
-  const total = res ? (res.users.length + res.guilds.length + res.codes.length + res.subs.length) : 0;
+  // قائمة مسطحة للتنقل بالكيبورد (أسهم + Enter)
+  const flat = !res ? [] : [
+    ...res.users.map((u) => ({ tab: 'users', group: '👤 المستخدمين', main: u.name || '—', sub: u.id, mono: true })),
+    ...res.guilds.map((g) => ({ tab: 'guilds', group: '🌐 السيرفرات', main: g.name || '—', sub: g.members != null ? `${Number(g.members).toLocaleString('ar-EG')} عضو` : '' })),
+    ...res.codes.map((c) => ({ tab: 'codes', group: '🎟️ الأكواد', main: c.code, mono: true, sub: `${c.plan_name} · ${c.days} يوم${c.used_by_guild ? ' · مستخدم' : ''}` })),
+    ...res.subs.map((s) => ({ tab: 'subs', group: '✨ الاشتراكات', main: s.guild_name || s.guild_id, sub: `${s.plan_name}${s.expires_at ? ` · لحد ${new Date(s.expires_at).toLocaleDateString('ar-EG', { timeZone: 'Africa/Cairo' })}` : ''}` })),
+  ];
+  function onKey(e) {
+    if (e.key === 'Escape') { setOpen(false); return; }
+    if (!open || !flat.length) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); setSel((v) => (v + 1) % flat.length); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setSel((v) => (v - 1 + flat.length) % flat.length); }
+    else if (e.key === 'Enter') { e.preventDefault(); pick(flat[sel].tab); }
+  }
+  let lastGroup = null;
   return (
     <div className="adm-search" ref={box}>
-      <input type="search" value={q} onChange={onChange} placeholder="🔎 بحث سريع…" aria-label="بحث شامل في اللوحة"
+      <input ref={inputRef} type="search" value={q} onChange={onChange} placeholder="🔎 بحث سريع… (Ctrl+K)" aria-label="بحث شامل في اللوحة"
         onFocus={() => { if (res) setOpen(true); }}
-        onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }} />
+        onKeyDown={onKey} />
       {open && res && (
         <div className="adm-search-pop">
-          {total === 0 && <div className="empty" style={{ padding: '10px 12px' }}>مفيش نتائج مطابقة.</div>}
-          {res.users.length > 0 && <>
-            <div className="adm-search-group">👤 المستخدمين</div>
-            {res.users.map((u) => <button key={u.id} type="button" className="adm-search-item" onClick={() => pick('users')}><span>{u.name || '—'}</span><code dir="ltr" className="muted" style={{ fontSize: '.72rem' }}>{u.id}</code></button>)}
-          </>}
-          {res.guilds.length > 0 && <>
-            <div className="adm-search-group">🌐 السيرفرات</div>
-            {res.guilds.map((g) => <button key={g.id} type="button" className="adm-search-item" onClick={() => pick('guilds')}><span>{g.name || '—'}</span><span className="muted" style={{ fontSize: '.75rem' }}>{g.members != null ? `${Number(g.members).toLocaleString('ar-EG')} عضو` : ''}</span></button>)}
-          </>}
-          {res.codes.length > 0 && <>
-            <div className="adm-search-group">🎟️ الأكواد</div>
-            {res.codes.map((c) => <button key={c.code} type="button" className="adm-search-item" onClick={() => pick('codes')}><code dir="ltr">{c.code}</code><span className="muted" style={{ fontSize: '.75rem' }}>{c.plan_name} · {c.days} يوم{c.used_by_guild ? ' · مستخدم' : ''}</span></button>)}
-          </>}
-          {res.subs.length > 0 && <>
-            <div className="adm-search-group">✨ الاشتراكات</div>
-            {res.subs.map((s) => <button key={s.guild_id} type="button" className="adm-search-item" onClick={() => pick('subs')}><span>{s.guild_name || s.guild_id}</span><span className="muted" style={{ fontSize: '.75rem' }}>{s.plan_name}{s.expires_at ? ` · لحد ${new Date(s.expires_at).toLocaleDateString('ar-EG', { timeZone: 'Africa/Cairo' })}` : ''}</span></button>)}
-          </>}
+          {flat.length === 0 && <div className="empty" style={{ padding: '10px 12px' }}>مفيش نتائج مطابقة.</div>}
+          {flat.map((it, i) => {
+            const head = it.group !== lastGroup ? it.group : null;
+            lastGroup = it.group;
+            return (
+              <div key={`${it.tab}-${i}`}>
+                {head && <div className="adm-search-group">{head}</div>}
+                <button type="button" className="adm-search-item" style={i === sel ? { background: 'var(--tint, rgba(212,175,55,.14))' } : undefined}
+                  onMouseEnter={() => setSel(i)} onClick={() => pick(it.tab)}>
+                  {it.mono ? <code dir="ltr">{it.main}</code> : <span>{it.main}</span>}
+                  <span className="muted" style={{ fontSize: '.75rem' }}>{it.sub}</span>
+                </button>
+              </div>
+            );
+          })}
+          {flat.length > 0 && <div className="hint" style={{ padding: '6px 10px' }}>↑↓ للتنقل · Enter للفتح · Esc للإغلاق</div>}
         </div>
       )}
     </div>

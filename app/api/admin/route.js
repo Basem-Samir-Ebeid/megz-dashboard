@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { getSession } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
-import { isOwner } from '@/lib/platform';
+import { getAdminRole, canDoOp, ADMIN_ROLES } from '@/lib/adminRoles';
 import { SVC } from '@/lib/schema';
 import { activate, queueSubRole, dmCustomer } from '@/lib/subs';
 import { onPaymentApproved } from '@/lib/refshare';
@@ -24,10 +24,14 @@ export async function POST(req) {
   const origin = req.headers.get('origin');
   if (origin && new URL(origin).host !== req.headers.get('host')) return bad('forbidden', 403);
   const s = await getSession();
-  if (!s || !isOwner(s.user.id)) return bad('للمالك فقط', 403);
-  if (!(await gateOk(s.id))) return bad('سجّل دخول Admin الأول', 401);
+  if (!s) return bad('للمالك فقط', 403);
+  const role = await getAdminRole(s.user.id);
+  if (!role) return bad('للمالك فقط', 403);
+  // المالك: بوابة كلمة السر زي ما هي. المشرف/المشاهد: الدور في admin_roles يكفي.
+  if (role === 'owner' && !(await gateOk(s.id))) return bad('سجّل دخول Admin الأول', 401);
   let b;
   try { b = await req.json(); } catch { return bad('بيانات غير صالحة'); }
+  if (!canDoOp(role, b.op)) return bad('صلاحيتك في اللوحة ما تسمحش بالعملية دي', 403);
   await ensure();
 
   // سجل عمليات الأدمن: كل عملية تعديل ناجحة بتتسجل (مين عمل إيه وإمتى) — القراءات مش بتتسجل
@@ -329,6 +333,59 @@ export async function POST(req) {
       audit = `عكس عملية عملات #${Number(b.ledger_id)}`;
       break;
     }
+    case 'extend_sub': {
+      const gid = str(b.guild_id, 25);
+      if (!/^\d{17,20}$/.test(gid)) return bad('ID السيرفر غلط');
+      const days = int(b.days, 1, 3650, 30);
+      const { rows: [ex] } = await q('SELECT guild_id, suspended_at FROM subscriptions WHERE guild_id=$1', [gid]);
+      if (!ex) return bad('مفيش اشتراك للسيرفر ده');
+      if (ex.suspended_at) {
+        // موقوف مؤقتًا: التمديد بيروح للمدة المحفوظة، والاستئناف هيطبّقها
+        await q('UPDATE subscriptions SET suspended_remaining_s = COALESCE(suspended_remaining_s,0) + $2 WHERE guild_id=$1', [gid, days * 86400]);
+      } else {
+        await q(`UPDATE subscriptions SET expires_at = CASE WHEN expires_at > NOW()
+          THEN expires_at + make_interval(days => $2) ELSE NOW() + make_interval(days => $2) END WHERE guild_id=$1`, [gid, days]);
+      }
+      audit = `تمديد اشتراك السيرفر ${gid} بـ ${days} يوم`;
+      break;
+    }
+    case 'suspend_sub': {
+      const gid = str(b.guild_id, 25);
+      if (!/^\d{17,20}$/.test(gid)) return bad('ID السيرفر غلط');
+      const { rows: [r] } = await q(
+        `UPDATE subscriptions SET suspended_at=NOW(),
+           suspended_remaining_s = GREATEST(0, EXTRACT(EPOCH FROM (expires_at - NOW()))::bigint),
+           expires_at = NOW()
+         WHERE guild_id=$1 AND suspended_at IS NULL AND expires_at > NOW() RETURNING guild_id`, [gid]);
+      if (!r) return bad('الاشتراك مش شغال أو موقوف أصلًا');
+      audit = `إيقاف مؤقت لاشتراك السيرفر ${gid}`;
+      break;
+    }
+    case 'resume_sub': {
+      const gid = str(b.guild_id, 25);
+      if (!/^\d{17,20}$/.test(gid)) return bad('ID السيرفر غلط');
+      const { rows: [r] } = await q(
+        `UPDATE subscriptions SET expires_at = NOW() + make_interval(secs => COALESCE(suspended_remaining_s,0)::double precision),
+           suspended_at=NULL, suspended_remaining_s=NULL
+         WHERE guild_id=$1 AND suspended_at IS NOT NULL RETURNING guild_id`, [gid]);
+      if (!r) return bad('الاشتراك مش موقوف');
+      audit = `استئناف اشتراك السيرفر ${gid}`;
+      break;
+    }
+    case 'set_admin_role': {
+      const uid = str(b.user_id, 25);
+      if (!/^\d{17,20}$/.test(uid)) return bad('ID المستخدم غلط');
+      if (!ADMIN_ROLES.includes(b.role)) return bad('الدور غير صالح');
+      await q(`INSERT INTO admin_roles(user_id,role,note,added_by) VALUES($1,$2,$3,$4)
+        ON CONFLICT (user_id) DO UPDATE SET role=EXCLUDED.role, note=EXCLUDED.note, added_by=EXCLUDED.added_by, updated_at=NOW()`,
+        [uid, b.role, str(b.note, 120), s.user.id]);
+      audit = `تعيين دور أدمن «${b.role === 'moderator' ? 'مشرف' : 'مشاهد'}» للمستخدم ${uid}`;
+      break;
+    }
+    case 'remove_admin_role':
+      await q('DELETE FROM admin_roles WHERE user_id=$1', [str(b.user_id, 25)]);
+      audit = `حذف دور أدمن المستخدم ${str(b.user_id, 25)}`;
+      break;
     default: return bad('عملية غير معروفة');
   }
   if (audit) await logAudit(b.op, audit);
