@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { getSession } from '@/lib/session';
-import { q, ensure } from '@/lib/db';
+import { q, ensure, pool } from '@/lib/db';
 import { getAdminRole, canDoOp, ADMIN_ROLES } from '@/lib/adminRoles';
 import { SVC } from '@/lib/schema';
 import { activate, queueSubRole, dmCustomer } from '@/lib/subs';
 import { onPaymentApproved } from '@/lib/refshare';
 import { gateOk } from '@/lib/adminGate';
-import { normCode } from '@/lib/coupons';
+import { normCode, releaseCoupon } from '@/lib/coupons';
 import { botRaw, getUsers, getChannels } from '@/lib/discord';
 import { credit, getWallet, ledger, reversePurchase } from '@/lib/coins';
 import { enqueueBotCommand, enqueueWebhookEvent } from '@/lib/botCommands';
@@ -20,6 +20,29 @@ const bad = (error, status = 400) => NextResponse.json({ error }, { status });
 const KEYS = Object.keys(SVC).filter((k) => !SVC[k].soon);
 const int = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
 const str = (v, max) => String(v ?? '').trim().slice(0, max);
+
+
+// حساب الاسترداد من الدفع الأصلي اللي غطّى الفترة غير المستخدمة (مش سعر الخطة الحالي):
+// كوبون 50% على خطة 200 = دفع 100، فالاسترداد من الـ100. التجريبي/المنح بلا دفع = صفر نقدي.
+async function refundCalc(run, gid) {
+  const { rows: [r] } = await run(
+    `SELECT s.plan_id, s.expires_at, s.suspended_at, s.suspended_remaining_s, p.name AS plan_name, g.name AS guild_name
+     FROM subscriptions s LEFT JOIN plans p ON p.id=s.plan_id LEFT JOIN bot_guilds g ON g.guild_id=s.guild_id
+     WHERE s.guild_id=$1`, [gid]);
+  if (!r) return null;
+  const remainS = r.suspended_at ? Number(r.suspended_remaining_s) || 0
+    : Math.max(0, (new Date(r.expires_at).getTime() - Date.now()) / 1000);
+  const remainingDays = Math.floor(remainS / 86400);
+  const { rows: [pay] } = await run(
+    `SELECT COALESCE(rc.amount, r.amount_num) AS paid, r.days
+     FROM payment_requests r LEFT JOIN payment_receipts rc ON rc.payment_id = r.id
+     WHERE r.guild_id=$1 AND r.status='approved' ORDER BY r.decided_at DESC NULLS LAST, r.id DESC LIMIT 1`, [gid]).catch(() => ({ rows: [] }));
+  const paid = Number(pay?.paid) || 0;
+  const paidDays = Number(pay?.days) || 0;
+  const amount = paid > 0 && paidDays > 0
+    ? Math.round(Math.min(paid, (paid / paidDays) * remainingDays) * 100) / 100 : 0;
+  return { ...r, remainingDays, amount, paid, paidDays };
+}
 
 export async function POST(req) {
   const origin = req.headers.get('origin');
@@ -90,12 +113,27 @@ export async function POST(req) {
       const parsed = parseFloat(String(r.amount_text || '').replace(/[^\d.]/g, ''));
       const amt = b.amount === '' || b.amount == null ? (Number.isFinite(parsed) ? parsed : null) : Math.max(0, Math.min(1e7, Number(b.amount) || 0));
       await ensureAdminExtra().catch(() => {});
-      const receiptToken = crypto.randomBytes(18).toString('hex');
-      await q("UPDATE payment_requests SET status='approved', decided_at=NOW(), decided_by=$2, days=$3, note=$4, amount_num=$5, receipt_token=COALESCE(receipt_token,$6) WHERE id=$1", [r.id, s.user.id, days, str(b.note, 200), amt, receiptToken]).catch(async () => {
+      const genToken = crypto.randomBytes(18).toString('hex');
+      // الرابط بيتبعت بالرمز المخزّن فعلًا بس — لو التحديث بالرمز فشل والبديل نجح،
+      // مفيش رابط إيصال في الرسالة (رسالة التفعيل العادية بتتبعت زي ما هي)
+      let receiptToken = null;
+      try {
+        const { rows: [up] } = await q("UPDATE payment_requests SET status='approved', decided_at=NOW(), decided_by=$2, days=$3, note=$4, amount_num=$5, receipt_token=COALESCE(receipt_token,$6) WHERE id=$1 RETURNING receipt_token", [r.id, s.user.id, days, str(b.note, 200), amt, genToken]);
+        receiptToken = up?.receipt_token || null;
+      } catch {
         await q("UPDATE payment_requests SET status='approved', decided_at=NOW(), decided_by=$2, days=$3, note=$4, amount_num=$5 WHERE id=$1", [r.id, s.user.id, days, str(b.note, 200), amt]);
-      });
+      }
+      if (receiptToken) {
+        // لقطة إيصال ثابتة بالمبلغ المعتمد (شامل أي تعديل يدوي) — ما تتأثرش بتصفير/مسح لاحق
+        await q(`INSERT INTO payment_receipts(token,payment_id,guild_id,guild_name,user_name,plan_name,days,amount,amount_text,coupon_code,discount_pct,reference,created_at,decided_at,expires_at)
+          SELECT $1, r.id, r.guild_id, g.name, r.user_name, p.name, $3, $4, r.amount_text, r.coupon_code, r.discount_pct, r.reference, r.created_at, NOW(), s.expires_at
+          FROM payment_requests r LEFT JOIN plans p ON p.id=r.plan_id LEFT JOIN bot_guilds g ON g.guild_id=r.guild_id
+          LEFT JOIN subscriptions s ON s.guild_id=r.guild_id WHERE r.id=$2
+          ON CONFLICT (token) DO NOTHING`, [receiptToken, r.id, days, amt]).catch(() => {});
+      }
       audit = `موافقة على طلب دفع #${r.id} (سيرفر ${r.guild_id}، ${days} يوم)`;
-      if (r.coupon_code) await q('UPDATE coupons SET used_count = used_count + 1 WHERE code=$1', [r.coupon_code]).catch(() => {});
+      // الكوبون اتحسب عند الحجز وقت تقديم الطلب؛ الطلبات القديمة قبل الحجز بتتحسب هنا
+      if (r.coupon_code && !r.coupon_reserved) await q('UPDATE coupons SET used_count = used_count + 1 WHERE code=$1', [r.coupon_code]).catch(() => {});
       // رسالة خاصة للعميل (لو الخاص مقفول منتجاهل بهدوء)
       try {
         const { rows: [ex] } = await q('SELECT s.expires_at, p.name AS plan_name FROM subscriptions s LEFT JOIN plans p ON p.id=s.plan_id WHERE s.guild_id=$1', [r.guild_id]);
@@ -116,8 +154,9 @@ export async function POST(req) {
       break;
     }
     case 'reject_payment': {
-      const { rows: [rj] } = await q("UPDATE payment_requests SET status='rejected', decided_at=NOW(), decided_by=$2, note=$3 WHERE id=$1 AND status='pending' RETURNING user_id", [Number(b.id), s.user.id, str(b.note, 200)]);
+      const { rows: [rj] } = await q("UPDATE payment_requests SET status='rejected', decided_at=NOW(), decided_by=$2, note=$3 WHERE id=$1 AND status='pending' RETURNING user_id, coupon_code, coupon_reserved", [Number(b.id), s.user.id, str(b.note, 200)]);
       if (rj) {
+        if (rj.coupon_code && rj.coupon_reserved) await releaseCoupon(rj.coupon_code);
         audit = `رفض طلب دفع #${Number(b.id)}`;
         const why = str(b.note, 200);
         await dmCustomer(rj.user_id, `⚠️ للأسف مقدرناش نفعّل اشتراكك بالطلب ده.${why ? `\nالسبب: ${why}` : ''}\nتقدر تبعت طلب جديد من صفحة الاشتراك مع إيصال واضح، أو كلّمنا لو محتاج مساعدة.`);
@@ -412,41 +451,48 @@ export async function POST(req) {
     }
     case 'refund_quote': {
       const gid = str(b.guild_id, 25);
-      const { rows: [r] } = await q(
-        `SELECT s.expires_at, s.suspended_at, s.suspended_remaining_s, p.name AS plan_name, p.price_num, p.duration_days, g.name AS guild_name
-         FROM subscriptions s LEFT JOIN plans p ON p.id=s.plan_id LEFT JOIN bot_guilds g ON g.guild_id=s.guild_id
-         WHERE s.guild_id=$1`, [gid]);
-      if (!r) return bad('مفيش اشتراك للسيرفر ده');
-      const remainS = r.suspended_at ? Number(r.suspended_remaining_s) || 0
-        : Math.max(0, (new Date(r.expires_at).getTime() - Date.now()) / 1000);
-      const remainingDays = Math.floor(remainS / 86400);
-      const price = Number(r.price_num) || 0;
-      const perDay = price > 0 && r.duration_days ? price / Number(r.duration_days) : 0;
-      return NextResponse.json({ ok: true, guild_name: r.guild_name, plan_name: r.plan_name,
-        remaining_days: remainingDays, amount: Math.round(perDay * remainingDays * 100) / 100 });
+      await ensureAdminExtra().catch(() => {});
+      const c = await refundCalc(q, gid);
+      if (!c) return bad('مفيش اشتراك للسيرفر ده');
+      return NextResponse.json({ ok: true, guild_name: c.guild_name, plan_name: c.plan_name,
+        plan_id: c.plan_id, expires_at: new Date(c.expires_at).toISOString(),
+        remaining_days: c.remainingDays, amount: c.amount });
     }
     case 'refund_sub': {
-      // استرداد منظم: حساب قيمة الأيام المتبقية + سبب + تسجيل + إلغاء الاشتراك (للمالك بس)
+      // استرداد منظم (للمالك بس): التأكيد مربوط بحالة الاشتراك المعروضة (انتهاء+خطة+مبلغ)،
+      // والحذف + تسجيل الاسترداد في معاملة واحدة — لو أي خطوة فشلت كله بيتراجع.
       const gid = str(b.guild_id, 25);
       const reason = str(b.reason, 300);
       if (!reason) return bad('اكتب سبب الاسترداد');
       await ensureAdminExtra();
-      const { rows: [r] } = await q(
-        `SELECT s.expires_at, s.suspended_at, s.suspended_remaining_s, p.name AS plan_name, p.price_num, p.duration_days, g.name AS guild_name
-         FROM subscriptions s LEFT JOIN plans p ON p.id=s.plan_id LEFT JOIN bot_guilds g ON g.guild_id=s.guild_id
-         WHERE s.guild_id=$1`, [gid]);
-      if (!r) return bad('مفيش اشتراك للسيرفر ده');
-      const remainS = r.suspended_at ? Number(r.suspended_remaining_s) || 0
-        : Math.max(0, (new Date(r.expires_at).getTime() - Date.now()) / 1000);
-      const remainingDays = Math.floor(remainS / 86400);
-      const price = Number(r.price_num) || 0;
-      const amount = price > 0 && r.duration_days
-        ? Math.round((price / Number(r.duration_days)) * remainingDays * 100) / 100 : 0;
-      await q('DELETE FROM subscriptions WHERE guild_id=$1', [gid]);
-      await q(`INSERT INTO payment_refunds(guild_id,guild_name,plan_name,remaining_days,amount,reason,actor_id,actor_name)
-               VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
-        [gid, r.guild_name || null, r.plan_name || null, remainingDays, amount, reason, s.user.id, s.user.name || null]);
-      audit = `استرداد اشتراك سيرفر «${r.guild_name || gid}» (${remainingDays} يوم متبقي، ${amount} ج) — السبب: ${reason}`;
+      const client = await pool.connect();
+      let done = null;
+      try {
+        await client.query('BEGIN');
+        const run = (sql, params) => client.query(sql, params);
+        const { rows: [lock] } = await run('SELECT guild_id FROM subscriptions WHERE guild_id=$1 FOR UPDATE', [gid]);
+        if (!lock) { await client.query('ROLLBACK'); return bad('مفيش اشتراك للسيرفر ده'); }
+        const c = await refundCalc(run, gid);
+        const expOk = b.expected_expires_at
+          && Math.abs(new Date(c.expires_at).getTime() - new Date(b.expected_expires_at).getTime()) < 2000
+          && Number(b.expected_plan_id) === Number(c.plan_id)
+          && Math.abs(Number(b.expected_amount) - c.amount) < 0.01;
+        if (!expOk) {
+          await client.query('ROLLBACK');
+          return bad('الاشتراك اتغير من ساعة ما شفت العرض (تجديد/تعديل) — افتح الاسترداد تاني وشوف العرض الجديد قبل التأكيد.');
+        }
+        const del = await run('DELETE FROM subscriptions WHERE guild_id=$1', [gid]);
+        if (!del.rowCount) { await client.query('ROLLBACK'); return bad('الاشتراك اتلغى أصلًا'); }
+        await run(`INSERT INTO payment_refunds(guild_id,guild_name,plan_name,remaining_days,amount,reason,actor_id,actor_name)
+                 VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
+          [gid, c.guild_name || null, c.plan_name || null, c.remainingDays, c.amount, reason, s.user.id, s.user.name || null]);
+        await client.query('COMMIT');
+        done = c;
+      } catch (e) {
+        await client.query('ROLLBACK').catch(() => {});
+        throw e;
+      } finally { client.release(); }
+      audit = `استرداد اشتراك سيرفر «${done.guild_name || gid}» (${done.remainingDays} يوم متبقي، ${done.amount} ج) — السبب: ${reason}`;
       break;
     }
     case 'winback_coupon': {
@@ -455,37 +501,47 @@ export async function POST(req) {
       if (!/^\d{17,20}$/.test(gid)) return bad('ID السيرفر غلط');
       const pct = int(b.percent, 5, 90, 20);
       const code = `WB-${crypto.randomBytes(3).toString('hex')}`.toUpperCase();
-      await q(`INSERT INTO coupons(code,percent,plan_id,max_uses,expires_at,note)
-               VALUES($1,$2,NULL,1,NOW()+make_interval(days => 14),$3)`,
-        [code, pct, `استرجاع سيرفر ${gid}`]);
+      await ensureAdminExtra().catch(() => {});
+      await q(`INSERT INTO coupons(code,percent,plan_id,max_uses,expires_at,note,guild_id)
+               VALUES($1,$2,NULL,1,NOW()+make_interval(days => 14),$3,$4)`,
+        [code, pct, `استرجاع سيرفر ${gid}`, gid]);
       const body = str(b.body, 1500) ||
         `وحشتنا! 💜 عملنالك كوبون خصم خاص ${pct}% على أي خطة: **${code}** (صالح 14 يوم، لمرة واحدة). جدّد اشتراكك من الداشبورد واستخدم الكوبون عند الدفع.`;
-      await enqueueBotCommand(gid, 'dm_owner', { body }, s.user.id, s.user.name || null).catch(() => {});
-      audit = `كوبون استرجاع ${code} (${pct}%) لسيرفر ${gid}`;
+      let dmQueued = true;
+      await enqueueBotCommand(gid, 'dm_owner', { body }, s.user.id, s.user.name || null).catch(() => { dmQueued = false; });
+      audit = `كوبون استرجاع ${code} (${pct}%) لسيرفر ${gid}${dmQueued ? ' — رسالة الخاص في الطابور' : ' — ⚠️ رسالة الخاص ما اتحطتش في الطابور'}`;
       await logAudit('winback_coupon', audit);
-      return NextResponse.json({ ok: true, code });
+      return NextResponse.json({ ok: true, code, dm_queued: dmQueued });
     }
     case 'segment_action': {
-      // إجراءات جماعية بشرائح: مراسلة مالكين الشريحة أو تمديد اشتراكاتهم
+      // إجراءات جماعية بشرائح — للمالك بس (بوابة canDoOp): مراسلة باسم البوت أو تمديد جماعي
       const segment = str(b.segment, 30);
       const guildIds = await segmentGuilds(segment);
       if (!guildIds) return bad('شريحة غير صالحة');
       if (!guildIds.length) return bad('الشريحة دي فاضية دلوقتي');
       if (b.action === 'extend') {
+        if (segment === 'free_active') return bad('الشريحة المجانية للمراسلة بس — مفيش اشتراك يتمدد');
         const days = int(b.days, 1, 365, 7);
-        await q(`UPDATE subscriptions SET expires_at = CASE WHEN expires_at > NOW()
+        const upd = await q(`UPDATE subscriptions SET expires_at = CASE WHEN expires_at > NOW()
                    THEN expires_at + make_interval(days => $2) ELSE NOW() + make_interval(days => $2) END
                  WHERE guild_id = ANY($1) AND suspended_at IS NULL`, [guildIds, days]);
-        audit = `تمديد جماعي ${days} يوم لشريحة «${SEGMENTS[segment]}» (${guildIds.length} سيرفر)`;
-      } else {
-        const body = str(b.body, 2000);
-        if (!body) return bad('اكتب نص الرسالة');
-        for (const gid of guildIds) {
-          await enqueueBotCommand(gid, 'dm_owner', { body }, s.user.id, s.user.name || null).catch(() => {});
-        }
-        audit = `مراسلة جماعية لشريحة «${SEGMENTS[segment]}» (${guildIds.length} سيرفر)`;
+        audit = `تمديد جماعي ${days} يوم لشريحة «${SEGMENTS[segment]}» (${upd.rowCount} اشتراك اتمدد فعليًا من ${guildIds.length} سيرفر)`;
+        await logAudit('segment_action', audit);
+        return NextResponse.json({ ok: true, affected: upd.rowCount, total: guildIds.length });
       }
-      break;
+      const body = str(b.body, 2000);
+      if (!body) return bad('اكتب نص الرسالة');
+      const queued = []; const failed = [];
+      for (const gid of guildIds) {
+        try { await enqueueBotCommand(gid, 'dm_owner', { body }, s.user.id, s.user.name || null); queued.push(gid); }
+        catch { failed.push(gid); }
+      }
+      audit = `مراسلة جماعية لشريحة «${SEGMENTS[segment]}» (${queued.length} في الطابور${failed.length ? `، ⚠️ ${failed.length} فشل: ${failed.join(', ')}` : ''})`;
+      await logAudit('segment_action', audit);
+      if (failed.length) return NextResponse.json(
+        { error: `اتحط ${queued.length} في الطابور وفشل ${failed.length} (${failed.join(', ')}) — أعد المحاولة للفاشلين بس`, queued: queued.length, failed },
+        { status: 502 });
+      return NextResponse.json({ ok: true, queued: queued.length, failed });
     }
     case 'add_note': {
       const type = b.target_type === 'guild' ? 'guild' : 'user';

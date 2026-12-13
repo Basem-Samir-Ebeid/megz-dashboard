@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { guard, bad } from '@/lib/guard';
 import { q } from '@/lib/db';
 import { logActivity } from '@/lib/platform';
-import { checkCoupon } from '@/lib/coupons';
+import { checkCoupon, reserveCoupon, releaseCoupon } from '@/lib/coupons';
+import { ensureAdminExtra } from '@/lib/adminExtra';
 import { dmCustomer } from '@/lib/subs';
 
 export const dynamic = 'force-dynamic';
@@ -34,12 +35,20 @@ export async function POST(req, { params }) {
   const mime = sniff(buf);
   if (!mime) return bad('ملف الصورة غير صالح.');
   let cp = null;
-  if (body.coupon) { cp = await checkCoupon(body.coupon, plan.id); if (!cp.ok) return bad(cp.error); }
+  if (body.coupon) { cp = await checkCoupon(body.coupon, plan.id, params.id); if (!cp.ok) return bad(cp.error); }
   const { rowCount } = await q("SELECT 1 FROM payment_requests WHERE guild_id=$1 AND status='pending'", [params.id]);
   if (rowCount) return bad('عندك طلب بانتظار المراجعة بالفعل.');
-  await q(
-    'INSERT INTO payment_requests(guild_id,user_id,user_name,plan_id,days,amount_text,reference,receipt,receipt_mime,coupon_code,discount_pct) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)',
-    [params.id, g.session.user.id, g.session.user.name || null, plan.id, plan.duration_days, cp ? cp.price : (plan.price || ''), reference, buf, mime, cp ? cp.code : null, cp ? cp.percent : null]);
+  // حجز الكوبون ذرّيًا قبل إنشاء الطلب — لو اتحجز من طلب تاني في نفس اللحظة نرفض
+  await ensureAdminExtra().catch(() => {});
+  if (cp && !(await reserveCoupon(cp.code))) return bad('كود الخصم خلص استخدامه.');
+  try {
+    await q(
+      'INSERT INTO payment_requests(guild_id,user_id,user_name,plan_id,days,amount_text,reference,receipt,receipt_mime,coupon_code,discount_pct,coupon_reserved) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)',
+      [params.id, g.session.user.id, g.session.user.name || null, plan.id, plan.duration_days, cp ? cp.price : (plan.price || ''), reference, buf, mime, cp ? cp.code : null, cp ? cp.percent : null, !!cp]);
+  } catch (e) {
+    if (cp) await releaseCoupon(cp.code);
+    throw e;
+  }
   await logActivity(params.id, g.session.user, 'subscription', `طلب اشتراك (${plan.name}) بانتظار الموافقة`);
   // تنبيه فوري للمالك على الخاص من البوت (best-effort، فشله ما يوقفش الطلب)
   try {

@@ -125,7 +125,7 @@ export default async function Admin() {
   };
   // إضافات 2026-12-13: دفع مشبوه + قمع تجريبي + استرجاع + تجديدات/هدف + ملاحظات/مهام/استردادات
   await ensureAdminExtra().catch(() => {});
-  const payFlags = await suspiciousFlags();
+  const payFlags = await suspiciousFlags(pays.rows.filter((r) => r.status === 'pending').map((r) => r.id));
   for (const r of pays.rows) if (payFlags[r.id]) r.flags = payFlags[r.id];
   let extra = null;
   if (role !== 'viewer') {

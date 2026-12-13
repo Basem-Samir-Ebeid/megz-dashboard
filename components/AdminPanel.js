@@ -435,7 +435,7 @@ function Subs({ subs, plans, guilds, call, role = 'owner' }) {
                     const quote = await call('refund_quote', { guild_id: s.guild_id });
                     if (!quote) return;
                     const reason = window.prompt(`استرداد اشتراك «${s.guild_name || s.guild_id}»\nالأيام المتبقية: ${quote.remaining_days} يوم\nقيمة الاسترداد: ${quote.amount} ج\n\nاكتب سبب الاسترداد (هيتسجل ويتلغي الاشتراك):`);
-                    if (reason && reason.trim()) await call('refund_sub', { guild_id: s.guild_id, reason: reason.trim() });
+                    if (reason && reason.trim()) await call('refund_sub', { guild_id: s.guild_id, reason: reason.trim(), expected_expires_at: quote.expires_at, expected_plan_id: quote.plan_id, expected_amount: quote.amount, expected_remaining_days: quote.remaining_days });
                   }}>↩️ استرداد</button>}
                 </div></td></tr>
             ))}</tbody>
@@ -811,10 +811,10 @@ function Pays({ pays, call }) {
       </div>
       <p className="muted" style={{ marginBottom: 10 }}>اتأكد إن التحويل وصلك على InstaPay قبل الموافقة. الموافقة بتفعّل الاشتراك للسيرفر فورًا. الطلبات المشبوهة/المكررة عليها تحذير 🚩 تلقائي.</p>
       <div style={{ marginBottom: 10 }}><input type="text" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="🔎 بحث في طلبات الدفع (سيرفر، مستخدم، مرجع، رقم)…" style={{ width: '100%' }} /></div>
-      {!pays.length ? <div className="empty">مفيش طلبات.</div> : (
+      {!shown.length ? <div className="empty">{pays.length ? 'مفيش طلبات مطابقة للبحث.' : 'مفيش طلبات.'}</div> : (
         <div className="table-wrap"><table>
           <thead><tr><th>#</th><th>السيرفر</th><th>مقدّم الطلب</th><th>الخطة</th><th>المبلغ</th><th>المرجع</th><th>الحالة</th><th /></tr></thead>
-          <tbody>{pays.map((r) => (
+          <tbody>{shown.map((r) => (
             <tr key={r.id}>
               <td>{r.id}</td><td>{r.guild_name || r.guild_id}</td><td>{r.user_name || r.user_id}</td><td>{r.plan_name}</td><td>{r.amount_text}{r.coupon_code && <div><span className="badge green">🏷️ {r.coupon_code} (-{r.discount_pct}%)</span></div>}</td><td>{r.reference}{r.has_receipt && <> <a href={`/api/admin/receipt/${r.id}`} target="_blank" rel="noreferrer" className="badge">🧾 الإيصال</a></>}</td>
               <td><span className={`badge ${label[r.status]?.[1] || ''}`}>{label[r.status]?.[0] || r.status}</span>{r.note ? <div className="muted" style={{ fontSize: '.75rem' }}>{r.note}</div> : null}
@@ -1455,15 +1455,16 @@ function Growth({ extra, monthly = [], call, role = 'owner' }) {
         </div>
         <div className="field"><label className="lbl">نص رسالة المراسلة (بتروح لمالك كل سيرفر في الشريحة على الخاص)</label>
           <textarea rows={3} maxLength={2000} value={segBody} onChange={(e) => setSegBody(e.target.value)} placeholder="اكتب الرسالة…" style={{ width: '100%' }} /></div>
+        {role === 'owner' ? (
         <div className="item-actions" style={{ justifyContent: 'flex-start' }}>
           <button type="button" className="btn primary" disabled={!segBody.trim()} onClick={async () => {
             if (await ask('مراسلة مالكين الشريحة دي كلهم على الخاص؟')) await call('segment_action', { segment: seg, action: 'message', body: segBody.trim() });
           }}>📩 مراسلة الشريحة</button>
-          <button type="button" className="btn" onClick={async () => {
+          <button type="button" className="btn" disabled={seg === 'free_active'} title={seg === 'free_active' ? 'الشريحة المجانية للمراسلة بس — مفيش اشتراك يتمدد' : ''} onClick={async () => {
             if (await ask(`تمديد اشتراكات الشريحة دي ${segDays} يوم؟`)) await call('segment_action', { segment: seg, action: 'extend', days: Number(segDays) });
           }}>➕ تمديد الشريحة</button>
-        </div>
-        <p className="muted" style={{ fontSize: '.82rem' }}>سقف 100 سيرفر في العملية الواحدة، وكل عملية بتتسجل في سجل العمليات.</p>
+        </div>) : <p className="muted" style={{ fontSize: '.82rem' }}>الإجراءات الجماعية (مراسلة/تمديد) للمالك بس.</p>}
+        <p className="muted" style={{ fontSize: '.82rem' }}>سقف 100 سيرفر في العملية الواحدة، وكل عملية بتتسجل في سجل العمليات. الشريحة المجانية للمراسلة بس.</p>
       </div>
 
       <div className="grid g2" style={{ marginBottom: 16 }}>
