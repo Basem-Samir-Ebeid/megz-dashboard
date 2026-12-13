@@ -8,6 +8,7 @@ import { SVC } from '@/lib/schema';
 import { gateOk, gateConfigured } from '@/lib/adminGate';
 import { getAdminRole } from '@/lib/adminRoles';
 import { unreadForAdmin } from '@/lib/adminChat';
+import { ensureAdminExtra, suspiciousFlags, trialFunnel, winbackList } from '@/lib/adminExtra';
 import AdminLogin from '@/components/AdminLogin';
 
 export const dynamic = 'force-dynamic';
@@ -122,6 +123,33 @@ export default async function Admin() {
     guilds: cmdGuilds?.rows || [],
     daily: (cmdDaily?.rows || []).map((r) => ({ day: r.day instanceof Date ? r.day.toISOString().slice(0, 10) : String(r.day).slice(0, 10), uses: Number(r.uses) || 0 })),
   };
+  // إضافات 2026-12-13: دفع مشبوه + قمع تجريبي + استرجاع + تجديدات/هدف + ملاحظات/مهام/استردادات
+  await ensureAdminExtra().catch(() => {});
+  const payFlags = await suspiciousFlags(pays.rows.filter((r) => r.status === 'pending').map((r) => r.id));
+  for (const r of pays.rows) if (payFlags[r.id]) r.flags = payFlags[r.id];
+  let extra = null;
+  if (role !== 'viewer') {
+    const [funnel, winback, notesRes, tasksRes, refundsRes, renewRes] = await Promise.all([
+      isOwn ? trialFunnel() : Promise.resolve(null),
+      winbackList(),
+      q('SELECT id, target_type, target_id, body, author_name, created_at FROM admin_notes ORDER BY id DESC LIMIT 100').catch(() => ({ rows: [] })),
+      q('SELECT id, title, due_at, done, created_at FROM admin_tasks ORDER BY done ASC, due_at ASC NULLS LAST, id DESC LIMIT 100').catch(() => ({ rows: [] })),
+      isOwn ? q('SELECT id, guild_id, guild_name, plan_name, remaining_days, amount, reason, actor_name, created_at FROM payment_refunds ORDER BY id DESC LIMIT 50').catch(() => ({ rows: [] })) : Promise.resolve({ rows: [] }),
+      q(`SELECT s.guild_id, g.name AS guild_name, p.name AS plan_name, s.expires_at
+         FROM subscriptions s LEFT JOIN plans p ON p.id=s.plan_id LEFT JOIN bot_guilds g ON g.guild_id=s.guild_id
+         WHERE s.suspended_at IS NULL AND s.expires_at > NOW() AND s.expires_at <= NOW() + INTERVAL '31 days'
+         ORDER BY s.expires_at LIMIT 200`).catch(() => ({ rows: [] })),
+    ]);
+    const goal = Number(platform?.revenue_goal) || 0;
+    extra = {
+      funnel, winback,
+      notes: notesRes.rows, tasks: tasksRes.rows,
+      refunds: refundsRes.rows.map((r) => ({ ...r, amount: Number(r.amount) || 0 })),
+      renewals: renewRes.rows,
+      revenueGoal: isOwn ? goal : 0,
+      suspiciousCount: Object.keys(payFlags).length,
+    };
+  }
   return (
     <main className="container">
       {panelGateOff && (
@@ -135,7 +163,7 @@ export default async function Admin() {
         <a href="/admin/testimonials" className="btn sm">⭐ مراجعة آراء المستخدمين</a>
       </div>
       )}
-      <AdminPanel role={role} plans={isOwn ? plans.rows : plans.rows.map((x) => ({ id: x.id, name: x.name }))} services={isOwn ? services : []} platform={isOwn ? platform : {}} subs={subs.rows} codes={isOwn ? codes.rows : []} coupons={isOwn ? coupons.rows : []} guilds={guilds.rows} pays={pays.rows} grants={isOwn ? grants.rows : []} monthly={isOwn ? monthly.rows : []} roleGrants={isOwn ? roleGrants.rows : []} supportRoles={isOwn ? supportRoles : []} botGuilds={botGuilds} auditLog={isOwn ? auditLog.rows : []} announcements={isOwn ? announcements.rows : []} radar={isOwn ? radar : null} growth={isOwn ? growth : []} churn={isOwn ? churn : []} botStatus={botStatusRow || null} backups={isOwn ? backupsRes.rows : []} loginLog={isOwn ? loginLogRes.rows : []} recentErrors={errorsRes.rows} dbHealth={dbHealth} adminRoles={adminRoles} chatUnread={chatUnread} cmdStats={cmdStats} />
+      <AdminPanel role={role} plans={isOwn ? plans.rows : plans.rows.map((x) => ({ id: x.id, name: x.name }))} services={isOwn ? services : []} platform={isOwn ? platform : {}} subs={subs.rows} codes={isOwn ? codes.rows : []} coupons={isOwn ? coupons.rows : []} guilds={guilds.rows} pays={pays.rows} grants={isOwn ? grants.rows : []} monthly={isOwn ? monthly.rows : []} roleGrants={isOwn ? roleGrants.rows : []} supportRoles={isOwn ? supportRoles : []} botGuilds={botGuilds} auditLog={isOwn ? auditLog.rows : []} announcements={isOwn ? announcements.rows : []} radar={isOwn ? radar : null} growth={isOwn ? growth : []} churn={isOwn ? churn : []} botStatus={botStatusRow || null} backups={isOwn ? backupsRes.rows : []} loginLog={isOwn ? loginLogRes.rows : []} recentErrors={errorsRes.rows} dbHealth={dbHealth} adminRoles={adminRoles} chatUnread={chatUnread} cmdStats={cmdStats} extra={extra} />
     </main>
   );
 }
