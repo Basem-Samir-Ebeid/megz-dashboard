@@ -27,7 +27,7 @@ async function getPage(id) {
 export async function generateMetadata({ params }) {
   params = await params; // Next 15: params is a Promise
   const p = await getPage(params.id);
-  if (!p) return { title: 'MeGz' };
+  if (!p) return { title: 'M̷e̷G̷z̷' };
   return { title: `${p.cfg.headline || p.name} — انضم لينا`, description: p.cfg.sub || `صفحة دعوة ${p.name}`, robots: { index: false } };
 }
 
@@ -91,7 +91,7 @@ export default async function InvitePage({ params }) {
           </div>
         )}
       </div>
-      <Link className="invpg-brand" href="/">{t('بواسطة MeGz')}</Link>
+      <Link className="invpg-brand" href="/">{t('بواسطة M̷e̷G̷z̷')}</Link>
     </div>
   );
 }

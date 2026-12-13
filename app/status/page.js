@@ -5,7 +5,7 @@ import { getLang } from '@/lib/lang';
 import { tr } from '@/lib/en';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'حالة البوت | MeGz', description: 'حالة MeGz الآن: شغال أو واقف، وعدد السيرفرات وسرعة الاستجابة.' };
+export const metadata = { title: 'حالة البوت | M̷e̷G̷z̷', description: 'حالة M̷e̷G̷z̷ الآن: شغال أو واقف، وعدد السيرفرات وسرعة الاستجابة.' };
 
 const LOCALES = { ar: 'ar-EG', en: 'en-US', fr: 'fr-FR', es: 'es-ES', tr: 'tr-TR', it: 'it-IT' };
 const UNITS = {
@@ -34,7 +34,7 @@ export default async function Status() {
     <div style={{ maxWidth: 760, margin: '0 auto', padding: '24px 14px' }}>
       <div className="card" style={{ textAlign: 'center', padding: '28px 16px', borderColor: online ? '#2ecc71' : '#ff5c7a' }}>
         <div style={{ fontSize: '2.4rem' }}>{online ? '🟢' : '🔴'}</div>
-        <h1 style={{ fontSize: '1.6rem', margin: '6px 0' }}>{online ? t('MeGz شغال') : t('MeGz واقف دلوقتي')}</h1>
+        <h1 style={{ fontSize: '1.6rem', margin: '6px 0' }}>{online ? t('M̷e̷G̷z̷ شغال') : t('M̷e̷G̷z̷ واقف دلوقتي')}</h1>
         <div className="muted">{online ? t('كل الخدمات شغالة.') : t('بنشتغل على إرجاعه. جرّب كمان شوية.')}</div>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))', gap: 10, margin: '12px 0' }}>

@@ -879,7 +879,7 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 /* هيرو فضائي للصفحة الرئيسية */
 .hero-space { position: relative; overflow: hidden; width: 100vw; margin-inline: calc(50% - 50vw); margin-top: -8px; padding: 90px 20px 80px; min-height: calc(100vh - 66px); display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse 85% 65% at 50% 0%, #1b0f45 0%, #0e0728 55%, #050316 100%); color: #eef; }
 .stars-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-/* hero black hole (original SVG, MeGz palette) */
+/* hero black hole (original SVG, M̷e̷G̷z̷ palette) */
 .hero-hole { position: absolute; top: 7%; left: 4%; width: 68px; height: 68px; z-index: 0; pointer-events: none; }
 .hh-float { animation: hh-float 9s ease-in-out infinite; }
 .hh-ring { transform-origin: 120px 120px; transform-box: fill-box; animation: hh-spin 26s linear infinite; }
@@ -929,7 +929,7 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 .feat4-3 .ico { background: rgba(255,140,90,.12); border-color: rgba(255,140,90,.42); }
 .feat4-4 .ico { background: rgba(90,220,160,.12); border-color: rgba(90,220,160,.42); }
 @media (prefers-reduced-motion: reduce) { .feat4-card { transition: none; } .feat4-card:hover { transform: none; } }
-/* المميزات الإضافية: أكورديون مدمج تحت كروت "ليه MeGz" بدل الكروت الكبيرة */
+/* المميزات الإضافية: أكورديون مدمج تحت كروت "ليه M̷e̷G̷z̷" بدل الكروت الكبيرة */
 .feat-more { margin-top: 16px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--panel); overflow: hidden; }
 .feat-more summary { list-style: none; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 13px 16px; cursor: pointer; font-weight: 700; font-size: 1rem; user-select: none; transition: color .15s cubic-bezier(.22,1,.36,1); }
 .feat-more summary::-webkit-details-marker { display: none; }
@@ -1052,7 +1052,7 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
   pointer-events: none;
 }
 
-/* صفحة الدعوة العامة لكل سيرفر (تصميم أصلي بهوية MeGz) */
+/* صفحة الدعوة العامة لكل سيرفر (تصميم أصلي بهوية M̷e̷G̷z̷) */
 .invpg { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 18px; position: relative; overflow: hidden; background: radial-gradient(ellipse 90% 60% at 50% -10%, color-mix(in srgb, var(--inv-accent) 24%, transparent) 0%, transparent 60%), linear-gradient(180deg, #0b0620 0%, #070412 100%); color: #eef; }
 .invpg-space .stars-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .invpg:not(.invpg-space) { background: linear-gradient(180deg, #0d0a1f 0%, #080614 100%); }

@@ -3,7 +3,7 @@ import { q, ensure } from '@/lib/db';
 import { readValues } from '@/lib/config';
 
 export const dynamic = 'force-dynamic';
-// MeGz Wave2/STAFF — نسخة تذكرة عامة للقراءة فقط: GET /transcripts/[token]
+// M̷e̷G̷z̷ Wave2/STAFF — نسخة تذكرة عامة للقراءة فقط: GET /transcripts/[token]
 // من غير أي تسجيل دخول. الحماية: التوكين 32 بايت عشوائي (base64url)، واللي متخزّن
 // في DB هو هاشه SHA-256 بس — تسريب الجدول مبيكشفش الروابط. الرابط بينتهي حسب
 // إعداد السيرفر (transcript_expire_days)، وبيشتغل بس لو السيرفر مفعّل الميزة

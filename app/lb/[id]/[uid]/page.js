@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }) {
   params = await params; // Next 15: params is a Promise
   const g = await publicGuild(params.id);
-  return { title: g ? `بروفايل عضو — ${g.name}` : 'MeGz' };
+  return { title: g ? `بروفايل عضو — ${g.name}` : 'M̷e̷G̷z̷' };
 }
 
 export default async function PublicProfile({ params }) {

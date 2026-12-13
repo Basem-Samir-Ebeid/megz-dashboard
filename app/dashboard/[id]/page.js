@@ -393,7 +393,7 @@ export default async function GuildPage({ params, searchParams }) {
         </div>
         {!bg ? (
           <div className="card empty">
-            <p style={{ marginBottom: 14 }}>MeGz مش موجود في السيرفر ده لسه.</p>
+            <p style={{ marginBottom: 14 }}>M̷e̷G̷z̷ مش موجود في السيرفر ده لسه.</p>
             <a className="btn primary" href={`/invite?guild_id=${g.id}`}>إضافة البوت</a>
           </div>
         ) : (

@@ -20,7 +20,7 @@ export default function TemplatePicker({ f, value, onChange, unlocked = [], open
   const pages = Math.max(1, Math.ceil(ids.length / PER));
   const show = ids.slice(page * PER, page * PER + PER);
   const can = (i) => WT.tierOf(i) === 'free' || unlocked.includes(i);
-  const base = isInfo ? { kind: 'info', title: '', subtitle: '', username: 'Basem', serverName: 'MeGz', memberCount: 1234, info: INFO_SAMPLE } : { kind: 'welcome', title: 'WELCOME', subtitle: '', username: 'Basem', serverName: 'MeGz', memberCount: 1234 };
+  const base = isInfo ? { kind: 'info', title: '', subtitle: '', username: 'Basem', serverName: 'M̷e̷G̷z̷', memberCount: 1234, info: INFO_SAMPLE } : { kind: 'welcome', title: 'WELCOME', subtitle: '', username: 'Basem', serverName: 'M̷e̷G̷z̷', memberCount: 1234 };
   return (
     <div className="field">
       <label className="lbl">{f.label}</label>

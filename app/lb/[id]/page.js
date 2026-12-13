@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }) {
   params = await params; // Next 15: params is a Promise
   const g = await publicGuild(params.id);
-  return { title: g ? `المتصدرين — ${g.name}` : 'MeGz', description: g ? `قائمة المتصدرين في ${g.name}` : '' };
+  return { title: g ? `المتصدرين — ${g.name}` : 'M̷e̷G̷z̷', description: g ? `قائمة المتصدرين في ${g.name}` : '' };
 }
 const TABS = [['level', '⭐ المستويات'], ['games', '🎮 الألعاب'], ['money', '💰 الاقتصاد']];
 
@@ -53,7 +53,7 @@ export default async function PublicBoard({ params, searchParams }) {
           </tbody></table></div>
         )}
       </div>
-      <div className="hint" style={{ textAlign: 'center', marginTop: 12 }}>صفحة عامة من بوت MeGz</div>
+      <div className="hint" style={{ textAlign: 'center', marginTop: 12 }}>صفحة عامة من بوت M̷e̷G̷z̷</div>
     </div>
   );
 }

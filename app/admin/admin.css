@@ -1,5 +1,5 @@
 /* ============================================================
-   MeGz Admin — "Obsidian + Gold" command-center identity.
+   M̷e̷G̷z̷ Admin — "Obsidian + Gold" command-center identity.
    Everything is scoped under .adm-shell (rendered by app/admin/layout.js).
    The shell redefines the shared design tokens for its subtree only, so the
    existing panel markup (cards, tables, buttons, switches…) picks up the new

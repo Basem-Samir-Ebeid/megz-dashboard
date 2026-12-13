@@ -21,7 +21,7 @@ export async function POST(req, { params }) {
   const gid = params.id;
   const chans = await getChannels(gid);
   if (!chans) return bad('مقدرتش أقرا رومات السيرفر.', 502);
-  const reason = 'MeGz: إعداد الخدمات الإسلامية';
+  const reason = 'M̷e̷G̷z̷: إعداد الخدمات الإسلامية';
   const created = [], reused = [];
 
   let cat = chans.find((c) => c.type === 4 && norm(c.name) === norm(CATEGORY));

@@ -39,7 +39,7 @@ export async function onRequestError(err, request, context) {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        username: 'MeGz errors',
+        username: 'M̷e̷G̷z̷ errors',
         content: `🚨 **${where}** (${request?.method || ''} ${request?.path || ''})\n\`\`\`\n${msg.replace(/```/g, "'''")}\n\`\`\``,
       }),
       signal: AbortSignal.timeout(8000),
