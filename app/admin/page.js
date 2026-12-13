@@ -2,10 +2,11 @@ import { redirect } from 'next/navigation';
 import AdminPanel from '@/components/AdminPanel';
 import { getSession } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
-import { isOwner, getPlatform } from '@/lib/platform';
+import { getPlatform } from '@/lib/platform';
 import { getRoles, getOwnerIds, getUsers, iconUrl } from '@/lib/discord';
 import { SVC } from '@/lib/schema';
 import { gateOk, gateConfigured } from '@/lib/adminGate';
+import { getAdminRole } from '@/lib/adminRoles';
 import AdminLogin from '@/components/AdminLogin';
 
 export const dynamic = 'force-dynamic';
@@ -13,21 +14,24 @@ export const dynamic = 'force-dynamic';
 export default async function Admin() {
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
-  if (!isOwner(s.user.id)) {
+  const role = await getAdminRole(s.user.id);
+  if (!role) {
     return (
       <main className="container"><div className="card empty">🔒 الصفحة دي لمالك البوت بس.<br /><span className="muted" style={{ fontSize: '.85rem' }}>لو إنت المالك: ضيف الـ ID بتاعك في متغير OWNER_IDS على Vercel وأعد النشر.</span><div style={{ marginTop: 12 }}>الـ ID بتاع حسابك على ديسكورد:<br /><code style={{ fontSize: '1.1rem', userSelect: 'all' }}>{s.user.id}</code></div></div></main>
     );
   }
-  if (!(await gateOk(s.id))) {
+  // بوابة كلمة السر للمالك بس زي ما هي؛ المشرف/المشاهد دورهم في admin_roles هو التصريح
+  if (role === 'owner' && !(await gateOk(s.id))) {
     return (
       <main className="container"><AdminLogin /></main>
     );
   }
+  const isOwn = role === 'owner';
   await ensure();
   const [plans, subs, codes, guilds, platform, pays, grants, roleGrants, monthly, coupons, auditLog, announcements] = await Promise.all([
     q('SELECT * FROM plans ORDER BY sort, id'),
-    q(`SELECT s.guild_id, s.expires_at, p.name AS plan_name, g.name AS guild_name FROM subscriptions s
-       LEFT JOIN plans p ON p.id=s.plan_id LEFT JOIN bot_guilds g ON g.guild_id=s.guild_id WHERE s.expires_at > NOW() ORDER BY s.expires_at`),
+    q(`SELECT s.guild_id, s.expires_at, s.suspended_at, s.suspended_remaining_s, p.name AS plan_name, g.name AS guild_name FROM subscriptions s
+       LEFT JOIN plans p ON p.id=s.plan_id LEFT JOIN bot_guilds g ON g.guild_id=s.guild_id WHERE s.expires_at > NOW() OR s.suspended_at IS NOT NULL ORDER BY s.expires_at`),
     q('SELECT c.code, c.days, c.used_by_guild, c.kind, c.note, c.expires_at, p.name AS plan_name FROM codes c LEFT JOIN plans p ON p.id=c.plan_id ORDER BY c.created_at DESC LIMIT 60'),
     q('SELECT guild_id, name FROM bot_guilds ORDER BY name'),
     getPlatform(),
@@ -81,6 +85,13 @@ export default async function Admin() {
   const churn = churnRes?.rows || [];
   // حالة البوت (النبض) لقسم «تشغيل البوت» + النسخ المخزنة + سجل محاولات دخول اللوحة
   const { rows: [botStatusRow] } = await q('SELECT * FROM bot_status WHERE id=1').catch(() => ({ rows: [] }));
+  // تنبيهات موحدة + حالة قاعدة البيانات + أدوار الأدمن
+  const errorsRes = await q('SELECT id, source, where_at, message, created_at FROM error_log ORDER BY id DESC LIMIT 20').catch(() => ({ rows: [] }));
+  let dbHealth = { ok: false, ms: null };
+  try { const t0 = Date.now(); await q('SELECT 1'); dbHealth = { ok: true, ms: Date.now() - t0 }; } catch { /* dbHealth يفضل ok:false */ }
+  const adminRolesRes = isOwn ? await q('SELECT user_id, role, note, added_by, created_at FROM admin_roles ORDER BY created_at').catch(() => ({ rows: [] })) : { rows: [] };
+  const roleUsers = isOwn && adminRolesRes.rows.length ? await getUsers(adminRolesRes.rows.map((r) => r.user_id)).catch(() => ({})) : {};
+  const adminRoles = adminRolesRes.rows.map((r) => ({ ...r, name: roleUsers[r.user_id]?.username || null }));
   const backupsRes = await q('SELECT id, created_at, size_bytes FROM backup_exports ORDER BY id DESC LIMIT 30').catch(() => ({ rows: [] }));
   await q(`CREATE TABLE IF NOT EXISTS admin_login_log (
     id BIGSERIAL PRIMARY KEY, at TIMESTAMPTZ NOT NULL DEFAULT now(), ip TEXT, ok BOOLEAN NOT NULL, username TEXT)`).catch(() => {});
@@ -93,7 +104,7 @@ export default async function Admin() {
   const ownerUsers = await getUsers(Object.values(owners).filter(Boolean)).catch(() => ({}));
   const botGuilds = gl.map((g) => ({ id: g.guild_id, name: g.name, icon: iconUrl(g.guild_id, g.icon, 64), members: g.member_count, first_seen: g.first_seen, updated_at: g.updated_at, plan: g.plan_name, expires_at: g.expires_at, owner_id: owners[g.guild_id] || null, owner_name: ownerUsers[owners[g.guild_id]]?.username || null }));
   const services = Object.entries(SVC).filter(([, v]) => !v.soon).map(([key, v]) => ({ key, icon: v.icon, title: v.title, cat: v.cat }));
-  const panelGateOff = !gateConfigured();
+  const panelGateOff = isOwn && !gateConfigured();
   return (
     <main className="container">
       {panelGateOff && (
@@ -101,11 +112,13 @@ export default async function Admin() {
           ⚠️ <b>تحذير أمني:</b> طبقة كلمة سر لوحة المالك مش مضبوطة — متغيرات <code>OWNER_PANEL_USER</code> و<code>OWNER_PANEL_PASS</code> مش موجودة، فالدخول للوحة دي معتمد على فحص <code>OWNER_IDS</code> بس. اضبط المتغيرين على Vercel وأعد النشر عشان طبقة الحماية التانية تشتغل.
         </div>
       )}
+      {isOwn && (
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
         <a href="/admin/business" className="btn sm">📊 الأعمال — الاشتراكات والإيرادات</a>
         <a href="/admin/testimonials" className="btn sm">⭐ مراجعة آراء المستخدمين</a>
       </div>
-      <AdminPanel plans={plans.rows} services={services} platform={platform} subs={subs.rows} codes={codes.rows} coupons={coupons.rows} guilds={guilds.rows} pays={pays.rows} grants={grants.rows} monthly={monthly.rows} roleGrants={roleGrants.rows} supportRoles={supportRoles} botGuilds={botGuilds} auditLog={auditLog.rows} announcements={announcements.rows} radar={radar} growth={growth} churn={churn} botStatus={botStatusRow || null} backups={backupsRes.rows} loginLog={loginLogRes.rows} />
+      )}
+      <AdminPanel role={role} plans={isOwn ? plans.rows : plans.rows.map((x) => ({ id: x.id, name: x.name }))} services={isOwn ? services : []} platform={isOwn ? platform : {}} subs={subs.rows} codes={isOwn ? codes.rows : []} coupons={isOwn ? coupons.rows : []} guilds={guilds.rows} pays={pays.rows} grants={isOwn ? grants.rows : []} monthly={isOwn ? monthly.rows : []} roleGrants={isOwn ? roleGrants.rows : []} supportRoles={isOwn ? supportRoles : []} botGuilds={botGuilds} auditLog={isOwn ? auditLog.rows : []} announcements={isOwn ? announcements.rows : []} radar={isOwn ? radar : null} growth={isOwn ? growth : []} churn={isOwn ? churn : []} botStatus={botStatusRow || null} backups={isOwn ? backupsRes.rows : []} loginLog={isOwn ? loginLogRes.rows : []} recentErrors={errorsRes.rows} dbHealth={dbHealth} adminRoles={adminRoles} />
     </main>
   );
 }

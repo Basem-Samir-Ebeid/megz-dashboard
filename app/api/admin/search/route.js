@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
-import { isOwner } from '@/lib/platform';
-import { gateOk } from '@/lib/adminGate';
+import { adminRoleForSession } from '@/lib/adminRoles';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,8 +9,7 @@ export const dynamic = 'force-dynamic';
 // الاشتراكات — 8 نتائج بالكتير من كل مجموعة، وبيشتغل من حرفين على الأقل.
 export async function GET(req) {
   const s = await getSession();
-  if (!s || !isOwner(s.user.id)) return NextResponse.json({ error: 'للمالك فقط' }, { status: 403 });
-  if (!(await gateOk(s.id))) return NextResponse.json({ error: 'سجّل دخول Admin الأول' }, { status: 401 });
+  if (!(await adminRoleForSession(s))) return NextResponse.json({ error: 'للمالك فقط' }, { status: 403 });
   const raw = String(new URL(req.url).searchParams.get('q') || '').trim();
   const empty = { users: [], guilds: [], codes: [], subs: [] };
   if (raw.length < 2) return NextResponse.json(empty);
