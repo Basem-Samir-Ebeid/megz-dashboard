@@ -5,9 +5,10 @@ import { ask } from './Dialog';
 import { bizStats } from '@/lib/bizstats';
 import CoinsAdmin from './CoinsAdmin';
 import OwnerEntrance from './OwnerEntrance';
+import AdminChat from './AdminChat';
 import { CATEGORIES } from '@/lib/schema';
 
-const TABS = [['overview', 'نظرة عامة'], ['botops', '🖥️ تشغيل البوت'], ['entrance', '🎙️ دخلة المالك'], ['coins', 'العملات'], ['pays', 'طلبات الدفع'], ['revenue', 'الإيرادات'], ['plans', 'الخطط'], ['services', 'الخدمات'], ['subs', 'الاشتراكات'], ['users', 'المستخدمين'], ['codes', 'الأكواد'], ['coupons', 'الخصومات'], ['guilds', 'السيرفرات'], ['announce', 'الإعلانات'], ['backups', 'النسخ الاحتياطي'], ['settings', 'الإعدادات'], ['audit', 'سجل العمليات']];
+const TABS = [['overview', 'نظرة عامة'], ['chat', '💬 رسائل الإدارة'], ['botops', '🖥️ تشغيل البوت'], ['entrance', '🎙️ دخلة المالك'], ['coins', 'العملات'], ['pays', 'طلبات الدفع'], ['revenue', 'الإيرادات'], ['plans', 'الخطط'], ['services', 'الخدمات'], ['subs', 'الاشتراكات'], ['users', 'المستخدمين'], ['codes', 'الأكواد'], ['coupons', 'الخصومات'], ['guilds', 'السيرفرات'], ['announce', 'الإعلانات'], ['backups', 'النسخ الاحتياطي'], ['settings', 'الإعدادات'], ['audit', 'سجل العمليات']];
 
 // تنزيل CSV من بيانات موجودة أصلًا في الصفحة (من غير أي طلب للسيرفر) — BOM عشان الإكسل يقرأ العربي صح
 function downloadCsv(name, headers, rows) {
@@ -19,15 +20,16 @@ function downloadCsv(name, headers, rows) {
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
 
-export default function AdminPanel({ role = 'owner', plans, services, platform, subs, codes, guilds, coupons = [], pays = [], grants = [], monthly = [], roleGrants = [], supportRoles = [], botGuilds = [], auditLog = [], announcements = [], radar = null, growth = [], churn = [], botStatus = null, backups = [], loginLog = [], recentErrors = [], dbHealth = null, adminRoles = [] }) {
+export default function AdminPanel({ role = 'owner', plans, services, platform, subs, codes, guilds, coupons = [], pays = [], grants = [], monthly = [], roleGrants = [], supportRoles = [], botGuilds = [], auditLog = [], announcements = [], radar = null, growth = [], churn = [], botStatus = null, backups = [], loginLog = [], recentErrors = [], dbHealth = null, adminRoles = [], chatUnread = 0 }) {
   const router = useRouter();
   const [tab, setTab] = useState('overview');
   const [msg, setMsg] = useState(null);
   const [newCodes, setNewCodes] = useState([]);
+  const [chatBadge, setChatBadge] = useState(chatUnread);
   const pendingCount = pays.filter((x) => x.status === 'pending').length;
   const activeSubs = subs.filter((x) => !x.suspended_at);
   // تبويبات حسب الدور: المشرف/المشاهد بيشوفوا اللي يخص شغلهم بس (الفحص الحقيقي على السيرفر)
-  const visibleTabs = role === 'owner' ? TABS : TABS.filter(([k]) => ['overview', 'botops', 'pays', 'subs', 'guilds'].includes(k));
+  const visibleTabs = role === 'owner' ? TABS : TABS.filter(([k]) => ['overview', 'chat', 'botops', 'pays', 'subs', 'guilds'].includes(k));
 
   // رسالة «تم» بتختفي لوحدها بعد ثواني (الأخطاء بتقعد أطول شوية)
   useEffect(() => {
@@ -70,13 +72,15 @@ export default function AdminPanel({ role = 'owner', plans, services, platform, 
               <button key={k} type="button" className={`adm-nav-item ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)}>
                 <span>{l}</span>
                 {k === 'pays' && pendingCount > 0 && <span className="adm-badge">{pendingCount}</span>}
+                {k === 'chat' && chatBadge > 0 && <span className="adm-badge">{chatBadge}</span>}
               </button>
             ))}
           </nav>
         </aside>
         <div className="adm-main">
           {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginBottom: 12 }}>{msg.t}</div>}
-          {tab === 'overview' && <Overview pays={pays} monthly={monthly} subs={activeSubs} botGuilds={botGuilds} go={setTab} radar={radar} growth={growth} botStatus={botStatus} call={call} recentErrors={recentErrors} suspendedCount={subs.length - activeSubs.length} />}
+          {tab === 'overview' && <Overview pays={pays} monthly={monthly} subs={activeSubs} botGuilds={botGuilds} go={setTab} radar={radar} growth={growth} botStatus={botStatus} call={call} recentErrors={recentErrors} suspendedCount={subs.length - activeSubs.length} chatUnread={chatBadge} />}
+          {tab === 'chat' && <AdminChat role={role} onUnread={setChatBadge} />}
           {tab === 'botops' && <BotOps status={botStatus} call={call} dbHealth={dbHealth} recentErrors={recentErrors} role={role} />}
           {tab === 'entrance' && <OwnerEntrance />}
           {tab === 'coins' && <CoinsAdmin call={call} />}
@@ -110,10 +114,11 @@ const ICO = {
 
 
 // تنبيهات موحدة: دفعات معلقة + اشتراكات قربت تنتهي + موقوفة مؤقتًا + آخر أخطاء (بوت/داشبورد)
-function AlertsCard({ pending, soon, recentErrors = [], suspendedCount = 0, go }) {
+function AlertsCard({ pending, soon, recentErrors = [], suspendedCount = 0, chatUnread = 0, go }) {
   const dayAgo = Date.now() - 864e5;
   const fresh = recentErrors.filter((e) => new Date(e.created_at).getTime() > dayAgo);
   const items = [];
+  if (chatUnread) items.push({ icon: '💬', text: `${chatUnread} رسالة إدارة غير مقروءة`, tab: 'chat', cls: '' });
   if (pending.length) items.push({ icon: '💳', text: `${pending.length} طلب دفع مستني مراجعة`, tab: 'pays', cls: '' });
   const urgent = soon.filter((s) => s.days <= 3);
   if (urgent.length) items.push({ icon: '⏰', text: `${urgent.length} اشتراك هينتهي خلال 3 أيام`, tab: 'subs', cls: 'red' });
@@ -137,7 +142,7 @@ function AlertsCard({ pending, soon, recentErrors = [], suspendedCount = 0, go }
 }
 
 // نظرة عامة: أرقام سريعة من نفس البيانات اللي الصفحة بتجيبها للوحة (من غير أي استعلامات جديدة).
-function Overview({ pays, monthly, subs, botGuilds, go, radar = null, growth = [], botStatus = null, call, recentErrors = [], suspendedCount = 0 }) {
+function Overview({ pays, monthly, subs, botGuilds, go, radar = null, growth = [], botStatus = null, call, recentErrors = [], suspendedCount = 0, chatUnread = 0 }) {
   const fmt = (n) => Number(n || 0).toLocaleString('ar-EG');
   const pending = pays.filter((x) => x.status === 'pending');
   const approved = pays.filter((x) => x.status === 'approved');
@@ -149,7 +154,7 @@ function Overview({ pays, monthly, subs, botGuilds, go, radar = null, growth = [
   const label = { pending: ['بانتظار المراجعة', ''], approved: ['اتفعّل', 'green'], rejected: ['مرفوض', 'red'] };
   return (
     <>
-      <AlertsCard pending={pending} soon={soon} recentErrors={recentErrors} suspendedCount={suspendedCount} go={go} />
+      <AlertsCard pending={pending} soon={soon} recentErrors={recentErrors} suspendedCount={suspendedCount} chatUnread={chatUnread} go={go} />
       <div className="adm-stats">
         <button type="button" className="card stat adm-stat adm-stat-link" onClick={() => go('pays')}>
           <span className="adm-ico">{ICO.clock}</span>

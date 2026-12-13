@@ -1,0 +1,113 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+
+// تبويب «رسائل الإدارة» في لوحة الأدمن: قائمة محادثات (غير المقروء الأول) + فتح محادثة والرد.
+// المشاهد (viewer) بيشوف بس؛ الرد للمالك والمشرف (الفحص الحقيقي على السيرفر).
+export default function AdminChat({ role = 'owner', onUnread }) {
+  const [convs, setConvs] = useState([]);
+  const [sel, setSel] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [text, setText] = useState('');
+  const [err, setErr] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const boxRef = useRef(null);
+  const selRef = useRef(null);
+  selRef.current = sel;
+
+  async function loadList() {
+    try {
+      const r = await fetch('/api/admin/chat', { cache: 'no-store' });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) {
+        setConvs(j.conversations || []);
+        onUnread?.((j.conversations || []).reduce((a, c) => a + (c.unread || 0), 0));
+      }
+    } catch { /* الدورة الجاية */ }
+  }
+  async function loadThread(uid) {
+    try {
+      const r = await fetch(`/api/admin/chat?user_id=${uid}`, { cache: 'no-store' });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && selRef.current === uid) setMessages(j.messages || []);
+    } catch { /* الدورة الجاية */ }
+  }
+  useEffect(() => {
+    loadList();
+    const t = setInterval(() => { loadList(); if (selRef.current) loadThread(selRef.current); }, 5000);
+    return () => clearInterval(t);
+  }, []);
+  useEffect(() => {
+    const el = boxRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages.length, sel]);
+
+  function open(uid) { setSel(uid); setMessages([]); setErr(null); loadThread(uid); }
+
+  async function send() {
+    const body = text.trim();
+    if (!body || !sel || busy) return;
+    setBusy(true); setErr(null);
+    try {
+      const r = await fetch('/api/admin/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: sel, body }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setErr(j.error || 'حصل خطأ، جرّب تاني.'); return; }
+      setText('');
+      setMessages((m) => [...m, j.message]);
+      loadList();
+    } catch { setErr('حصل خطأ في الاتصال، جرّب تاني.'); }
+    finally { setBusy(false); }
+  }
+
+  const fmt = (d) => new Date(d).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const selConv = convs.find((c) => c.user_id === sel);
+  return (
+    <div className="card">
+      <h2>💬 رسائل الإدارة</h2>
+      <p className="muted" style={{ marginTop: 4 }}>رسائل المستخدمين للإدارة من صفحة «رسائل الإدارة». غير المقروء بيظهر الأول.</p>
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 12 }}>
+        <div style={{ flex: '1 1 260px', maxWidth: 360, display: 'flex', flexDirection: 'column', gap: 6, maxHeight: '60vh', overflowY: 'auto' }}>
+          {!convs.length && <div className="empty">مفيش محادثات لسه.</div>}
+          {convs.map((c) => (
+            <button key={c.user_id} type="button" onClick={() => open(c.user_id)}
+              style={{ textAlign: 'start', border: `1px solid ${sel === c.user_id ? 'rgba(212,175,55,.8)' : 'rgba(127,127,127,.3)'}`, borderRadius: 10, padding: '8px 10px', background: 'transparent', color: 'inherit', cursor: 'pointer' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                <b>{c.user_name || c.user_id}</b>
+                {c.unread > 0 && <span className="adm-badge">{c.unread}</span>}
+              </div>
+              <div className="muted" style={{ fontSize: '.8rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {c.last_sender === 'admin' ? '👑 ' : ''}{c.last_body}
+              </div>
+              <div className="muted" style={{ fontSize: '.72rem' }}>{fmt(c.last_at)}</div>
+            </button>
+          ))}
+        </div>
+        <div style={{ flex: '2 1 320px', display: 'flex', flexDirection: 'column' }}>
+          {!sel ? <div className="empty">اختار محادثة من القائمة عشان تقراها وترد.</div> : (
+            <>
+              <div style={{ marginBottom: 8 }}><b>{selConv?.user_name || sel}</b> <span className="muted" style={{ fontSize: '.8rem' }}>({sel})</span></div>
+              <div ref={boxRef} style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: '50vh', overflowY: 'auto', padding: '8px 4px' }}>
+                {messages.map((m) => (
+                  <div key={m.id} style={{ alignSelf: m.sender === 'admin' ? 'flex-start' : 'flex-end', maxWidth: '85%', background: m.sender === 'admin' ? 'rgba(212,175,55,.14)' : 'rgba(127,127,127,.14)', border: '1px solid rgba(212,175,55,.35)', borderRadius: 14, padding: '8px 12px' }}>
+                    <div style={{ fontSize: '.75rem', opacity: .75, marginBottom: 2 }}>{m.sender === 'admin' ? `👑 الإدارة${m.author_name ? ` (${m.author_name})` : ''}` : 'المستخدم'} · {fmt(m.created_at)}</div>
+                    <div style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{m.body}</div>
+                  </div>
+                ))}
+              </div>
+              {err && <div className="msg err" style={{ marginTop: 8 }}>{err}</div>}
+              {role === 'viewer' ? (
+                <div className="muted" style={{ marginTop: 12 }}>صلاحيتك (مشاهد) للعرض بس — الرد للمالك والمشرف.</div>
+              ) : (
+                <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+                  <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} rows={2}
+                    placeholder="اكتب الرد…" style={{ flex: 1, resize: 'vertical' }}
+                    onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }} />
+                  <button type="button" className="btn primary" onClick={send} disabled={busy || !text.trim()}>{busy ? '…' : 'رد 📩'}</button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

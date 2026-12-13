@@ -25,6 +25,7 @@ export default async function Topbar({ user, owner, guildId }) {
     redeem: t('تفعيل الرمز'),
     commands: t('الأوامر'),
     help: t('المساعدة'),
+    support: t('رسائل الإدارة'),
     logout: t('تسجيل الخروج'),
     profileMenu: t('قائمة البروفايل'),
   };

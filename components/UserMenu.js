@@ -29,6 +29,7 @@ export default function UserMenu({ name, avatar, owner, labels, dailyReady }) {
     { icon: '🔑', label: labels.redeem, href: '/redeem', gold: true },
     'sep',
     { icon: '⚡', label: labels.commands, href: '/commands' },
+    { icon: '💬', label: labels.support, href: '/support' },
     { icon: '❓', label: labels.help, href: '/docs' },
     'sep',
     { icon: '🚪', label: labels.logout, href: '/api/auth/logout', red: true, plain: true },
