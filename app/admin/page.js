@@ -7,6 +7,7 @@ import { getRoles, getOwnerIds, getUsers, iconUrl } from '@/lib/discord';
 import { SVC } from '@/lib/schema';
 import { gateOk, gateConfigured } from '@/lib/adminGate';
 import { getAdminRole } from '@/lib/adminRoles';
+import { unreadForAdmin } from '@/lib/adminChat';
 import AdminLogin from '@/components/AdminLogin';
 
 export const dynamic = 'force-dynamic';
@@ -105,6 +106,7 @@ export default async function Admin() {
   const botGuilds = gl.map((g) => ({ id: g.guild_id, name: g.name, icon: iconUrl(g.guild_id, g.icon, 64), members: g.member_count, first_seen: g.first_seen, updated_at: g.updated_at, plan: g.plan_name, expires_at: g.expires_at, owner_id: owners[g.guild_id] || null, owner_name: ownerUsers[owners[g.guild_id]]?.username || null }));
   const services = Object.entries(SVC).filter(([, v]) => !v.soon).map(([key, v]) => ({ key, icon: v.icon, title: v.title, cat: v.cat }));
   const panelGateOff = isOwn && !gateConfigured();
+  const chatUnread = await unreadForAdmin();
   return (
     <main className="container">
       {panelGateOff && (
@@ -118,7 +120,7 @@ export default async function Admin() {
         <a href="/admin/testimonials" className="btn sm">⭐ مراجعة آراء المستخدمين</a>
       </div>
       )}
-      <AdminPanel role={role} plans={isOwn ? plans.rows : plans.rows.map((x) => ({ id: x.id, name: x.name }))} services={isOwn ? services : []} platform={isOwn ? platform : {}} subs={subs.rows} codes={isOwn ? codes.rows : []} coupons={isOwn ? coupons.rows : []} guilds={guilds.rows} pays={pays.rows} grants={isOwn ? grants.rows : []} monthly={isOwn ? monthly.rows : []} roleGrants={isOwn ? roleGrants.rows : []} supportRoles={isOwn ? supportRoles : []} botGuilds={botGuilds} auditLog={isOwn ? auditLog.rows : []} announcements={isOwn ? announcements.rows : []} radar={isOwn ? radar : null} growth={isOwn ? growth : []} churn={isOwn ? churn : []} botStatus={botStatusRow || null} backups={isOwn ? backupsRes.rows : []} loginLog={isOwn ? loginLogRes.rows : []} recentErrors={errorsRes.rows} dbHealth={dbHealth} adminRoles={adminRoles} />
+      <AdminPanel role={role} plans={isOwn ? plans.rows : plans.rows.map((x) => ({ id: x.id, name: x.name }))} services={isOwn ? services : []} platform={isOwn ? platform : {}} subs={subs.rows} codes={isOwn ? codes.rows : []} coupons={isOwn ? coupons.rows : []} guilds={guilds.rows} pays={pays.rows} grants={isOwn ? grants.rows : []} monthly={isOwn ? monthly.rows : []} roleGrants={isOwn ? roleGrants.rows : []} supportRoles={isOwn ? supportRoles : []} botGuilds={botGuilds} auditLog={isOwn ? auditLog.rows : []} announcements={isOwn ? announcements.rows : []} radar={isOwn ? radar : null} growth={isOwn ? growth : []} churn={isOwn ? churn : []} botStatus={botStatusRow || null} backups={isOwn ? backupsRes.rows : []} loginLog={isOwn ? loginLogRes.rows : []} recentErrors={errorsRes.rows} dbHealth={dbHealth} adminRoles={adminRoles} chatUnread={chatUnread} />
     </main>
   );
 }
