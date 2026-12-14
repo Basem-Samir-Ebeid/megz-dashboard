@@ -27,6 +27,7 @@ export default async function Footer() {
           <Link href="/" className="flink"><Ico d="home" /><span>{t('الرئيسية')}</span></Link>
           <Link href="/commands" className="flink"><span>{t('الأوامر')}</span></Link>
           <Link href="/docs" className="flink"><span>{t('الدليل')}</span></Link>
+          <Link href="/compare" className="flink"><span>{t('المقارنات')}</span></Link>
           <Link href="/status" className="flink"><span>{t('حالة البوت')}</span></Link>
           <Link href="/privacy" className="flink"><span>{t('الخصوصية')}</span></Link>
           <Link href="/terms" className="flink"><span>{t('الشروط')}</span></Link>
