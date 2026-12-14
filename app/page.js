@@ -191,7 +191,7 @@ export default async function Home({ searchParams }) {
           <BlackHole />
           <div className="hero-space-in">
             <h1>{t('بوت واحد يدير سيرفرك')}<br />{t('على الديسكورد')}{' '}<DiscordGlyph />{' '}{t('بالكامل')}</h1>
-            <p>{t('يشرف M̷e̷G̷z̷ على سيرفرك، ويرحّب بالأعضاء الجدد، ويدير التذاكر والقيف اواي، ويتابع المستويات، وكل الإعدادات من لوحة التحكم.')}</p>
+            <p>{t('🤖 يشرف M̷e̷G̷z̷، روبوتك المصري، على سيرفرك، ويرحّب بالأعضاء الجدد، ويدير التذاكر والقيف اواي، ويتابع المستويات، وكل الإعدادات من لوحة التحكم.')}</p>
             {searchParams.error && <p style={{ color: 'var(--red)' }}>{t('فشل تسجيل الدخول، حاول تاني.')}</p>}
             <div className="cta hero-ctas">
               <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" className="btn primary lg">{t('أضف البوت لسيرفرك')}</a>
