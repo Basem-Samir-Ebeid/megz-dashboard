@@ -42,29 +42,27 @@ export default async function Servers() {
       <Topbar user={s.user} owner={isOwner(s.user.id)} />
       <main className="container">
         <section className="srv">
-          <header className="srv-hero">
-            <div className="srv-hero-main">
-              <span className="srv-eyebrow">✦ {t('لوحة التحكم')}</span>
+          <header className="srv-head">
+            <div className="srv-head-main">
               <div className="srv-title-row">
                 <h1>{t('سيرفراتك')}</h1>
-                {n > 0 && <span className="srv-count"><b>{fmt(n)}</b> {t(countWord)}</span>}
+                {n > 0 && <span className="srv-count">{fmt(n)} {t(countWord)}</span>}
               </div>
               <p className="srv-sub">{t('السيرفرات اللي عندك فيها صلاحية «إدارة السيرفر».')}</p>
               {n > 0 && (
-                <div className="srv-stats">
-                  <span className="srv-stat"><b>{fmt(withBot)}</b>{t('البوت موجود')}</span>
-                  <span className="srv-stat-sep" aria-hidden="true" />
-                  <span className="srv-stat"><b>{fmt(premium)}</b>{t('اشتراك نشط')}</span>
-                  <span className="srv-stat-sep" aria-hidden="true" />
-                  <span className="srv-stat"><b>{fmt(n - withBot)}</b>{t('بانتظار الإضافة')}</span>
-                </div>
+                <p className="srv-stats">
+                  <span><b>{fmt(withBot)}</b> {t('البوت موجود')}</span>
+                  <i aria-hidden="true" />
+                  <span><b>{fmt(premium)}</b> {t('اشتراك نشط')}</span>
+                  <i aria-hidden="true" />
+                  <span><b>{fmt(n - withBot)}</b> {t('بانتظار الإضافة')}</span>
+                </p>
               )}
             </div>
-            <Link href="/dashboard/subscriptions" className="btn srv-subs">👑 {t('اشتراكاتي')}</Link>
+            <Link href="/dashboard/subscriptions" className="btn srv-subs">{t('اشتراكاتي')}</Link>
           </header>
           {!list.length ? (
             <div className="card empty srv-empty">
-              <span className="srv-empty-ico" aria-hidden="true">🛰️</span>
               <p>{t('مفيش سيرفرات بصلاحية إدارة على حسابك.')}</p>
             </div>
           ) : (
@@ -76,34 +74,27 @@ export default async function Servers() {
                 const sub = subs.get(g.id);
                 const subActive = sub && new Date(sub.expires_at).getTime() > now;
                 const daysLeft = subActive ? Math.ceil((new Date(sub.expires_at).getTime() - now) / 864e5) : 0;
+                const meta = [];
+                if (inGuild && info.member_count != null) meta.push(`${fmt(info.member_count)} ${t('عضو')}`);
+                if (g.owner) meta.push(t('المالك'));
+                else if (g.staff) meta.push(t('طاقم'));
                 return (
                   <article key={g.id} className={`srv-card${inGuild ? '' : ' srv-card-off'}`}>
-                    <div className="srv-banner" aria-hidden="true">
-                      {icon && <img className="srv-banner-img" src={icon} alt="" />}
-                      <span className="srv-banner-shade" />
-                    </div>
-                    <div className="srv-body">
-                      <div className="srv-top">
-                        {icon ? <img className="srv-ava" src={icon} alt="" /> : <div className="srv-ava srv-ph">{g.name[0]}</div>}
+                    {icon ? <img className="srv-ava" src={icon} alt="" /> : <div className="srv-ava srv-ph">{g.name[0]}</div>}
+                    <div className="srv-info">
+                      <div className="srv-name-row">
+                        <b className="srv-name" title={g.name}>{g.name}</b>
+                        {subActive && <span className="srv-plan">{sub.plan_name || t('اشتراك نشط')}{daysLeft <= 3650 ? ` · ${fmt(daysLeft)} ${t('يوم متبقي')}` : ''}</span>}
+                        {inGuild && !subActive && <span className="srv-plan srv-plan-free">{t('الخطة المجانية')}</span>}
+                      </div>
+                      <p className="srv-meta">
                         <span className={`srv-status ${inGuild ? 'on' : 'off'}`}><i className="srv-dot" />{t(inGuild ? 'البوت موجود' : 'البوت مش موجود')}</span>
-                      </div>
-                      <b className="srv-name" title={g.name}>{g.name}</b>
-                      <div className="srv-meta">
-                        {inGuild && info.member_count != null && (
-                          <span className="srv-chip">👥 {fmt(info.member_count)} {t('عضو')}</span>
-                        )}
-                        {subActive ? (
-                          <span className="srv-chip srv-chip-gold">👑 {sub.plan_name || t('اشتراك نشط')}{daysLeft <= 3650 ? ` · ${fmt(daysLeft)} ${t('يوم متبقي')}` : ''}</span>
-                        ) : inGuild ? (
-                          <span className="srv-chip">{t('الخطة المجانية')}</span>
-                        ) : null}
-                        {g.owner && <span className="srv-chip srv-chip-owner">★ {t('المالك')}</span>}
-                        {g.staff && <span className="srv-chip">🛡️ {t('طاقم')}</span>}
-                      </div>
-                      {inGuild
-                        ? <Link href={`/dashboard/${g.id}`} className="btn primary srv-act">{t('إدارة')}<span className="srv-arrow" aria-hidden="true">←</span></Link>
-                        : <a href={`/invite?guild_id=${g.id}`} className="btn srv-act">{t('إضافة البوت')}<span aria-hidden="true">＋</span></a>}
+                        {meta.map((m) => <span key={m} className="srv-meta-item">{m}</span>)}
+                      </p>
                     </div>
+                    {inGuild
+                      ? <Link href={`/dashboard/${g.id}`} className="btn primary srv-act">{t('إدارة')}<span className="srv-arrow" aria-hidden="true">←</span></Link>
+                      : <a href={`/invite?guild_id=${g.id}`} className="btn srv-act">{t('إضافة البوت')}</a>}
                   </article>
                 );
               })}
