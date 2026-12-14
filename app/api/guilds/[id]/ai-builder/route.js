@@ -8,6 +8,8 @@ import { ensureAgency } from '@/lib/agency';
 import { sanitizePlan, planPrompt, parsePlanJson } from '@/lib/aiPlan';
 
 export const dynamic = 'force-dynamic';
+// توليد الخطة ممكن ياخد أكتر من حد الدالة الافتراضي في Vercel.
+export const maxDuration = 60;
 
 // باني السيرفر بالذكاء الاصطناعي: وصف بالمصري ← Gemini (نفس نمط مفتاح البوت:
 // OpenAI-compatible + AI_API_KEY من البيئة بس، بس هنا على الداشبورد في Vercel)
@@ -15,10 +17,11 @@ export const dynamic = 'force-dynamic';
 // طابور أوامر البوت (إنشاء الناقص فقط، مفيش حذف أبدًا).
 const AI_BASE = 'https://generativelanguage.googleapis.com/v1beta/openai';
 const DAILY_GENERATES = 10;
-// الموديل الحالي بتاع المالك (نفس افتراضي البوت والداشبورد في lib/schema.js).
-// gemini-2.5-flash القديم بقى يرد 404 (اتقاعد)، فالافتراضي اتحدث، ولو
-// الموديل الأساسي رد 404 بنجرّب بدائل بالترتيب بدل ما الميزة تقع كلها.
-const DEFAULT_MODELS = ['gemini-4-hydrogen', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+// أسماء موديلات Gemini الحالية على الـ Developer API (ديسمبر 2026):
+// gemini-2.5-flash اتقاعد 1 ديسمبر وبيتوجّه تلقائيًا لـ gemini-3.5-flash-lite،
+// و«gemini-4-hydrogen» مش اسم موديل موثّق عند Google أصلًا فكان بيوقع الطلب.
+// السلسلة بتتجرّب بالترتيب وأي فشل (404/مهلة/شبكة) بيعدّي للموديل اللي بعده.
+const DEFAULT_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
 
 export async function GET(req, { params }) {
   params = await params;
@@ -47,7 +50,7 @@ export async function POST(req, { params }) {
   if (body.action === 'generate') {
     const description = String(body.description || '').trim().slice(0, 1500);
     if (description.length < 10) return bad('اوصف سيرفرك بجملة أو اتنين على الأقل (نوعه، أقسامه، رتب الإدارة…).');
-    const key = process.env.AI_API_KEY;
+    const key = String(process.env.AI_API_KEY || '').trim();
     if (!key) {
       return bad('ميزة البناء بالذكاء الاصطناعي مش مفعّلة على الداشبورد لسه: المالك لازم يحط AI_API_KEY (نفس مفتاح Gemini بتاع البوت) في متغيرات بيئة Vercel ويعمل Redeploy.', 503);
     }
@@ -66,44 +69,51 @@ export async function POST(req, { params }) {
     let raw = null;
     let lastStatus = 0;
     let lastModel = models[0];
-    try {
-      const base = String(process.env.AI_BASE_URL || AI_BASE).replace(/\/+$/, '');
-      for (const model of models) {
-        lastModel = model;
+    let lastErr = '';
+    const base = String(process.env.AI_BASE_URL || AI_BASE).trim().replace(/\/+$/, '');
+    for (const model of models) {
+      lastModel = model;
+      try {
+        // نفس شكل طلب البوت المثبت في aichatCore.complete: من غير
+        // response_format (طبقة التوافق بتاعة Gemini مش دايمًا بتقبله).
         const r = await fetch(`${base}/chat/completions`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
           body: JSON.stringify({
             model,
             messages: [{ role: 'system', content: system }, { role: 'user', content: userMsg }],
-            max_tokens: 4000, temperature: 0.7,
-            response_format: { type: 'json_object' },
+            max_tokens: 3000, temperature: 0.7,
           }),
-          signal: AbortSignal.timeout(45000),
+          signal: AbortSignal.timeout(25000),
         });
         if (r.ok) {
-          const j = await r.json();
-          raw = j?.choices?.[0]?.message?.content;
-          break;
+          const j = await r.json().catch(() => null);
+          raw = j?.choices?.[0]?.message?.content || null;
+          if (raw) break;
+          lastErr = 'empty-response';
+          continue;
         }
         lastStatus = r.status;
-        // 404 = اسم موديل مش موجود/متقاعد: جرّب اللي بعده. أي خطأ تاني وقف.
-        if (r.status !== 404) break;
+        lastErr = `HTTP ${r.status}`;
+        // 401/403 = مفتاح مرفوض و429 = حصة: تبديل الموديل مش هيصلّحهم.
+        if (r.status === 401 || r.status === 403 || r.status === 429) break;
+        // غير كده (404 اسم موديل، 400، 5xx): جرّب الموديل اللي بعده.
+      } catch (e) {
+        // مهلة/شبكة في محاولة واحدة ما توقّعش السلسلة كلها.
+        lastErr = e?.name === 'TimeoutError' ? 'timeout' : 'network';
+        console.error('ai-builder model attempt failed', model, lastErr);
       }
-      if (raw == null) {
-        // التوليد فشل: رجّع محاولة اليوم عشان ما تتحسبش على السيرفر.
-        await q(
-          `UPDATE ai_builder_uses SET generates = GREATEST(generates - 1, 0)
-           WHERE guild_id=$1 AND day=CURRENT_DATE`, [gid]).catch(() => {});
-        return bad(lastStatus === 429
-          ? 'حصة Gemini خلصت مؤقتًا — جرّب بعد شوية.'
-          : `الموديل «${lastModel}» رد بخطأ (HTTP ${lastStatus}) — جرّب تاني، ولو استمر راجع اسم الموديل AI_MODEL في متغيرات بيئة Vercel.`, 502);
-      }
-    } catch {
+    }
+    if (raw == null) {
+      // التوليد فشل: رجّع محاولة اليوم عشان ما تتحسبش على السيرفر.
       await q(
         `UPDATE ai_builder_uses SET generates = GREATEST(generates - 1, 0)
          WHERE guild_id=$1 AND day=CURRENT_DATE`, [gid]).catch(() => {});
-      return bad('معرفتش أوصل للموديل — جرّب تاني بعد شوية.', 502);
+      return bad(lastStatus === 429
+        ? 'حصة Gemini خلصت مؤقتًا — جرّب بعد شوية.'
+        : lastStatus === 401 || lastStatus === 403
+          ? 'مفتاح Gemini مرفوض — راجع AI_API_KEY في متغيرات بيئة Vercel.'
+          : `معرفتش أولّد الخطة (آخر موديل «${lastModel}»: ${lastErr || 'unknown'}) — جرّب تاني بعد شوية.`, 502);
     }
     const plan = sanitizePlan(parsePlanJson(raw));
     if (!plan) return bad('الموديل مرجعش خطة صالحة — جرّب توصف السيرفر بشكل أوضح.', 502);
