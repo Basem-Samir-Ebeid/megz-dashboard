@@ -56,6 +56,9 @@ export async function POST(req, { params }) {
   // من مطابقة الاسم ومن إن حذف الزائد لمالك السيرفر بس؛ هنا بنتحقق من الشكل بس.
   const PRESETS = ['safe', 'structure', 'members', 'settings', 'full'];
   const preset = PRESETS.includes(b.preset) ? b.preset : 'safe';
+  // كود القالب اتشارك أصلًا لنسخ الهيكل+الإعدادات (ملء الناقص) — مينفعش يوسّع
+  // نطاقه لمكوّنات تانية (أعضاء/حظر/استعادة كاملة) من غير إذن صاحب النسخة.
+  if (viaCode && preset !== 'safe') return bad('تطبيق القالب بالكود متاح بالإعداد الآمن بس (ملء الناقص)');
   const deleteExtra = b.delete_extra === true;
   if (deleteExtra && !['structure', 'members', 'full'].includes(preset)) return bad('حذف العناصر الزائدة متاح مع الاستعادة الكاملة بس');
   if (action === 'restore' && deleteExtra && b.confirm_delete !== true) return bad('حذف العناصر الزائدة محتاج تأكيد صريح');
@@ -73,6 +76,6 @@ export async function POST(req, { params }) {
   }
   const { rows: [r] } = await q("INSERT INTO bot_commands(guild_id,kind,payload,created_by,created_by_name) VALUES($1,$2,$3,$4,$5) RETURNING id",
     [params.id, `backup_${action}`, JSON.stringify(payload), g.session.user.id, g.session.user.name || null]);
-  if (action === 'restore') await logActivity(params.id, g.session.user, 'backup', sourceGuild !== params.id ? `تطبيق قالب من النسخة #${bid} (سيرفر ${sourceGuild})` : `استعادة (${preset}${deleteExtra ? ' + حذف الزائد' : ''}) من النسخة #${bid}${applySettings && preset === 'safe' ? ' + إعدادات البوت' : ''}`);
+  if (action === 'restore') await logActivity(params.id, g.session.user, 'backup', sourceGuild !== params.id ? `تطبيق قالب (${preset}) من النسخة #${bid} (سيرفر ${sourceGuild})` : `استعادة (${preset}${deleteExtra ? ' + حذف الزائد' : ''}) من النسخة #${bid}${applySettings && preset === 'safe' ? ' + إعدادات البوت' : ''}`);
   return NextResponse.json({ ok: true, id: r.id });
 }

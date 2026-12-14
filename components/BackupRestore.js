@@ -60,7 +60,9 @@ export default function BackupRestore({ guildId, guildName, backups }) {
         ? '⚠️ حذف الزائد مفعّل: أي رتب/رومات موجودة ومش في النسخة هتتحذف نهائيًا (مالك السيرفر بس).'
         : fullMode
           ? 'استعادة كاملة: العناصر الموجودة هتتعدّل لتطابق النسخة.'
-          : 'هيرجّع الرتب والرومات الناقصة بس (مفيش حاجة هتتحذف أو تتعدّل).';
+          : preset === 'settings'
+            ? 'هيتم تطبيق إعدادات البوت من النسخة فوق إعداداتك الحالية (من غير تغيير في الرتب والرومات).'
+            : 'هيرجّع الرتب والرومات الناقصة بس (مفيش حاجة هتتحذف أو تتعدّل).';
       if (!(await ask(`${warn}${extra} متأكد؟`))) return;
     }
     await post({ action, backup_id: id, ...restoreOpts(), ...(action === 'restore' && applySettings && preset === 'safe' ? { apply_settings: true } : {}) });
@@ -135,7 +137,7 @@ export default function BackupRestore({ guildId, guildName, backups }) {
       )}
       <div style={{ marginTop: 18, borderTop: '1px solid var(--border, #333)', paddingTop: 14 }}>
         <h3 style={{ marginBottom: 6 }}>📥 تطبيق قالب بكود</h3>
-        <p className="muted" style={{ marginBottom: 10 }}>عندك كود قالب من سيرفر تاني؟ حطّه هنا: المعاينة بتعرض الفرق، والتطبيق بينسخ الهيكل والإعدادات لهنا (بيضيف الناقص بس ومبيحذفش حاجة).</p>
+        <p className="muted" style={{ marginBottom: 10 }}>عندك كود قالب من سيرفر تاني؟ حطّه هنا: المعاينة بتعرض الفرق، والتطبيق بينسخ الهيكل والإعدادات لهنا بالإعداد الآمن بس (بيضيف الناقص ومبيحذفش حاجة) — الإعدادات الكاملة لنسخ سيرفرك نفسه بس.</p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <input value={tplCode} onChange={(e) => setTplCode(e.target.value)} placeholder="TPL-XXXXXXXX" style={{ direction: 'ltr', minWidth: 180 }} />
           <button className="btn sm" disabled={busy || running || !tplCode.trim()} onClick={() => goCode('preview')}>معاينة</button>
@@ -145,7 +147,7 @@ export default function BackupRestore({ guildId, guildName, backups }) {
       {err && <div className="msg err" style={{ marginTop: 8 }}>{err}</div>}
       {cmd && (
         <div className={`msg ${cmd.status === 'error' ? 'err' : 'ok'}`} style={{ marginTop: 10, whiteSpace: 'pre-wrap' }}>
-          <b>{cmd.kind === 'backup_restore' ? 'استعادة' : 'معاينة'} النسخة #{cmd.payload?.backup_id}: {ST[cmd.status] || cmd.status}</b>
+          <b>{cmd.kind === 'backup_restore' ? 'استعادة' : 'معاينة'} النسخة #{cmd.payload?.backup_id}{cmd.payload?.preset ? ` (إعداد: ${cmd.payload.preset}${cmd.payload.delete_extra ? ' + حذف الزائد' : ''})` : ''}: {ST[cmd.status] || cmd.status}</b>
           {cmd.result ? `\n${cmd.result}` : ''}
         </div>
       )}
