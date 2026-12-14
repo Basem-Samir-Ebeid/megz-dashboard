@@ -33,7 +33,6 @@ export default async function Footer() {
           <Link href="/compare" className="flink"><span>{t('المقارنات')}</span></Link>
           <Link href="/best-discord-bots" className="flink"><span>{t('أفضل بوتات ديسكورد')}</span></Link>
           <Link href="/features" className="flink"><span>{t('كل المميزات')}</span></Link>
-          <Link href="/agency" className="flink"><span>{t('باقات الوكالات')}</span></Link>
           <Link href="/status" className="flink"><span>{t('حالة البوت')}</span></Link>
           <Link href="/privacy" className="flink"><span>{t('الخصوصية')}</span></Link>
           <Link href="/terms" className="flink"><span>{t('الشروط')}</span></Link>
@@ -51,7 +50,6 @@ export default async function Footer() {
             <Link href="/analytics">{t('التحليلات ودرجة الصحة')}</Link>
             <Link href="/compare">{t('المقارنات')}</Link>
             <Link href="/best-discord-bots">{t('أفضل بوتات ديسكورد')}</Link>
-            <Link href="/agency">{t('باقات الوكالات')}</Link>
           </div>
           <div className="footer-col">
             <h4>{t('قانون')}</h4>

@@ -42,7 +42,6 @@ export default async function GuildLayout({ children, params }) {
     { label: 'إدارة الأعضاء', sec: 'members', icon: '👥', path: `${base}/members` },
     { label: 'الإشراف والتذاكر', sec: 'moderation', icon: '🛡️', path: `${base}/moderation` },
     { label: 'الأوامر الذكية واستئناف الحظر', sec: 'moderation', icon: '🧠', path: `${base}/smart` },
-    { label: 'باقات الوكالات', icon: '🏢', path: '/agency' },
     { label: 'سجل الأحداث', sec: 'logs', icon: '🧾', path: `${base}/logs` },
     { label: 'سجل نشاط لوحة التحكم', sec: 'activity', icon: '📜', path: `${base}/activity` },
     { label: 'صحة البوت', icon: '🩺', path: `${base}/health` },

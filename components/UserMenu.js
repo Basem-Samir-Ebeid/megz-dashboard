@@ -25,7 +25,6 @@ export default function UserMenu({ name, avatar, owner, labels, dailyReady }) {
     { icon: '🤖', label: labels.aiBuilder, href: '/ai-builder' },
     { icon: '🧩', label: labels.templates, href: '/templates' },
     { icon: '📈', label: labels.analytics, href: '/analytics' },
-    { icon: '🏢', label: labels.agency, href: '/agency' },
     { icon: '🎁', label: labels.daily, href: '/dashboard/daily', dot: !!dailyReady },
     { icon: '🪙', label: labels.wallet, href: '/dashboard/wallet' },
     'sep',

@@ -1,15 +1,6 @@
-import { AgencyCheckout } from '@/components/AgencyPanels';
+import { redirect } from 'next/navigation';
 
-export const dynamic = 'force-dynamic';
-export const metadata = {
-  title: 'باقات الوكالات — M̷e̷G̷z̷',
-  description: 'باقة واحدة تغطي كل سيرفراتك بفاتورة InstaPay واحدة، والتفعيل على الكل مرة واحدة.',
-};
-
+// باقات الوكالات اتشالت بقرار المالك — أي رابط قديم يروح للأسعار.
 export default function AgencyPage() {
-  return (
-    <main className="container">
-      <AgencyCheckout />
-    </main>
-  );
+  redirect('/#pricing');
 }

@@ -29,7 +29,6 @@ export default async function Topbar({ user, owner, guildId }) {
     aiBuilder: t('ابني السيرفر بالذكاء الاصطناعي'),
     templates: t('قوالب السيرفرات'),
     analytics: t('التحليلات ودرجة الصحة'),
-    agency: t('باقات الوكالات'),
     logout: t('تسجيل الخروج'),
     profileMenu: t('قائمة البروفايل'),
   };
@@ -53,7 +52,6 @@ export default async function Topbar({ user, owner, guildId }) {
     { href: '/compare', label: t('المقارنات') },
     { href: '/best-discord-bots', label: t('أفضل بوتات ديسكورد') },
     { href: '/features', label: t('كل المميزات') },
-    { href: '/agency', label: t('باقات الوكالات') },
     { href: '/docs', label: t('الدليل') },
     { href: '/status', label: t('حالة البوت') },
   ];
