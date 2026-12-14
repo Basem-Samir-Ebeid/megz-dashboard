@@ -27,7 +27,7 @@ export default async function Footer() {
           <Link href="/" className="flink"><Ico d="home" /><span>{t('الرئيسية')}</span></Link>
           <Link href="/commands" className="flink"><span>{t('الأوامر')}</span></Link>
           <Link href="/docs" className="flink"><span>{t('الدليل')}</span></Link>
-          <Link href="/ai-builder" className="flink"><span>{t('باني السيرفر بالذكاء الاصطناعي')}</span></Link>
+          <Link href="/ai-builder" className="flink"><span>{t('ابني السيرفر بالذكاء الاصطناعي')}</span></Link>
           <Link href="/templates" className="flink"><span>{t('قوالب السيرفرات')}</span></Link>
           <Link href="/analytics" className="flink"><span>{t('التحليلات ودرجة الصحة')}</span></Link>
           <Link href="/compare" className="flink"><span>{t('المقارنات')}</span></Link>
@@ -46,7 +46,7 @@ export default async function Footer() {
             <Link href="/#pricing">{t('الأسعار')}</Link>
             <Link href="/commands">{t('الأوامر')}</Link>
             <Link href="/docs">{t('الدليل')}</Link>
-            <Link href="/ai-builder">{t('باني السيرفر بالذكاء الاصطناعي')}</Link>
+            <Link href="/ai-builder">{t('ابني السيرفر بالذكاء الاصطناعي')}</Link>
             <Link href="/templates">{t('قوالب السيرفرات')}</Link>
             <Link href="/analytics">{t('التحليلات ودرجة الصحة')}</Link>
             <Link href="/compare">{t('المقارنات')}</Link>
