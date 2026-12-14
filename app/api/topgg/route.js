@@ -4,7 +4,8 @@ import { pool, ensure } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
-// ويبهوك top.gg: مكافأة تصويت بعملات M̷e̷G̷z̷. مقفول لحد ما يتحط TOPGG_WEBHOOK_SECRET في Vercel.
+// ويبهوك top.gg: مكافأة تصويت بعملات M̷e̷G̷z̷ + بوست XP (+10% لمدة 12 ساعة، البوت بيقرأ vote_boosts).
+// مقفول لحد ما يتحط TOPGG_WEBHOOK_SECRET في Vercel (env-gated — جاهز قبل اعتماد top.gg).
 // في top.gg حط الرابط: https://megz-dashboard.vercel.app/api/topgg ونفس السر في خانة Authorization.
 const REWARD = 50, WEEKEND_MULT = 2;
 
@@ -45,8 +46,18 @@ export async function POST(req) {
       WHERE NOT coin_wallets.frozen RETURNING balance`, [uid, amount]);
     if (!w.rowCount) { await c.query('ROLLBACK'); return NextResponse.json({ ok: true, skipped: 'frozen' }); }
     await c.query("INSERT INTO coin_ledger(user_id,delta,balance_after,kind,ref,note) VALUES($1,$2,$3,'vote',$4,'top.gg vote')", [uid, amount, w.rows[0].balance, ref]);
+    // بوست XP لمدة 12 ساعة — تصويت جديد بيجدّد الانتهاء (مش بيقلّله أبدًا)
+    await c.query(`CREATE TABLE IF NOT EXISTS vote_boosts (
+      user_id TEXT PRIMARY KEY, expires_at TIMESTAMPTZ NOT NULL,
+      voted_at TIMESTAMPTZ DEFAULT NOW(), source TEXT DEFAULT 'topgg')`);
+    const boost = await c.query(`INSERT INTO vote_boosts(user_id, expires_at, voted_at, source)
+      VALUES($1, NOW() + INTERVAL '12 hours', NOW(), 'topgg')
+      ON CONFLICT (user_id) DO UPDATE SET
+        expires_at=GREATEST(vote_boosts.expires_at, EXCLUDED.expires_at),
+        voted_at=NOW(), source='topgg'
+      RETURNING expires_at`, [uid]);
     await c.query('COMMIT');
-    return NextResponse.json({ ok: true, coins: amount });
+    return NextResponse.json({ ok: true, coins: amount, xpBoostUntil: boost.rows[0]?.expires_at || null });
   } catch (e) {
     try { await c.query('ROLLBACK'); } catch {}
     return NextResponse.json({ error: 'failed' }, { status: 500 });
