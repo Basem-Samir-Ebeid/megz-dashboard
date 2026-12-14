@@ -977,6 +977,9 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 
 /* إزاي بيشتغل: 3 خطوات */
 .home-how { text-align: center; padding: 54px 0 6px; }
+/* قسم الخدمات الإسلامية على الهبوط (إذاعة القرآن + الأذكار) — نفس كروت feat4 */
+.home-islamic { text-align: center; padding: 54px 0 6px; }
+.home-islamic .feat4-card { min-height: 0; }
 .grid.how3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
 .how-card { border: 1px solid var(--border); border-radius: 18px; padding: 26px 22px 22px; text-align: center; position: relative; overflow: hidden; }
 .how-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(160deg, var(--card-grad), transparent 55%); opacity: .8; pointer-events: none; }
