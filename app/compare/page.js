@@ -18,7 +18,7 @@ export const metadata = {
 
 export default function Page() {
   return (
-    <main style={{ maxWidth: 920, margin: '0 auto', padding: '48px 20px 72px', lineHeight: 1.9 }}>
+    <main lang="ar" dir="rtl" style={{ maxWidth: 920, margin: '0 auto', padding: '48px 20px 72px', lineHeight: 1.9 }}>
       <h1 style={{ fontSize: 'clamp(28px,5vw,42px)', lineHeight: 1.35, margin: '0 0 8px' }}>
         M̷e̷G̷z̷ ضد بوتات ديسكورد الأخرى
       </h1>

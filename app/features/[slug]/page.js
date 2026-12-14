@@ -10,7 +10,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const f = FEATURES[slug];
+  const f = Object.hasOwn(FEATURES, slug) ? FEATURES[slug] : null;
   if (!f) return {};
   return {
     title: f.title,
@@ -38,7 +38,7 @@ const S = {
 
 export default async function Page({ params }) {
   const { slug } = await params;
-  const f = FEATURES[slug];
+  const f = Object.hasOwn(FEATURES, slug) ? FEATURES[slug] : null;
   if (!f) notFound();
   const faqLd = {
     '@context': 'https://schema.org', '@type': 'FAQPage',
@@ -47,7 +47,7 @@ export default async function Page({ params }) {
     })),
   };
   return (
-    <main style={S.wrap}>
+    <main style={S.wrap} lang="ar" dir="rtl">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
       <p style={S.muted}><Link href="/features">خدمات M̷e̷G̷z̷</Link> ← {f.name}</p>
       <h1 style={S.h1}>{f.name} في M̷e̷G̷z̷</h1>

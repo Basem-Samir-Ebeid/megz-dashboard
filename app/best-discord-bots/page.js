@@ -63,7 +63,7 @@ export default function Page() {
     mainEntity: FAQS.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
   };
   return (
-    <main style={{ maxWidth: 860, margin: '0 auto', padding: '48px 20px 72px', lineHeight: 1.95 }}>
+    <main lang="ar" dir="rtl" style={{ maxWidth: 860, margin: '0 auto', padding: '48px 20px 72px', lineHeight: 1.95 }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
       <h1 style={{ fontSize: 'clamp(28px,5vw,42px)', lineHeight: 1.35, margin: '0 0 8px' }}>أفضل بوتات ديسكورد العربية</h1>
       <p style={{ opacity: 0.75, fontSize: 14 }}>
@@ -91,7 +91,7 @@ export default function Page() {
       ))}
       <h2 style={{ fontSize: 23, margin: '38px 0 10px' }}>المصادر</h2>
       <ul>
-        <li><a href="https://vetox.xyz" target="_blank" rel="noopener noreferrer">Vetox الرسمي</a> — الأنظمة والأسعار وعدد السيرفرات المعلن ({VERIFIED_AT})</li>
+        <li><a href="https://vetox.io" target="_blank" rel="noopener noreferrer">Vetox الرسمي</a> — الأنظمة والأسعار وعدد السيرفرات المعلن ({VERIFIED_AT})</li>
         <li><a href="https://saqrbot.com" target="_blank" rel="noopener noreferrer">SaqrBot الرسمي</a> — المجانية وعدد السيرفرات المعلن ({VERIFIED_AT})</li>
         <li><a href="https://probot.io" target="_blank" rel="noopener noreferrer">ProBot الرسمي</a> · <a href="https://mee6.xyz" target="_blank" rel="noopener noreferrer">MEE6 الرسمي</a> · <a href="https://dyno.gg" target="_blank" rel="noopener noreferrer">Dyno الرسمي</a> · <a href="https://carl.gg" target="_blank" rel="noopener noreferrer">Carl-bot الرسمي</a></li>
         <li><Link href="/#pricing">أسعار M̷e̷G̷z̷</Link> · <Link href="/compare">كل المقارنات</Link> · <Link href="/features">خدمات M̷e̷G̷z̷</Link></li>

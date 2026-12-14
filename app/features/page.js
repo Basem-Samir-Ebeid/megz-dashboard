@@ -14,7 +14,7 @@ export const metadata = {
 
 export default function Page() {
   return (
-    <main style={{ maxWidth: 920, margin: '0 auto', padding: '48px 20px 72px', lineHeight: 1.9 }}>
+    <main lang="ar" dir="rtl" style={{ maxWidth: 920, margin: '0 auto', padding: '48px 20px 72px', lineHeight: 1.9 }}>
       <h1 style={{ fontSize: 'clamp(28px,5vw,42px)', lineHeight: 1.35, margin: '0 0 8px' }}>خدمات M̷e̷G̷z̷</h1>
       <p style={{ opacity: 0.85 }}>80 خدمة في بوت عربي واحد، 57 منها مجانية. دي أبرزها:</p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 16, marginTop: 22 }}>

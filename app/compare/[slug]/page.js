@@ -9,7 +9,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const c = COMPARE[slug];
+  const c = Object.hasOwn(COMPARE, slug) ? COMPARE[slug] : null;
   if (!c) return {};
   return {
     title: c.title,
@@ -49,7 +49,7 @@ const S = {
 
 export default async function Page({ params }) {
   const { slug } = await params;
-  const c = COMPARE[slug];
+  const c = Object.hasOwn(COMPARE, slug) ? COMPARE[slug] : null;
   if (!c) notFound();
 
   const faqLd = {
@@ -62,7 +62,7 @@ export default async function Page({ params }) {
   };
 
   return (
-    <main style={S.wrap}>
+    <main style={S.wrap} lang="ar" dir="rtl">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
       <p style={S.muted}><Link href="/compare">المقارنات</Link> ← M̷e̷G̷z̷ ضد {c.name}</p>
       <h1 style={S.h1}>M̷e̷G̷z̷ ضد {c.name}: أي بوت ديسكورد أنسب لسيرفرك؟</h1>
