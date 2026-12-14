@@ -61,6 +61,12 @@ export default async function Servers() {
             </div>
             <Link href="/dashboard/subscriptions" className="btn srv-subs">{t('اشتراكاتي')}</Link>
           </header>
+          <nav className="srv-quick" aria-label="quick">
+            <Link href="/ai-builder" className="btn sm">🤖 {t('باني السيرفر بالذكاء الاصطناعي')}</Link>
+            <Link href="/templates" className="btn sm">🧩 {t('قوالب السيرفرات')}</Link>
+            <Link href="/analytics" className="btn sm">📊 {t('التحليلات ودرجة الصحة')}</Link>
+            <Link href="/agency" className="btn sm">🏢 {t('باقات الوكالات')}</Link>
+          </nav>
           {!list.length ? (
             <div className="card empty srv-empty">
               <p>{t('مفيش سيرفرات بصلاحية إدارة على حسابك.')}</p>

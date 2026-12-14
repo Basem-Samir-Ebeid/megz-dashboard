@@ -26,6 +26,10 @@ export default async function Topbar({ user, owner, guildId }) {
     commands: t('الأوامر'),
     help: t('المساعدة'),
     support: t('رسائل الإدارة'),
+    aiBuilder: t('باني السيرفر بالذكاء الاصطناعي'),
+    templates: t('قوالب السيرفرات'),
+    analytics: t('التحليلات ودرجة الصحة'),
+    agency: t('باقات الوكالات'),
     logout: t('تسجيل الخروج'),
     profileMenu: t('قائمة البروفايل'),
   };
@@ -43,6 +47,13 @@ export default async function Topbar({ user, owner, guildId }) {
     { href: '/#features', label: t('المميزات') },
     { href: '/#pricing', label: t('الأسعار') },
     { href: '/commands', label: t('الأوامر') },
+    { href: '/ai-builder', label: t('باني السيرفر بالذكاء الاصطناعي') },
+    { href: '/templates', label: t('قوالب السيرفرات') },
+    { href: '/analytics', label: t('التحليلات ودرجة الصحة') },
+    { href: '/compare', label: t('المقارنات') },
+    { href: '/best-discord-bots', label: t('أفضل بوتات ديسكورد') },
+    { href: '/features', label: t('كل المميزات') },
+    { href: '/agency', label: t('باقات الوكالات') },
     { href: '/docs', label: t('الدليل') },
     { href: '/status', label: t('حالة البوت') },
   ];
@@ -50,6 +61,11 @@ export default async function Topbar({ user, owner, guildId }) {
     <header className="topbar">
       <div className="topbar-in">
         <div className="topbar-start"><BackButton label={t('رجوع')} /><Link href="/" className="brand"><img src="/logo.png" alt="" className="logo" width="40" height="40" />M̷e̷G̷z̷</Link><LiveBadge en={lang === 'en'} /></div>
+        <nav className="topnav" aria-label="main">
+          {NAV.filter((l) => ['/', '/#features', '/#pricing', '/commands', '/ai-builder', '/templates', '/compare', '/docs'].includes(l.href)).map((l) => (
+            <Link key={l.href} href={l.href}>{l.label}</Link>
+          ))}
+        </nav>
         <div className="topbar-end">
           {!guildId ? <MobileNav links={NAV} label={t('القائمة')} /> : null}
           {guildId && user ? <BotBell guildId={guildId} userId={user.id} /> : null}

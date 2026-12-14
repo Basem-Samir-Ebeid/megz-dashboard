@@ -1263,3 +1263,11 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 .invpg-lb-rank { width: 26px; text-align: center; }
 .invpg-lb-name { flex: 1; color: #e6e2ff; font-size: .875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .invpg-lb-lv { color: #b9b3e0; font-size: .75rem; font-weight: 700; }
+
+/* روابط التنقل الرئيسية في الهيدر (سطح المكتب) — بتختفي لما الهامبرجر يظهر */
+.topnav { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; }
+.topnav a { padding: 8px 11px; border-radius: 999px; font-size: .875rem; font-weight: 600; color: var(--nav-text, var(--text)); white-space: nowrap; transition: .15s; }
+.topnav a:hover { color: var(--accent-text, var(--accent)); background: var(--tint, var(--panel2)); }
+@media (max-width: 1100px) { .topnav { display: none; } }
+/* روابط سريعة في صفحة سيرفراتك */
+.srv-quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
