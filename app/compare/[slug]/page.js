@@ -1,0 +1,145 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { COMPARE, COMPARE_LIST, VERIFIED_AT } from '@/lib/compare';
+import { INVITE_URL } from '@/lib/links';
+
+export function generateStaticParams() {
+  return COMPARE_LIST.map((c) => ({ slug: c.slug }));
+}
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const c = COMPARE[slug];
+  if (!c) return {};
+  return {
+    title: c.title,
+    description: c.description,
+    alternates: { canonical: `/compare/${c.slug}` },
+    openGraph: {
+      title: c.title,
+      description: c.description,
+      url: `/compare/${c.slug}`,
+      type: 'article',
+      locale: 'ar_EG',
+      images: [{ url: '/logo.png', width: 512, height: 512, alt: 'M̷e̷G̷z̷' }],
+    },
+    twitter: { card: 'summary_large_image', title: c.title, description: c.description, images: ['/logo.png'] },
+  };
+}
+
+const S = {
+  wrap: { maxWidth: 920, margin: '0 auto', padding: '48px 20px 72px', lineHeight: 1.9 },
+  h1: { fontSize: 'clamp(28px,5vw,42px)', lineHeight: 1.35, margin: '0 0 8px' },
+  h2: { fontSize: 24, margin: '40px 0 12px' },
+  muted: { opacity: 0.72, fontSize: 14 },
+  verdict: {
+    border: '1px solid rgba(201,162,39,.45)', borderRadius: 16,
+    padding: '18px 20px', margin: '22px 0', background: 'rgba(201,162,39,.07)',
+  },
+  cols: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 16 },
+  card: { border: '1px solid rgba(128,128,128,.3)', borderRadius: 16, padding: '16px 20px' },
+  tableWrap: { overflowX: 'auto', border: '1px solid rgba(128,128,128,.3)', borderRadius: 16 },
+  table: { width: '100%', borderCollapse: 'collapse', minWidth: 560, fontSize: 15 },
+  cell: { padding: '10px 14px', borderBottom: '1px solid rgba(128,128,128,.22)', textAlign: 'start', verticalAlign: 'top' },
+  cta: {
+    display: 'inline-block', marginTop: 14, padding: '10px 22px', borderRadius: 12,
+    background: '#c9a227', color: '#141005', fontWeight: 800, textDecoration: 'none',
+  },
+};
+
+export default async function Page({ params }) {
+  const { slug } = await params;
+  const c = COMPARE[slug];
+  if (!c) notFound();
+
+  const faqLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: c.faqs.map(([q, a]) => ({
+      '@type': 'Question', name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  };
+
+  return (
+    <main style={S.wrap}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
+      <p style={S.muted}><Link href="/compare">المقارنات</Link> ← M̷e̷G̷z̷ ضد {c.name}</p>
+      <h1 style={S.h1}>M̷e̷G̷z̷ ضد {c.name}: أي بوت ديسكورد أنسب لسيرفرك؟</h1>
+      <p style={S.muted}>آخر تحقق من بيانات هذه الصفحة: {VERIFIED_AT}. أرقام المنافس منسوبة لمصادرها أسفل الصفحة، وأي رقم غير مؤكد مكتوب «غير منشور» بدل تخمينه.</p>
+
+      <section style={S.verdict} aria-label="الخلاصة">
+        <strong>الخلاصة أولًا:</strong> {c.verdict}
+        <br />
+        <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" style={S.cta}>جرّب M̷e̷G̷z̷ مجانًا</a>
+      </section>
+
+      <div style={S.cols}>
+        <section style={S.card}>
+          <h2 style={{ ...S.h2, marginTop: 0 }}>إمتى تختار {c.name}؟</h2>
+          <ul>{c.chooseThem.map((x) => <li key={x}>{x}</li>)}</ul>
+        </section>
+        <section style={S.card}>
+          <h2 style={{ ...S.h2, marginTop: 0 }}>إمتى تختار M̷e̷G̷z̷؟</h2>
+          <ul>{c.chooseUs.map((x) => <li key={x}>{x}</li>)}</ul>
+        </section>
+      </div>
+
+      <h2 style={S.h2}>جدول المقارنة</h2>
+      <div style={S.tableWrap}>
+        <table style={S.table}>
+          <thead>
+            <tr>
+              <th style={S.cell}>الميزة</th>
+              <th style={S.cell}>M̷e̷G̷z̷</th>
+              <th style={S.cell}>{c.name}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {c.rows.map(([f, us, them]) => (
+              <tr key={f}>
+                <th style={S.cell}>{f}</th>
+                <td style={S.cell}>{us}</td>
+                <td style={S.cell}>{them}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p style={S.muted}>
+        ملاحظات: «غير منشور/غير مؤكد» تعني أن المعلومة لم تكن مؤكدة من الصفحات العامة للمنافس بتاريخ {VERIFIED_AT}،
+        وليست ادعاءً بغياب الميزة. أسعار وخطط المنافسين تتغير — راجع مصدرها قبل الشراء.
+        خطط M̷e̷G̷z̷: Go بـ100ج، Prime بـ200ج، MêGz بـ300ج، والدفع يدوي عبر InstaPay.
+      </p>
+
+      <h2 style={S.h2}>نصيحة النقل من {c.name}</h2>
+      <p>{c.migration}</p>
+
+      <h2 style={S.h2}>أسئلة شائعة</h2>
+      {c.faqs.map(([q, a]) => (
+        <details key={q} style={{ marginBottom: 10 }}>
+          <summary style={{ cursor: 'pointer', fontWeight: 700 }}>{q}</summary>
+          <p style={{ margin: '6px 0 0' }}>{a}</p>
+        </details>
+      ))}
+
+      <h2 style={S.h2}>المصادر</h2>
+      <ul>
+        {c.sources.map(([label, url]) => (
+          <li key={url}>
+            {url.startsWith('/') ? <Link href={url}>{label}</Link>
+              : <a href={url} target="_blank" rel="noopener noreferrer">{label}</a>}
+            {' '}— تم التحقق {VERIFIED_AT}
+          </li>
+        ))}
+      </ul>
+
+      <h2 style={S.h2}>مقارنات أخرى</h2>
+      <ul>
+        {COMPARE_LIST.filter((x) => x.slug !== c.slug).map((x) => (
+          <li key={x.slug}><Link href={`/compare/${x.slug}`}>M̷e̷G̷z̷ ضد {x.name}</Link></li>
+        ))}
+      </ul>
+    </main>
+  );
+}
