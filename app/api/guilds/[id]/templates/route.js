@@ -5,7 +5,7 @@ import { q } from '@/lib/db';
 import { logActivity } from '@/lib/platform';
 import { getChannels, getRoles } from '@/lib/discord';
 import { enqueueBotCommand } from '@/lib/botCommands';
-import { ensureExtras } from '@/lib/guildExtras';
+import { ensureExtras, anyPlan } from '@/lib/guildExtras';
 import { TEMPLATES, getTemplate, templateCounts, normName } from '@/lib/templates';
 
 export const dynamic = 'force-dynamic';
@@ -24,11 +24,14 @@ export async function GET(req, { params }) {
     if (!rows[0]) return bad('الأمر مش موجود', 404);
     return NextResponse.json({ ok: true, command: rows[0] });
   }
-  const { rows } = await q('SELECT template_key, uses FROM template_uses');
+  const [{ rows }, sub] = await Promise.all([
+    q('SELECT template_key, uses FROM template_uses'),
+    anyPlan(params.id),
+  ]);
   const uses = Object.fromEntries(rows.map((r) => [r.template_key, r.uses]));
   return NextResponse.json({
-    ok: true,
-    templates: TEMPLATES.map((t) => ({ key: t.key, uses: uses[t.key] || 0, ...templateCounts(t) })),
+    ok: true, subscribed: sub.ok, plan: sub.plan,
+    templates: TEMPLATES.map((t) => ({ key: t.key, premium: !!t.premium, uses: uses[t.key] || 0, ...templateCounts(t) })),
   });
 }
 
@@ -81,6 +84,14 @@ export async function POST(req, { params }) {
   }
 
   if (body.action === 'apply') {
+    // قالب MeGz vip هو الوحيد المدفوع: التطبيق محتاج اشتراك نشط في أي خطة (فحص سيرفر، مش واجهة بس).
+    // المعاينة مفتوحة للكل، وباقي القوالب مجانية تمامًا.
+    if (tpl.premium) {
+      const sub = await anyPlan(gid);
+      if (!sub.ok) {
+        return bad('👑 قالب «MeGz vip» للمشتركين بس — اشترك في أي خطة (Go من 100 جنيه/شهر) من قسم الأسعار وبعدين طبّقه على سيرفرك. باقي القوالب مجانية.', 402);
+      }
+    }
     const token = String(body.token || '');
     // التوكن بيستهلك ذرّيًا: نفس المستخدم، نفس السيرفر والقالب، ولسه في نافذة الـ60 ثانية
     const { rows } = await q(

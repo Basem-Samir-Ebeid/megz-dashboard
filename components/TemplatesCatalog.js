@@ -8,6 +8,7 @@ export default function TemplatesCatalog({ guilds, templates }) {
   const [gid, setGid] = useState(guilds[0]?.id || '');
   const [cat, setCat] = useState('الكل');
   const [uses, setUses] = useState({});
+  const [subscribed, setSubscribed] = useState(null);
   const [open, setOpen] = useState(null); // قالب مفتوح للمعاينة الشجرية
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState('');
@@ -22,6 +23,7 @@ export default function TemplatesCatalog({ guilds, templates }) {
     if (!gid) return;
     const r = await fetch(`/api/guilds/${gid}/templates`).then((x) => x.json()).catch(() => ({}));
     if (r.templates) setUses(Object.fromEntries(r.templates.map((t) => [t.key, t.uses])));
+    if (typeof r.subscribed === 'boolean') setSubscribed(r.subscribed);
   }, [gid]);
   useEffect(() => { loadUses(); setPreview(null); setOpen(null); }, [loadUses]);
 
@@ -81,7 +83,7 @@ export default function TemplatesCatalog({ guilds, templates }) {
         <p className="muted">
           اختار قالب وهيتبني فوق سيرفرك الحالي <b>بالدمج</b>: البوت بينشئ الرومات والرتب الناقصة بس،
           ومبيحذفش ولا يعدّل أي حاجة موجودة. قبل التنفيذ بياخد نسخة احتياطية من بنية السيرفر،
-          والتطبيق محتاج صلاحية Administrator في السيرفر. القوالب مجانية لكل الخطط.
+          والتطبيق محتاج صلاحية Administrator في السيرفر. كل القوالب مجانية — ما عدا قالب «MeGz vip» 👑 فتطبيقه للمشتركين في أي خطة.
         </p>
         {guilds.length ? (
           <label>السيرفر:{' '}
@@ -128,7 +130,7 @@ export default function TemplatesCatalog({ guilds, templates }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))', gap: 16 }}>
         {shown.map((t) => (
           <div key={t.key} className="card">
-            <h3 style={{ marginTop: 0 }}>{t.icon} {t.title}</h3>
+            <h3 style={{ marginTop: 0 }}>{t.icon} {t.title}{t.premium ? ' 👑 للمشتركين' : ''}</h3>
             <p className="muted">{t.desc}</p>
             <p className="muted">
               📁 {t.counts.categories} تصنيف · 💬 {t.counts.text} روم نصي · 🔊 {t.counts.voice} صوتي ·
@@ -138,9 +140,13 @@ export default function TemplatesCatalog({ guilds, templates }) {
               <button type="button" className="btn sm" onClick={() => setOpen(open === t.key ? null : t.key)}>
                 {open === t.key ? 'إخفاء المعاينة' : '👁️ معاينة البنية'}
               </button>
-              <button type="button" className="btn sm" disabled={!gid || busy === t.key} onClick={() => doPreview(t)}>
-                {busy === t.key ? 'جارٍ الفحص…' : '🧩 تطبيق بالدمج'}
-              </button>
+              {t.premium && subscribed === false ? (
+                <a className="btn sm" href="/#pricing">🔒 للمشتركين — اشترك في أي خطة</a>
+              ) : (
+                <button type="button" className="btn sm" disabled={!gid || busy === t.key} onClick={() => doPreview(t)}>
+                  {busy === t.key ? 'جارٍ الفحص…' : '🧩 تطبيق بالدمج'}
+                </button>
+              )}
             </div>
             {open === t.key && (
               <div style={{ marginTop: 12, fontSize: 14 }}>
