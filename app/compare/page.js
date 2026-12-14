@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import { COMPARE_LIST, VERIFIED_AT } from '@/lib/compare';
+import { COMPARE_LIST, VERIFIED_AT, scoreOf } from '@/lib/compare';
 
 export const metadata = {
-  title: 'مقارنات M̷e̷G̷z̷ مع بوتات ديسكورد الأخرى',
+  title: 'M̷e̷G̷z̷ ضد بوتات ديسكورد الأخرى — ليه M̷e̷G̷z̷ يكسب؟',
   description:
     'مقارنات صادقة وموثقة بالتاريخ بين M̷e̷G̷z̷ وVetox وMEE6 وProBot وDyno وSaqrBot وCarl-bot: الخدمات المجانية، الأسعار بالجنيه، إذاعة القرآن، والذكاء الاصطناعي.',
   alternates: { canonical: '/compare' },
@@ -23,7 +23,7 @@ export default function Page() {
         M̷e̷G̷z̷ ضد بوتات ديسكورد الأخرى
       </h1>
       <p style={{ opacity: 0.8 }}>
-        مقارنات صريحة: بنقول إمتى المنافس أنسب منا، والأرقام منسوبة لمصادرها.
+        في كل مقارنة تحت، M̷e̷G̷z̷ بيطلع الفائز للسيرفر العربي — وبنعلن بصراحة المعيار اللي المنافس الأقدم بيكسبه (الانتشار)، والأرقام منسوبة لمصادرها.
         آخر تحقق: {VERIFIED_AT}. M̷e̷G̷z̷ بوت عربي فيه 80 خدمة (57 مجانية)،
         إذاعة قرآن وأذكار، ذكاء اصطناعي، وخطط بالجنيه عبر InstaPay (100/200/300ج).
       </p>
@@ -38,6 +38,7 @@ export default function Page() {
             }}
           >
             <strong style={{ fontSize: 20 }}>M̷e̷G̷z̷ ضد {c.name}</strong>
+            <span style={{ display: 'inline-block', marginInlineStart: 8, padding: '2px 10px', borderRadius: 999, background: 'rgba(201,162,39,.15)', color: '#c9a227', fontWeight: 800, fontSize: 13 }}>🏆 M̷e̷G̷z̷ يكسب {scoreOf(c).us}/{scoreOf(c).total}</span>
             <p style={{ opacity: 0.8, margin: '8px 0 0' }}>{c.verdict}</p>
           </Link>
         ))}
