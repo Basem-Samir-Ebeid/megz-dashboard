@@ -92,10 +92,7 @@ export async function POST(req, { params }) {
     const cmdId = await enqueueBotCommand(gid, 'template_apply',
       { template: tpl.key, title: tpl.title, roles: tpl.roles, categories: tpl.categories },
       user.id, user.name || null);
-    await q(
-      `INSERT INTO template_uses(template_key, uses) VALUES($1,1)
-       ON CONFLICT (template_key) DO UPDATE SET uses = template_uses.uses + 1, updated_at = NOW()`,
-      [tpl.key]);
+    // عدّاد الاستخدام بيزيد عند نجاح التنفيذ فعليًا عند البوت، مش عند التسجيل
     await logActivity(gid, user, 'templates', `تطبيق قالب «${tpl.title}» (دمج — إنشاء الناقص فقط)`);
     return NextResponse.json({ ok: true, command_id: cmdId });
   }

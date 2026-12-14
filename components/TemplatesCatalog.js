@@ -171,6 +171,7 @@ export default function TemplatesCatalog({ guilds, templates }) {
 // اسم المستخدم (username) وحالة البوت مبيتغيروش لكل سيرفر — دي حدود ديسكورد نفسها.
 function BotProfileCard({ guildId, poll }) {
   const [form, setForm] = useState({ nick: '', avatar_url: '', banner_url: '', bio: '' });
+  const [initial, setInitial] = useState(null);
   const [gate, setGate] = useState(null);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
@@ -180,10 +181,12 @@ function BotProfileCard({ guildId, poll }) {
     fetch(`/api/guilds/${guildId}/bot-profile`).then((x) => x.json()).then((r) => {
       if (!live || !r.ok) return;
       setGate(r);
-      setForm({
+      const loaded = {
         nick: r.profile.nick || '', avatar_url: r.profile.avatar_url || '',
         banner_url: r.profile.banner_url || '', bio: r.profile.bio || '',
-      });
+      };
+      setForm(loaded);
+      setInitial(loaded);
     }).catch(() => {});
     return () => { live = false; };
   }, [guildId]);
@@ -192,12 +195,17 @@ function BotProfileCard({ guildId, poll }) {
 
   async function submit() {
     setBusy(true); setMsg('');
+    // الحقول المتغيرة بس: إعادة إرسال رابط الصورة كل مرة بتستهلك حد تغيير الصورة عند ديسكورد
+    const changed = Object.fromEntries(
+      Object.entries(form).filter(([k, v]) => !initial || initial[k] !== v));
+    if (!Object.keys(changed).length) { setMsg('مفيش تغييرات تتطبّق.'); setBusy(false); return; }
     const r = await fetch(`/api/guilds/${guildId}/bot-profile`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
+      body: JSON.stringify(changed),
     }).then((x) => x.json()).catch(() => ({}));
     setBusy(false);
     if (!r.ok) { setMsg(r.error || 'فشل الحفظ'); return; }
+    setInitial(form);
     setMsg('⏳ اتسجل الطلب — البوت بيطبّق البروفايل دلوقتي…');
     poll(r.command_id, 'بروفايل البوت');
   }
