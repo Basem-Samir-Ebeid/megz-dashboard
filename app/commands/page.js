@@ -4,8 +4,8 @@ import { isOwner } from '@/lib/platform';
 import Topbar from '@/components/Topbar';
 import { getCommands } from '@/lib/commandsData';
 
-// قائمة الأوامر بيحرّكها البوت نفسه (bot_meta) — إعادة تحقق كل 10 دقايق تكفي
-export const revalidate = 600;
+// الصفحة نفسها ديناميكية (Topbar بحالة تسجيل الدخول) فمفيش كاش HTML مشترك؛
+// قائمة الأوامر بس بتتكاش 10 دقايق في lib/commandsData.js (unstable_cache).
 export const metadata = { title: 'الأوامر | M̷e̷G̷z̷', description: 'كل أوامر M̷e̷G̷z̷ مقسّمة حسب الفئة مع بحث سريع.' };
 
 export default async function CommandsPage() {

@@ -2,6 +2,11 @@ import Link from 'next/link';
 import { CATEGORIES, SVC } from '@/lib/schema';
 import { SUPPORT_URL, INVITE_URL } from '@/lib/links';
 
+// صفحة تسويقية ثابتة (محتوى عربي من الكود، من غير جلسة/DB): SSG + ISR يومي.
+// force-static بيخلي كوكي اللغة في الـlayout تتقرأ فاضية (عربي) فالصفحة تتكاش بأمان
+// ومفيش أي حالة مستخدم بتتشارك. صفحات الداشبورد/الأدمن/المصادقة مش بتتكاش أبدًا.
+export const dynamic = 'force-static';
+export const revalidate = 86400;
 // مركز التوثيق مولّد من lib/schema.js نفسه — أي خدمة جديدة بتظهر هنا تلقائيًا.
 // الصفحات ثابتة (static) بالكامل: مفيش استعلامات DB وقت الطلب.
 export const metadata = { title: 'الدليل | M̷e̷G̷z̷', description: 'شرح كل خدمات وأوامر M̷e̷G̷z̷ والإعداد خطوة بخطوة.' };

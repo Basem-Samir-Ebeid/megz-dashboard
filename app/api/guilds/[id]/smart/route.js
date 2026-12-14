@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { guard, bad } from '@/lib/guard';
 import { q } from '@/lib/db';
 import { logActivity } from '@/lib/platform';
-import { getRoles, getChannels, isDangerousRole } from '@/lib/discord';
+import { getRoles, getChannels, isDangerousRole, dangerousPermsOf } from '@/lib/discord';
 
 export const dynamic = 'force-dynamic';
 // 🧠 الأوامر الذكية والإشراف: محرر أوامر مخصصة سهل (شروط/أزرار/دخل) + استثناءات
@@ -71,6 +71,40 @@ function sanitizeCommand(c) {
   };
 }
 
+// حارس الرتب الخطيرة وقت الحفظ (نفس قائمة البوت في lib/discord.js): أي أتمتة بتمنح رتبة —
+// أزرار give_role/toggle_role، وقوالب {give_role:ID} لما الإجراءات مفعّلة — لازم الرتبة تكون
+// عادية (من غير Administrator/ManageGuild/ManageRoles/ManageWebhooks/MentionEveryone) ومش مُدارة
+// ومش @everyone. إزالة رتبة (remove_role) مسموحة دايمًا. لو مقدرناش نتحقق من رتب السيرفر
+// بنرفض الحفظ (fail-closed) بدل ما نعدّي منح ممكن يكون خطير.
+async function assertGrantableRoles(gid, commands) {
+  const grantIds = new Set();
+  for (const c of commands) {
+    for (const b of c.buttons || []) {
+      if (b.action === 'give_role' || b.action === 'toggle_role') {
+        if (!ID.test(String(b.value || ''))) return 'زر منح رتبة من غير رتبة مختارة — اختار رتبة أو غيّر إجراء الزر';
+        grantIds.add(String(b.value));
+      }
+    }
+    if (c.actions_enabled) {
+      for (const text of [c.response, c.else_response]) {
+        for (const m of String(text || '').matchAll(/\{\s*(?:give_role|toggle_role)\b[^}]*?(\d{17,20})/gi)) grantIds.add(m[1]);
+      }
+    }
+  }
+  if (!grantIds.size) return null;
+  const roles = await getRoles(gid).catch(() => null);
+  if (!Array.isArray(roles)) return 'مش قادر أتحقق من رتب السيرفر دلوقتي — حاول تحفظ تاني بعد شوية';
+  const byId = new Map(roles.map((r) => [r.id, r]));
+  for (const id of grantIds) {
+    if (id === gid) return 'مينفعش أتمتة تمنح رتبة @everyone';
+    const r = byId.get(id);
+    if (!r) return 'فيه رتبة منح مش موجودة في السيرفر — راجع أزرار/قوالب الأوامر';
+    if (r.managed) return `رتبة «${r.name}» مُدارة (بتاعة بوت/تكامل) ومينفعش تتمنح بأتمتة`;
+    if (isDangerousRole(r)) return `مينفعش أتمتة تمنح رتبة «${r.name}» لأن فيها صلاحيات خطيرة (${dangerousPermsOf(r).join('، ')}). اختار رتبة عادية من غير صلاحيات إدارية.`;
+  }
+  return null;
+}
+
 export async function GET(req, { params }) {
   params = await params;
   const g = await guard(req, params.id);
@@ -106,6 +140,8 @@ export async function POST(req, { params }) {
     const commands = (Array.isArray(b.commands) ? b.commands : []).slice(0, 50).map(sanitizeCommand).filter(Boolean);
     const seen = new Set();
     for (const c of commands) { if (seen.has(c.name)) return bad(`اسم الأمر «${c.name}» مكرر`); seen.add(c.name); }
+    const roleErr = await assertGrantableRoles(gid, commands);
+    if (roleErr) return bad(roleErr);
     const prefix = str(b.prefix || '!', 3).trim() || '!';
     await mergeConfig(gid, 'customcmds', { prefix, commands });
     await logActivity(gid, me, 'customcmds', `حفظ ${commands.length} أمر مخصص من محرر الأوامر الذكية`);

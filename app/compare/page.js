@@ -1,6 +1,11 @@
 import Link from 'next/link';
 import { COMPARE_LIST, VERIFIED_AT, scoreOf } from '@/lib/compare';
 
+// صفحة تسويقية ثابتة (محتوى عربي من الكود، من غير جلسة/DB): SSG + ISR يومي.
+// force-static بيخلي كوكي اللغة في الـlayout تتقرأ فاضية (عربي) فالصفحة تتكاش بأمان
+// ومفيش أي حالة مستخدم بتتشارك. صفحات الداشبورد/الأدمن/المصادقة مش بتتكاش أبدًا.
+export const dynamic = 'force-static';
+export const revalidate = 86400;
 export const metadata = {
   title: 'M̷e̷G̷z̷ ضد بوتات ديسكورد الأخرى — ليه M̷e̷G̷z̷ يكسب؟',
   description:
