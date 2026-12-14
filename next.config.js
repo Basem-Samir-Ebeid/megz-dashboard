@@ -32,7 +32,7 @@ module.exports = {
     return [
       { source: '/auth/discord', destination: '/api/auth/login', permanent: false },
       // الأسعار قسم في الصفحة الرئيسية (#pricing) — /pricing بيحوّل ليه بدل 404
-      { source: '/pricing', destination: '/#pricing', permanent: true },
+      { source: '/pricing', destination: '/?section=pricing#pricing', permanent: true },
     ];
   },
   async headers() {
