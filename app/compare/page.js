@@ -4,11 +4,11 @@ import { COMPARE_LIST, VERIFIED_AT } from '@/lib/compare';
 export const metadata = {
   title: 'مقارنات M̷e̷G̷z̷ مع بوتات ديسكورد الأخرى',
   description:
-    'مقارنات صادقة وموثقة بالتاريخ بين M̷e̷G̷z̷ وVetox وMEE6 وProBot وDyno: الخدمات المجانية، الأسعار بالجنيه، إذاعة القرآن، والذكاء الاصطناعي.',
+    'مقارنات صادقة وموثقة بالتاريخ بين M̷e̷G̷z̷ وVetox وMEE6 وProBot وDyno وSaqrBot وCarl-bot: الخدمات المجانية، الأسعار بالجنيه، إذاعة القرآن، والذكاء الاصطناعي.',
   alternates: { canonical: '/compare' },
   openGraph: {
     title: 'مقارنات M̷e̷G̷z̷ مع بوتات ديسكورد الأخرى',
-    description: 'M̷e̷G̷z̷ ضد Vetox وMEE6 وProBot وDyno — خلاصة أولًا، ونقاط قوة المنافس مذكورة بصراحة.',
+    description: 'M̷e̷G̷z̷ ضد Vetox وMEE6 وProBot وDyno وSaqrBot وCarl-bot — خلاصة أولًا، ونقاط قوة المنافس مذكورة بصراحة.',
     url: '/compare',
     type: 'website',
     locale: 'ar_EG',
