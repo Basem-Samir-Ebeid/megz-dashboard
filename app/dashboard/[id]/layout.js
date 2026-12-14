@@ -20,6 +20,8 @@ export default async function GuildLayout({ children, params }) {
     { label: 'كل الخدمات', icon: '🧩', path: base, tab: 'services' },
     { label: 'الإعداد السريع', icon: '🚀', path: `${base}/setup` },
     { label: 'معرض القوالب', icon: '🎨', path: `${base}/templates` },
+    { label: 'باني السيرفر بالذكاء الاصطناعي', icon: '🤖', path: '/ai-builder' },
+    { label: 'التحليلات ودرجة الصحة', icon: '📊', path: '/analytics' },
     { label: 'نظرة عامة', icon: '📊', path: base, tab: 'overview' },
     { label: 'الإحصائيات', sec: 'stats', icon: '📈', path: `${base}/stats` },
     { label: 'تصدير واستيراد', icon: '📦', path: `${base}/transfer` },
@@ -31,7 +33,7 @@ export default async function GuildLayout({ children, params }) {
     { label: 'التحذيرات', icon: '⚠️', path: base, tab: 'warnings' },
     { label: 'طاقم الداشبورد', icon: '🧑‍💼', path: `${base}/staff`, sec: 'staff' },
     { label: 'إدارة الاقتصاد', sec: 'economy', icon: '💰', path: `${base}/economy` },
-    { label: 'متجر النقاط', icon: '🛒', path: `${base}/shop` },
+    { label: 'متجر النقاط ومحرر الأصناف', icon: '🛒', path: `${base}/shop` },
     { label: 'رسائل مجدولة', sec: 'scheduled', icon: '⏰', path: `${base}/scheduled` },
     { label: 'إرسال رسالة', sec: 'send', icon: '📣', path: `${base}/send` },
     { label: 'رسائل الإدارة', sec: 'staffdm', icon: '💬', path: `${base}/staffdm` },
@@ -39,6 +41,8 @@ export default async function GuildLayout({ children, params }) {
     { label: 'ملف العضو', sec: 'members', icon: '🪪', path: `${base}/profile` },
     { label: 'إدارة الأعضاء', sec: 'members', icon: '👥', path: `${base}/members` },
     { label: 'الإشراف والتذاكر', sec: 'moderation', icon: '🛡️', path: `${base}/moderation` },
+    { label: 'الأوامر الذكية واستئناف الحظر', sec: 'moderation', icon: '🧠', path: `${base}/smart` },
+    { label: 'باقات الوكالات', icon: '🏢', path: '/agency' },
     { label: 'سجل الأحداث', sec: 'logs', icon: '🧾', path: `${base}/logs` },
     { label: 'سجل نشاط لوحة التحكم', sec: 'activity', icon: '📜', path: `${base}/activity` },
     { label: 'صحة البوت', icon: '🩺', path: `${base}/health` },
@@ -57,7 +61,7 @@ export default async function GuildLayout({ children, params }) {
   const isl = groups0.find((g) => g.title === '🕌 الخدمات الإسلامية');
   if (isl) isl.items.unshift({ label: 'إعداد سريع (إنشاء الرومات)', icon: '⚡', path: `${base}/islamic-setup` });
   const groups = me.staff ? [] : groups0;
-  const MAIN_N = me.staff ? 0 : 8;
+  const MAIN_N = me.staff ? 0 : 10;
   return (
     <>
       <Topbar user={s.user} owner={isOwner(s.user.id)} guildId={params.id} />

@@ -27,7 +27,13 @@ export default async function Footer() {
           <Link href="/" className="flink"><Ico d="home" /><span>{t('الرئيسية')}</span></Link>
           <Link href="/commands" className="flink"><span>{t('الأوامر')}</span></Link>
           <Link href="/docs" className="flink"><span>{t('الدليل')}</span></Link>
+          <Link href="/ai-builder" className="flink"><span>{t('باني السيرفر بالذكاء الاصطناعي')}</span></Link>
+          <Link href="/templates" className="flink"><span>{t('قوالب السيرفرات')}</span></Link>
+          <Link href="/analytics" className="flink"><span>{t('التحليلات ودرجة الصحة')}</span></Link>
           <Link href="/compare" className="flink"><span>{t('المقارنات')}</span></Link>
+          <Link href="/best-discord-bots" className="flink"><span>{t('أفضل بوتات ديسكورد')}</span></Link>
+          <Link href="/features" className="flink"><span>{t('كل المميزات')}</span></Link>
+          <Link href="/agency" className="flink"><span>{t('باقات الوكالات')}</span></Link>
           <Link href="/status" className="flink"><span>{t('حالة البوت')}</span></Link>
           <Link href="/privacy" className="flink"><span>{t('الخصوصية')}</span></Link>
           <Link href="/terms" className="flink"><span>{t('الشروط')}</span></Link>
@@ -40,6 +46,12 @@ export default async function Footer() {
             <Link href="/#pricing">{t('الأسعار')}</Link>
             <Link href="/commands">{t('الأوامر')}</Link>
             <Link href="/docs">{t('الدليل')}</Link>
+            <Link href="/ai-builder">{t('باني السيرفر بالذكاء الاصطناعي')}</Link>
+            <Link href="/templates">{t('قوالب السيرفرات')}</Link>
+            <Link href="/analytics">{t('التحليلات ودرجة الصحة')}</Link>
+            <Link href="/compare">{t('المقارنات')}</Link>
+            <Link href="/best-discord-bots">{t('أفضل بوتات ديسكورد')}</Link>
+            <Link href="/agency">{t('باقات الوكالات')}</Link>
           </div>
           <div className="footer-col">
             <h4>{t('قانون')}</h4>
