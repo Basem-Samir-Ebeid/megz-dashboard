@@ -20,7 +20,7 @@ export default async function GuildLayout({ children, params }) {
     { label: 'كل الخدمات', icon: '🧩', path: base, tab: 'services' },
     { label: 'الإعداد السريع', icon: '🚀', path: `${base}/setup` },
     { label: 'معرض القوالب', icon: '🎨', path: `${base}/templates` },
-    { label: 'باني السيرفر بالذكاء الاصطناعي', icon: '🤖', path: '/ai-builder' },
+    { label: 'ابني السيرفر بالذكاء الاصطناعي', icon: '🤖', path: '/ai-builder' },
     { label: 'التحليلات ودرجة الصحة', icon: '📊', path: '/analytics' },
     { label: 'نظرة عامة', icon: '📊', path: base, tab: 'overview' },
     { label: 'الإحصائيات', sec: 'stats', icon: '📈', path: `${base}/stats` },
