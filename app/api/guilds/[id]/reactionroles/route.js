@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { guard, bad } from '@/lib/guard';
 import { q } from '@/lib/db';
-import { getChannels, getRoles } from '@/lib/discord';
+import { getChannels, getRoles, isDangerousRole, dangerousPermsOf } from '@/lib/discord';
 import { logActivity } from '@/lib/platform';
 
 export const dynamic = 'force-dynamic';
@@ -38,7 +38,12 @@ export async function POST(req, { params }) {
   const mode = b.mode === 'add_only' ? 'add_only' : 'toggle';
   const [chans, roles] = await Promise.all([getChannels(params.id), getRoles(params.id)]);
   if (chans && !chans.some((c) => c.id === channel && (c.type === 0 || c.type === 5))) return bad('الروم ده مش تابع للسيرفر');
-  if (roles && !roles.some((r) => r.id === role && r.id !== params.id && !r.managed)) return bad('الرتبة دي مش متاحة');
+  // حارس الرتب الخطيرة: الريأكشن رول بيمنح الرتبة لأي عضو يدوس — رتبة إدارية هنا = تصعيد صلاحيات.
+  // لو مقدرناش نتحقق من رتب السيرفر بنرفض (fail-closed) بدل ما نعدّي الربط.
+  if (!roles) return bad('مش قادر أتحقق من رتب السيرفر دلوقتي — حاول تاني بعد شوية');
+  const targetRole = roles.find((r) => r.id === role);
+  if (!targetRole || role === params.id || targetRole.managed) return bad('الرتبة دي مش متاحة');
+  if (isDangerousRole(targetRole)) return bad(`مينفعش ريأكشن رول يمنح رتبة «${targetRole.name}» لأن فيها صلاحيات خطيرة (${dangerousPermsOf(targetRole).join('، ')}). اختار رتبة عادية من غير صلاحيات إدارية.`);
   const { rows: [c] } = await q('SELECT COUNT(*)::int AS n FROM reaction_roles WHERE guild_id=$1', [params.id]);
   if (c.n >= 100) return bad('وصلت الحد الأقصى (100 ربط).');
   if ((await q('SELECT 1 FROM reaction_roles WHERE guild_id=$1 AND message_id=$2 AND emoji=$3 AND role_id=$4', [params.id, message, key, role])).rowCount) return bad('الربط ده موجود بالفعل.');

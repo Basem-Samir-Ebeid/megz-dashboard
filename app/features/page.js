@@ -1,6 +1,11 @@
 import Link from 'next/link';
 import { FEATURE_LIST } from '@/lib/features';
 
+// صفحة تسويقية ثابتة (محتوى عربي من الكود، من غير جلسة/DB): SSG + ISR يومي.
+// force-static بيخلي كوكي اللغة في الـlayout تتقرأ فاضية (عربي) فالصفحة تتكاش بأمان
+// ومفيش أي حالة مستخدم بتتشارك. صفحات الداشبورد/الأدمن/المصادقة مش بتتكاش أبدًا.
+export const dynamic = 'force-static';
+export const revalidate = 86400;
 export const metadata = {
   title: 'خدمات M̷e̷G̷z̷ — إذاعة قرآن، حماية، تذاكر، مستويات',
   description: 'أبرز خدمات بوت M̷e̷G̷z̷ العربي: إذاعة القرآن الكريم، الإشراف بالذكاء الاصطناعي، الحماية من النيوك، التذاكر، والمستويات. 80 خدمة، 57 مجانية.',
