@@ -35,9 +35,9 @@ async function Backups({ id }) {
   );
 }
 
-async function BackupRestoreBox({ id }) {
+async function BackupRestoreBox({ id, guildName }) {
   const { rows } = await q('SELECT id, created_at, code FROM backups WHERE guild_id=$1 ORDER BY id DESC LIMIT 10', [id]);
-  return <BackupRestore guildId={id} backups={rows.map((r) => ({ id: r.id, code: r.code || null, created_at: r.created_at.toISOString ? r.created_at.toISOString() : r.created_at }))} />;
+  return <BackupRestore guildId={id} guildName={guildName} backups={rows.map((r) => ({ id: r.id, code: r.code || null, created_at: r.created_at.toISOString ? r.created_at.toISOString() : r.created_at }))} />;
 }
 
 async function CreateRooms({ id }) {
@@ -154,7 +154,7 @@ export default async function ServicePage({ params }) {
           <StateControls guildId={g.id} service={params.service} enabled={st?.enabled !== false} commands={commands} disabledCommands={st?.disabled_commands || []} />
           <ServiceForm guildId={g.id} service={params.service} svc={svc} initial={initial} ctx={ctx} />
           {svc.extra === 'createrooms' && <CreateRooms id={g.id} />}
-          {svc.extra === 'backups' && <><Backups id={g.id} /><BackupRestoreBox id={g.id} /></>}
+          {svc.extra === 'backups' && <><Backups id={g.id} /><BackupRestoreBox id={g.id} guildName={g.name} /></>}
           {svc.extra === 'giveaways' && <Giveaways id={g.id} />}
           {svc.extra === 'reports' && <Reports id={g.id} />}
           {svc.extra === 'musiccontrol' && <MusicControl guildId={g.id} />}
