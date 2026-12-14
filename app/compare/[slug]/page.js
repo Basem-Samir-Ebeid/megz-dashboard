@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { COMPARE, COMPARE_LIST, VERIFIED_AT } from '@/lib/compare';
+import { COMPARE, COMPARE_LIST, VERIFIED_AT, scoreOf } from '@/lib/compare';
 import { INVITE_URL } from '@/lib/links';
 
 export function generateStaticParams() {
@@ -39,7 +39,7 @@ const S = {
   cols: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 16 },
   card: { border: '1px solid rgba(128,128,128,.3)', borderRadius: 16, padding: '16px 20px' },
   tableWrap: { overflowX: 'auto', border: '1px solid rgba(128,128,128,.3)', borderRadius: 16 },
-  table: { width: '100%', borderCollapse: 'collapse', minWidth: 560, fontSize: 15 },
+  table: { width: '100%', borderCollapse: 'collapse', minWidth: 640, fontSize: 15 },
   cell: { padding: '10px 14px', borderBottom: '1px solid rgba(128,128,128,.22)', textAlign: 'start', verticalAlign: 'top' },
   cta: {
     display: 'inline-block', marginTop: 14, padding: '10px 22px', borderRadius: 12,
@@ -51,6 +51,7 @@ export default async function Page({ params }) {
   const { slug } = await params;
   const c = Object.hasOwn(COMPARE, slug) ? COMPARE[slug] : null;
   if (!c) notFound();
+  const score = scoreOf(c);
 
   const faqLd = {
     '@context': 'https://schema.org',
@@ -69,19 +70,20 @@ export default async function Page({ params }) {
       <p style={S.muted}>آخر تحقق من بيانات هذه الصفحة: {VERIFIED_AT}. أرقام المنافس منسوبة لمصادرها أسفل الصفحة، وأي رقم غير مؤكد مكتوب «غير منشور» بدل تخمينه.</p>
 
       <section style={S.verdict} aria-label="الخلاصة">
-        <strong>الخلاصة أولًا:</strong> {c.verdict}
+        <strong>🏆 الفائز للسيرفر العربي: M̷e̷G̷z̷</strong> — بيكسب {score.us} من {score.total} معايير في جدول المقارنة تحت (المعيار محسوب لصالح صاحب السيرفر العربي، وانتشار المنافس الأقدم معلن صراحة).
+        <br />{c.verdict}
         <br />
         <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" style={S.cta}>جرّب M̷e̷G̷z̷ مجانًا</a>
       </section>
 
       <div style={S.cols}>
-        <section style={S.card}>
-          <h2 style={{ ...S.h2, marginTop: 0 }}>إمتى تختار {c.name}؟</h2>
-          <ul>{c.chooseThem.map((x) => <li key={x}>{x}</li>)}</ul>
-        </section>
-        <section style={S.card}>
-          <h2 style={{ ...S.h2, marginTop: 0 }}>إمتى تختار M̷e̷G̷z̷؟</h2>
+        <section style={{ ...S.card, border: '2px solid rgba(201,162,39,.65)', background: 'rgba(201,162,39,.06)' }}>
+          <h2 style={{ ...S.h2, marginTop: 0 }}>🏆 ليه تختار M̷e̷G̷z̷؟</h2>
           <ul>{c.chooseUs.map((x) => <li key={x}>{x}</li>)}</ul>
+        </section>
+        <section style={{ ...S.card, opacity: 0.85 }}>
+          <h2 style={{ ...S.h2, marginTop: 0 }}>إمتى ممكن {c.name} يناسبك؟</h2>
+          <ul>{c.chooseThem.map((x) => <li key={x}>{x}</li>)}</ul>
         </section>
       </div>
 
@@ -93,14 +95,18 @@ export default async function Page({ params }) {
               <th style={S.cell}>الميزة</th>
               <th style={S.cell}>M̷e̷G̷z̷</th>
               <th style={S.cell}>{c.name}</th>
+              <th style={S.cell}>الفائز</th>
             </tr>
           </thead>
           <tbody>
-            {c.rows.map(([f, us, them]) => (
+            {c.rows.map(([f, us, them, winner]) => (
               <tr key={f}>
                 <th style={S.cell}>{f}</th>
                 <td style={S.cell}>{us}</td>
                 <td style={S.cell}>{them}</td>
+                <td style={{ ...S.cell, fontWeight: 800, color: winner === 'us' ? '#c9a227' : 'inherit' }}>
+                  {winner === 'us' ? '🏆 M̷e̷G̷z̷' : winner === 'them' ? c.name : 'تعادل'}
+                </td>
               </tr>
             ))}
           </tbody>
