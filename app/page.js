@@ -151,7 +151,7 @@ const HeroShot = () => (
   <div className="hero-shot">
     <div className="hs-bar">
       <span className="hs-dots"><i /><i /><i /></span>
-      <span className="hs-url">megz-dashboard.vercel.app/dashboard</span>
+      <span className="hs-url">bot.megzstore.shop/dashboard</span>
     </div>
     <video className="hs-video" src="/videos/megz-promo.mp4" poster="/videos/megz-promo-poster.jpg" autoPlay muted loop playsInline controls preload="metadata" />
   </div>

@@ -29,7 +29,11 @@ const securityHeaders = [
 
 module.exports = {
   async redirects() {
-    return [{ source: '/auth/discord', destination: '/api/auth/login', permanent: false }];
+    return [
+      { source: '/auth/discord', destination: '/api/auth/login', permanent: false },
+      // الأسعار قسم في الصفحة الرئيسية (#pricing) — /pricing بيحوّل ليه بدل 404
+      { source: '/pricing', destination: '/#pricing', permanent: true },
+    ];
   },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];

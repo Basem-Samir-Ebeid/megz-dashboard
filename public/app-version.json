@@ -1,6 +1,1 @@
-{
-  "versionCode": 8,
-  "versionName": "7.0",
-  "apkUrl": "https://muse.ai/files/1520034991186706/29579075428412265/8ue3l87c0xki5a16pm6ijb9n/megz-dashboard-v7.apk",
-  "notes": "v7: blob downloads, runtime mic/cam permissions, popup routing, WebView hardening, lifecycle, splash timeout, no pull-refresh on /admin, download guards, error-screen browser escape, biometric lock, launcher shortcuts, update banner."
-}
+{"apkUrl":"https://muse.ai/files/1520034991186706/1631965938252856/sy1jbp1ewfoe9336r9j1dmec/megz-dashboard-v8.apk","notes":"v8: all current dashboard pages, M̷e̷G̷z̷ name, long-press shortcuts (ابني السيرفر، رسائل الإدارة، قوالب السيرفرات، التحليلات، دخول الأدمن). Installs over v7 without deleting data.","versionCode":9,"versionName":"8.0"}
