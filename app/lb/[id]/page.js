@@ -52,12 +52,12 @@ export default async function PublicBoard({ params, searchParams }) {
         <div><h1 style={{ fontSize: '1.4rem' }}>{g.name}</h1><div className="muted">قائمة المتصدرين</div></div>
       </div>
       <div className="tp-tabs" style={{ marginBottom: 12 }}>
-        {TABS.map(([k, l]) => <Link key={k} href={`/lb/${g.id}?by=${k}`} className={`tp-tab ${by === k ? 'on' : ''}`}>{l}</Link>)}
+        {TABS.map(([k, l]) => <Link key={k} href={`/lb/${g.slug || g.id}?by=${k}`} className={`tp-tab ${by === k ? 'on' : ''}`}>{l}</Link>)}
       </div>
       {by === 'level' && (
         <div className="tp-tabs" style={{ marginBottom: 12 }}>
-          {PERIODS.map(([k, l]) => <Link key={k} href={`/lb/${g.id}?by=level&period=${k}&track=${track}`} className={`tp-tab ${period === k ? 'on' : ''}`}>{l}</Link>)}
-          {TRACKS.map(([k, l]) => <Link key={k} href={`/lb/${g.id}?by=level&period=${period}&track=${k}`} className={`tp-tab ${track === k ? 'on' : ''}`}>{l}</Link>)}
+          {PERIODS.map(([k, l]) => <Link key={k} href={`/lb/${g.slug || g.id}?by=level&period=${k}&track=${track}`} className={`tp-tab ${period === k ? 'on' : ''}`}>{l}</Link>)}
+          {TRACKS.map(([k, l]) => <Link key={k} href={`/lb/${g.slug || g.id}?by=level&period=${period}&track=${k}`} className={`tp-tab ${track === k ? 'on' : ''}`}>{l}</Link>)}
         </div>
       )}
       <div className="card">
@@ -66,7 +66,7 @@ export default async function PublicBoard({ params, searchParams }) {
             {rows.map((r, n) => (
               <tr key={r.user_id}>
                 <td className="rank">{medal(n)}</td>
-                <td><Link href={`/lb/${g.id}/${r.user_id}`} className="ucell"><img src={avatarOf(names[r.user_id])} alt="" /><span>{names[r.user_id]?.username || r.user_id}</span></Link></td>
+                <td><Link href={`/lb/${g.slug || g.id}/${r.user_id}`} className="ucell"><img src={avatarOf(names[r.user_id])} alt="" /><span>{names[r.user_id]?.username || r.user_id}</span></Link></td>
                 <td>{by === 'level' && period !== 'all' ? <><b>{fmt(r.gained)}</b> XP</> : by === 'level' ? <>لفل <b>{r.level}</b></> : by === 'games' ? <b>{fmt(r.points)} نقطة</b> : <b>{fmt(r.balance)}</b>}</td>
                 {by === 'level' && period === 'all' && <td className="muted">{fmt(r.xp)} XP</td>}
                 <td><Link href={`/profile/${g.id}/${r.user_id}`} className="muted">الملف ↗</Link></td>
