@@ -27,7 +27,7 @@ export async function GET(req) {
       }),
     });
     if (!tokenRes.ok) return fail();
-    const { access_token } = await tokenRes.json();
+    const { access_token, refresh_token, expires_in } = await tokenRes.json();
     const headers = { Authorization: `Bearer ${access_token}` };
     const [me, guilds] = await Promise.all([
       fetch('https://discord.com/api/v10/users/@me', { headers }).then((r) => r.json()),
@@ -38,7 +38,7 @@ export async function GET(req) {
     const manageable = guilds.filter((g) => canManage(g.permissions))
       .map((g) => ({ id: g.id, name: g.name, icon: g.icon, owner: !!g.owner }));
     const sid = await createSession(
-      { id: me.id, name: me.global_name || me.username, avatar: me.avatar }, manageable);
+      { id: me.id, name: me.global_name || me.username, avatar: me.avatar }, manageable, { access_token, refresh_token, expires_in });
 
     const nx = req.cookies.get('megz_next')?.value || '';
     const res = NextResponse.redirect(`${origin}${/^\/shop\/\d{17,20}$/.test(nx) ? nx : '/dashboard'}`);

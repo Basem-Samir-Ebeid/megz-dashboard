@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import Topbar from '@/components/Topbar';
-import { getSession } from '@/lib/session';
+import { getSession, refreshGuilds } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { iconUrl } from '@/lib/discord';
 import { isOwner } from '@/lib/platform';
@@ -11,8 +11,9 @@ import { tr } from '@/lib/en';
 export const dynamic = 'force-dynamic';
 
 export default async function Servers() {
-  const s = await getSession();
+  let s = await getSession();
   if (!s) redirect('/api/auth/login');
+  s = await refreshGuilds(s);
   await ensure();
   const ids = s.guilds.map((g) => g.id);
   const [{ rows: botRows }, { rows: subRows }] = await Promise.all([
