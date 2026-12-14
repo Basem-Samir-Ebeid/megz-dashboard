@@ -15,6 +15,10 @@ export const dynamic = 'force-dynamic';
 // طابور أوامر البوت (إنشاء الناقص فقط، مفيش حذف أبدًا).
 const AI_BASE = 'https://generativelanguage.googleapis.com/v1beta/openai';
 const DAILY_GENERATES = 10;
+// الموديل الحالي بتاع المالك (نفس افتراضي البوت والداشبورد في lib/schema.js).
+// gemini-2.5-flash القديم بقى يرد 404 (اتقاعد)، فالافتراضي اتحدث، ولو
+// الموديل الأساسي رد 404 بنجرّب بدائل بالترتيب بدل ما الميزة تقع كلها.
+const DEFAULT_MODELS = ['gemini-4-hydrogen', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
 
 export async function GET(req, { params }) {
   params = await params;
@@ -56,29 +60,49 @@ export async function POST(req, { params }) {
       return bad(`وصلت لحد التوليد اليومي (${DAILY_GENERATES} مرات) — جرّب بكرة.`, 429);
     }
     const { system, user: userMsg } = planPrompt(description);
+    // لو المالك ضابط AI_MODEL بنفسه بنحترمه لوحده؛ غير كده سلسلة الافتراضي.
+    const envModel = String(process.env.AI_MODEL || '').trim().slice(0, 100);
+    const models = envModel ? [envModel] : DEFAULT_MODELS;
     let raw = null;
+    let lastStatus = 0;
+    let lastModel = models[0];
     try {
       const base = String(process.env.AI_BASE_URL || AI_BASE).replace(/\/+$/, '');
-      const model = String(process.env.AI_MODEL || 'gemini-2.5-flash').slice(0, 100);
-      const r = await fetch(`${base}/chat/completions`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-        body: JSON.stringify({
-          model,
-          messages: [{ role: 'system', content: system }, { role: 'user', content: userMsg }],
-          max_tokens: 4000, temperature: 0.7,
-          response_format: { type: 'json_object' },
-        }),
-        signal: AbortSignal.timeout(45000),
-      });
-      if (!r.ok) {
-        return bad(r.status === 429
-          ? 'حصة Gemini خلصت مؤقتًا — جرّب بعد شوية.'
-          : `الموديل رد بخطأ (HTTP ${r.status}) — جرّب تاني أو راجع اسم الموديل AI_MODEL.`, 502);
+      for (const model of models) {
+        lastModel = model;
+        const r = await fetch(`${base}/chat/completions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+          body: JSON.stringify({
+            model,
+            messages: [{ role: 'system', content: system }, { role: 'user', content: userMsg }],
+            max_tokens: 4000, temperature: 0.7,
+            response_format: { type: 'json_object' },
+          }),
+          signal: AbortSignal.timeout(45000),
+        });
+        if (r.ok) {
+          const j = await r.json();
+          raw = j?.choices?.[0]?.message?.content;
+          break;
+        }
+        lastStatus = r.status;
+        // 404 = اسم موديل مش موجود/متقاعد: جرّب اللي بعده. أي خطأ تاني وقف.
+        if (r.status !== 404) break;
       }
-      const j = await r.json();
-      raw = j?.choices?.[0]?.message?.content;
+      if (raw == null) {
+        // التوليد فشل: رجّع محاولة اليوم عشان ما تتحسبش على السيرفر.
+        await q(
+          `UPDATE ai_builder_uses SET generates = GREATEST(generates - 1, 0)
+           WHERE guild_id=$1 AND day=CURRENT_DATE`, [gid]).catch(() => {});
+        return bad(lastStatus === 429
+          ? 'حصة Gemini خلصت مؤقتًا — جرّب بعد شوية.'
+          : `الموديل «${lastModel}» رد بخطأ (HTTP ${lastStatus}) — جرّب تاني، ولو استمر راجع اسم الموديل AI_MODEL في متغيرات بيئة Vercel.`, 502);
+      }
     } catch {
+      await q(
+        `UPDATE ai_builder_uses SET generates = GREATEST(generates - 1, 0)
+         WHERE guild_id=$1 AND day=CURRENT_DATE`, [gid]).catch(() => {});
       return bad('معرفتش أوصل للموديل — جرّب تاني بعد شوية.', 502);
     }
     const plan = sanitizePlan(parsePlanJson(raw));
