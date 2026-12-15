@@ -34,6 +34,7 @@ export default async function GuildLayout({ children, params }) {
     { label: 'طاقم الداشبورد', icon: '🧑‍💼', path: `${base}/staff`, sec: 'staff' },
     { label: 'إدارة الاقتصاد', sec: 'economy', icon: '💰', path: `${base}/economy` },
     { label: 'متجر النقاط ومحرر الأصناف', icon: '🛒', path: `${base}/shop` },
+    { label: 'البث المباشر (Stream)', icon: '🎥', path: `${base}/stream` },
     { label: 'رسائل مجدولة', sec: 'scheduled', icon: '⏰', path: `${base}/scheduled` },
     { label: 'إرسال رسالة', sec: 'send', icon: '📣', path: `${base}/send` },
     { label: 'رسائل الإدارة', sec: 'staffdm', icon: '💬', path: `${base}/staffdm` },

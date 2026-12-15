@@ -7,7 +7,7 @@ export default function robots() {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/dashboard', '/admin', '/api'],
+        disallow: ['/dashboard', '/admin', '/api', '/overlay'],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
