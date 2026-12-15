@@ -1,6 +1,7 @@
 import { getSession } from '@/lib/session';
 import { TEMPLATES, templateCounts } from '@/lib/templates';
 import TemplatesCatalog from '@/components/TemplatesCatalog';
+import { listCustomTemplates } from '@/lib/customTemplates';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
@@ -12,7 +13,8 @@ export const metadata = {
 export default async function TemplatesPage() {
   const s = await getSession().catch(() => null);
   const guilds = (s?.guilds || []).filter((g) => !g.staff).map((g) => ({ id: g.id, name: g.name }));
-  const templates = TEMPLATES.map((t) => ({ ...t, counts: templateCounts(t) }));
+  const custom = await listCustomTemplates({ enabledOnly: true }).catch(() => []);
+  const templates = [...TEMPLATES.map((t) => ({ ...t, counts: templateCounts(t) })), ...custom];
   return (
     <main className="container">
       <TemplatesCatalog guilds={guilds} templates={templates} />

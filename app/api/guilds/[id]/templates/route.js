@@ -7,6 +7,7 @@ import { getChannels, getRoles } from '@/lib/discord';
 import { enqueueBotCommand } from '@/lib/botCommands';
 import { ensureExtras, anyPlan } from '@/lib/guildExtras';
 import { TEMPLATES, getTemplate, templateCounts, normName } from '@/lib/templates';
+import { listCustomTemplates, getCustomTemplate } from '@/lib/customTemplates';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,14 +25,15 @@ export async function GET(req, { params }) {
     if (!rows[0]) return bad('الأمر مش موجود', 404);
     return NextResponse.json({ ok: true, command: rows[0] });
   }
-  const [{ rows }, sub] = await Promise.all([
+  const [{ rows }, sub, custom] = await Promise.all([
     q('SELECT template_key, uses FROM template_uses'),
     anyPlan(params.id),
+    listCustomTemplates({ enabledOnly: true }).catch(() => []),
   ]);
   const uses = Object.fromEntries(rows.map((r) => [r.template_key, r.uses]));
   return NextResponse.json({
     ok: true, subscribed: sub.ok, plan: sub.plan,
-    templates: TEMPLATES.map((t) => ({ key: t.key, premium: !!t.premium, uses: uses[t.key] || 0, ...templateCounts(t) })),
+    templates: [...TEMPLATES, ...custom].map((t) => ({ key: t.key, premium: !!t.premium, uses: uses[t.key] || 0, ...templateCounts(t) })),
   });
 }
 
@@ -45,7 +47,7 @@ export async function POST(req, { params }) {
   if (g.res) return g.res;
   let body;
   try { body = await req.json(); } catch { return bad('بيانات غير صالحة'); }
-  const tpl = getTemplate(body?.template);
+  const tpl = getTemplate(body?.template) || await getCustomTemplate(body?.template).catch(() => null);
   if (!tpl) return bad('قالب غير معروف');
   await ensureExtras();
   const gid = params.id;
@@ -84,12 +86,12 @@ export async function POST(req, { params }) {
   }
 
   if (body.action === 'apply') {
-    // قالب MeGz vip هو الوحيد المدفوع: التطبيق محتاج اشتراك نشط في أي خطة (فحص سيرفر، مش واجهة بس).
-    // المعاينة مفتوحة للكل، وباقي القوالب مجانية تمامًا.
+    // القوالب المدفوعة (MeGz vip + أي قالب مضاف بالكود علّمه الأدمن مدفوع):
+    // التطبيق محتاج اشتراك نشط في أي خطة (فحص سيرفر، مش واجهة بس). المعاينة مفتوحة للكل.
     if (tpl.premium) {
       const sub = await anyPlan(gid);
       if (!sub.ok) {
-        return bad('👑 قالب «MeGz vip» للمشتركين بس — اشترك في أي خطة (Go من 100 جنيه/شهر) من قسم الأسعار وبعدين طبّقه على سيرفرك. باقي القوالب مجانية.', 402);
+        return bad(`👑 قالب «${tpl.title}» للمشتركين بس — اشترك في أي خطة (Go من 100 جنيه/شهر) من قسم الأسعار وبعدين طبّقه على سيرفرك.`, 402);
       }
     }
     const token = String(body.token || '');
