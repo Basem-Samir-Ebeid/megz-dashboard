@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { guard, bad } from '@/lib/guard';
-import { q } from '@/lib/db';
+import { q, pool } from '@/lib/db';
 import { getChannels, getRoles, isRiskyRole } from '@/lib/discord';
 import { logActivity } from '@/lib/platform';
 import { ensureStream, getStreamConfig, newOverlayToken, pushStreamEvent, STREAM_EVENT_TYPES } from '@/lib/stream';
@@ -36,18 +36,24 @@ export async function GET(req, { params }) {
   const [viewers, songs, predictions, bets, queue, session, totals] = await Promise.all([
     q(`SELECT platform, username, discord_id, points, watch_minutes, level, first_seen, last_seen
        FROM stream_viewers WHERE guild_id=$1 ORDER BY points DESC, watch_minutes DESC LIMIT 100`, [gid]),
+    // النشطة كلها دايمًا (مهما كترت) + آخر 20 منتهية — عشان طلب قديم ميختفيش ورا الحد
     q(`SELECT id, title, url, requested_by, status, created_at FROM song_queue
-       WHERE guild_id=$1 AND (status IN ('pending','approved') OR created_at > now() - interval '1 day')
-       ORDER BY CASE status WHEN 'approved' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END, id ASC LIMIT 60`, [gid]),
+       WHERE guild_id=$1 AND (status IN ('pending','approved')
+         OR id IN (SELECT id FROM song_queue WHERE guild_id=$1 AND status NOT IN ('pending','approved') ORDER BY id DESC LIMIT 20))
+       ORDER BY CASE status WHEN 'approved' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END, id ASC`, [gid]),
     q(`SELECT id, title, options, status, winner, paid, created_at, closes_at FROM predictions
-       WHERE guild_id=$1 ORDER BY id DESC LIMIT 20`, [gid]),
+       WHERE guild_id=$1 AND (status='open'
+         OR id IN (SELECT id FROM predictions WHERE guild_id=$1 AND status<>'open' ORDER BY id DESC LIMIT 20))
+       ORDER BY CASE WHEN status='open' THEN 0 ELSE 1 END, id DESC`, [gid]),
     q(`SELECT b.prediction_id, b.option_idx, COUNT(*)::int AS bettors, COALESCE(SUM(b.points),0)::bigint AS points
        FROM prediction_bets b JOIN predictions p ON p.id=b.prediction_id
-       WHERE b.guild_id=$1 AND p.id IN (SELECT id FROM predictions WHERE guild_id=$1 ORDER BY id DESC LIMIT 20)
+       WHERE b.guild_id=$1 AND (p.status='open'
+         OR p.id IN (SELECT id FROM predictions WHERE guild_id=$1 AND status<>'open' ORDER BY id DESC LIMIT 20))
        GROUP BY b.prediction_id, b.option_idx`, [gid]),
     q(`SELECT id, username, discord_id, status, created_at FROM viewer_queue
-       WHERE guild_id=$1 AND (status IN ('waiting','called') OR created_at > now() - interval '1 day')
-       ORDER BY CASE status WHEN 'called' THEN 0 WHEN 'waiting' THEN 1 ELSE 2 END, id ASC LIMIT 80`, [gid]),
+       WHERE guild_id=$1 AND (status IN ('waiting','called')
+         OR id IN (SELECT id FROM viewer_queue WHERE guild_id=$1 AND status NOT IN ('waiting','called') ORDER BY id DESC LIMIT 20))
+       ORDER BY CASE status WHEN 'called' THEN 0 WHEN 'waiting' THEN 1 ELSE 2 END, id ASC`, [gid]),
     q(`SELECT id, platform, title, started_at FROM stream_sessions
        WHERE guild_id=$1 AND ended_at IS NULL ORDER BY started_at DESC LIMIT 1`, [gid]),
     q(`SELECT COUNT(*)::int AS viewers, COALESCE(SUM(points),0)::bigint AS points,
@@ -90,7 +96,8 @@ export async function POST(req, { params }) {
       if (channel && !SNOWFLAKE.test(channel)) return bad('اختار روم إعلانات البث من القائمة.');
       if (channel) {
         const chans = await getChannels(gid);
-        if (chans && !chans.some((c) => c.id === channel && (c.type === 0 || c.type === 5))) {
+        if (!Array.isArray(chans)) return bad('مقدرناش نتحقق من رومات السيرفر دلوقتي، جرّب تاني بعد شوية.', 502);
+        if (!chans.some((c) => c.id === channel && (c.type === 0 || c.type === 5))) {
           return bad('الروم ده مش تابع للسيرفر.');
         }
       }
@@ -261,19 +268,24 @@ export async function POST(req, { params }) {
     }
 
     case 'queue_next': {
-      // اللي كان «بيتلعب» يبقى خلص، وأقدم واحد منتظر يتنادى — في استعلام واحد
-      // عشان ضغطتين في نفس اللحظة مينادوش اتنين (SKIP LOCKED على الصف المنتظر)
-      const { rows: [next] } = await q(
-        `WITH finished AS (
-           UPDATE viewer_queue SET status='done' WHERE guild_id=$1 AND status='called' RETURNING id
-         ), nxt AS (
-           SELECT id FROM viewer_queue WHERE guild_id=$1 AND status='waiting'
-           ORDER BY id ASC LIMIT 1 FOR UPDATE SKIP LOCKED
-         )
-         UPDATE viewer_queue v SET status='called' FROM nxt WHERE v.id = nxt.id
-         RETURNING v.id, v.username`,
-        [gid],
-      );
+      // تسلسل لكل سيرفر بقفل استشاري داخل ترانزاكشن: ضغطتين في نفس اللحظة
+      // (تابين مفتوحين) مينادوش اتنين، واللي كان «بيتلعب» يخلص الأول.
+      const client = await pool.connect();
+      let next = null;
+      try {
+        await client.query('BEGIN');
+        await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`stream-queue:${gid}`]);
+        await client.query(`UPDATE viewer_queue SET status='done' WHERE guild_id=$1 AND status='called'`, [gid]);
+        const r = await client.query(
+          `UPDATE viewer_queue SET status='called'
+           WHERE id = (SELECT id FROM viewer_queue WHERE guild_id=$1 AND status='waiting' ORDER BY id ASC LIMIT 1)
+           RETURNING id, username`, [gid]);
+        next = r.rows[0] || null;
+        await client.query('COMMIT');
+      } catch (e) {
+        await client.query('ROLLBACK').catch(() => {});
+        throw e;
+      } finally { client.release(); }
       if (!next) return bad('قائمة الانتظار فاضية.');
       await pushStreamEvent(gid, 'queue', next.username, `دورك دلوقتي يا ${next.username}! 🎮`);
       return done(`مناداة التالي في القائمة: ${next.username}`, { next });
@@ -283,11 +295,33 @@ export async function POST(req, { params }) {
       const id = Number(b.id);
       const to = str(b.status, 20);
       if (!Number.isSafeInteger(id) || !['called', 'done', 'removed'].includes(to)) return bad('حالة قائمة غير صالحة.');
-      const r = await q(
-        `UPDATE viewer_queue SET status=$3 WHERE id=$1 AND guild_id=$2 AND status IN ('waiting','called')`,
-        [id, gid, to],
-      );
-      if (!r.rowCount) return bad('العنصر مش موجود أو خلص بالفعل.', 409);
+      let row = null;
+      if (to === 'called') {
+        // مناداة يدوية: نفس تسلسل «اللي بعده» — الحالي يخلص، وده يتنادى، والأوفرلاي يعرف
+        const client = await pool.connect();
+        try {
+          await client.query('BEGIN');
+          await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`stream-queue:${gid}`]);
+          await client.query(
+            `UPDATE viewer_queue SET status='done' WHERE guild_id=$1 AND status='called' AND id<>$2`, [gid, id]);
+          const r = await client.query(
+            `UPDATE viewer_queue SET status='called' WHERE id=$1 AND guild_id=$2 AND status IN ('waiting','called')
+             RETURNING id, username`, [id, gid]);
+          row = r.rows[0] || null;
+          await client.query(row ? 'COMMIT' : 'ROLLBACK');
+        } catch (e) {
+          await client.query('ROLLBACK').catch(() => {});
+          throw e;
+        } finally { client.release(); }
+        if (!row) return bad('العنصر مش موجود أو خلص بالفعل.', 409);
+        await pushStreamEvent(gid, 'queue', row.username, `دورك دلوقتي يا ${row.username}! 🎮`);
+      } else {
+        const r = await q(
+          `UPDATE viewer_queue SET status=$3 WHERE id=$1 AND guild_id=$2 AND status IN ('waiting','called')`,
+          [id, gid, to],
+        );
+        if (!r.rowCount) return bad('العنصر مش موجود أو خلص بالفعل.', 409);
+      }
       return done(`قائمة الانتظار #${id}: ${to}`);
     }
 

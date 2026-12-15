@@ -1,21 +1,12 @@
 import { NextResponse } from 'next/server';
 import { q } from '@/lib/db';
-import { configByOverlayToken } from '@/lib/stream';
+import { configByOverlayToken, overlayRateLimited } from '@/lib/stream';
 
 export const dynamic = 'force-dynamic';
 
 // أوفرلاي OBS: من غير تسجيل دخول — التوكن اللي في الرابط هو السر.
 // بولينج كل 3 ثواني = ~20 طلب/دقيقة، فالحد 90/دقيقة لكل IP بيكفي
 // وبيوقف أي محاولة تخمين/إغراق. الرد على توكن غلط دايمًا 404 بنفس الشكل.
-const hits = (globalThis.__megzOverlayHits ||= new Map());
-function limited(key, max = 90, windowMs = 60000) {
-  const now = Date.now();
-  const arr = (hits.get(key) || []).filter((t) => now - t < windowMs);
-  arr.push(now);
-  hits.set(key, arr);
-  if (hits.size > 5000) for (const [k, v] of hits) if (!v.length || now - v[v.length - 1] > windowMs) hits.delete(k);
-  return arr.length > max;
-}
 
 const HEADERS = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' };
 const notFound = () => NextResponse.json({ error: 'not found' }, { status: 404, headers: HEADERS });
@@ -24,10 +15,14 @@ export async function GET(req, { params }) {
   params = await params; // Next 15: params is a Promise
   const token = String(params.token || '');
   const ip = (req.headers.get('x-forwarded-for') || 'local').split(',')[0].trim();
-  if (limited(ip)) { // بالـIP بس: تدوير توكنات وهمية ميفتحش عدّاد جديد كل مرة
+  if (overlayRateLimited(ip)) {
     return NextResponse.json({ error: 'too many requests' }, { status: 429, headers: HEADERS });
   }
-  const cfg = await configByOverlayToken(token).catch(() => null);
+  let cfg;
+  try { cfg = await configByOverlayToken(token); }
+  catch { // عطل DB مؤقت مش توكن غلط: 503 عشان الأوفرلاي يكمل بولينج وميقفش نهائيًا
+    return NextResponse.json({ error: 'temporarily unavailable' }, { status: 503, headers: HEADERS });
+  }
   if (!cfg) return notFound();
 
   const afterRaw = new URL(req.url).searchParams.get('after');

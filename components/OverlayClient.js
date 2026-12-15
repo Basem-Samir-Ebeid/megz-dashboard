@@ -76,6 +76,7 @@ export default function OverlayClient({ token }) {
       <style>{`
         html, body { background: transparent !important; }
         .site-footer, .splash { display: none !important; }
+        body::before, body::after { display: none !important; }
         body { overflow: hidden; }
         .megz-overlay { position: fixed; inset: 0; pointer-events: none; font-family: Cairo, system-ui, sans-serif; }
         .megz-alert {

@@ -22,7 +22,7 @@ function Switch({ checked, onChange, label, hint }) {
         {hint && <div className="muted" style={{ fontSize: '.8rem' }}>{hint}</div>}
       </div>
       <label className="switch">
-        <input type="checkbox" checked={!!checked} onChange={(e) => onChange(e.target.checked)} />
+        <input type="checkbox" aria-label={label} checked={!!checked} onChange={(e) => onChange(e.target.checked)} />
         <span />
       </label>
     </div>
