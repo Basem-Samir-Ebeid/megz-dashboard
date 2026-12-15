@@ -87,6 +87,13 @@ export default function AdminPanel({ role = 'owner', plans, services, platform, 
                 {k === 'chat' && chatBadge > 0 && <span className="adm-badge">{chatBadge}</span>}
               </button>
             ))}
+            {role === 'owner' && (
+              <>
+                <a href="/admin/business" className="adm-nav-item"><span>📊 الأعمال — الاشتراكات والإيرادات</span></a>
+                <a href="/admin/testimonials" className="adm-nav-item"><span>⭐ مراجعة آراء المستخدمين</span></a>
+                <a href="/admin/templates" className="adm-nav-item"><span>🧩 قوالب السيرفرات — إضافة بالكود</span></a>
+              </>
+            )}
           </nav>
         </aside>
         <div className="adm-main">
