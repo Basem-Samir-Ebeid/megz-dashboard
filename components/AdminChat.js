@@ -38,9 +38,12 @@ export default function AdminChat({ role = 'owner', onUnread }) {
     } catch { /* الدورة الجاية */ }
   }
   useEffect(() => {
-    loadList();
-    const t = setInterval(() => { loadList(); if (selRef.current) loadThread(selRef.current); }, 5000);
-    return () => clearInterval(t);
+    const tick = () => { loadList(); if (selRef.current) loadThread(selRef.current); };
+    tick();
+    const t = setInterval(() => { if (!document.hidden) tick(); }, 15000);
+    const onVis = () => { if (!document.hidden) tick(); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', onVis); };
   }, []);
   useEffect(() => {
     const el = boxRef.current;

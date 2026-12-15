@@ -153,7 +153,7 @@ async function Overview({ id, bg }) {
     q('SELECT * FROM guild_settings WHERE guild_id=$1', [id]),
   ]);
   const b = st.rows[0];
-  const online = !!b && Date.now() - new Date(b.last_heartbeat).getTime() < 90000;
+  const online = !!b && Date.now() - new Date(b.last_heartbeat).getTime() < 150000;
   const s = set.rows[0] || {};
   const [cfgRows, stRows] = await Promise.all([
     q('SELECT service, config FROM service_config WHERE guild_id=$1', [id]),

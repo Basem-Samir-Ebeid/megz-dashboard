@@ -13,7 +13,13 @@ export default function GiveawaysForm({ guildId, channels }) {
   const chName = (id) => channels.find((c) => c.id === id)?.name || id;
 
   async function load() { try { const r = await fetch(`/api/guilds/${guildId}/giveaways`); const j = await r.json(); if (r.ok) { setItems(j.items); setLast(j.last); } } catch {} }
-  useEffect(() => { load(); const t = setInterval(load, 5000); return () => clearInterval(t); }, []);
+  useEffect(() => {
+    load();
+    const t = setInterval(() => { if (!document.hidden) load(); }, 30000);
+    const onVis = () => { if (!document.hidden) load(); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', onVis); };
+  }, []);
 
   async function post(body) {
     setBusy(true); setMsg(null);

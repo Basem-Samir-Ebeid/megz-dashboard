@@ -14,7 +14,13 @@ export default function ScheduledForm({ guildId, channels }) {
   const chName = (id) => channels.find((c) => c.id === id)?.name || id;
 
   async function load() { try { const r = await fetch(`/api/guilds/${guildId}/scheduled`); const j = await r.json(); if (j.items) setList(j.items); } catch {} }
-  useEffect(() => { load(); const t = setInterval(load, 15000); return () => clearInterval(t); }, []);
+  useEffect(() => {
+    load();
+    const t = setInterval(() => { if (!document.hidden) load(); }, 60000);
+    const onVis = () => { if (!document.hidden) load(); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', onVis); };
+  }, []);
 
   async function post(body) {
     const r = await fetch(`/api/guilds/${guildId}/scheduled`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });

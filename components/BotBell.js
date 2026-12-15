@@ -27,7 +27,7 @@ export default async function BotBell({ guildId, userId }) {
   if (!b) return null;
   const href = `/dashboard/${guildId}/health`;
   const items = [];
-  const online = Date.now() - new Date(b.last_heartbeat).getTime() < 90000;
+  const online = Date.now() - new Date(b.last_heartbeat).getTime() < 150000;
   if (!online) {
     items.push({ sev: 'bad', icon: '⛔', title: 'البوت مش شغال دلوقتي', subA: ` آخر ظهور ${ago(b.last_heartbeat)}`, subB: '. الأوامر والخدمات واقفة لحد ما يرجع.', href });
   } else {

@@ -162,7 +162,7 @@ async function getStatus() {
     await ensure();
     const { rows } = await q('SELECT * FROM bot_status WHERE id=1');
     const s = rows[0];
-    return { online: !!s && Date.now() - new Date(s.last_heartbeat).getTime() < 90000, guilds: s?.guild_count ?? 0, ping: s?.ping };
+    return { online: !!s && Date.now() - new Date(s.last_heartbeat).getTime() < 150000, guilds: s?.guild_count ?? 0, ping: s?.ping };
   } catch { return { online: false, guilds: 0 }; }
 }
 

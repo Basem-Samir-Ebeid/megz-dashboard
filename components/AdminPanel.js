@@ -1101,7 +1101,7 @@ function BotOps({ status, call, dbHealth = null, recentErrors = [], role = 'owne
       </div>
     );
   }
-  const online = status.last_heartbeat && (Date.now() - new Date(status.last_heartbeat).getTime() < 90000);
+  const online = status.last_heartbeat && (Date.now() - new Date(status.last_heartbeat).getTime() < 150000);
   const uptimeSec = status.uptime_s != null ? Number(status.uptime_s)
     : (status.started_at ? Math.floor((Date.now() - new Date(status.started_at).getTime()) / 1000) : null);
   async function restart() {
