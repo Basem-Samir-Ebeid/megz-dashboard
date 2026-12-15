@@ -5,7 +5,7 @@ import { configByOverlayToken } from '@/lib/stream';
 export const dynamic = 'force-dynamic';
 
 // أوفرلاي OBS: من غير تسجيل دخول — التوكن اللي في الرابط هو السر.
-// بولينج كل 3 ثواني = ~20 طلب/دقيقة، فالحد 90/دقيقة لكل IP+توكن بيكفي
+// بولينج كل 3 ثواني = ~20 طلب/دقيقة، فالحد 90/دقيقة لكل IP بيكفي
 // وبيوقف أي محاولة تخمين/إغراق. الرد على توكن غلط دايمًا 404 بنفس الشكل.
 const hits = (globalThis.__megzOverlayHits ||= new Map());
 function limited(key, max = 90, windowMs = 60000) {
@@ -24,7 +24,7 @@ export async function GET(req, { params }) {
   params = await params; // Next 15: params is a Promise
   const token = String(params.token || '');
   const ip = (req.headers.get('x-forwarded-for') || 'local').split(',')[0].trim();
-  if (limited(`${ip}:${token.slice(0, 12)}`)) {
+  if (limited(ip)) { // بالـIP بس: تدوير توكنات وهمية ميفتحش عدّاد جديد كل مرة
     return NextResponse.json({ error: 'too many requests' }, { status: 429, headers: HEADERS });
   }
   const cfg = await configByOverlayToken(token).catch(() => null);

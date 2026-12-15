@@ -261,12 +261,17 @@ export async function POST(req, { params }) {
     }
 
     case 'queue_next': {
-      // اللي كان «بيتلعب» يبقى خلص، وأقدم واحد منتظر يتنادى
-      await q(`UPDATE viewer_queue SET status='done' WHERE guild_id=$1 AND status='called'`, [gid]);
+      // اللي كان «بيتلعب» يبقى خلص، وأقدم واحد منتظر يتنادى — في استعلام واحد
+      // عشان ضغطتين في نفس اللحظة مينادوش اتنين (SKIP LOCKED على الصف المنتظر)
       const { rows: [next] } = await q(
-        `UPDATE viewer_queue SET status='called'
-         WHERE id = (SELECT id FROM viewer_queue WHERE guild_id=$1 AND status='waiting' ORDER BY id ASC LIMIT 1)
-         RETURNING id, username`,
+        `WITH finished AS (
+           UPDATE viewer_queue SET status='done' WHERE guild_id=$1 AND status='called' RETURNING id
+         ), nxt AS (
+           SELECT id FROM viewer_queue WHERE guild_id=$1 AND status='waiting'
+           ORDER BY id ASC LIMIT 1 FOR UPDATE SKIP LOCKED
+         )
+         UPDATE viewer_queue v SET status='called' FROM nxt WHERE v.id = nxt.id
+         RETURNING v.id, v.username`,
         [gid],
       );
       if (!next) return bad('قائمة الانتظار فاضية.');
