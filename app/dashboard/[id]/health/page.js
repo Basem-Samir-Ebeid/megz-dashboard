@@ -34,7 +34,7 @@ export default async function Health({ params }) {
     botRaw('GET', `/guilds/${gid}/members/${app}`),
     getRoles(gid),
   ]);
-  const online = !!b && Date.now() - new Date(b.last_heartbeat).getTime() < 90000;
+  const online = !!b && Date.now() - new Date(b.last_heartbeat).getTime() < 150000;
   const nGlobal = gl.ok ? (gl.data || []).length : null;
   const nGuild = gu.ok ? (gu.data || []).length : null;
   const names = (gl.ok && nGlobal ? gl.data : gu.ok ? gu.data || [] : []).map((c) => c.name).sort();

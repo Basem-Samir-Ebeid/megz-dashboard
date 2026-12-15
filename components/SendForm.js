@@ -15,7 +15,13 @@ export default function SendForm({ guildId, channels }) {
   async function load() {
     try { const r = await fetch(`/api/guilds/${guildId}/send`); const j = await r.json(); if (j.commands) setList(j.commands); } catch {}
   }
-  useEffect(() => { load(); const t = setInterval(load, 5000); return () => clearInterval(t); }, []);
+  useEffect(() => {
+    load();
+    const t = setInterval(() => { if (!document.hidden) load(); }, 30000);
+    const onVis = () => { if (!document.hidden) load(); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', onVis); };
+  }, []);
 
   async function watch(id) {
     for (let i = 0; i < 25; i++) {

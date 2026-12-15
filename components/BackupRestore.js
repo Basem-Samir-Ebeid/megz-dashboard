@@ -38,7 +38,15 @@ export default function BackupRestore({ guildId, guildName, backups }) {
   });
 
   async function load() { try { const r = await fetch(`/api/guilds/${guildId}/backups`); const j = await r.json(); if (r.ok) setCmd(j.commands?.[0] || null); } catch {} }
-  useEffect(() => { load(); const t = setInterval(load, 3000); return () => clearInterval(t); }, []);
+  useEffect(() => { load(); }, []);
+  const jobActive = !!cmd && ['pending', 'running'].includes(cmd.status);
+  useEffect(() => {
+    if (!jobActive) return;
+    const t = setInterval(() => { if (!document.hidden) load(); }, 5000);
+    const onVis = () => { if (!document.hidden) load(); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', onVis); };
+  }, [jobActive]);
 
   async function post(body) {
     setBusy(true); setErr(null);

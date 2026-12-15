@@ -67,9 +67,11 @@ export default function StreamPanel({ guildId, channels, roles }) {
 
   useEffect(() => {
     load();
-    const t = setInterval(load, 10000);
+    const t = setInterval(() => { if (!document.hidden) load(); }, 30000);
     const tick = setInterval(() => setNow(Date.now()), 1000);
-    return () => { clearInterval(t); clearInterval(tick); };
+    const onVis = () => { if (!document.hidden) load(); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { clearInterval(t); clearInterval(tick); document.removeEventListener('visibilitychange', onVis); };
   }, [load]);
 
   async function post(body, okText) {

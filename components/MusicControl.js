@@ -14,7 +14,13 @@ export default function MusicControl({ guildId }) {
   async function load() {
     try { const r = await fetch(`/api/guilds/${guildId}/music`); const j = await r.json(); if (r.ok) setData(j); else setErr(j.error || 'حصل خطأ'); } catch {}
   }
-  useEffect(() => { load(); const t = setInterval(load, 3000); return () => clearInterval(t); }, []);
+  useEffect(() => {
+    load();
+    const t = setInterval(() => { if (!document.hidden) load(); }, 10000);
+    const onVis = () => { if (!document.hidden) load(); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', onVis); };
+  }, []);
 
   async function act(action, extra = {}) {
     setErr(null);

@@ -27,7 +27,7 @@ export default async function Status() {
     inc = (await q('SELECT started_at, ended_at FROM status_incidents ORDER BY id DESC LIMIT 10')).rows;
   } catch {}
   const age = s ? Date.now() - new Date(s.last_heartbeat).getTime() : Infinity;
-  const online = age < 90000;
+  const online = age < 150000;
   const ping = s?.ping;
   const speed = ping == null ? '-' : ping < 200 ? t('ممتازة') : ping < 500 ? t('كويسة') : t('بطيئة');
   return (
