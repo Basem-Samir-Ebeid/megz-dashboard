@@ -161,6 +161,7 @@ export default async function Admin() {
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
         <a href="/admin/business" className="btn sm">📊 الأعمال — الاشتراكات والإيرادات</a>
         <a href="/admin/testimonials" className="btn sm">⭐ مراجعة آراء المستخدمين</a>
+        <a href="/admin/templates" className="btn sm">🧩 قوالب السيرفرات — إضافة بالكود</a>
       </div>
       )}
       <AdminPanel role={role} plans={isOwn ? plans.rows : plans.rows.map((x) => ({ id: x.id, name: x.name }))} services={isOwn ? services : []} platform={isOwn ? platform : {}} subs={subs.rows} codes={isOwn ? codes.rows : []} coupons={isOwn ? coupons.rows : []} guilds={guilds.rows} pays={pays.rows} grants={isOwn ? grants.rows : []} monthly={isOwn ? monthly.rows : []} roleGrants={isOwn ? roleGrants.rows : []} supportRoles={isOwn ? supportRoles : []} botGuilds={botGuilds} auditLog={isOwn ? auditLog.rows : []} announcements={isOwn ? announcements.rows : []} radar={isOwn ? radar : null} growth={isOwn ? growth : []} churn={isOwn ? churn : []} botStatus={botStatusRow || null} backups={isOwn ? backupsRes.rows : []} loginLog={isOwn ? loginLogRes.rows : []} recentErrors={errorsRes.rows} dbHealth={dbHealth} adminRoles={adminRoles} chatUnread={chatUnread} cmdStats={cmdStats} extra={extra} />
