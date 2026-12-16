@@ -92,6 +92,7 @@ export default function AdminPanel({ role = 'owner', plans, services, platform, 
                 <a href="/admin/business" className="adm-nav-item"><span>📊 الأعمال — الاشتراكات والإيرادات</span></a>
                 <a href="/admin/testimonials" className="adm-nav-item"><span>⭐ مراجعة آراء المستخدمين</span></a>
                 <a href="/admin/templates" className="adm-nav-item"><span>🧩 قوالب السيرفرات — إضافة بالكود</span></a>
+                <a href="/admin/updates" className="adm-nav-item"><span>🚀 تحديثات البوت — إشعارات الخدمات</span></a>
               </>
             )}
           </nav>
