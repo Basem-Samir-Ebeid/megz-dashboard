@@ -5,7 +5,7 @@ import { logActivity } from '@/lib/platform';
 
 export const dynamic = 'force-dynamic';
 
-const ACTIONS = ['pause', 'resume', 'skip', 'prev', 'stop', 'shuffle', 'volume', 'loop', 'play', 'clear', 'remove'];
+const ACTIONS = ['pause', 'resume', 'skip', 'prev', 'stop', 'shuffle', 'volume', 'loop', 'play', 'clear', 'remove', 'filter'];
 
 export async function GET(req, { params }) {
   params = await params; // Next 15: params is a Promise
@@ -31,6 +31,7 @@ export async function POST(req, { params }) {
   if (action === 'volume') payload.value = Math.max(1, Math.min(100, Math.round(Number(b.value) || 50)));
   if (action === 'loop') { if (!['off', 'track', 'queue'].includes(b.value)) return bad('نمط غلط'); payload.value = b.value; }
   if (action === 'play') { payload.query = String(b.query || '').trim().slice(0, 300); if (!payload.query) return bad('اكتب اسم الأغنية أو الرابط'); }
+  if (action === 'filter') { if (!['off','bassboost','nightcore','8d','karaoke','vaporwave','lofi'].includes(b.value)) return bad('فلتر غير معروف'); payload.value = b.value; }
   if (action === 'remove') payload.index = Math.max(0, Math.min(500, Math.round(Number(b.index) || 0)));
   const { rows: [c] } = await q("SELECT COUNT(*)::int AS n FROM bot_commands WHERE guild_id=$1 AND status IN ('pending','running')", [params.id]);
   if (c.n >= 10) return bad('فيه أوامر كتير بانتظار التنفيذ، استنى شوية.');

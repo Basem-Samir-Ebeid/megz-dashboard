@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ask } from './Dialog';
 
+const FILTERS = [['bassboost','Bassboost 🔊','bassboost'],['nightcore','Nightcore ⚡','nightcore'],['8d','8D 🎧','8D'],['karaoke','Karaoke 🎤','karaoke'],['vaporwave','Vaporwave 🌆','vaporwave'],['lofi','Lo-Fi 📻','lofi']];
 const fmt = (ms) => { const s = Math.max(0, Math.floor((ms || 0) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
 export default function MusicControl({ guildId }) {
@@ -61,6 +62,15 @@ export default function MusicControl({ guildId }) {
               <button className="btn" onClick={() => act('skip')}>⏭️ تخطي</button>
               <button className="btn" onClick={() => act('shuffle')}>🔀</button>
               <button className="btn ghost" onClick={async () => (await ask('إيقاف الموسيقى ومسح القائمة؟')) && act('stop')}>⏹️ إيقاف</button>
+            </div>
+            <div style={{ marginTop: 14 }}>
+              <div className="lbl" style={{ marginBottom: 6 }}>🎚️ فلاتر الصوت (دمج لحد 3 معًا — دوس للتبديل)</div>
+              <div className="item-actions" style={{ flexWrap: 'wrap', justifyContent: 'center', marginTop: 0 }}>
+                {FILTERS.map(([key, label, dp]) => (
+                  <button key={key} className={`btn ${(st.filters || []).includes(dp) ? 'primary' : ''}`} onClick={() => act('filter', { value: key })}>{label}</button>
+                ))}
+                <button className="btn ghost" onClick={() => act('filter', { value: 'off' })}>🚫 إيقاف الكل</button>
+              </div>
             </div>
             <div className="item-grid" style={{ marginTop: 14 }}>
               <div className="field"><label className="lbl">الصوت: {volume}%</label>
