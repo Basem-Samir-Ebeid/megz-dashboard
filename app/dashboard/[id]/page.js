@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import Topbar from '@/components/Topbar';
 import SettingsForm from '@/components/SettingsForm';
+import OwnerRecoveryCard from '@/components/OwnerRecoveryCard';
 import ChannelsForm from '@/components/ChannelsForm';
 import CoverageForm from '@/components/CoverageForm';
 import { suggestServices, suggestBinding, BIND_TARGETS } from '@/lib/coverage';
@@ -227,6 +228,7 @@ async function Settings({ id }) {
   return (
     <>
       {!channels && <div className="card" style={{ marginBottom: 16, borderColor: 'var(--red)' }}>مقدرتش أجيب الرومات والرتب — اتأكد من DISCORD_BOT_TOKEN في إعدادات الداشبورد.</div>}
+      <OwnerRecoveryCard guildId={id} />
       <SettingsForm guildId={id} initial={initial} textChannels={textChannels} categories={categories} roles={roleList} />
     </>
   );
