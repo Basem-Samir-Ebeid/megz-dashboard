@@ -98,6 +98,10 @@ export async function POST(req, { params }) {
       const { rows: [r] } = await q(
         "INSERT INTO bot_commands(guild_id,kind,payload,created_by,created_by_name) VALUES($1,'music_playlist',$2,$3,$4) RETURNING id",
         [params.id, JSON.stringify({ playlist_id: pl.id, channel_id: channelId }), g.session.user.id, g.session.user.name || null]);
+      // إشعار فوري للبوت (LISTEN) — من غيره الأمر كان بيستنى دورة
+      // الاستطلاع الاحتياطية (5 دقايق) وده سبب تأخير التشغيل ربع ساعة
+      // مع تراكم أوامر. best-effort: الاستطلاع احتياطي لو فشل.
+      try { await q("SELECT pg_notify('megz_bot_commands','1')"); } catch { /* polling fallback */ }
       await logActivity(params.id, g.session.user, 'music', `تشغيل بلاي ليست ${pl.name} في ${vc.name} من اللوحة`);
       return NextResponse.json({ ok: true, id: r.id });
     }
