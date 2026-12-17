@@ -89,14 +89,10 @@ export async function POST(req, { params }) {
       if (!/^\d{15,25}$/.test(channelId)) return bad('اختار روم صوتية');
       const { rows: [pl] } = await q('SELECT id,name FROM guild_playlists WHERE guild_id=$1 AND id=$2', [params.id, Number(b.id)]);
       if (!pl) return bad('البلاي ليست مش موجودة', 404);
-      const channels = await fetchChannels(params.id);
-      // لو الجلب فشل مؤقتًا (null) ما نرفضش التشغيل: البوت نفسه يتحقق من
-      // الروم داخل السيرفر عند التنفيذ. الرفض فقط لو القائمة وصلت فعلًا
-      // والروم مش فيها.
-      const vc = Array.isArray(channels)
-        ? channels.find((c) => c.id === channelId && [2, 13].includes(c.type))
-        : { id: channelId, name: channelId };
-      if (!vc) return bad('الروم الصوتية مش موجودة في السيرفر ده');
+      // من غير جلب قنوات هنا: الجلب كان بيضيف ثواني (وإعادة محاولات عند
+      // rate limit) على كل ضغطة تشغيل. البوت نفسه يتحقق من الروم
+      // وصلاحياته داخل السيرفر عند التنفيذ ويرجع رسالة واضحة لو غلط.
+      const vc = { id: channelId, name: channelId };
       const { rows: [c] } = await q("SELECT COUNT(*)::int AS n FROM bot_commands WHERE guild_id=$1 AND status IN ('pending','running')", [params.id]);
       if (c.n >= 10) return bad('فيه أوامر كتير بانتظار التنفيذ، استنى شوية.');
       const { rows: [r] } = await q(
