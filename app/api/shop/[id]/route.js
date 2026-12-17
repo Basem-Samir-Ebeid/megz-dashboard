@@ -48,5 +48,6 @@ export async function POST(req, { params }) {
   const { rows: [pend] } = await q("SELECT COUNT(*)::int AS n FROM bot_commands WHERE guild_id=$1 AND created_by=$2 AND kind='shop_buy' AND status IN ('pending','running')", [params.id, b.s.user.id]);
   if (pend.n >= 1) return bad('استنى لحد ما الطلب اللي قبله يخلص.');
   const { rows: [r] } = await q('INSERT INTO bot_commands(guild_id,kind,payload,created_by,created_by_name) VALUES($1,$2,$3,$4,$5) RETURNING id', [params.id, 'shop_buy', JSON.stringify({ item_id: itemId }), b.s.user.id, b.s.user.name || null]);
+  try { await q("SELECT pg_notify('megz_bot_commands','1')"); } catch { /* polling fallback */ }
   return NextResponse.json({ ok: true, cmd: r.id });
 }

@@ -38,6 +38,7 @@ export async function POST(req, { params }) {
   const { rows: [r] } = await q(
     "INSERT INTO bot_commands(guild_id,kind,payload,created_by,created_by_name) VALUES($1,$2,$3,$4,$5) RETURNING id",
     [params.id, `music_${action}`, JSON.stringify(payload), g.session.user.id, g.session.user.name || null]);
+  try { await q("SELECT pg_notify('megz_bot_commands','1')"); } catch { /* polling fallback */ }
   if (['play', 'stop', 'clear'].includes(action)) await logActivity(params.id, g.session.user, 'music', `تحكم موسيقى من اللوحة: ${action}`);
   return NextResponse.json({ ok: true, id: r.id });
 }
