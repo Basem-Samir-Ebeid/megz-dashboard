@@ -51,6 +51,7 @@ export async function POST(req, { params }) {
   await q('INSERT INTO reaction_roles(guild_id,channel_id,message_id,emoji,emoji_raw,role_id,mode,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',
     [params.id, channel, message, key, payload.emoji_raw, role, mode, g.session.user.id]);
   await q("INSERT INTO bot_commands(guild_id,kind,payload,created_by,created_by_name) VALUES($1,'reactionrole_bind',$2,$3,$4)", [params.id, JSON.stringify(payload), g.session.user.id, g.session.user.name || null]);
+  try { await q("SELECT pg_notify('megz_bot_commands','1')"); } catch { /* polling fallback */ }
   await logActivity(params.id, g.session.user, 'reactionroles', 'إضافة ريأكشن رول');
   return NextResponse.json({ ok: true });
 }

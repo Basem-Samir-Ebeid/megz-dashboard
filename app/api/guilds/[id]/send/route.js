@@ -32,6 +32,7 @@ export async function POST(req, { params }) {
   const { rows: [r] } = await q(
     "INSERT INTO bot_commands(guild_id,kind,payload,created_by,created_by_name) VALUES($1,'send_message',$2,$3,$4) RETURNING id",
     [params.id, JSON.stringify(payload), g.session.user.id, g.session.user.name || null]);
+  try { await q("SELECT pg_notify('megz_bot_commands','1')"); } catch { /* polling fallback */ }
   await logActivity(params.id, g.session.user, 'bridge', 'إرسال رسالة عن طريق البوت');
   return NextResponse.json({ ok: true, id: r.id });
 }

@@ -29,6 +29,7 @@ export async function POST(req, { params }) {
     const { rows: [c] } = await q("SELECT COUNT(*)::int AS n FROM bot_commands WHERE guild_id=$1 AND status IN ('pending','running')", [params.id]);
     if (c.n >= 10) return bad('فيه أوامر كتير بانتظار التنفيذ، استنى شوية.');
     await q('INSERT INTO bot_commands(guild_id,kind,payload,created_by,created_by_name) VALUES($1,$2,$3,$4,$5)', [params.id, kind, JSON.stringify(payload), g.session.user.id, g.session.user.name || null]);
+    try { await q("SELECT pg_notify('megz_bot_commands','1')"); } catch { /* polling fallback */ }
     return NextResponse.json({ ok: true });
   };
   if (['end', 'reroll', 'cancel'].includes(b.action)) {

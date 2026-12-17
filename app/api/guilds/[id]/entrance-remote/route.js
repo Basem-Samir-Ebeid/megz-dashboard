@@ -78,6 +78,7 @@ export async function POST(req, { params }) {
     const { rows: [r] } = await q(
       "INSERT INTO bot_commands(guild_id,kind,payload,created_by,created_by_name) VALUES($1,'entrance_voice','{}',$2,$3) RETURNING id",
       [bg.guild_id, g.session.user.id, g.session.user.name || null]);
+    try { await q("SELECT pg_notify('megz_bot_commands','1')"); } catch { /* polling fallback */ }
     return NextResponse.json({ ok: true, id: r.id });
   }
 
@@ -90,6 +91,7 @@ export async function POST(req, { params }) {
     const { rows: [r] } = await q(
       "INSERT INTO bot_commands(guild_id,kind,payload,created_by,created_by_name) VALUES($1,'entrance_play',$2,$3,$4) RETURNING id",
       [bg.guild_id, JSON.stringify({ user_id: uid, track_id: tid }), g.session.user.id, g.session.user.name || null]);
+    try { await q("SELECT pg_notify('megz_bot_commands','1')"); } catch { /* polling fallback */ }
     await logActivity(bg.guild_id, g.session.user, 'entrance', `تشغيل دخلة يدويًا من اللوحة: «${t.name}»`);
     return NextResponse.json({ ok: true, id: r.id });
   }
