@@ -1271,3 +1271,17 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 @media (max-width: 1100px) { .topnav { display: none; } }
 /* روابط سريعة في صفحة سيرفراتك */
 .srv-quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
+
+/* ===== الهيدر العلوي: ترتيب هادي من غير زحمة (2026-12-23) ===== */
+.topbar-in { gap: 18px; }
+.topbar-start, .topbar-end { flex: none; }
+.topbar-end { gap: 10px; }
+.topnav { flex: 1; justify-content: center; gap: 2px; }
+.topnav a { padding: 7px 10px; font-size: .85rem; }
+.live-badge { margin-inline-start: 0; }
+.prefs { align-items: center; padding-inline-start: 10px; border-inline-start: 1px solid var(--border); }
+/* الروابط الطويلة تختفي الأول كل ما الشاشة تصغر، بدل ما تزحم الباقي */
+@media (max-width: 1650px) { .topnav a[data-nav="/ai-builder"], .topnav a[data-nav="/docs"] { display: none; } }
+@media (max-width: 1450px) { .topnav a[data-nav="/templates"], .topnav a[data-nav="/compare"] { display: none; } .live-badge span:last-child { display: none; } .live-badge { padding: 7px; } }
+@media (max-width: 1280px) { .topnav { display: none; } }
+@media (max-width: 900px) { .prefs { border-inline-start: 0; padding-inline-start: 0; } }
