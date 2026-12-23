@@ -1285,3 +1285,50 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
 @media (max-width: 1450px) { .topnav a[data-nav="/templates"], .topnav a[data-nav="/compare"] { display: none; } .live-badge span:last-child { display: none; } .live-badge { padding: 7px; } }
 @media (max-width: 1280px) { .topnav { display: none; } }
 @media (max-width: 900px) { .prefs { border-inline-start: 0; padding-inline-start: 0; } }
+
+/* ===== تطبيق الأندرويد / الموبايل: الهيدر ما يتقصش (2026-12-23) =====
+   المشكلة من سكرين المالك: البروفايل كان مقصوص بره الشاشة لأن عناصر الهيدر
+   (رجوع + لوجو + جرس + اختيار البوت + 3 أزرار تفضيلات + بروفايل) أوسع من الشاشة.
+   الحل: على الموبايل نخفي زراري الثيم والألوان (ثانويين) ونصغّر الباقي،
+   ونسيب اختيار البوت والجرس والبروفايل واللغة ظاهرين وقابلين للضغط. */
+.bot-sel-btn { white-space: nowrap; }
+@media (max-width: 720px) {
+  .topbar { margin: 8px 8px 0; border-radius: 24px; }
+  .topbar-in { height: 56px; padding-inline: 8px; gap: 6px; }
+  .topbar-start, .topbar-end { gap: 6px; min-width: 0; }
+  .topbar .back-btn { width: 32px; height: 32px; padding: 0; justify-content: center; flex: none; }
+  .topbar .back-btn span { display: none; }
+  .brand { font-size: 0; gap: 0; flex: none; }
+  .brand .logo { width: 30px; height: 30px; }
+  .live-badge { display: none; }
+  .bell-btn { width: 32px; height: 32px; flex: none; }
+  .bot-sel-btn { padding: 5px 9px !important; gap: 4px !important; font-size: .82rem; flex: none; }
+  /* الثيم والألوان ثانويين على الموبايل — إخفاؤهم بيحرر مكان للبروفايل */
+  .prefs .icon-btn { display: none; }
+  .prefs { gap: 0; padding-inline-start: 0; border-inline-start: 0; }
+  .lang-btn { height: 32px; padding: 0 6px; flex: none; }
+  .lang-btn .lang-name, .lang-btn .lang-chev { display: none; }
+  .umenu-btn { padding: 2px; flex: none; }
+  .umenu-btn img { width: 30px; height: 30px; flex: none; object-fit: cover; }
+  .umenu-btn span, .umenu-caret { display: none; }
+  /* قائمة اختيار البوت تتثبت على الشاشة زي باقي القوائم */
+  .bot-sel-pop { position: fixed !important; top: 74px; inset-inline-start: 12px; inset-inline-end: 12px; width: auto; min-width: 0 !important; max-height: calc(100dvh - 86px); overflow-y: auto; }
+  /* المحتوى والكروت */
+  .shell { width: calc(100% - 20px); padding-block: 18px 48px; gap: 14px; }
+  .container { width: calc(100% - 24px); padding-block: 22px 48px; }
+  .sidebar { padding: 10px; }
+  .side-toggle { min-height: 46px; font-size: 1rem; font-weight: 800; }
+  .svc-grid { grid-template-columns: 1fr; gap: 12px; }
+  .svc { min-height: 0; padding: 16px; }
+  .grid.g2, .grid.g3 { grid-template-columns: 1fr; }
+  .card { padding: 16px; }
+  .guild-head { gap: 12px; margin-bottom: 16px; }
+  .guild-head img, .guild-head .ph { width: 52px; height: 52px; }
+  h1 { font-size: 1.45rem; }
+  input, select, textarea { font-size: 16px; } /* منع زوم الويب فيو عند التركيز */
+  .savebar { bottom: 10px; padding: 12px 14px; flex-wrap: wrap; }
+}
+@media (max-width: 380px) {
+  .lang-btn { display: none; }
+  .bot-sel-btn { font-size: .78rem; padding: 5px 7px !important; }
+}
