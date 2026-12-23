@@ -4,6 +4,7 @@ import { q } from '@/lib/db';
 import { getChannels } from '@/lib/discord';
 import { logActivity } from '@/lib/platform';
 import { ensureGuildPlaylists, validatePlaylist } from '@/lib/guildPlaylists';
+import { normMusicBot } from '@/lib/family';
 
 export const dynamic = 'force-dynamic';
 
@@ -97,7 +98,7 @@ export async function POST(req, { params }) {
       if (c.n >= 10) return bad('فيه أوامر كتير بانتظار التنفيذ، استنى شوية.');
       const { rows: [r] } = await q(
         "INSERT INTO bot_commands(guild_id,kind,payload,created_by,created_by_name) VALUES($1,'music_playlist',$2,$3,$4) RETURNING id",
-        [params.id, JSON.stringify({ playlist_id: pl.id, channel_id: channelId }), g.session.user.id, g.session.user.name || null]);
+        [params.id, JSON.stringify({ playlist_id: pl.id, channel_id: channelId, target_bot: normMusicBot(b.target_bot) }), g.session.user.id, g.session.user.name || null]);
       // إشعار فوري للبوت (LISTEN) — من غيره الأمر كان بيستنى دورة
       // الاستطلاع الاحتياطية (5 دقايق) وده سبب تأخير التشغيل ربع ساعة
       // مع تراكم أوامر. best-effort: الاستطلاع احتياطي لو فشل.

@@ -17,9 +17,10 @@ export default function MusicControl({ guildId }) {
   const [plEditId, setPlEditId] = useState(null);
   const [plChannel, setPlChannel] = useState('');
   const volTimer = useRef(null);
+  const [targetBot, setTargetBot] = useState(() => { try { return localStorage.getItem(`megz-music-bot-${guildId}`) || 'main'; } catch { return 'main'; } });
 
   async function load() {
-    try { const r = await fetch(`/api/guilds/${guildId}/music`); const j = await r.json(); if (r.ok) setData(j); else setErr(j.error || 'حصل خطأ'); } catch {}
+    try { const r = await fetch(`/api/guilds/${guildId}/music?bot=${targetBot}`); const j = await r.json(); if (r.ok) setData(j); else setErr(j.error || 'حصل خطأ'); } catch {}
   }
   async function loadPlaylists() {
     try { const r = await fetch(`/api/guilds/${guildId}/music/playlists`); const j = await r.json();
@@ -29,7 +30,7 @@ export default function MusicControl({ guildId }) {
   async function plAct(body) {
     setErr(null);
     try {
-      const r = await fetch(`/api/guilds/${guildId}/music/playlists`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const r = await fetch(`/api/guilds/${guildId}/music/playlists`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, target_bot: targetBot }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setErr(j.error || 'حصل خطأ'); return false; }
       await loadPlaylists(); setTimeout(load, 2500); return true;
@@ -41,12 +42,12 @@ export default function MusicControl({ guildId }) {
     const onVis = () => { if (!document.hidden) load(); };
     document.addEventListener('visibilitychange', onVis);
     return () => { clearInterval(t); document.removeEventListener('visibilitychange', onVis); };
-  }, []);
+  }, [targetBot]);
 
   async function act(action, extra = {}) {
     setErr(null);
     try {
-      const r = await fetch(`/api/guilds/${guildId}/music`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...extra }) });
+      const r = await fetch(`/api/guilds/${guildId}/music`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, target_bot: targetBot, ...extra }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) setErr(j.error || 'حصل خطأ');
       else setTimeout(load, 2500);
@@ -58,7 +59,14 @@ export default function MusicControl({ guildId }) {
   const volume = vol ?? st?.volume ?? 50;
   return (
     <>
-      {data && !data.online && <div className="msg err" style={{ marginBottom: 12 }}>البوت أوفلاين دلوقتي، الأوامر مش هتتنفّذ.</div>}
+      <div className="card" style={{ marginBottom: 16, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+        <label className="lbl" style={{ margin: 0 }}>🎧 بوت الموسيقى</label>
+        <select value={targetBot} onChange={(e) => { setTargetBot(e.target.value); try { localStorage.setItem(`megz-music-bot-${guildId}`, e.target.value); } catch {} }}>
+          <option value="main">الرئيسي</option><option value="music">موسيقى 1</option><option value="music2">موسيقى 2</option><option value="music3">موسيقى 3</option>
+        </select>
+        <span className="hint">الأوامر بتروح للبوت المختار — كل بوت يقدر يشغّل في روم مختلفة في نفس الوقت.</span>
+      </div>
+      {data && !data.online && <div className="msg err" style={{ marginBottom: 12 }}>البوت المختار أوفلاين دلوقتي، الأوامر مش هتتنفّذ.</div>}
       <div className="card" style={{ marginBottom: 16 }}>
         {!st ? (
           <div className="empty">مفيش حاجة شغالة دلوقتي. شغّل أغنية من تحت (لازم تكون في روم صوتي، أو البوت يكون في روم).</div>
