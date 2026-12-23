@@ -8,8 +8,10 @@ import UserMenu from '@/components/UserMenu';
 import { getWallet } from '@/lib/coins';
 import LiveBadge from '@/components/LiveBadge';
 import BotBell from '@/components/BotBell';
+import BotSelector from '@/components/BotSelector';
+import { Suspense } from 'react';
 
-export default async function Topbar({ user, owner, guildId }) {
+export default async function Topbar({ user, owner, guildId, bot }) {
   const lang = await getLang();
   const t = (s) => tr(lang, s);
   const avatar = user?.avatar
@@ -67,6 +69,7 @@ export default async function Topbar({ user, owner, guildId }) {
         <div className="topbar-end">
           {!guildId ? <MobileNav links={NAV} label={t('القائمة')} /> : null}
           {guildId && user ? <BotBell guildId={guildId} userId={user.id} /> : null}
+          {guildId && user ? <Suspense fallback={null}><BotSelector guildId={guildId} current={bot} /></Suspense> : null}
           <Prefs lang={lang} />
           {user ? (
             <div className="user">

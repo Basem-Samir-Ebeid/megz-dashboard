@@ -8,6 +8,7 @@ import { tr } from '@/lib/en';
 import { SVC } from '@/lib/schema';
 import { getPlatform, isPremium } from '@/lib/platform';
 import { inviteUrl } from '@/lib/discord';
+import { getFamily } from '@/lib/family';
 import PricingSection from '@/components/PricingSection';
 import TestimonialsSection from '@/components/TestimonialsSection';
 import StarsCanvas from '@/components/StarsCanvas';
@@ -180,7 +181,8 @@ export default async function Home({ searchParams }) {
   const lang = await getLang();
   const t = (x) => tr(lang, x);
   const en = lang === 'en';
-  const [session, st, pricing, platform] = await Promise.all([getSession().catch(() => null), getStatus(), getPricing(), getPlatform().catch(() => null)]);
+  const [session, st, pricing, platform, family] = await Promise.all([getSession().catch(() => null), getStatus(), getPricing(), getPlatform().catch(() => null), getFamily().catch(() => [])]);
+  const FAM_ROLES = { pop: '🎤 موسيقى في روم لوحدها', rock: '🎸 موسيقى في روم تانية', jazz: '🎷 موسيقى في روم تالتة', quran: '📖 إذاعة قرآن شغالة طول الوقت', voice: '🛡️ حارس صوت شغال دايمًا' };
   return (
     <>
       <Topbar user={session?.user} />
@@ -191,7 +193,7 @@ export default async function Home({ searchParams }) {
           <BlackHole />
           <div className="hero-space-in">
             <h1>{t('بوت واحد يدير سيرفرك')}<br />{t('على الديسكورد')}{' '}<DiscordGlyph />{' '}{t('بالكامل')}</h1>
-            <p>{t('🤖 يشرف M̷e̷G̷z̷، روبوتك المصري، على سيرفرك، ويرحّب بالأعضاء الجدد، ويدير التذاكر والقيف اواي، ويتابع المستويات، وكل الإعدادات من لوحة التحكم.')}</p>
+            <p>{t('🤖 يشرف M̷e̷G̷z̷، روبوتك المصري، على سيرفرك، ويرحّب بالأعضاء الجدد، ويدير التذاكر والقيف اواي، ويتابع المستويات، وكل الإعدادات من لوحة التحكم. ومعاه عيلة بوتات متخصصة للموسيقى والقرآن وحارس الصوت، كل واحد شغال لوحده من غير ما يفصل التاني.')}</p>
             {searchParams.error && <p style={{ color: 'var(--red)' }}>{t('فشل تسجيل الدخول، حاول تاني.')}</p>}
             <div className="cta hero-ctas">
               <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" className="btn primary lg">{t('أضف البوت لسيرفرك')}</a>
@@ -206,6 +208,21 @@ export default async function Home({ searchParams }) {
           <div className="card stat"><div className="label">{t('السيرفرات')}</div><div className="value">{fmt(st.guilds)}</div></div>
           <div className="card stat"><div className="label">{t('الخدمات')}</div><div className="value">{fmt(Object.keys(SVC).length)}</div></div>
           <div className="card stat"><div className="label">{t('سرعة الاستجابة (ms)')}</div><div className="value">{st.ping ? fmt(Math.round(st.ping)) : '—'}</div></div>
+        </section>
+        <section className="home-family" id="family">
+          <h2 className="home-features-title">{t('👨‍👩‍👧 عيلة بوتات M̷e̷G̷z̷')}</h2>
+          <p className="muted" style={{ textAlign: 'center', maxWidth: 720, margin: '0 auto 18px' }}>{t('M̷e̷G̷z̷ مش بوت واحد: الأساسي للإشراف وكل الخدمات، ومعاه عيلة متخصصة — ضيف العيلة كلها لسيرفرك عشان القرآن يفضل شغال طول الوقت، وحارس الصوت يفضل شغال دايمًا، والموسيقى تشتغل في أكتر من روم في نفس الوقت من غير فصل.')}</p>
+          <div className="grid g3">
+            {family.filter((b) => b.bot_id !== 'main').map((b) => (
+              <div key={b.bot_id} className="card" style={{ textAlign: 'center', padding: 20 }}>
+                <h3 style={{ margin: '0 0 6px' }}>{b.name}</h3>
+                <p className="muted" style={{ margin: '0 0 14px' }}>{t(FAM_ROLES[b.bot_id] || '')}</p>
+                {b.invite
+                  ? <a href={b.invite} target="_blank" rel="noopener noreferrer" className="btn ghost">{t('ضيف')} {b.name}</a>
+                  : <span className="muted">{t('قريبًا')}</span>}
+              </div>
+            ))}
+          </div>
         </section>
         <section id="features" className="home-features">
           <div className="glow-logo"><img src="/logo.png" alt="M̷e̷G̷z̷" width="120" height="120" /></div>
