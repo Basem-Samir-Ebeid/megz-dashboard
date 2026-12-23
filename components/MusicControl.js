@@ -62,9 +62,9 @@ export default function MusicControl({ guildId }) {
       <div className="card" style={{ marginBottom: 16, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
         <label className="lbl" style={{ margin: 0 }}>🎧 بوت الموسيقى</label>
         <select value={targetBot} onChange={(e) => { setTargetBot(e.target.value); try { localStorage.setItem(`megz-music-bot-${guildId}`, e.target.value); } catch {} }}>
-          <option value="main">الرئيسي</option><option value="pop">MeGz Pop</option><option value="rock">MeGz Rock</option><option value="jazz">MeGz Jazz</option>
+          <option value="main">الرئيسي</option><option value="pop">MeGz Pop (مجاني)</option><option value="rock">MeGz Rock 👑</option><option value="jazz">MeGz Jazz 👑</option>
         </select>
-        <span className="hint">الأوامر بتروح للبوت المختار — كل بوت يقدر يشغّل في روم مختلفة في نفس الوقت.</span>
+        <span className="hint">الأوامر بتروح للبوت المختار — Pop مجاني، وRock/Jazz للمشتركين 👑، وكل بوت يقدر يشغّل في روم مختلفة في نفس الوقت.</span>
       </div>
       {data && !data.online && <div className="msg err" style={{ marginBottom: 12 }}>البوت المختار أوفلاين دلوقتي، الأوامر مش هتتنفّذ.</div>}
       <div className="card" style={{ marginBottom: 16 }}>

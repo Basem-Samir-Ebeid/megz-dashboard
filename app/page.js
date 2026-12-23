@@ -182,7 +182,7 @@ export default async function Home({ searchParams }) {
   const t = (x) => tr(lang, x);
   const en = lang === 'en';
   const [session, st, pricing, platform, family] = await Promise.all([getSession().catch(() => null), getStatus(), getPricing(), getPlatform().catch(() => null), getFamily().catch(() => [])]);
-  const FAM_ROLES = { pop: '🎤 موسيقى في روم لوحدها', rock: '🎸 موسيقى في روم تانية', jazz: '🎷 موسيقى في روم تالتة', quran: '📖 إذاعة قرآن شغالة طول الوقت', voice: '🛡️ حارس صوت شغال دايمًا' };
+  const FAM_ROLES = { pop: '🎤 موسيقى في روم لوحدها — مجاني', rock: '🎸 موسيقى في روم تانية — للمشتركين 👑', jazz: '🎷 موسيقى في روم تالتة — للمشتركين 👑', quran: '📖 إذاعة قرآن شغالة طول الوقت', voice: '🛡️ حارس صوت شغال دايمًا' };
   return (
     <>
       <Topbar user={session?.user} />
@@ -211,7 +211,7 @@ export default async function Home({ searchParams }) {
         </section>
         <section className="home-family" id="family">
           <h2 className="home-features-title">{t('👨‍👩‍👧 عيلة بوتات M̷e̷G̷z̷')}</h2>
-          <p className="muted" style={{ textAlign: 'center', maxWidth: 720, margin: '0 auto 18px' }}>{t('M̷e̷G̷z̷ مش بوت واحد: الأساسي للإشراف وكل الخدمات، ومعاه عيلة متخصصة — ضيف العيلة كلها لسيرفرك عشان القرآن يفضل شغال طول الوقت، وحارس الصوت يفضل شغال دايمًا، والموسيقى تشتغل في أكتر من روم في نفس الوقت من غير فصل.')}</p>
+          <p className="muted" style={{ textAlign: 'center', maxWidth: 720, margin: '0 auto 18px' }}>{t('M̷e̷G̷z̷ مش بوت واحد: الأساسي للإشراف وكل الخدمات، ومعاه عيلة متخصصة — ضيف العيلة كلها لسيرفرك عشان القرآن يفضل شغال طول الوقت، وحارس الصوت يفضل شغال دايمًا، والموسيقى تشتغل في أكتر من روم في نفس الوقت من غير فصل. MeGz Pop مجاني، وRock وJazz مع الاشتراكات.')}</p>
           <div className="grid g3">
             {family.filter((b) => b.bot_id !== 'main').map((b) => (
               <div key={b.bot_id} className="card" style={{ textAlign: 'center', padding: 20 }}>
