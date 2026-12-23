@@ -14,12 +14,12 @@ export default function TemplateStudio({ guildId, guildName, current, unlocked: 
   const [unl, setUnl] = useState(unl0);
   const [bal, setBal] = useState(bal0);
   const [kind, setKind] = useState('welcome');
-  const [sel, setSel] = useState(() => (current.welcome.t >= 0 && current.welcome.t < WT.IN0 ? current.welcome.t : 0));
+  const [sel, setSel] = useState(() => (current.welcome.t >= 0 && (current.welcome.t < WT.IN0 || (current.welcome.t >= WT.MG0 && current.welcome.t < WT.MG0 + WT.MG.length)) ? current.welcome.t : 0));
   const [cur, setCur] = useState(current);
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
   const label = KINDS.find((k) => k[0] === kind)[2];
-  const changeKind = (k) => { setKind(k); setMsg(null); const t = cur[k].t; if (t >= 0) setSel(t); else setSel(k === 'info' ? WT.IN0 : (sel >= WT.IN0 ? 0 : sel)); };
+  const changeKind = (k) => { setKind(k); setMsg(null); const t = cur[k].t; if (t >= 0) setSel(t); else setSel(k === 'info' ? WT.IN0 : (sel >= WT.IN0 && sel < WT.MG0 ? 0 : sel)); };
 
   async function apply(template) {
     setBusy(true); setMsg(null);
@@ -51,7 +51,7 @@ export default function TemplateStudio({ guildId, guildName, current, unlocked: 
       <div className="ts-prev">
         <TemplateCanvas opts={opts} scale={0.625} className="wp-cv" />
         <div className="ts-side">
-          <b>قالب #{sel + 1} · {WT.tierOf(sel) === 'free' ? 'مجاني' : `${WT.PRICE[WT.tierOf(sel)]} عملة`}</b>
+          <b>قالب #{sel + 1}{sel >= WT.MG0 ? ` · ${WT.info(sel).palette}` : ''} · {WT.tierOf(sel) === 'free' ? 'مجاني' : `${WT.PRICE[WT.tierOf(sel)]} عملة`}</b>
           <div className="muted" style={{ fontSize: '.85rem' }}>{cur[kind].t >= 0 ? `الحالي لكارت ${label}: #${cur[kind].t + 1}${cur[kind].on ? '' : ' (الكارت مقفول)'}` : `كارت ${label}: من غير قالب`}</div>
           <div className="btns">
             <button type="button" className="btn primary" disabled={busy || !free} onClick={() => apply(sel)}>طبّقه على كارت {label}</button>
