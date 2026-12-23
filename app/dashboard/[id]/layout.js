@@ -47,6 +47,9 @@ export default async function GuildLayout({ children, params }) {
     { label: 'سجل نشاط لوحة التحكم', sec: 'activity', icon: '📜', path: `${base}/activity` },
     { label: 'صحة البوت', icon: '🩺', path: `${base}/health` },
   ];
+  // 👨‍👩‍👧 عائلة البوتات: زرار في السايد بار للمالك بس (الصفحة نفسها مقفولة على المالك + بوابة الأدمن)
+  const ownerNav = isOwner(s.user.id);
+  if (ownerNav) general.splice(9, 0, { label: 'عائلة البوتات', icon: '👨‍👩‍👧', path: `${base}/family` });
   let navGeneral = me.staff ? general.filter((it) => it.sec && (me.sections || []).includes(it.sec)) : general;
   const PREMIUM_CAT = ['premium', '👑 خدمات الاشتراك'];
   const groups0 = [...CATEGORIES, PREMIUM_CAT].map(([ck, cl]) => ({
@@ -61,7 +64,7 @@ export default async function GuildLayout({ children, params }) {
   const isl = groups0.find((g) => g.title === '🕌 الخدمات الإسلامية');
   if (isl) isl.items.unshift({ label: 'إعداد سريع (إنشاء الرومات)', icon: '⚡', path: `${base}/islamic-setup` });
   const groups = me.staff ? [] : groups0;
-  const MAIN_N = me.staff ? 0 : 10;
+  const MAIN_N = me.staff ? 0 : ownerNav ? 11 : 10;
   return (
     <>
       <Topbar user={s.user} owner={isOwner(s.user.id)} guildId={params.id} />
