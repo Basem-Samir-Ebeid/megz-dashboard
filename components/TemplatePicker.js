@@ -4,10 +4,10 @@ import WT from '../lib/welcomeTemplates.js';
 import TemplateCanvas from './TemplateCanvas';
 import { INFO_SAMPLE } from '../lib/infoSample';
 
-const TABS = [['all', 'الكل'], ['glass', 'زجاجي'], ['pb', 'بانر منحني'], ['free', 'مجاني'], ['standard', 'Standard'], ['premium', 'Premium'], ['exclusive', 'Exclusive']];
+const TABS = [['all', 'الكل'], ['megz', '💜 موف MeGz'], ['glass', 'زجاجي'], ['pb', 'بانر منحني'], ['free', 'مجاني'], ['standard', 'Standard'], ['premium', 'Premium'], ['exclusive', 'Exclusive']];
 const TIER_LABEL = { free: 'مجاني', standard: 'Standard', premium: 'Premium', exclusive: 'Exclusive' };
 const PER = 24;
-const INFO_TABS = TABS.filter(([k]) => ['all', 'free', 'standard', 'premium', 'exclusive'].includes(k));
+const INFO_TABS = TABS.filter(([k]) => ['all', 'megz', 'free', 'standard', 'premium', 'exclusive'].includes(k));
 
 // معرض القوالب: بيختار رقم القالب (-1 = الشكل الكلاسيك). القوالب المدفوعة مقفولة لحد ما يتفتح الشراء بالعملات.
 export default function TemplatePicker({ f, value, onChange, unlocked = [], openByDefault = false, hideCurrent = false, previewLocked = false }) {
@@ -16,7 +16,8 @@ export default function TemplatePicker({ f, value, onChange, unlocked = [], open
   const [tab, setTab] = useState('all');
   const [page, setPage] = useState(0);
   const isInfo = f.kind === 'info';
-  const ids = []; for (let i = isInfo ? WT.IN0 : 0; i < (isInfo ? WT.COUNT : WT.IN0); i++) if (tab === 'all' || (tab === 'glass' ? (i >= WT.CLASSIC && i < WT.PB0) : tab === 'pb' ? i >= WT.PB0 : WT.tierOf(i) === tab)) ids.push(i);
+  const inRange = (i) => isInfo ? (i >= WT.IN0 && i < WT.MG0) || i >= WT.MG0 + WT.MG.length : i < WT.IN0 || (i >= WT.MG0 && i < WT.MG0 + WT.MG.length);
+  const ids = []; for (let i = 0; i < WT.COUNT; i++) if (inRange(i) && (tab === 'all' || (tab === 'megz' ? i >= WT.MG0 : tab === 'glass' ? (i >= WT.CLASSIC && i < WT.PB0) : tab === 'pb' ? (i >= WT.PB0 && i < WT.IN0) : WT.tierOf(i) === tab))) ids.push(i);
   const pages = Math.max(1, Math.ceil(ids.length / PER));
   const show = ids.slice(page * PER, page * PER + PER);
   const can = (i) => WT.tierOf(i) === 'free' || unlocked.includes(i);
@@ -27,7 +28,7 @@ export default function TemplatePicker({ f, value, onChange, unlocked = [], open
       {!hideCurrent && <div className="tp-cur">
         {cur >= 0 ? <div className="tp-curcv"><TemplateCanvas opts={{ ...base, template: cur }} scale={0.3} /></div> : <div className="tp-none">{isInfo ? 'الأمبد العادي' : 'الشكل الكلاسيك'}</div>}
         <div className="tp-meta">
-          <b>{cur >= 0 ? `قالب #${cur + 1} · ${TIER_LABEL[WT.tierOf(cur)]}` : 'من غير قالب'}</b>
+          <b>{cur >= 0 ? `قالب #${cur + 1} · ${cur >= WT.MG0 ? WT.info(cur).palette + ' · ' : ''}${TIER_LABEL[WT.tierOf(cur)]}` : 'من غير قالب'}</b>
           <div className="btns">
             <button type="button" className="btn" onClick={() => setOpen(!open)}>{open ? 'قفل المعرض' : 'فتح معرض القوالب'}</button>
             {cur >= 0 && <button type="button" className="btn ghost" onClick={() => onChange(-1)}>{isInfo ? 'رجوع للأمبد العادي' : 'رجوع للكلاسيك'}</button>}
@@ -43,7 +44,7 @@ export default function TemplatePicker({ f, value, onChange, unlocked = [], open
               return (
                 <button type="button" key={i} className={`tp-item ${cur === i ? 'sel' : ''} ${ok ? '' : 'lock'}`} onClick={() => (ok || previewLocked) && onChange(i)} title={ok ? 'اختيار' : `مقفول: ${WT.PRICE[t]} عملة`}>
                   <TemplateCanvas opts={{ ...base, template: i }} scale={0.3} />
-                  <span className={`tp-badge t-${t}`}>{ok ? (cur === i ? '✓ مختار' : TIER_LABEL[t]) : `🔒 ${WT.PRICE[t]} 🪙`}</span>
+                  <span className={`tp-badge t-${t}`}>{ok ? (cur === i ? '✓ مختار' : i >= WT.MG0 ? WT.info(i).palette : TIER_LABEL[t]) : `🔒 ${WT.PRICE[t]} 🪙`}</span>
                 </button>
               );
             })}
