@@ -63,7 +63,7 @@ export default async function Topbar({ user, owner, guildId, bot }) {
         <div className="topbar-start"><BackButton label={t('رجوع')} /><Link href="/" className="brand"><img src="/logo.png" alt="" className="logo" width="40" height="40" />M̷e̷G̷z̷</Link><LiveBadge en={lang === 'en'} /></div>
         <nav className="topnav" aria-label="main">
           {NAV.filter((l) => ['/', '/#features', '/#pricing', '/commands', '/ai-builder', '/templates', '/compare', '/docs'].includes(l.href)).map((l) => (
-            <Link key={l.href} href={l.href}>{l.label}</Link>
+            <Link key={l.href} href={l.href} data-nav={l.href}>{l.label}</Link>
           ))}
         </nav>
         <div className="topbar-end">
