@@ -33,7 +33,7 @@ export default function FamilyBots() {
           return (
             <div key={bot.bot_id} className="card" style={{ margin: 0 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <b>{bot.online ? '🟢' : '🔴'} {bot.label}</b><code>{bot.bot_id}</code>
+                <b>{bot.online ? '🟢' : '🔴'} {bot.label}</b>{bot.gate === 'free' ? ' 🆓 مجاني' : bot.gate === 'subscription' ? ' 👑 للمشتركين' : bot.gate === 'service' ? ' 👑 حسب اشتراك الخدمة' : ''}<code>{bot.bot_id}</code>
               </div>
               <div className="muted" style={{ fontSize: '.85rem', margin: '4px 0 8px' }}>
                 {bot.name}{bot.tag ? ` (${bot.tag})` : ''} · سيرفرات: {bot.guilds ?? '-'} · بينج: {bot.ping != null ? `${bot.ping}ms` : '-'}
