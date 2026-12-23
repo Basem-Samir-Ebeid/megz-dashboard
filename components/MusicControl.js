@@ -17,7 +17,7 @@ export default function MusicControl({ guildId }) {
   const [plEditId, setPlEditId] = useState(null);
   const [plChannel, setPlChannel] = useState('');
   const volTimer = useRef(null);
-  const [targetBot, setTargetBot] = useState(() => { try { return localStorage.getItem(`megz-music-bot-${guildId}`) || 'main'; } catch { return 'main'; } });
+  const [targetBot, setTargetBot] = useState(() => { try { const v = localStorage.getItem(`megz-music-bot-${guildId}`); return ['main','pop','rock','jazz'].includes(v) ? v : 'main'; } catch { return 'main'; } });
 
   async function load() {
     try { const r = await fetch(`/api/guilds/${guildId}/music?bot=${targetBot}`); const j = await r.json(); if (r.ok) setData(j); else setErr(j.error || 'حصل خطأ'); } catch {}
@@ -62,7 +62,7 @@ export default function MusicControl({ guildId }) {
       <div className="card" style={{ marginBottom: 16, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
         <label className="lbl" style={{ margin: 0 }}>🎧 بوت الموسيقى</label>
         <select value={targetBot} onChange={(e) => { setTargetBot(e.target.value); try { localStorage.setItem(`megz-music-bot-${guildId}`, e.target.value); } catch {} }}>
-          <option value="main">الرئيسي</option><option value="music">موسيقى 1</option><option value="music2">موسيقى 2</option><option value="music3">موسيقى 3</option>
+          <option value="main">الرئيسي</option><option value="pop">MeGz Pop</option><option value="rock">MeGz Rock</option><option value="jazz">MeGz Jazz</option>
         </select>
         <span className="hint">الأوامر بتروح للبوت المختار — كل بوت يقدر يشغّل في روم مختلفة في نفس الوقت.</span>
       </div>
