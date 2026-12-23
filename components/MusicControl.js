@@ -17,7 +17,7 @@ export default function MusicControl({ guildId }) {
   const [plEditId, setPlEditId] = useState(null);
   const [plChannel, setPlChannel] = useState('');
   const volTimer = useRef(null);
-  const [targetBot, setTargetBot] = useState(() => { try { const v = localStorage.getItem(`megz-music-bot-${guildId}`); return ['main','pop','rock','jazz'].includes(v) ? v : 'main'; } catch { return 'main'; } });
+  const [targetBot, setTargetBot] = useState(() => { try { const scope = localStorage.getItem('megz_bot'); if (['pop','rock','jazz'].includes(scope)) return scope; const v = localStorage.getItem(`megz-music-bot-${guildId}`); return ['main','pop','rock','jazz'].includes(v) ? v : 'main'; } catch { return 'main'; } });
 
   async function load() {
     try { const r = await fetch(`/api/guilds/${guildId}/music?bot=${targetBot}`); const j = await r.json(); if (r.ok) setData(j); else setErr(j.error || 'حصل خطأ'); } catch {}
