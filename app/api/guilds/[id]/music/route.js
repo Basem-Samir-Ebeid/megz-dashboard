@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { guard, bad } from '@/lib/guard';
 import { q } from '@/lib/db';
 import { logActivity } from '@/lib/platform';
+import { normMusicBot } from '@/lib/family';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,7 +16,10 @@ export async function GET(req, { params }) {
     q("SELECT state FROM music_state WHERE guild_id=$1 AND updated_at > NOW() - interval '25 seconds'", [params.id]),
     q("SELECT id, kind, status, result FROM bot_commands WHERE guild_id=$1 AND kind LIKE 'music_%' ORDER BY id DESC LIMIT 3", [params.id]),
   ]);
-  const { rows: [bot] } = await q("SELECT (last_heartbeat > NOW() - interval '90 seconds') AS online FROM bot_status WHERE id=1");
+  const target = normMusicBot(new URL(req.url).searchParams.get('bot'));
+  let bot = null;
+  try { bot = (await q("SELECT (last_heartbeat > NOW() - interval '3 minutes') AS online FROM bot_family_status WHERE bot_id=$1", [target])).rows[0]; } catch {}
+  if (!bot && target === 'main') bot = (await q("SELECT (last_heartbeat > NOW() - interval '90 seconds') AS online FROM bot_status WHERE id=1")).rows[0];
   return NextResponse.json({ ok: true, state: st?.state || null, commands: cmds, online: !!bot?.online });
 }
 
@@ -27,7 +31,7 @@ export async function POST(req, { params }) {
   try { b = await req.json(); } catch { return bad('بيانات غير صالحة'); }
   const action = String(b.action || '');
   if (!ACTIONS.includes(action)) return bad('أمر غير معروف');
-  const payload = {};
+  const payload = { target_bot: normMusicBot(b.target_bot) };
   if (action === 'volume') payload.value = Math.max(1, Math.min(100, Math.round(Number(b.value) || 50)));
   if (action === 'loop') { if (!['off', 'track', 'queue'].includes(b.value)) return bad('نمط غلط'); payload.value = b.value; }
   if (action === 'play') { payload.query = String(b.query || '').trim().slice(0, 300); if (!payload.query) return bad('اكتب اسم الأغنية أو الرابط'); }

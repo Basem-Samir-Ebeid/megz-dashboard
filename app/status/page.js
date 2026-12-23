@@ -3,6 +3,7 @@ import { SUPPORT_URL } from '@/lib/links';
 import { botWatch } from '@/lib/botwatch';
 import { getLang } from '@/lib/lang';
 import { tr } from '@/lib/en';
+import { getFamily } from '@/lib/family';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'حالة البوت | M̷e̷G̷z̷', description: 'حالة M̷e̷G̷z̷ الآن: شغال أو واقف، وعدد السيرفرات وسرعة الاستجابة.' };
@@ -26,6 +27,7 @@ export default async function Status() {
     s = (await q('SELECT * FROM bot_status WHERE id=1')).rows[0];
     inc = (await q('SELECT started_at, ended_at FROM status_incidents ORDER BY id DESC LIMIT 10')).rows;
   } catch {}
+  const family = await getFamily().catch(() => []);
   const age = s ? Date.now() - new Date(s.last_heartbeat).getTime() : Infinity;
   const online = age < 150000;
   const ping = s?.ping;
@@ -42,6 +44,17 @@ export default async function Status() {
         <div className="card"><div className="muted">{t('سرعة الاستجابة')}</div><h2>{online && ping != null ? `${ping}ms · ${speed}` : '-'}</h2></div>
         <div className="card"><div className="muted">{t('شغال من')}</div><h2>{online && s?.started_at ? fmtDur(Date.now() - new Date(s.started_at).getTime()) : '-'}</h2></div>
       </div>
+      {family.length > 0 && (
+        <div className="card status-rows" style={{ marginBottom: 12 }}>
+          <h2>{t('عائلة البوتات')}</h2>
+          {family.map((b) => (
+            <div key={b.bot_id} className="row" style={{ borderBottom: '1px dashed var(--border)' }}>
+              <span>{b.online ? '🟢' : '🔴'} {b.name}</span>
+              <span className="muted">{b.online ? `${b.guilds ?? '-'} · ${b.ping != null ? `${b.ping}ms` : '-'}` : t('واقف')}</span>
+            </div>
+          ))}
+        </div>
+      )}
       <div className="card status-rows">
         <h2>{t('آخر الانقطاعات')}</h2>
         {!inc.length ? <div className="empty">{t('مفيش انقطاعات مسجلة.')}</div> : inc.map((i, n) => (
