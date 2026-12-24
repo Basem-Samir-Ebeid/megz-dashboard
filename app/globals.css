@@ -1291,7 +1291,10 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
    (رجوع + لوجو + جرس + اختيار البوت + 3 أزرار تفضيلات + بروفايل) أوسع من الشاشة.
    الحل: على الموبايل نخفي زراري الثيم والألوان (ثانويين) ونصغّر الباقي،
    ونسيب اختيار البوت والجرس والبروفايل واللغة ظاهرين وقابلين للضغط. */
-.bot-sel-btn { white-space: nowrap; }
+.bot-sel-btn { white-space: nowrap; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+/* قائمة اختيار البوت: التموضع هنا في CSS بس — ممنوع inline top، لأن الموبايل
+   بيحوّلها fixed وساعتها calc(100% + 8px) بتتحسب من طول الشاشة فتفتح بره تحت */
+.bot-sel-pop { position: absolute; inset-inline-end: 0; top: calc(100% + 8px); min-width: 210px; z-index: 200; border-radius: 14px; padding: 6px; background: var(--card, #17122b); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 18px 50px rgba(0,0,0,.45); }
 @media (max-width: 720px) {
   .topbar { margin: 8px 8px 0; border-radius: 24px; }
   .topbar-in { height: 56px; padding-inline: 8px; gap: 6px; }
@@ -1312,7 +1315,10 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
   .umenu-btn img { width: 30px; height: 30px; flex: none; object-fit: cover; }
   .umenu-btn span, .umenu-caret { display: none; }
   /* قائمة اختيار البوت تتثبت على الشاشة زي باقي القوائم */
-  .bot-sel-pop { position: fixed !important; top: 74px; inset-inline-start: 12px; inset-inline-end: 12px; width: auto; min-width: 0 !important; max-height: calc(100dvh - 86px); overflow-y: auto; }
+  .bot-sel-pop { position: fixed !important; top: 74px !important; inset-inline-start: 12px !important; inset-inline-end: 12px !important; width: auto; min-width: 0 !important; z-index: 200 !important; max-height: calc(100dvh - 86px); overflow-y: auto; }
+  .bot-sel-btn { min-height: 40px; }
+  .bell-btn, .lang-btn, .umenu-btn, .topbar .back-btn { min-width: 40px; min-height: 40px; }
+  input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]), select { min-height: 44px; }
   /* المحتوى والكروت */
   .shell { width: calc(100% - 20px); padding-block: 18px 48px; gap: 14px; }
   .container { width: calc(100% - 24px); padding-block: 22px 48px; }
