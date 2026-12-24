@@ -48,7 +48,7 @@ export default function BotSelector({ guildId, current }) {
         <span>{cur.icon}</span><span>{cur.label}</span><span style={{ opacity: 0.7 }}>▾</span>
       </button>
       {open && (
-        <div role="menu" className="bot-sel-pop" style={{ position: 'absolute', insetInlineEnd: 0, top: 'calc(100% + 8px)', minWidth: 210, zIndex: 60, borderRadius: 14, padding: 6, background: 'var(--card, #17122b)', border: '1px solid rgba(255,255,255,.14)', boxShadow: '0 18px 50px rgba(0,0,0,.45)' }}>
+        <div role="menu" className="bot-sel-pop">
           <div style={{ padding: '6px 10px', opacity: 0.75, fontSize: 13 }}>🤖 اختار البوت</div>
           {BOTS.map((b) => (
             <button key={b.id} type="button" role="menuitem" onClick={() => choose(b.id)}
