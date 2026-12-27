@@ -16,7 +16,7 @@ const NEED = [[4, 'Manage Channels', 'إنشاء وتعديل الرومات'], 
 
 // عدد الأوامر المتوقع في كود كل بوت عيلة (بيتعرض بس لحد ما البوت نفسه يبلّغ
 // cmd_expected في bot_family_status — الرقم المُبلَّغ بيغلب ده دايمًا).
-const EXPECTED_CMDS = { pop: 6, rock: 6, jazz: 6, quran: 3 };
+const EXPECTED_CMDS = { pop: 6, rock: 6, jazz: 6, quran: 6, voice: 2 };
 
 function Row({ ok, warn, label, note }) {
   return (
