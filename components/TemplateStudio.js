@@ -14,7 +14,7 @@ export default function TemplateStudio({ guildId, guildName, current, unlocked: 
   const [unl, setUnl] = useState(unl0);
   const [bal, setBal] = useState(bal0);
   const [kind, setKind] = useState('welcome');
-  const [sel, setSel] = useState(() => (current.welcome.t >= 0 && (current.welcome.t < WT.IN0 || (current.welcome.t >= WT.MG0 && current.welcome.t < WT.MG0 + WT.MG.length)) ? current.welcome.t : 0));
+  const [sel, setSel] = useState(() => (current.welcome.t >= 0 && (current.welcome.t < WT.IN0 || (current.welcome.t >= WT.MG0 && current.welcome.t < WT.MG0 + WT.MG.length) || current.welcome.t === WT.NB0) ? current.welcome.t : 0));
   const [cur, setCur] = useState(current);
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
