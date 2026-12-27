@@ -74,7 +74,11 @@ export default async function GuildLayout({ children, params }) {
   const sidebarGroups = scoped && !me.staff
     ? [
         { title: `${bot.icon} ${bot.label}`, items: groups.flatMap((g) => g.items) },
-        ...(ownerNav ? [{ title: 'عام', items: [{ label: 'عائلة البوتات', icon: '👨‍👩‍👧', path: `${base}/family` }] }] : []),
+        // صحة البوت المختار نفسه (الصفحة بتقرا كوكي megz_bot) + العيلة للمالك
+        { title: 'عام', items: [
+          { label: 'صحة البوت', icon: '🩺', path: `${base}/health` },
+          ...(ownerNav ? [{ label: 'عائلة البوتات', icon: '👨‍👩‍👧', path: `${base}/family` }] : []),
+        ] },
       ].filter((g) => g.items.length)
     : [{ title: 'عام', items: navGeneral.slice(0, MAIN_N) }, { title: 'أدوات الإدارة', items: navGeneral.slice(MAIN_N) }, ...groups].filter((g) => g.items.length);
   return (
