@@ -7,6 +7,8 @@ import EntranceForm from '@/components/EntranceForm';
 import EntranceRemote from '@/components/EntranceRemote';
 import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
+import { cookies } from 'next/headers';
+import { BOT_COOKIE, normBot, serviceInScope, ownerBotOf } from '@/lib/familyScope';
 import ServiceForm from '@/components/ServiceForm';
 import StateControls from '@/components/StateControls';
 import FCard from '@/components/FCard';
@@ -83,13 +85,20 @@ async function Reports({ id }) {
   );
 }
 
-export default async function ServicePage({ params }) {
+export default async function ServicePage({ params, searchParams }) {
   params = await params; // Next 15: params is a Promise
+  searchParams = await searchParams;
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
   const g = s.guilds.find((x) => x.id === params.id);
   if (!g || g.staff) redirect('/dashboard');
   const svc = SVC[params.service];
+  // الخدمة بتتعرض في لوحة صاحبها بس: رابط مباشر لخدمة بره نطاق البوت المختار
+  // بيحوّل تلقائيًا للوحة البوت الصح (?bot=) بدل ما يعرضها تحت اسم غلط.
+  if (svc) {
+    const botId = normBot(searchParams?.bot || (await cookies()).get(BOT_COOKIE)?.value);
+    if (!serviceInScope(botId, params.service)) redirect(`/dashboard/${params.id}/s/${params.service}?bot=${ownerBotOf(params.service)}`);
+  }
   if (svc?.only && !svc.only.includes(params.id)) notFound();
   if (!svc || svc.soon) notFound();
   await ensure();

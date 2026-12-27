@@ -68,12 +68,15 @@ export default async function GuildLayout({ children, params }) {
   }));
 
   const isl = groups0.find((g) => g.title === '🕌 الخدمات الإسلامية');
-  if (isl) isl.items.unshift({ label: 'إعداد سريع (إنشاء الرومات)', icon: '⚡', path: `${base}/islamic-setup` });
+  if (isl && botId === 'quran') isl.items.unshift({ label: 'إعداد سريع (إنشاء الرومات)', icon: '⚡', path: `${base}/islamic-setup` });
   const groups = me.staff ? [] : groups0;
   const MAIN_N = me.staff ? 0 : ownerNav ? 11 : 10;
   const sidebarGroups = scoped && !me.staff
     ? [
-        { title: `${bot.icon} ${bot.label}`, items: groups.flatMap((g) => g.items) },
+        // بوت بخدمات كتير (Quran): عناوين الكاتيجوري بتفضل؛ خدمة واحدة: قايمة مسطحة
+        ...(bot.services?.length > 1
+          ? groups.filter((g) => g.items.length).map((g) => ({ title: `${bot.icon} ${bot.label} — ${g.title}`, items: g.items }))
+          : [{ title: `${bot.icon} ${bot.label}`, items: groups.flatMap((g) => g.items) }]),
         // صحة البوت المختار نفسه (الصفحة بتقرا كوكي megz_bot) + العيلة للمالك
         { title: 'عام', items: [
           { label: 'صحة البوت', icon: '🩺', path: `${base}/health` },
