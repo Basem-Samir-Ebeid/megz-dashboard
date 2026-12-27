@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { FEATURES, FEATURE_LIST } from '@/lib/features';
 import { VERIFIED_AT } from '@/lib/compare';
-import { INVITE_URL } from '@/lib/links';
 
 // صفحة تسويقية ثابتة (محتوى عربي من الكود، من غير جلسة/DB): SSG + ISR يومي.
 // force-static بيخلي كوكي اللغة في الـlayout تتقرأ فاضية (عربي) فالصفحة تتكاش بأمان
@@ -57,7 +56,7 @@ export default async function Page({ params }) {
       <p style={S.muted}><Link href="/features">خدمات M̷e̷G̷z̷</Link> ← {f.name}</p>
       <h1 style={S.h1}>{f.name} في M̷e̷G̷z̷</h1>
       <p>{f.intro}</p>
-      <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" style={S.cta}>أضف M̷e̷G̷z̷ لسيرفرك</a>
+      <Link href="/family" style={S.cta}>أضف العيلة لسيرفرك</Link>
       <p style={S.muted}>80 خدمة، 57 منها مجانية. خطط اختيارية: Go بـ100ج / Prime بـ200ج / MêGz بـ300ج عبر InstaPay. آخر تحديث: {VERIFIED_AT}.</p>
 
       <h2 style={S.h2}>إيه اللي بتقدمه الخدمة؟</h2>

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { CATEGORIES, SVC } from '@/lib/schema';
-import { SUPPORT_URL, INVITE_URL } from '@/lib/links';
+import { SUPPORT_URL } from '@/lib/links';
 
 // صفحة تسويقية ثابتة (محتوى عربي من الكود، من غير جلسة/DB): SSG + ISR يومي.
 // force-static بيخلي كوكي اللغة في الـlayout تتقرأ فاضية (عربي) فالصفحة تتكاش بأمان
@@ -12,7 +12,7 @@ export const revalidate = 86400;
 export const metadata = { title: 'الدليل | M̷e̷G̷z̷', description: 'شرح كل خدمات وأوامر M̷e̷G̷z̷ والإعداد خطوة بخطوة.' };
 
 const STEPS = [
-  ['أضف البوت', 'من زرار «إضافة البوت» واختار السيرفر. لازم تكون معاك صلاحية Manage Server.'],
+  ['أضف العيلة', 'من زرار «أضف العيلة لسيرفرك» هتفتح صفحة العيلة، ضيف كل بوت عاوزه من زرار «إضافة للسيرفر» تحت كارته واختار السيرفر. لازم تكون معاك صلاحية Manage Server.'],
   ['افتح لوحة التحكم', 'سجّل دخول بديسكورد من صفحة لوحة التحكم واختار السيرفر.'],
   ['ابدأ بالإعداد السريع', 'من قايمة الإعداد في نظرة عامة: الترحيب والسجلات والحماية في دقايق.'],
   ['فعّل اللي محتاجه', 'كل الخدمات في «كل الخدمات». فعّل الخدمة واضبط روماتها وجرّب أوامرها.'],
@@ -28,7 +28,7 @@ export default function Docs() {
         <h2>البداية السريعة</h2>
         <ol style={{ paddingInlineStart: 22, lineHeight: 2 }}>{STEPS.map(([t, d]) => <li key={t}><b>{t}</b>: {d}</li>)}</ol>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
-          <a className="btn primary sm" href={INVITE_URL} target="_blank" rel="noopener noreferrer">إضافة البوت</a>
+          <Link className="btn primary sm" href="/family">أضف العيلة لسيرفرك</Link>
           <Link className="btn ghost sm" href="/dashboard">لوحة التحكم</Link>
           <Link className="btn ghost sm" href="/status">حالة البوت</Link>
           <Link className="btn ghost sm" href="/commands">كل الأوامر</Link>
