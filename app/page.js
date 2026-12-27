@@ -7,7 +7,6 @@ import { getLang } from '@/lib/lang';
 import { tr } from '@/lib/en';
 import { SVC } from '@/lib/schema';
 import { getPlatform, isPremium } from '@/lib/platform';
-import { inviteUrl } from '@/lib/discord';
 import { getFamily } from '@/lib/family';
 import PricingSection from '@/components/PricingSection';
 import TestimonialsSection from '@/components/TestimonialsSection';
@@ -18,8 +17,9 @@ import StarsCanvas from '@/components/StarsCanvas';
 // وsearchParams — كاش ISR هيشارك حالة مستخدم مع باقي الزوار. بانر الصيانة كمان لازم يظهر فورًا.
 export const dynamic = 'force-dynamic';
 
-// رابط الدعوة من المصدر الواحد في lib/discord.js (inviteUrl/INVITE_PERMS)
-const INVITE_URL = inviteUrl();
+// زرار «أضف العيلة لسيرفرك» بيودّي لصفحة العيلة العامة (/family) اللي فيها كارت لكل بوت
+// (الرئيسي + Pop/Rock/Jazz/Quran/Voice) وزرار «إضافة للسيرفر» تحت كل كارت.
+const FAMILY_URL = '/family';
 
 // أيقونة ديسكورد داخل العنوان الرئيسي للهيرو
 const DiscordGlyph = () => (
@@ -110,7 +110,7 @@ const ICONS = {
 const FEATURES4 = [
   ['bolt', 'سريع', 'أوامر بترد في ثواني، وداشبورد بيفتح من غير تحميل طويل.'],
   ['lock', 'آمن', 'تسجيل دخول بديسكورد، وصلاحياتك هي اللي بتحدد تشوف إيه.'],
-  ['layers', 'الكل في بوت واحد', 'إدارة وحماية وتذاكر وموسيقى ومستويات واقتصاد في مكان واحد.'],
+  ['layers', 'الكل في عيلة واحدة', 'إدارة وحماية وتذاكر وموسيقى ومستويات واقتصاد وقرآن وحارس صوت في عيلة واحدة.'],
   ['sliders', 'قابل للتخصيص', 'كل خدمة بتتظبط من اللوحة على ذوق سيرفرك، من غير أوامر.'],
 ];
 
@@ -130,14 +130,14 @@ const ISLAMIC = [
 ];
 
 const STEPS = [
-  ['أضف البوت لسيرفرك', 'من زرار الإضافة في أول الصفحة، اختار سيرفرك من صفحة ديسكورد واديله الصلاحيات، والبوت هيدخل سيرفرك على طول.'],
+  ['أضف العيلة لسيرفرك', 'دوس على زرار «أضف العيلة لسيرفرك» في أول الصفحة، هتفتح صفحة العيلة: ضيف البوت الرئيسي وباقي بوتات العيلة اللي محتاجها واحد واحد من زرار «إضافة للسيرفر» تحت كل كارت، واختار سيرفرك من صفحة ديسكورد واديله الصلاحيات.'],
   ['سجّل دخولك بديسكورد', 'افتح لوحة التحكم وسجّل بحساب ديسكورد بتاعك، واختار السيرفر اللي عندك فيه صلاحية إدارة السيرفر.'],
   ['ظبّط الإعدادات من اللوحة', 'فعّل الخدمات وعدّل إعداداتها من صفحاتها في اللوحة، وكل تعديل بيتطبق على البوت تلقائيًا خلال 30 ثانية بالكتير.'],
 ];
 
 const FAQ = [
-  ['هل M̷e̷G̷z̷ مجاني؟', 'أيوه، تقدر تضيف البوت وتستخدم الخدمات المجانية من غير ما تدفع حاجة. الخدمات المدفوعة موجودة في خطط الاشتراك (Go وPrime وMêGz) وبتتفعل من لوحة التحكم.'],
-  ['إزاي أضيف البوت لسيرفري؟', 'دوس على زرار «أضف البوت لسيرفرك» في أول الصفحة، واختار السيرفر من صفحة ديسكورد واديله الصلاحيات المطلوبة. لازم يكون عندك صلاحية «إدارة السيرفر» في السيرفر ده.'],
+  ['هل M̷e̷G̷z̷ مجاني؟', 'أيوه، تقدر تضيف العيلة وتستخدم الخدمات المجانية من غير ما تدفع حاجة. الخدمات المدفوعة موجودة في خطط الاشتراك (Go وPrime وMêGz) وبتتفعل من لوحة التحكم.'],
+  ['إزاي أضيف العيلة لسيرفري؟', 'دوس على زرار «أضف العيلة لسيرفرك» في أول الصفحة، هتفتح صفحة العيلة وفيها كارت لكل بوت: البوت الرئيسي وMeGz Pop وMeGz Rock وMeGz Jazz وMeGz Quran وMeGz Voice. دوس «إضافة للسيرفر» تحت كل بوت عاوزه، واختار السيرفر من صفحة ديسكورد واديله الصلاحيات المطلوبة. لازم يكون عندك صلاحية «إدارة السيرفر» في السيرفر ده.'],
   ['إزاي أظبط إعدادات البوت؟', 'سجّل دخولك في لوحة التحكم بحساب ديسكورد، اختار سيرفرك، وفعّل أو عدّل أي خدمة من صفحتها. التعديلات بتتطبق على البوت تلقائيًا خلال 30 ثانية بالكتير.'],
   ['البوت فيه كام خدمة؟', 'M̷e̷G̷z̷ فيه {n} خدمة: إدارة وإشراف، حماية تلقائية، تذاكر، موسيقى، مستويات واقتصاد، قيف اواي، خدمات إسلامية وغيرها — وكل خدمة ليها إعداداتها الخاصة في لوحة التحكم.'],
   ['هل لازم أعرف أوامر عشان أستخدمه؟', 'لا، أغلب الإعدادات بتتعمل من لوحة التحكم على الويب من غير أوامر. وفيه أوامر سلاش جاهزة للإدارة والأعضاء لو حابب تستخدمها جوه ديسكورد.'],
@@ -182,7 +182,7 @@ export default async function Home({ searchParams }) {
   const t = (x) => tr(lang, x);
   const en = lang === 'en';
   const [session, st, pricing, platform, family] = await Promise.all([getSession().catch(() => null), getStatus(), getPricing(), getPlatform().catch(() => null), getFamily().catch(() => [])]);
-  const FAM_ROLES = { pop: '🎤 موسيقى في روم لوحدها — مجاني', rock: '🎸 موسيقى في روم تانية — للمشتركين 👑', jazz: '🎷 موسيقى في روم تالتة — للمشتركين 👑', quran: '📖 إذاعة قرآن شغالة طول الوقت', voice: '🛡️ حارس صوت شغال دايمًا' };
+  const FAM_ROLES = { main: '👑 البوت الرئيسي — إشراف وكل الخدمات والموسيقى', pop: '🎤 موسيقى في روم لوحدها — مجاني', rock: '🎸 موسيقى في روم تانية — للمشتركين 👑', jazz: '🎷 موسيقى في روم تالتة — للمشتركين 👑', quran: '📖 إذاعة قرآن شغالة طول الوقت', voice: '🛡️ حارس صوت شغال دايمًا' };
   return (
     <>
       <Topbar user={session?.user} />
@@ -192,15 +192,15 @@ export default async function Home({ searchParams }) {
           <StarsCanvas />
           <BlackHole />
           <div className="hero-space-in">
-            <h1>{t('بوت واحد يدير سيرفرك')}<br />{t('على الديسكورد')}{' '}<DiscordGlyph />{' '}{t('بالكامل')}</h1>
+            <h1>{t('عيلة واحدة تدير سيرفرك')}<br />{t('على الديسكورد')}{' '}<DiscordGlyph />{' '}{t('بالكامل')}</h1>
             <p>{t('🤖 يشرف M̷e̷G̷z̷، روبوتك المصري، على سيرفرك، ويرحّب بالأعضاء الجدد، ويدير التذاكر والقيف اواي، ويتابع المستويات، وكل الإعدادات من لوحة التحكم. ومعاه عيلة بوتات متخصصة للموسيقى والقرآن وحارس الصوت، كل واحد شغال لوحده من غير ما يفصل التاني.')}</p>
             {searchParams.error && <p style={{ color: 'var(--red)' }}>{t('فشل تسجيل الدخول، حاول تاني.')}</p>}
             <div className="cta hero-ctas">
-              <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" className="btn primary lg">{t('أضف البوت لسيرفرك')}</a>
+              <Link href={FAMILY_URL} className="btn primary lg">{t('أضف العيلة لسيرفرك')}</Link>
               <a href="/invite/1560809762466172989" className="btn ghost lg">{t('جرّب البوت في سيرفرنا')}</a>
               <a href="#features" className="btn ghost lg">{t('شاهد المميزات')}</a>
             </div>
-            <span className="muted hero-hint">{t('مجانًا · بيفتح صفحة ديسكورد في تاب جديد')}</span>
+            <span className="muted hero-hint">{t('مجانًا · اختار بوتات العيلة اللي تضيفها لسيرفرك')}</span>
             <HeroShot t={t} />
           </div>
         </section>
@@ -213,15 +213,18 @@ export default async function Home({ searchParams }) {
           <h2 className="home-features-title">{t('👨‍👩‍👧 عيلة بوتات M̷e̷G̷z̷')}</h2>
           <p className="muted" style={{ textAlign: 'center', maxWidth: 720, margin: '0 auto 18px' }}>{t('M̷e̷G̷z̷ مش بوت واحد: الأساسي للإشراف وكل الخدمات، ومعاه عيلة متخصصة — ضيف العيلة كلها لسيرفرك عشان القرآن يفضل شغال طول الوقت، وحارس الصوت يفضل شغال دايمًا، والموسيقى تشتغل في أكتر من روم في نفس الوقت من غير فصل. MeGz Pop مجاني، وRock وJazz مع الاشتراكات.')}</p>
           <div className="grid g3">
-            {family.filter((b) => b.bot_id !== 'main').map((b) => (
+            {family.map((b) => (
               <div key={b.bot_id} className="card" style={{ textAlign: 'center', padding: 20 }}>
                 <h3 style={{ margin: '0 0 6px' }}>{b.name}</h3>
                 <p className="muted" style={{ margin: '0 0 14px' }}>{t(FAM_ROLES[b.bot_id] || '')}</p>
                 {b.invite
-                  ? <a href={b.invite} target="_blank" rel="noopener noreferrer" className="btn ghost">{t('ضيف')} {b.name}</a>
+                  ? <a href={b.invite} target="_blank" rel="noopener noreferrer" className={b.bot_id === 'main' ? 'btn primary' : 'btn ghost'}>{t('إضافة للسيرفر')}</a>
                   : <span className="muted">{t('قريبًا')}</span>}
               </div>
             ))}
+          </div>
+          <div className="cta" style={{ justifyContent: 'center', marginTop: 18 }}>
+            <Link href={FAMILY_URL} className="btn primary lg">{t('أضف العيلة لسيرفرك')}</Link>
           </div>
         </section>
         <section id="features" className="home-features">
@@ -275,9 +278,9 @@ export default async function Home({ searchParams }) {
         <TestimonialsSection t={t} />
         <section className="home-final-cta">
           <h2>{t('جاهز تدير سيرفرك باحتراف؟')}</h2>
-          <p>{t('أضف M̷e̷G̷z̷ لسيرفرك في دقيقة واحدة، وفعّل أول خدمة من لوحة التحكم فورًا — مجانًا.')}</p>
+          <p>{t('أضف عيلة M̷e̷G̷z̷ لسيرفرك في دقيقة واحدة، وفعّل أول خدمة من لوحة التحكم فورًا — مجانًا.')}</p>
           <div className="cta hero-ctas">
-            <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" className="btn primary lg">{t('أضف البوت لسيرفرك')}</a>
+            <Link href={FAMILY_URL} className="btn primary lg">{t('أضف العيلة لسيرفرك')}</Link>
             <a href="/invite/1560809762466172989" className="btn ghost lg">{t('جرّب البوت في سيرفرنا')}</a>
           </div>
         </section>

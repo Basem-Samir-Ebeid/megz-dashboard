@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { COMPARE, COMPARE_LIST, VERIFIED_AT, scoreOf } from '@/lib/compare';
-import { INVITE_URL } from '@/lib/links';
 
 // صفحة تسويقية ثابتة (محتوى عربي من الكود، من غير جلسة/DB): SSG + ISR يومي.
 // force-static بيخلي كوكي اللغة في الـlayout تتقرأ فاضية (عربي) فالصفحة تتكاش بأمان
@@ -78,7 +77,7 @@ export default async function Page({ params }) {
         <strong>🏆 الفائز للسيرفر العربي: M̷e̷G̷z̷</strong> — بيكسب {score.us} من {score.total} معايير في جدول المقارنة تحت (المعيار محسوب لصالح صاحب السيرفر العربي، وانتشار المنافس الأقدم معلن صراحة).
         <br />{c.verdict}
         <br />
-        <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" style={S.cta}>جرّب M̷e̷G̷z̷ مجانًا</a>
+        <Link href="/family" style={S.cta}>أضف العيلة لسيرفرك</Link>
       </section>
 
       <div style={S.cols}>
