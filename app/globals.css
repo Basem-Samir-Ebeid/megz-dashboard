@@ -70,6 +70,8 @@ h1 { font-size: 1.875rem; font-weight: 900; } h2 { font-size: 1.125rem; font-wei
 .g2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
 .g3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .family-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.nav-item.nav-cta { background: linear-gradient(135deg, #2a1150, #12071f); border: 1px solid #f5c542; color: #fff; font-weight: 800; margin-bottom: 6px; }
+.nav-item.nav-cta:hover { border-color: #ffd76a; }
 @media (max-width: 900px) { .family-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .family-grid { grid-template-columns: 1fr; } }
 .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }

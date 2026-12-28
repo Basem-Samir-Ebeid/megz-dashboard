@@ -55,7 +55,7 @@ export default async function GuildLayout({ children, params }) {
   ];
   // 👨‍👩‍👧 عائلة البوتات: زرار في السايد بار للمالك بس (الصفحة نفسها مقفولة على المالك + بوابة الأدمن)
   const ownerNav = isOwner(s.user.id);
-  if (ownerNav) general.splice(9, 0, { label: 'عائلة البوتات', icon: '👨‍👩‍👧', path: `${base}/family` });
+  if (ownerNav) general.splice(1, 0, { label: 'عائلة البوتات', icon: '👨‍👩‍👧', path: `${base}/family`, cta: true });
   let navGeneral = me.staff ? general.filter((it) => it.sec && (me.sections || []).includes(it.sec)) : general;
   // 👑 خدمات الاشتراك اتنقلت لتاب في صفحة إدارة الاشتراكات؛ الخدمات نفسها في كاتيجوريها بالتاج والقفل
   const groups0 = CATEGORIES.map(([ck, cl]) => ({
@@ -79,8 +79,8 @@ export default async function GuildLayout({ children, params }) {
           : [{ title: `${bot.icon} ${bot.label}`, items: groups.flatMap((g) => g.items) }]),
         // صحة البوت المختار نفسه (الصفحة بتقرا كوكي megz_bot) + العيلة للمالك
         { title: 'عام', items: [
+          ...(ownerNav ? [{ label: 'عائلة البوتات', icon: '👨‍👩‍👧', path: `${base}/family`, cta: true }] : []),
           { label: 'صحة البوت', icon: '🩺', path: `${base}/health` },
-          ...(ownerNav ? [{ label: 'عائلة البوتات', icon: '👨‍👩‍👧', path: `${base}/family` }] : []),
         ] },
       ].filter((g) => g.items.length)
     : [{ title: 'عام', items: navGeneral.slice(0, MAIN_N) }, { title: 'أدوات الإدارة', items: navGeneral.slice(MAIN_N) }, ...groups].filter((g) => g.items.length);
