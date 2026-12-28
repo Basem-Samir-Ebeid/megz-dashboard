@@ -34,7 +34,7 @@ export default function FamilyLive({ initial = [] }) {
           const b = byId[id] || {};
           const [icon, name, role] = META[id];
           return (
-            <div key={id} className="card" style={{ textAlign: 'center', padding: 18, background: 'linear-gradient(160deg,#1e0a33,#12071f)', border: '1px solid rgba(245,197,66,.25)' }}>
+            <div key={id} className="card" style={{ textAlign: 'center', padding: 18, background: '#1e0a33', border: '1px solid rgba(245,197,66,.25)' }}>
               <div style={{ fontSize: 28 }} aria-hidden="true">{icon}</div>
               <h3 style={{ margin: '6px 0 2px', color: '#fff' }}>{name}</h3>
               <p className="muted" style={{ margin: '0 0 10px' }}>{role}</p>

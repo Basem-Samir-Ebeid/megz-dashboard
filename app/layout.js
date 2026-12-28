@@ -2,6 +2,7 @@ import './globals.css';
 import Footer from '@/components/Footer';
 import LangDom from '@/components/LangDom';
 import CardIcons from '@/components/CardIcons';
+import EmojiIcons from '@/components/EmojiIcons';
 import DialogHost from '@/components/Dialog';
 import Effects from '@/components/Effects';
 import { SpeedInsights } from '@vercel/speed-insights/next';
@@ -74,6 +75,7 @@ export default async function RootLayout({ children }) {
         <Footer />
         <LangDom lang={lang} />
         <CardIcons />
+        <EmojiIcons />
         <DialogHost />
         <Effects />
         <SpeedInsights />

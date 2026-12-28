@@ -31,7 +31,7 @@ export default function ServiceDemo() {
             className={sel.id === d.id ? 'btn primary sm' : 'btn ghost sm'}>{d.label}</button>
         ))}
       </div>
-      <div role="log" aria-live="polite" style={{ maxWidth: 640, margin: '0 auto', background: 'linear-gradient(160deg,#1e0a33,#12071f)', border: '1px solid rgba(245,197,66,.3)', borderRadius: 16, padding: 18, color: '#fff', minHeight: 150 }}>
+      <div role="log" aria-live="polite" style={{ maxWidth: 640, margin: '0 auto', background: '#1e0a33', border: '1px solid rgba(245,197,66,.3)', borderRadius: 16, padding: 18, color: '#fff', minHeight: 150 }}>
         <p style={{ margin: '0 0 12px' }}><b style={{ color: '#f5c542' }}>إنت</b> <span className="muted">الآن</span><br />{sel.user}</p>
         {phase === 1 && <p className="muted" style={{ margin: 0 }}>{sel.bot} بيكتب…</p>}
         {phase === 2 && (
