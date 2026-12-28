@@ -1338,3 +1338,7 @@ main.container > h1:first-child + p.muted { padding-inline-start: 16px; }
   .lang-btn { display: none; }
   .bot-sel-btn { font-size: .78rem; padding: 5px 7px !important; }
 }
+
+/* زرار إدارة الاشتراكات المنفصل جنب البروفايل في الشريط العلوي */
+.subs-btn { background: linear-gradient(135deg, #f5c542, #d99a16); color: #241a02 !important; font-weight: 800; white-space: nowrap; }
+@media (max-width: 640px) { .subs-btn { font-size: .78rem; padding: 6px 10px; } }
