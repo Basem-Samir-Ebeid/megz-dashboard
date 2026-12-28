@@ -13,7 +13,7 @@ import { getFamily } from '@/lib/family';
 export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'عيلة بوتات M̷e̷G̷z̷',
-  description: 'أضف عيلة بوتات M̷e̷G̷z̷ لسيرفرك: البوت الرئيسي وMeGz Pop وMeGz Rock وMeGz Jazz وMeGz Quran وMeGz Voice — كل بوت بزرار إضافة لوحده.',
+  description: 'أضف عيلة بوتات M̷e̷G̷z̷ لسيرفرك: البوت الرئيسي وMeGz Pop وMeGz Rock وMeGz Jazz وMeGz Islamic وMeGz Voice — كل بوت بزرار إضافة لوحده.',
   alternates: { canonical: '/family' },
 };
 
@@ -22,7 +22,7 @@ const BOTS = {
   pop: { icon: '🎤', name: 'MeGz Pop', desc: 'موسيقى في روم لوحدها — مجاني، وبيشتغل من غير ما يفصل باقي العيلة.' },
   rock: { icon: '🎸', name: 'MeGz Rock', desc: 'موسيقى في روم تانية في نفس الوقت — للمشتركين 👑' },
   jazz: { icon: '🎷', name: 'MeGz Jazz', desc: 'موسيقى في روم تالتة في نفس الوقت — للمشتركين 👑' },
-  quran: { icon: '📖', name: 'MeGz Quran', desc: 'إذاعة قرآن شغالة طول الوقت في رومها، من غير ما الموسيقى تفصلها.' },
+  quran: { icon: '📖', name: 'MeGz Islamic', desc: 'إذاعة قرآن شغالة طول الوقت في رومها، من غير ما الموسيقى تفصلها.' },
   voice: { icon: '🛡️', name: 'MeGz Voice', desc: 'حارس صوت شغال دايمًا على الرومات الصوتية في سيرفرك.' },
 };
 
