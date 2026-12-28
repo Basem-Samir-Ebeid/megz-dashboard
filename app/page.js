@@ -11,6 +11,8 @@ import { getFamily } from '@/lib/family';
 import PricingSection from '@/components/PricingSection';
 import TestimonialsSection from '@/components/TestimonialsSection';
 import StarsCanvas from '@/components/StarsCanvas';
+import FamilyLive from '@/components/FamilyLive';
+import ServiceDemo from '@/components/ServiceDemo';
 
 // ملحوظة أداء (من مراجعة 2026-12-03): الصفحة دي مقصود تفضل force-dynamic ومش بتتحوّل ISR،
 // لأنها بتقرأ جلسة المستخدم الحالي (getSession → Topbar بحالة تسجيل الدخول + signedIn لقسم الأسعار)
@@ -182,7 +184,7 @@ export default async function Home({ searchParams }) {
           <BlackHole />
           <div className="hero-space-in">
             <h1>{t('عيلة واحدة تدير سيرفرك')}<br />{t('على الديسكورد')}{' '}<DiscordGlyph />{' '}{t('بالكامل')}</h1>
-            <p>{t('👨‍👩‍👧 عيلة M̷e̷G̷z̷ المصرية 6 بوتات متخصصة: الرئيسي للإشراف والترحيب والتذاكر والقيف اواي والمستويات، وPop وRock وJazz للموسيقى، وQuran للقرآن والخدمات الإسلامية، وVoice لحارس الصوت — كل واحد شغال لوحده من غير ما يفصل التاني، وكل الإعدادات من لوحة تحكم واحدة.')}</p>
+            <p>{t('👨‍👩‍👧 عيلة M̷e̷G̷z̷ المصرية 6 بوتات متخصصة: الرئيسي للإشراف والترحيب والتذاكر والقيف اواي والمستويات، وPop وRock وJazz للموسيقى، وMeGz Islamic للقرآن والخدمات الإسلامية، وVoice لحارس الصوت — كل واحد شغال لوحده من غير ما يفصل التاني، وكل الإعدادات من لوحة تحكم واحدة.')}</p>
             {searchParams.error && <p style={{ color: 'var(--red)' }}>{t('فشل تسجيل الدخول، حاول تاني.')}</p>}
             <div className="cta hero-ctas">
               <Link href={FAMILY_URL} className="btn primary lg">{t('أضف العيلة لسيرفرك')}</Link>
@@ -190,6 +192,7 @@ export default async function Home({ searchParams }) {
               <a href="#features" className="btn ghost lg">{t('شاهد المميزات')}</a>
             </div>
             <span className="muted hero-hint">{t('مجانًا · اختار بوتات العيلة اللي تضيفها لسيرفرك')}</span>
+            <FamilyLive initial={family} />
           </div>
         </section>
         <section className="grid g3 home-stats">
@@ -215,6 +218,7 @@ export default async function Home({ searchParams }) {
             <Link href={FAMILY_URL} className="btn primary lg">{t('أضف العيلة لسيرفرك')}</Link>
           </div>
         </section>
+        <ServiceDemo />
         <section id="features" className="home-features">
           <div className="glow-logo"><img src="/logo.png" alt="M̷e̷G̷z̷" width="120" height="120" /></div>
           <h2 className="home-features-title">{t('ليه M̷e̷G̷z̷؟')}</h2>

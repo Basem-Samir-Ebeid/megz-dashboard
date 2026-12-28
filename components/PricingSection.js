@@ -22,7 +22,7 @@ export default async function PricingSection({ plans, freeCount, signedIn }) {
   return (
     <section className="pricing" id="pricing">
       <h2 className="sec">{t('الخطط والأسعار')}</h2>
-      <p className="muted" style={{ textAlign: 'center', maxWidth: 720, margin: '0 auto 18px' }}>{t('الاشتراك واحد للعيلة كلها: الرئيسي وPop وRock وJazz وQuran وVoice، وكل بوت بخدماته من نفس لوحة التحكم.')}</p>
+      <p className="muted" style={{ textAlign: 'center', maxWidth: 720, margin: '0 auto 18px' }}>{t('الاشتراك واحد للعيلة كلها: الرئيسي وPop وRock وJazz وMeGz Islamic وVoice، وكل بوت بخدماته من نفس لوحة التحكم.')}</p>
       <div className="grid g3">
         {freeCount > 0 && (
           <div className="card plan">
@@ -58,6 +58,41 @@ export default async function PricingSection({ plans, freeCount, signedIn }) {
           );
         })}
       </div>
+      <h3 style={{ textAlign: 'center', margin: '34px 0 14px' }}>{t('مقارنة سريعة بين الخطط')}</h3>
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 560, textAlign: 'center' }}>
+          <thead>
+            <tr>
+              <th style={{ padding: 10, borderBottom: '2px solid rgba(245,197,66,.5)' }}>{t('الميزة')}</th>
+              {freeCount > 0 && <th style={{ padding: 10, borderBottom: '2px solid rgba(245,197,66,.5)' }}>{t('مجاني')}</th>}
+              {plans.map((pl) => <th key={pl.id} style={{ padding: 10, borderBottom: '2px solid rgba(245,197,66,.5)', color: pl.highlighted ? '#f5c542' : undefined }}>{pl.name}{pl.highlighted ? ' ⭐' : ''}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {[
+              [t('السعر'), '0', (pl) => pl.price || '—'],
+              [t('المدة'), t('دائمًا'), (pl) => days(pl.duration_days)],
+              [t('الخدمات المجانية'), freeCount > 0 ? freeCount : '✓', () => '✓'],
+              [t('الخدمات المدفوعة 👑'), '—', (pl) => (pl.features || []).includes('*') ? t('كلها') : (pl.features || []).length],
+              [t('MeGz Pop (موسيقى مجانية)'), '✓', () => '✓'],
+              [t('Rock وJazz (موسيقى إضافية)'), '—', () => '✓'],
+              [t('MeGz Islamic وحارس الصوت'), t('حسب بوابة الخدمة'), () => '✓'],
+              [t('لوحة تحكم كاملة'), '✓', () => '✓'],
+              [t('تجربة مجانية 7 أيام'), '✓', () => '—'],
+            ].map(([label, free, fn]) => (
+              <tr key={label}>
+                <td style={{ padding: 10, borderBottom: '1px solid rgba(255,255,255,.08)', textAlign: 'start', fontWeight: 700 }}>{label}</td>
+                {freeCount > 0 && <td style={{ padding: 10, borderBottom: '1px solid rgba(255,255,255,.08)' }}>{free}</td>}
+                {plans.map((pl) => <td key={pl.id} style={{ padding: 10, borderBottom: '1px solid rgba(255,255,255,.08)' }}>{fn(pl)}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="muted" style={{ textAlign: 'center', marginTop: 16 }}>
+        {t('خدمات الاشتراك 👑:')} {paidKeys.map((k) => titleOf(k)).join(' · ') || t('كل الخدمات المقفولة بالتاج في لوحة التحكم')}
+      </p>
+      <p className="muted" style={{ textAlign: 'center' }}>{t('الاشتراك واحد للعيلة كلها، والدفع يدوي بـInstaPay من صفحة «إدارة الاشتراكات» في لوحة تحكم سيرفرك.')}</p>
     </section>
   );
 }
