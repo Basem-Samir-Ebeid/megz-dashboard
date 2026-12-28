@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import Topbar from '@/components/Topbar';
 import SubsTabs from '@/components/SubsTabs';
+import SubsServicesNotice from '@/components/SubsServicesNotice';
 import { getSession } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { iconUrl } from '@/lib/discord';
@@ -57,6 +58,7 @@ export default async function MySubscriptions() {
       <main className="container">
         <h1>👑 إدارة الاشتراكات</h1>
         <p className="muted" style={{ margin: '4px 0 22px' }}>إدارة اشتراكات سيرفراتك وسجل كل طلبات الدفع بتاعتك.</p>
+        <SubsServicesNotice />
         <SubsTabs rows={rows} payments={payments} services={services} />
       </main>
     </>
