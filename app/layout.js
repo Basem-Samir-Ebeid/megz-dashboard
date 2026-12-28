@@ -8,7 +8,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import { getLang } from '@/lib/lang';
 import { SITE_URL } from '@/lib/links';
 
-const SITE_DESC = 'M̷e̷G̷z̷ — بوت ديسكورد عربي متكامل: إدارة وإشراف وحماية وتذاكر وموسيقى ومستويات واقتصاد وخدمات إسلامية، وكل الإعدادات من لوحة تحكم ويب واحدة.';
+const SITE_DESC = 'M̷e̷G̷z̷ — عيلة بوتات ديسكورد عربية متكاملة من 6 بوتات: الرئيسي للإدارة والإشراف والحماية والتذاكر والمستويات والاقتصاد، وPop وRock وJazz للموسيقى، وQuran للخدمات الإسلامية، وVoice لحارس الصوت — وكل الإعدادات من لوحة تحكم ويب واحدة.';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -17,7 +17,7 @@ export const metadata = {
   manifest: '/manifest.webmanifest',
   alternates: { canonical: '/' },
   openGraph: {
-    title: 'M̷e̷G̷z̷ — بوت ديسكورد ولوحة تحكم سيرفرك',
+    title: 'M̷e̷G̷z̷ — عيلة بوتات ديسكورد ولوحة تحكم سيرفرك',
     description: SITE_DESC,
     url: '/',
     siteName: 'M̷e̷G̷z̷',
@@ -28,7 +28,7 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'M̷e̷G̷z̷ — بوت ديسكورد ولوحة تحكم سيرفرك',
+    title: 'M̷e̷G̷z̷ — عيلة بوتات ديسكورد ولوحة تحكم سيرفرك',
     description: SITE_DESC,
     images: ['/logo.png'],
   },

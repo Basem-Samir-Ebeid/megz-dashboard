@@ -33,7 +33,7 @@ export default async function Footer() {
           <Link href="/compare" className="flink"><span>{t('المقارنات')}</span></Link>
           <Link href="/best-discord-bots" className="flink"><span>{t('أفضل بوتات ديسكورد')}</span></Link>
           <Link href="/features" className="flink"><span>{t('كل المميزات')}</span></Link>
-          <Link href="/status" className="flink"><span>{t('حالة البوت')}</span></Link>
+          <Link href="/status" className="flink"><span>{t('حالة العيلة')}</span></Link>
           <Link href="/privacy" className="flink"><span>{t('الخصوصية')}</span></Link>
           <Link href="/terms" className="flink"><span>{t('الشروط')}</span></Link>
           <Link href="/refund" className="flink"><span>{t('الاسترجاع')}</span></Link>
@@ -61,7 +61,7 @@ export default async function Footer() {
             <h4>{t('تواصل')}</h4>
             {SUPPORT_URL ? <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">{t('سيرفر الدعم')}</a> : null}
             <Link href="/family">{t('أضف العيلة لسيرفرك')}</Link>
-            <Link href="/status">{t('حالة البوت')}</Link>
+            <Link href="/status">{t('حالة العيلة')}</Link>
           </div>
         </div>
         <div className="footer-wordmark" aria-hidden="true">M̷e̷G̷z̷</div>

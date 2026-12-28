@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { notify } from './Dialog';
 
-const KIND = { checkin: 'تسجيل يومي', streak: 'مكافأة تتابع', setup: 'إعداد', members: 'أعضاء', activity: 'نشاط', addbot: 'إضافة البوت', feature: 'ميزة جديدة', renew: 'ولاء', game: 'ألعاب', purchase: 'شراء قالب', refund: 'استرجاع', admin: 'من المالك' };
+const KIND = { checkin: 'تسجيل يومي', streak: 'مكافأة تتابع', setup: 'إعداد', members: 'أعضاء', activity: 'نشاط', addbot: 'إضافة العيلة', feature: 'ميزة جديدة', renew: 'ولاء', game: 'ألعاب', purchase: 'شراء قالب', refund: 'استرجاع', admin: 'من المالك' };
 
 export default function WalletView({ info, rows }) {
   const router = useRouter();
@@ -38,7 +38,7 @@ export default function WalletView({ info, rows }) {
           <li>تسجيل يومي +5. تتابع 7 أيام +10، و30 يوم +30.</li>
           <li>إعداد السيرفر (ترحيب، لوج، حماية، بانل تذاكر أو رتب) +20 لكل واحدة.</li>
           <li>أعضاء السيرفر 100 / 500 / 1000: +25 / +50 / +100. نشاط الأسبوع (رسائل) 100 / 500 / 1000 / 5000 / 10000: +25 / +50 / +100 / +250 / +500.</li>
-          <li>إضافة البوت لسيرفر تملكه +100. أول استخدام لميزة +10 (لحد 10 ميزات في السيرفر).</li>
+          <li>إضافة العيلة لسيرفر تملكه +100. أول استخدام لميزة +10 (لحد 10 ميزات في السيرفر).</li>
           <li>تجديد اشتراك +50. ألعاب البوت: +20 لكل فوز (لحد {info.caps.games} في اليوم).</li>
           <li>مكافآت السيرفرات بتتحسب بس لو السيرفر فيه {info.min.members} عضو على الأقل ومر عليه {info.min.days} أيام، ولمالك السيرفر.</li>
         </ul>
