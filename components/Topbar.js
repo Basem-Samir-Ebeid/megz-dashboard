@@ -23,7 +23,7 @@ export default async function Topbar({ user, owner, guildId, bot }) {
     dashboard: t('لوحة التحكم'),
     daily: t('الهدايا اليومية'),
     wallet: t('محفظتي'),
-    subscription: t('إدارة الاشتراك'),
+    subscription: t('إدارة الاشتراكات'),
     redeem: t('تفعيل الرمز'),
     commands: t('الأوامر'),
     help: t('المساعدة'),
@@ -55,7 +55,7 @@ export default async function Topbar({ user, owner, guildId, bot }) {
     { href: '/best-discord-bots', label: t('أفضل بوتات ديسكورد') },
     { href: '/features', label: t('كل المميزات') },
     { href: '/docs', label: t('الدليل') },
-    { href: '/status', label: t('حالة البوت') },
+    { href: '/status', label: t('حالة العيلة') },
   ];
   return (
     <header className="topbar">
@@ -71,6 +71,7 @@ export default async function Topbar({ user, owner, guildId, bot }) {
           {guildId && user ? <BotBell guildId={guildId} userId={user.id} /> : null}
           {guildId && user ? <Suspense fallback={null}><BotSelector guildId={guildId} current={bot} /></Suspense> : null}
           <Prefs lang={lang} />
+          {user ? <Link href="/dashboard/subscriptions" className="btn sm gold subs-btn">👑 {t('إدارة الاشتراكات')}</Link> : null}
           {user ? (
             <div className="user">
               <UserMenu name={user.name} avatar={avatar} owner={owner} labels={menuLabels} dailyReady={dailyReady} />

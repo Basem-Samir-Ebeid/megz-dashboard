@@ -8,7 +8,7 @@ import { isOwner } from '@/lib/platform';
 
 export const dynamic = 'force-dynamic';
 
-// اشتراكاتي: إدارة الاشتراكات (تجديد/ترقية/دعوة البوت) + سجل المدفوعات
+// اشتراكاتي: إدارة الاشتراكات (تجديد/ترقية/دعوة العيلة) + سجل المدفوعات
 export default async function MySubscriptions() {
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
@@ -49,7 +49,7 @@ export default async function MySubscriptions() {
     <>
       <Topbar user={s.user} owner={isOwner(s.user.id)} />
       <main className="container">
-        <h1>👑 اشتراكاتي</h1>
+        <h1>👑 إدارة الاشتراكات</h1>
         <p className="muted" style={{ margin: '4px 0 22px' }}>إدارة اشتراكات سيرفراتك وسجل كل طلبات الدفع بتاعتك.</p>
         <SubsTabs rows={rows} payments={payments} />
       </main>
