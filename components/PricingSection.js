@@ -2,6 +2,7 @@ import { SVC } from '@/lib/schema';
 import { getLang } from '@/lib/lang';
 import { tr } from '@/lib/en';
 import PlanFeatures from '@/components/PlanFeatures';
+import { SERVICE_TOTAL, FREE_BASIC_SERVICES, PRIME_VS_MEGZ, FREE_BASIC_LINE } from '@/lib/catalog';
 
 const UNITS = { en: 'days', fr: 'jours', es: 'días', tr: 'gün', it: 'giorni' };
 const DUR = { en: 'Duration: ', fr: 'Durée : ', es: 'Duración: ', tr: 'Süre: ', it: 'Durata: ' };
@@ -18,7 +19,7 @@ export default async function PricingSection({ plans, freeCount, signedIn }) {
     return `${n} ${UNITS[lang] || UNITS.en}`;
   };
   // خطة فيها '*' يعني كل الخدمات المدفوعة: نجمع مفاتيح خدمات الخطط المدفوعة التانية عشان نعرضها كلها بدل شارة واحدة
-  const paidKeys = [...new Set(plans.flatMap((p) => (p.features || []).filter((k) => k !== '*')))];
+  const paidKeys = [...new Set(plans.flatMap((p) => (p.features || []).filter((k) => k !== '*' && !FREE_BASIC_SERVICES.includes(k))))];
   return (
     <section className="pricing" id="pricing">
       <h2 className="sec">{t('الخطط والأسعار')}</h2>
@@ -29,7 +30,7 @@ export default async function PricingSection({ plans, freeCount, signedIn }) {
             <h3>{t('مجاني')}</h3>
             <div className="price">0</div>
             <p className="muted">{t('الميزات الأساسية لأي سيرفر.')}</p>
-            <ul className="plan-list"><li>{lang === 'ar' ? `${freeCount} خدمة مجانية من أصل ${Object.keys(SVC).length}` : `${freeCount} ${FREE[lang] || FREE.en}`}</li><li>{t('لوحة تحكم كاملة')}</li></ul>
+            <ul className="plan-list"><li>{lang === 'ar' ? `${freeCount} خدمة مجانية من أصل ${SERVICE_TOTAL}` : `${freeCount} ${FREE[lang] || FREE.en}`}</li><li>{t('لوحة تذاكر واحدة + حماية أساسية')}</li><li>{t('لوحة تحكم كاملة')}</li></ul>
             <a href={signedIn ? '/dashboard' : '/api/auth/login'} className="btn primary sm" style={{ marginTop: 14 }}>{t('ابدأ مجانًا')}</a>
           </div>
         )}
@@ -92,6 +93,8 @@ export default async function PricingSection({ plans, freeCount, signedIn }) {
       <p className="muted" style={{ textAlign: 'center', marginTop: 16 }}>
         {t('خدمات الاشتراك 👑:')} {paidKeys.map((k) => titleOf(k)).join(' · ') || t('كل الخدمات المقفولة بالتاج في لوحة التحكم')}
       </p>
+      <p className="muted" style={{ textAlign: 'center', maxWidth: 760, margin: '10px auto 0' }}>{PRIME_VS_MEGZ}</p>
+      <p className="muted" style={{ textAlign: 'center', maxWidth: 760, margin: '6px auto 0' }}>{FREE_BASIC_LINE}</p>
       <p className="muted" style={{ textAlign: 'center' }}>{t('الاشتراك واحد للعيلة كلها، والدفع يدوي بـInstaPay من صفحة «إدارة الاشتراكات» في لوحة تحكم سيرفرك.')}</p>
     </section>
   );

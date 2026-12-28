@@ -13,6 +13,7 @@ import TestimonialsSection from '@/components/TestimonialsSection';
 import StarsCanvas from '@/components/StarsCanvas';
 import FamilyLive from '@/components/FamilyLive';
 import ServiceDemo from '@/components/ServiceDemo';
+import { SERVICE_TOTAL } from '@/lib/catalog';
 
 // ملحوظة أداء (من مراجعة 2026-12-03): الصفحة دي مقصود تفضل force-dynamic ومش بتتحوّل ISR،
 // لأنها بتقرأ جلسة المستخدم الحالي (getSession → Topbar بحالة تسجيل الدخول + signedIn لقسم الأسعار)
@@ -134,16 +135,16 @@ const ISLAMIC = [
 const STEPS = [
   ['أضف العيلة لسيرفرك', 'دوس على زرار «أضف العيلة لسيرفرك» في أول الصفحة، هتفتح صفحة العيلة: ضيف البوت الرئيسي وباقي بوتات العيلة اللي محتاجها واحد واحد من زرار «إضافة للسيرفر» تحت كل كارت، واختار سيرفرك من صفحة ديسكورد واديله الصلاحيات.'],
   ['سجّل دخولك بديسكورد', 'افتح لوحة التحكم وسجّل بحساب ديسكورد بتاعك، واختار السيرفر اللي عندك فيه صلاحية إدارة السيرفر.'],
-  ['ظبّط الإعدادات من اللوحة', 'فعّل الخدمات وعدّل إعداداتها من صفحاتها في اللوحة، وكل تعديل بيتطبق على البوت تلقائيًا خلال 30 ثانية بالكتير.'],
+  ['ظبّط الإعدادات من اللوحة', 'فعّل الخدمات وعدّل إعداداتها من صفحاتها في اللوحة، وكل تعديل بيتطبق على البوت تلقائيًا — عادةً بسرعة، وممكن ياخد لحد 5 دقايق.'],
 ];
 
 const FAQ = [
   ['هل M̷e̷G̷z̷ مجاني؟', 'أيوه، تقدر تضيف العيلة وتستخدم الخدمات المجانية من غير ما تدفع حاجة. الخدمات المدفوعة موجودة في خطط الاشتراك (Go وPrime وMêGz) وبتتفعل من لوحة التحكم.'],
   ['إزاي أضيف العيلة لسيرفري؟', 'دوس على زرار «أضف العيلة لسيرفرك» في أول الصفحة، هتفتح صفحة العيلة وفيها كارت لكل بوت: البوت الرئيسي وMeGz Pop وMeGz Rock وMeGz Jazz وMeGz Islamic وMeGz Voice. دوس «إضافة للسيرفر» تحت كل بوت عاوزه، واختار السيرفر من صفحة ديسكورد واديله الصلاحيات المطلوبة. لازم يكون عندك صلاحية «إدارة السيرفر» في السيرفر ده.'],
-  ['إزاي أظبط إعدادات البوت؟', 'سجّل دخولك في لوحة التحكم بحساب ديسكورد، اختار سيرفرك، وفعّل أو عدّل أي خدمة من صفحتها. التعديلات بتتطبق على البوت تلقائيًا خلال 30 ثانية بالكتير.'],
+  ['إزاي أظبط إعدادات البوت؟', 'سجّل دخولك في لوحة التحكم بحساب ديسكورد، اختار سيرفرك، وفعّل أو عدّل أي خدمة من صفحتها. التعديلات بتتطبق على البوت تلقائيًا — عادةً بسرعة، وممكن تاخد لحد 5 دقايق، وهتلاقي حالة «بيتطبق» بعد الحفظ.'],
   ['البوت فيه كام خدمة؟', 'M̷e̷G̷z̷ فيه {n} خدمة: إدارة وإشراف، حماية تلقائية، تذاكر، موسيقى، مستويات واقتصاد، قيف اواي، خدمات إسلامية وغيرها — وكل خدمة ليها إعداداتها الخاصة في لوحة التحكم.'],
   ['هل لازم أعرف أوامر عشان أستخدمه؟', 'لا، أغلب الإعدادات بتتعمل من لوحة التحكم على الويب من غير أوامر. وفيه أوامر سلاش جاهزة للإدارة والأعضاء لو حابب تستخدمها جوه ديسكورد.'],
-  ['إيه الفرق بين الخطة المجانية والمدفوعة؟', 'الخطة المجانية فيها الخدمات الأساسية لأي سيرفر. الخطط المدفوعة (Go وPrime وMêGz) بتفتح الخدمات المقفولة بعلامة التاج في لوحة التحكم، والاشتراك بيتم من صفحة «إدارة الاشتراك» في لوحة سيرفرك.'],
+  ['إيه الفرق بين الخطة المجانية والمدفوعة؟', 'الخطة المجانية فيها الخدمات الأساسية لأي سيرفر، ومنها لوحة تذاكر واحدة والحماية الأساسية. الخطط المدفوعة (Go وPrime وMêGz) بتفتح الخدمات المقفولة بعلامة التاج في لوحة التحكم، والاشتراك بيتم من صفحة «إدارة الاشتراك» في لوحة سيرفرك. Prime وMêGz الاتنين بيفتحوا كل الخدمات المدفوعة؛ الفرق إن MêGz بأولوية دعم قصوى وبيشمل المميزات الإضافية (زي الاستعادة العميقة وبروفايل البوت الكامل)، وPrime بأولوية دعم عادية.'],
   ['فيه إذاعة قرآن وأذكار في البوت؟', 'أيوه. إذاعة القرآن الكريم بتشغّل المصحف كامل بصوت مشاري راشد العفاسي أو قارئ تختاره في روم صوتية، بفترات تشغيل يومية مجدولة (لحد 6 فترات) وبتكمّل من مكان ما وقفت. وفيه كمان أذكار وأدعية وآيات بتتبعت تلقائيًا في روم تحدده بالفترة اللي تختارها.'],
   ['أقدر أجرّب الخدمات المدفوعة قبل ما أشترك؟', 'أيوه، مالك السيرفر يقدر يفعّل تجربة مجانية 7 أيام بنفسه من صفحة «إدارة الاشتراك» في لوحة تحكم سيرفره — مرة واحدة لكل سيرفر، ومن غير كود ولا دفع.'],
   ['لو واجهتني مشكلة أعمل إيه؟', 'ادخل سيرفر الدعم بتاعنا على ديسكورد (الرابط في آخر الصفحة) واسأل هناك، وكمان صفحة «الدليل» فيها شرح لكل خدمة وطريقة تفعيلها.'],
@@ -154,8 +155,8 @@ async function getStatus() {
     await ensure();
     const { rows } = await q('SELECT * FROM bot_status WHERE id=1');
     const s = rows[0];
-    return { online: !!s && Date.now() - new Date(s.last_heartbeat).getTime() < 150000, guilds: s?.guild_count ?? 0, ping: s?.ping };
-  } catch { return { online: false, guilds: 0 }; }
+    return { online: !!s && Date.now() - new Date(s.last_heartbeat).getTime() < 150000, guilds: s?.guild_count ?? null, ping: s?.ping ?? null };
+  } catch { return { online: false, guilds: null, ping: null }; }
 }
 
 async function getPricing() {
@@ -196,8 +197,8 @@ export default async function Home({ searchParams }) {
           </div>
         </section>
         <section className="grid g3 home-stats">
-          <div className="card stat"><div className="label">{t('السيرفرات')}</div><div className="value">{fmt(st.guilds)}</div></div>
-          <div className="card stat"><div className="label">{t('الخدمات')}</div><div className="value">{fmt(Object.keys(SVC).length)}</div></div>
+          <div className="card stat"><div className="label">{t('السيرفرات')}</div><div className="value">{st.guilds == null ? '—' : fmt(st.guilds)}</div></div>
+          <div className="card stat"><div className="label">{t('الخدمات')}</div><div className="value">{fmt(SERVICE_TOTAL)}</div></div>
           <div className="card stat"><div className="label">{t('سرعة الاستجابة (ms)')}</div><div className="value">{st.ping ? fmt(Math.round(st.ping)) : '—'}</div></div>
         </section>
         <section className="home-family" id="family">
@@ -263,7 +264,7 @@ export default async function Home({ searchParams }) {
           {FAQ.map(([qu, an]) => (
             <details key={qu} className="feat-more faq-one">
               <summary><span>{t(qu)}</span></summary>
-              <p className="faq-a">{t(an).replace('{n}', String(Object.keys(SVC).length))}</p>
+              <p className="faq-a">{t(an).replace('{n}', String(SERVICE_TOTAL))}</p>
             </details>
           ))}
         </section>

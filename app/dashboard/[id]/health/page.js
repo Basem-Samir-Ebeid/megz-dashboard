@@ -7,6 +7,7 @@ import { BOT_COOKIE, normBot, botOf } from '@/lib/familyScope';
 import FCard from '@/components/FCard';
 import ErrorSeen from '@/components/ErrorSeen';
 import { ago, uptime, fmt } from '@/lib/format';
+import { getFamily } from '@/lib/family';
 
 export const dynamic = 'force-dynamic';
 
@@ -97,6 +98,11 @@ export default async function Health({ params }) {
     perms = (v & 8n) ? 'admin' : v;
   }
   const has = (bit) => perms === 'admin' || (perms != null && (perms >> BigInt(bit)) & 1n);
+  const family = await getFamily().catch(() => []);
+  const versions = [...new Set(family.map((f) => f.version).filter(Boolean))];
+  const versionMismatch = versions.length > 1;
+  const dbRows = family.filter((f) => f.dbConnections != null);
+  const dbNear = dbRows.filter((f) => f.dbConnectionLimit && f.dbConnections / f.dbConnectionLimit >= 0.8);
 
   return (
     <div>
@@ -106,6 +112,18 @@ export default async function Health({ params }) {
       <FCard icon="🤖" title="الاتصال" style={{ marginBottom: 16 }}>
         <Row ok={online} label={`${isMain ? 'البوت' : bot.label} متصل`} note={online ? `${b.ping}ms · شغال من ${uptime(b.started_at)}${b.tag ? ` · ${b.tag}` : ''}` : b ? `آخر إشارة ${ago(b.last_heartbeat)}` : 'لسه مبعتش إشارة'} />
         <Row ok={!!inGuild} label={`${isMain ? 'البوت' : bot.label} موجود في السيرفر ده`} note={b?.guild_count != null ? `${isMain ? 'البوت' : bot.label} في ${fmt(b.guild_count)} سيرفر` : null} />
+      </FCard>
+
+      <FCard icon="🧩" title="إصدارات العيلة وحدود قاعدة البيانات" style={{ marginBottom: 16 }}>
+        {versionMismatch && <div className="msg err" style={{ marginBottom: 10 }}>⚠️ إصدارات البوتات مش متطابقة ({versions.join(' / ')}) — حدّث كل فولدرات العيلة من نفس النسخة واعمل ريستارت للكل.</div>}
+        {family.map((f) => (
+          <Row key={f.bot_id} ok={!!f.version && !versionMismatch} warn={!f.version || versionMismatch}
+            label={`${f.name}${f.version ? ` — v${f.version}` : ''}`}
+            note={f.version ? (f.online ? 'أونلاين' : 'أوفلاين') : 'لسه ما بلّغش رقم الإصدار (هيظهر أول ما البوت يكتب version في نبضته)'} />
+        ))}
+        {dbNear.length > 0
+          ? <div className="msg err" style={{ marginTop: 10 }}>⚠️ اتصالات قاعدة البيانات قربت من الحد: {dbNear.map((f) => `${f.name} ${f.dbConnections}/${f.dbConnectionLimit}`).join(' · ')}</div>
+          : <p className="muted" style={{ fontSize: '.85rem', margin: '10px 0 12px' }}>{dbRows.length ? `اتصالات قاعدة البيانات: ${dbRows.map((f) => `${f.name} ${f.dbConnections}${f.dbConnectionLimit ? `/${f.dbConnectionLimit}` : ''}`).join(' · ')}` : 'بيانات اتصالات قاعدة البيانات لسه مش متاحة من نبضات البوتات — التنبيه هيظهر هنا تلقائيًا أول ما تتبلّغ وقربت من الحد.'}</p>}
       </FCard>
 
       <FCard icon="⌨️" title="تسجيل أوامر السلاش" style={{ marginBottom: 16 }}>

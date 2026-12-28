@@ -35,7 +35,7 @@ export default function ChannelsForm({ guildId, services, channels, initial, def
         body: JSON.stringify({ default_off: defOff, rules }),
       });
       const j = await r.json().catch(() => ({}));
-      setMsg(r.ok ? { ok: true, t: 'تم الحفظ ✅ — بيتطبق خلال 30 ثانية.' } : { ok: false, t: j.error || 'حصل خطأ' });
+      setMsg(r.ok ? { ok: true, t: 'تم الحفظ ✅ — بيتطبق دلوقتي — عادةً بسرعة، وممكن ياخد لحد 5 دقايق.' } : { ok: false, t: j.error || 'حصل خطأ' });
     } catch { setMsg({ ok: false, t: 'مشكلة في الاتصال' }); }
     setSaving(false);
   }

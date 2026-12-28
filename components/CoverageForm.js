@@ -48,7 +48,7 @@ export default function CoverageForm({ guildId, services, channels, bindValues: 
       const j = await r.json().catch(() => ({}));
       if (r.ok) {
         setExtra((p) => ({ ...p, ...rules }));
-        setMsg({ ok: true, t: 'تم الحفظ ✅ — بيتطبق خلال 30 ثانية.' });
+        setMsg({ ok: true, t: 'تم الحفظ ✅ — بيتطبق دلوقتي — عادةً بسرعة، وممكن ياخد لحد 5 دقايق.' });
       } else setMsg({ ok: false, t: j.error || 'حصل خطأ' });
     } catch { setMsg({ ok: false, t: 'مشكلة في الاتصال' }); }
     setBusy('');
@@ -82,7 +82,7 @@ export default function CoverageForm({ guildId, services, channels, bindValues: 
           next[c.id] = [...(next[c.id] || []), { service: t.service, serviceLabel: t.serviceLabel, field: t.fieldLabel }];
           return next;
         });
-        setBindMsg({ cid: c.id, ok: true, t: 'اتربطت ✅ — بيتطبق خلال 30 ثانية.' });
+        setBindMsg({ cid: c.id, ok: true, t: 'اتربطت ✅ — بيتطبق دلوقتي — عادةً بسرعة، وممكن ياخد لحد 5 دقايق.' });
       } else setBindMsg({ cid: c.id, ok: false, t: j.error || 'حصل خطأ' });
     } catch { setBindMsg({ cid: c.id, ok: false, t: 'مشكلة في الاتصال' }); }
     setBindBusy('');
