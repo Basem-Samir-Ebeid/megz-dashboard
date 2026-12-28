@@ -5,15 +5,30 @@ import Link from 'next/link';
 // تبويبات صفحة اشتراكاتي: إدارة الاشتراكات + سجل المدفوعات
 const PSTATE = { pending: ['بانتظار المراجعة', 'amber'], approved: ['مقبول ✅', 'green'], rejected: ['مرفوض', 'red'] };
 
-export default function SubsTabs({ rows, payments }) {
+export default function SubsTabs({ rows, payments, services = [] }) {
   const [tab, setTab] = useState('subs');
   return (
     <div>
       <div className="subtabs">
         <button type="button" className={tab === 'subs' ? 'on' : ''} onClick={() => setTab('subs')}>إدارة الاشتراكات</button>
         <button type="button" className={tab === 'pays' ? 'on' : ''} onClick={() => setTab('pays')}>سجل المدفوعات</button>
+        <button type="button" className={tab === 'services' ? 'on' : ''} onClick={() => setTab('services')}>👑 خدمات الاشتراك</button>
       </div>
-      {tab === 'subs' ? (
+      {tab === 'services' ? (
+        !services.length ? <div className="card empty"><p>مفيش خدمات اشتراك متاحة حاليًا.</p></div> : (
+          <div className="grid g3">
+            {services.map((sv) => (
+              <div key={sv.key} className="card" style={{ padding: 18 }}>
+                <h3 style={{ margin: '0 0 6px' }}>{sv.icon} {sv.title} 👑</h3>
+                <p className="muted" style={{ margin: '0 0 14px' }}>{sv.desc}</p>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {sv.guilds.map((g) => <Link key={g.id} href={g.href} className="btn sm">{g.name}</Link>)}
+                </div>
+              </div>
+            ))}
+          </div>
+        )
+      ) : tab === 'subs' ? (
         <>
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 14 }}>
             <Link href="/dashboard" className="btn primary sm">➕ اشتراك جديد</Link>

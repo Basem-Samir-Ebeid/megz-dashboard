@@ -4,7 +4,8 @@ import SubsTabs from '@/components/SubsTabs';
 import { getSession } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { iconUrl } from '@/lib/discord';
-import { isOwner } from '@/lib/platform';
+import { isOwner, getPlatform, isPremium } from '@/lib/platform';
+import { SVC } from '@/lib/schema';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,6 +41,11 @@ export default async function MySubscriptions() {
       inviteHref: `/invite?guild_id=${r.guild_id}`,
     };
   }).filter(Boolean);
+  const plat = await getPlatform().catch(() => null);
+  const services = plat ? Object.entries(SVC).filter(([key, v]) => isPremium(plat, key) && !v.soon).map(([key, v]) => ({
+    key, icon: v.icon, title: v.title, desc: v.desc,
+    guilds: mine.map((g) => ({ id: g.id, name: g.name, href: `/dashboard/${g.id}/s/${key}` })),
+  })) : [];
   const payments = pays.map((x) => ({
     id: x.id, plan: x.plan || '—', amount: x.amount_text || '—', days: x.days || 30, status: x.status, note: x.note || '',
     date: new Date(x.created_at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }),
@@ -51,7 +57,7 @@ export default async function MySubscriptions() {
       <main className="container">
         <h1>👑 إدارة الاشتراكات</h1>
         <p className="muted" style={{ margin: '4px 0 22px' }}>إدارة اشتراكات سيرفراتك وسجل كل طلبات الدفع بتاعتك.</p>
-        <SubsTabs rows={rows} payments={payments} />
+        <SubsTabs rows={rows} payments={payments} services={services} />
       </main>
     </>
   );

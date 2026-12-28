@@ -56,10 +56,10 @@ export default async function GuildLayout({ children, params }) {
   const ownerNav = isOwner(s.user.id);
   if (ownerNav) general.splice(9, 0, { label: 'عائلة البوتات', icon: '👨‍👩‍👧', path: `${base}/family` });
   let navGeneral = me.staff ? general.filter((it) => it.sec && (me.sections || []).includes(it.sec)) : general;
-  const PREMIUM_CAT = ['premium', '👑 خدمات الاشتراك'];
-  const groups0 = [...CATEGORIES, PREMIUM_CAT].map(([ck, cl]) => ({
+  // 👑 خدمات الاشتراك اتنقلت لتاب في صفحة إدارة الاشتراكات؛ الخدمات نفسها في كاتيجوريها بالتاج والقفل
+  const groups0 = CATEGORIES.map(([ck, cl]) => ({
     title: cl,
-    items: Object.entries(SVC).filter(([key, v]) => serviceInScope(botId, key) && (ck === 'premium' ? isPremium(p, key) && !v.soon : v.cat === ck && !isPremium(p, key)) && (!v.only || v.only.includes(params.id))).map(([key, v]) => ({
+    items: Object.entries(SVC).filter(([key, v]) => serviceInScope(botId, key) && v.cat === ck && (!v.only || v.only.includes(params.id))).map(([key, v]) => ({
       label: v.title, icon: v.icon, path: `${base}/s/${key}`, soon: !!v.soon,
       dot: v.soon ? null : (p.disabled_services || []).includes(key) ? 'off' : st[key]?.enabled === false ? 'off' : 'on',
       crown: isPremium(p, key), locked: isPremium(p, key) && !allowed(p, sub, key),
