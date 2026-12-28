@@ -9,6 +9,7 @@ import { getWallet } from '@/lib/coins';
 import LiveBadge from '@/components/LiveBadge';
 import BotBell from '@/components/BotBell';
 import BotSelector from '@/components/BotSelector';
+import MorningWelcome from '@/components/MorningWelcome';
 import { Suspense } from 'react';
 
 export default async function Topbar({ user, owner, guildId, bot }) {
@@ -58,6 +59,8 @@ export default async function Topbar({ user, owner, guildId, bot }) {
     { href: '/status', label: t('حالة العيلة') },
   ];
   return (
+    <>
+    {user ? <MorningWelcome name={user.name} /> : null}
     <header className="topbar">
       <div className="topbar-in">
         <div className="topbar-start"><BackButton label={t('رجوع')} /><Link href="/" className="brand"><img src="/logo.png" alt="" className="logo" width="40" height="40" />M̷e̷G̷z̷</Link><LiveBadge en={lang === 'en'} /></div>
@@ -71,7 +74,6 @@ export default async function Topbar({ user, owner, guildId, bot }) {
           {guildId && user ? <BotBell guildId={guildId} userId={user.id} /> : null}
           {guildId && user ? <Suspense fallback={null}><BotSelector guildId={guildId} current={bot} /></Suspense> : null}
           <Prefs lang={lang} />
-          {user ? <Link href="/dashboard/subscriptions" className="btn sm gold subs-btn">👑 {t('إدارة الاشتراكات')}</Link> : null}
           {user ? (
             <div className="user">
               <UserMenu name={user.name} avatar={avatar} owner={owner} labels={menuLabels} dailyReady={dailyReady} />
@@ -82,5 +84,6 @@ export default async function Topbar({ user, owner, guildId, bot }) {
         </div>
       </div>
     </header>
+    </>
   );
 }
