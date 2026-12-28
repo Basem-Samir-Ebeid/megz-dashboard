@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { BOT_COOKIE, normBot, botOf, serviceInScope } from '@/lib/familyScope';
 import Topbar from '@/components/Topbar';
 import Sidebar from '@/components/Sidebar';
+import SubsServicesNotice from '@/components/SubsServicesNotice';
 import { getSession } from '@/lib/session';
 import { getPlatform, getSub, getStates, isPremium, allowed, isOwner } from '@/lib/platform';
 import { SVC, CATEGORIES } from '@/lib/schema';
@@ -90,7 +91,7 @@ export default async function GuildLayout({ children, params }) {
       {scoped && <div style={{ padding: '10px 18px', fontWeight: 800, borderBottom: `3px solid ${bot.color}` }}>{bot.icon} أنت بتتحكم في {bot.label} — خدماته بس اللي ظاهرة في السايد بار</div>}
       <div className="shell">
         <Sidebar general={[]} groups={sidebarGroups} />
-<div className="content">{children}</div>
+<div className="content"><SubsServicesNotice />{children}</div>
       </div>
     </>
   );
