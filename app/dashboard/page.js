@@ -100,7 +100,7 @@ export default async function Servers() {
                     </div>
                     {inGuild
                       ? <Link href={`/dashboard/${g.id}`} className="btn primary srv-act">{t('إدارة')}<span className="srv-arrow" aria-hidden="true">←</span></Link>
-                      : <a href={`/invite?guild_id=${g.id}`} className="btn srv-act">{t('إضافة البوت')}</a>}
+                      : <a href={`/invite?guild_id=${g.id}`} className="btn srv-act">{t('إضافة العيلة')}</a>}
                   </article>
                 );
               })}

@@ -193,11 +193,11 @@ export default async function Home({ searchParams }) {
           <BlackHole />
           <div className="hero-space-in">
             <h1>{t('عيلة واحدة تدير سيرفرك')}<br />{t('على الديسكورد')}{' '}<DiscordGlyph />{' '}{t('بالكامل')}</h1>
-            <p>{t('🤖 يشرف M̷e̷G̷z̷، روبوتك المصري، على سيرفرك، ويرحّب بالأعضاء الجدد، ويدير التذاكر والقيف اواي، ويتابع المستويات، وكل الإعدادات من لوحة التحكم. ومعاه عيلة بوتات متخصصة للموسيقى والقرآن وحارس الصوت، كل واحد شغال لوحده من غير ما يفصل التاني.')}</p>
+            <p>{t('👨‍👩‍👧 عيلة M̷e̷G̷z̷ المصرية 6 بوتات متخصصة: الرئيسي للإشراف والترحيب والتذاكر والقيف اواي والمستويات، وPop وRock وJazz للموسيقى، وQuran للقرآن والخدمات الإسلامية، وVoice لحارس الصوت — كل واحد شغال لوحده من غير ما يفصل التاني، وكل الإعدادات من لوحة تحكم واحدة.')}</p>
             {searchParams.error && <p style={{ color: 'var(--red)' }}>{t('فشل تسجيل الدخول، حاول تاني.')}</p>}
             <div className="cta hero-ctas">
               <Link href={FAMILY_URL} className="btn primary lg">{t('أضف العيلة لسيرفرك')}</Link>
-              <a href="/invite/1560809762466172989" className="btn ghost lg">{t('جرّب البوت في سيرفرنا')}</a>
+              <a href="/invite/1560809762466172989" className="btn ghost lg">{t('جرّب العيلة في سيرفرنا')}</a>
               <a href="#features" className="btn ghost lg">{t('شاهد المميزات')}</a>
             </div>
             <span className="muted hero-hint">{t('مجانًا · اختار بوتات العيلة اللي تضيفها لسيرفرك')}</span>
@@ -281,7 +281,7 @@ export default async function Home({ searchParams }) {
           <p>{t('أضف عيلة M̷e̷G̷z̷ لسيرفرك في دقيقة واحدة، وفعّل أول خدمة من لوحة التحكم فورًا — مجانًا.')}</p>
           <div className="cta hero-ctas">
             <Link href={FAMILY_URL} className="btn primary lg">{t('أضف العيلة لسيرفرك')}</Link>
-            <a href="/invite/1560809762466172989" className="btn ghost lg">{t('جرّب البوت في سيرفرنا')}</a>
+            <a href="/invite/1560809762466172989" className="btn ghost lg">{t('جرّب العيلة في سيرفرنا')}</a>
           </div>
         </section>
       </main>

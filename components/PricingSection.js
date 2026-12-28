@@ -22,6 +22,7 @@ export default async function PricingSection({ plans, freeCount, signedIn }) {
   return (
     <section className="pricing" id="pricing">
       <h2 className="sec">{t('الخطط والأسعار')}</h2>
+      <p className="muted" style={{ textAlign: 'center', maxWidth: 720, margin: '0 auto 18px' }}>{t('الاشتراك واحد للعيلة كلها: الرئيسي وPop وRock وJazz وQuran وVoice، وكل بوت بخدماته من نفس لوحة التحكم.')}</p>
       <div className="grid g3">
         {freeCount > 0 && (
           <div className="card plan">
