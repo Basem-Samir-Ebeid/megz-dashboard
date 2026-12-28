@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { FEATURES, FEATURE_LIST } from '@/lib/features';
 import { VERIFIED_AT } from '@/lib/compare';
+import { SERVICE_TOTAL, SERVICE_FREE, PLAN_LINE, PRIME_VS_MEGZ } from '@/lib/catalog';
 
 // صفحة تسويقية ثابتة (محتوى عربي من الكود، من غير جلسة/DB): SSG + ISR يومي.
 // force-static بيخلي كوكي اللغة في الـlayout تتقرأ فاضية (عربي) فالصفحة تتكاش بأمان
@@ -57,7 +58,7 @@ export default async function Page({ params }) {
       <h1 style={S.h1}>{f.name} في M̷e̷G̷z̷</h1>
       <p>{f.intro}</p>
       <Link href="/family" style={S.cta}>أضف العيلة لسيرفرك</Link>
-      <p style={S.muted}>80 خدمة، 57 منها مجانية. خطط اختيارية: Go بـ100ج / Prime بـ200ج / MêGz بـ300ج عبر InstaPay. آخر تحديث: {VERIFIED_AT}.</p>
+      <p style={S.muted}>{SERVICE_TOTAL} خدمة، {SERVICE_FREE} منها مجانية. خطط اختيارية: {PLAN_LINE} عبر InstaPay. {PRIME_VS_MEGZ} آخر تحديث: {VERIFIED_AT}.</p>
 
       <h2 style={S.h2}>إيه اللي بتقدمه الخدمة؟</h2>
       <ul>{f.points.map((x) => <li key={x}>{x}</li>)}</ul>

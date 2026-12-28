@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { COMPARE, COMPARE_LIST, VERIFIED_AT, scoreOf } from '@/lib/compare';
+import { PLAN_LINE, PRIME_VS_MEGZ, FREE_BASIC_LINE } from '@/lib/catalog';
 
 // صفحة تسويقية ثابتة (محتوى عربي من الكود، من غير جلسة/DB): SSG + ISR يومي.
 // force-static بيخلي كوكي اللغة في الـlayout تتقرأ فاضية (عربي) فالصفحة تتكاش بأمان
@@ -119,7 +120,7 @@ export default async function Page({ params }) {
       <p style={S.muted}>
         ملاحظات: «غير منشور/غير مؤكد» تعني أن المعلومة لم تكن مؤكدة من الصفحات العامة للمنافس بتاريخ {VERIFIED_AT}،
         وليست ادعاءً بغياب الميزة. أسعار وخطط المنافسين تتغير — راجع مصدرها قبل الشراء.
-        خطط M̷e̷G̷z̷: Go بـ100ج، Prime بـ200ج، MêGz بـ300ج، والدفع يدوي عبر InstaPay.
+        خطط M̷e̷G̷z̷: {PLAN_LINE}، والدفع يدوي عبر InstaPay. {PRIME_VS_MEGZ} {FREE_BASIC_LINE}
       </p>
 
       <h2 style={S.h2}>نصيحة النقل من {c.name}</h2>
