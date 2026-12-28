@@ -147,17 +147,6 @@ const FAQ = [
   ['لو واجهتني مشكلة أعمل إيه؟', 'ادخل سيرفر الدعم بتاعنا على ديسكورد (الرابط في آخر الصفحة) واسأل هناك، وكمان صفحة «الدليل» فيها شرح لكل خدمة وطريقة تفعيلها.'],
 ];
 
-// إطار متصفح خفيف بنفس هوية الموقع، وجواه الفيديو التعريفي للبوت بدل معاينة الخدمات القديمة
-const HeroShot = () => (
-  <div className="hero-shot">
-    <div className="hs-bar">
-      <span className="hs-dots"><i /><i /><i /></span>
-      <span className="hs-url">bot.megzstore.shop/dashboard</span>
-    </div>
-    <video className="hs-video" src="/videos/megz-promo.mp4" poster="/videos/megz-promo-poster.jpg" autoPlay muted loop playsInline controls preload="metadata" />
-  </div>
-);
-
 async function getStatus() {
   try {
     await ensure();
@@ -201,7 +190,6 @@ export default async function Home({ searchParams }) {
               <a href="#features" className="btn ghost lg">{t('شاهد المميزات')}</a>
             </div>
             <span className="muted hero-hint">{t('مجانًا · اختار بوتات العيلة اللي تضيفها لسيرفرك')}</span>
-            <HeroShot t={t} />
           </div>
         </section>
         <section className="grid g3 home-stats">
