@@ -44,7 +44,7 @@ export default async function FamilyPage() {
         <p className="muted" style={{ textAlign: 'center', maxWidth: 760, margin: '0 auto 24px', fontSize: '.9rem' }}>
           {t('لازم يكون عندك صلاحية «إدارة السيرفر» في السيرفر اللي هتضيف له، وكل بوت بيطلب صلاحية Administrator في شاشة Discord وانت بتوافق عليها هناك.')}
         </p>
-        <div className="grid g3">
+        <div className="grid family-grid">
           {family.map((b) => {
             const info = BOTS[b.bot_id] || { icon: '🤖', name: b.name, desc: '' };
             return (
