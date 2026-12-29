@@ -5,17 +5,19 @@ import SubsServicesNotice from '@/components/SubsServicesNotice';
 import { getSession } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { iconUrl } from '@/lib/discord';
-import { isOwner, getPlatform, isPremium } from '@/lib/platform';
-import { SVC } from '@/lib/schema';
+import { isOwner } from '@/lib/platform';
 
 export const dynamic = 'force-dynamic';
 
 // اشتراكاتي: إدارة الاشتراكات (تجديد/ترقية/دعوة العيلة) + سجل المدفوعات
-export default async function MySubscriptions() {
+export default async function MySubscriptions({ searchParams }) {
+  searchParams = await searchParams;
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
   await ensure();
   const mine = s.guilds.filter((g) => !g.staff);
+  // رابط تاب خدمات الاشتراك القديم (?tab=services) بيتحول لمكانها الجديد في السايد بار
+  if (searchParams?.tab === 'services') redirect(mine[0] ? `/dashboard/${mine[0].id}/subscription-services` : '/dashboard');
   const ids = mine.map((g) => g.id);
   const [{ rows: subs }, { rows: pend }, { rows: pays }] = await Promise.all([
     q(`SELECT s.guild_id, s.expires_at, s.plan_id, p.name, p.price, p.duration_days FROM subscriptions s LEFT JOIN plans p ON p.id=s.plan_id WHERE s.guild_id = ANY($1::text[]) ORDER BY s.expires_at`, [ids]),
@@ -42,11 +44,6 @@ export default async function MySubscriptions() {
       inviteHref: `/invite?guild_id=${r.guild_id}`,
     };
   }).filter(Boolean);
-  const plat = await getPlatform().catch(() => null);
-  const services = plat ? Object.entries(SVC).filter(([key, v]) => isPremium(plat, key) && !v.soon).map(([key, v]) => ({
-    key, icon: v.icon, title: v.title, desc: v.desc,
-    guilds: mine.map((g) => ({ id: g.id, name: g.name, href: `/dashboard/${g.id}/s/${key}` })),
-  })) : [];
   const payments = pays.map((x) => ({
     id: x.id, plan: x.plan || '—', amount: x.amount_text || '—', days: x.days || 30, status: x.status, note: x.note || '',
     date: new Date(x.created_at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }),
@@ -58,8 +55,8 @@ export default async function MySubscriptions() {
       <main className="container">
         <h1>👑 إدارة الاشتراكات</h1>
         <p className="muted" style={{ margin: '4px 0 22px' }}>إدارة اشتراكات سيرفراتك وسجل كل طلبات الدفع بتاعتك.</p>
-        <SubsServicesNotice />
-        <SubsTabs rows={rows} payments={payments} services={services} />
+        <SubsServicesNotice guildId={mine[0]?.id} />
+        <SubsTabs rows={rows} payments={payments} />
       </main>
     </>
   );
