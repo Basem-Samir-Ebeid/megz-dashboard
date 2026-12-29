@@ -405,7 +405,7 @@ export default async function GuildPage({ params, searchParams }) {
           </div>
         ) : (
           <>
-            {tab === 'services' && <ServicesHub guildId={g.id} categories={[...CATEGORIES, ['premium', '👑 خدمات الاشتراك']]} services={Object.entries(SVC).filter(([key, v]) => serviceInScope('main', key) && (!v.only || v.only.includes(g.id))).map(([key, v]) => ({ key, cat: !!plat && !v.soon && isPremium(plat, key) ? 'premium' : v.cat, icon: v.icon, title: v.title, desc: v.desc, soon: !!v.soon, premium: !!plat && isPremium(plat, key), locked: !!plat && isPremium(plat, key) && !allowed(plat, sub, key) }))} />}
+            {tab === 'services' && <><p className="muted" style={{ margin: '0 0 14px' }}>الخدمات المجانية هنا، وخدمات الاشتراك 👑 تحكمها من زرار «خدمات الاشتراك» في السايد بار.</p><ServicesHub guildId={g.id} categories={CATEGORIES} services={Object.entries(SVC).filter(([key, v]) => serviceInScope('main', key) && !(!!plat && isPremium(plat, key)) && (!v.only || v.only.includes(g.id))).map(([key, v]) => ({ key, cat: v.cat, icon: v.icon, title: v.title, desc: v.desc, soon: !!v.soon, premium: false, locked: false }))} /></>}
             {tab === 'overview' && <Overview id={g.id} bg={bg} />}
             {tab === 'settings' && <Settings id={g.id} />}
             {tab === 'channels' && <Channels id={g.id} />}
