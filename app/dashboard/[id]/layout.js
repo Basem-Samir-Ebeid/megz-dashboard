@@ -3,7 +3,6 @@ import { cookies } from 'next/headers';
 import { BOT_COOKIE, normBot, botOf, serviceInScope } from '@/lib/familyScope';
 import Topbar from '@/components/Topbar';
 import Sidebar from '@/components/Sidebar';
-import SubsServicesNotice from '@/components/SubsServicesNotice';
 import { getSession } from '@/lib/session';
 import { getPlatform, getSub, getStates, isPremium, allowed, isOwner } from '@/lib/platform';
 import { SVC, CATEGORIES } from '@/lib/schema';
@@ -59,10 +58,10 @@ export default async function GuildLayout({ children, params }) {
   // 👑 خدمات الاشتراك في السايد بار (اتنقلت من تاب جوه إدارة الاشتراكات)
   general.splice(ownerNav ? 2 : 1, 0, { label: 'خدمات الاشتراك', icon: '👑', path: `${base}/subscription-services`, cta: true });
   let navGeneral = me.staff ? general.filter((it) => it.sec && (me.sections || []).includes(it.sec)) : general;
-  // 👑 خدمات الاشتراك ليها صفحة في السايد بار؛ والخدمات نفسها في كاتيجوريها بالتاج والقفل
+  // 👑 خدمات الاشتراك مفصولة من أقسام السايد بار؛ تحكمها من زرار «خدمات الاشتراك» وصفحة خدمات الاشتراك بس
   const groups0 = CATEGORIES.map(([ck, cl]) => ({
     title: cl,
-    items: Object.entries(SVC).filter(([key, v]) => serviceInScope(botId, key) && v.cat === ck && (!v.only || v.only.includes(params.id))).map(([key, v]) => ({
+    items: Object.entries(SVC).filter(([key, v]) => serviceInScope(botId, key) && !isPremium(p, key) && v.cat === ck && (!v.only || v.only.includes(params.id))).map(([key, v]) => ({
       label: v.title, icon: v.icon, path: `${base}/s/${key}`, soon: !!v.soon,
       dot: v.soon ? null : (p.disabled_services || []).includes(key) ? 'off' : st[key]?.enabled === false ? 'off' : 'on',
       crown: isPremium(p, key), locked: isPremium(p, key) && !allowed(p, sub, key),
@@ -94,7 +93,7 @@ export default async function GuildLayout({ children, params }) {
       {scoped && <div style={{ padding: '10px 18px', fontWeight: 800, borderBottom: `3px solid ${bot.color}` }}>{bot.icon} أنت بتتحكم في {bot.label} — خدماته بس اللي ظاهرة في السايد بار</div>}
       <div className="shell">
         <Sidebar general={[]} groups={sidebarGroups} />
-<div className="content"><SubsServicesNotice guildId={params.id} />{children}</div>
+<div className="content">{children}</div>
       </div>
     </>
   );
