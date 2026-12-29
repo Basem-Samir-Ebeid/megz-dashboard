@@ -13,7 +13,9 @@ export default async function PricingSection({ plans, freeCount, signedIn }) {
   if (!plans.length) return null;
   const lang = await getLang();
   const t = (x) => tr(lang, x);
-  const titleOf = (k) => (k === '*' ? t('كل الخدمات المدفوعة') : `${SVC[k]?.icon || ''} ${t(SVC[k]?.title || k)}`);
+  const titleOf = (k) => (k === '*' ? t('كل الخدمات المدفوعة') : t(SVC[k]?.title || k));
+  // فرق واحد واضح لكل خطة يتشاف من أول نظرة (تدقيق تصميم 2026-12-29)
+  const PLAN_DIFF = { Go: 'الأساسيات المدفوعة بسعر أقل', Prime: 'كل الخدمات المدفوعة + أولوية دعم', 'MêGz': 'كل حاجة + أولوية دعم قصوى ومميزات إضافية' };
   const days = (n) => {
     if (lang === 'ar') return n % 30 === 0 && n >= 30 ? `${n / 30} ${n / 30 === 1 ? 'شهر' : n / 30 === 2 ? 'شهرين' : 'شهور'}` : `${n} يوم`;
     return `${n} ${UNITS[lang] || UNITS.en}`;
@@ -48,11 +50,12 @@ export default async function PricingSection({ plans, freeCount, signedIn }) {
           const shown = f;
           return (
             <div key={pl.id} className={`card plan${pl.highlighted ? ' featured' : ''}`}>
-              {pl.highlighted && <span className="plan-badge">⭐ {t('الأفضل قيمة')}</span>}
+              {pl.highlighted && <span className="plan-badge">{t('الأفضل قيمة')}</span>}
               <h3>{pl.name}</h3>
               {pl.price && <div className="price">{pl.price}</div>}
               <div className="muted" style={{ fontSize: '.85rem' }}>{lang === 'ar' ? `المدة: ${days(pl.duration_days)}` : `${DUR[lang] || DUR.en}${days(pl.duration_days)}`}</div>
-              {pl.description && <p className="muted" style={{ margin: '8px 0' }}>{pl.description}</p>}
+              {PLAN_DIFF[pl.name] && <p style={{ margin: '8px 0', fontWeight: 800, color: '#f5c542' }}>{t(PLAN_DIFF[pl.name])}</p>}
+              {pl.description && pl.description !== PLAN_DIFF[pl.name] && <p className="muted" style={{ margin: '8px 0' }}>{pl.description}</p>}
               <PlanFeatures items={shown.map(titleOf)} moreLabel={t('خدمة أخرى')} showAllLabel={t('عرض الكل')} showLessLabel={t('عرض أقل')} />
               <a href={signedIn ? '/dashboard' : '/api/auth/login'} className="btn primary sm" style={{ marginTop: 14 }}>{t('اشترك من لوحة التحكم')}</a>
             </div>
@@ -66,7 +69,7 @@ export default async function PricingSection({ plans, freeCount, signedIn }) {
             <tr>
               <th style={{ padding: 10, borderBottom: '2px solid rgba(245,197,66,.5)' }}>{t('الميزة')}</th>
               {freeCount > 0 && <th style={{ padding: 10, borderBottom: '2px solid rgba(245,197,66,.5)' }}>{t('مجاني')}</th>}
-              {plans.map((pl) => <th key={pl.id} style={{ padding: 10, borderBottom: '2px solid rgba(245,197,66,.5)', color: pl.highlighted ? '#f5c542' : undefined }}>{pl.name}{pl.highlighted ? ' ⭐' : ''}</th>)}
+              {plans.map((pl) => <th key={pl.id} style={{ padding: 10, borderBottom: '2px solid rgba(245,197,66,.5)', color: pl.highlighted ? '#f5c542' : undefined }}>{pl.name}</th>)}
             </tr>
           </thead>
           <tbody>
@@ -74,7 +77,7 @@ export default async function PricingSection({ plans, freeCount, signedIn }) {
               [t('السعر'), '0', (pl) => pl.price || '—'],
               [t('المدة'), t('دائمًا'), (pl) => days(pl.duration_days)],
               [t('الخدمات المجانية'), freeCount > 0 ? freeCount : '✓', () => '✓'],
-              [t('الخدمات المدفوعة 👑'), '—', (pl) => (pl.features || []).includes('*') ? t('كلها') : (pl.features || []).length],
+              [t('الخدمات المدفوعة'), '—', (pl) => (pl.features || []).includes('*') ? t('كلها') : (pl.features || []).length],
               [t('MeGz Pop (موسيقى مجانية)'), '✓', () => '✓'],
               [t('Rock وJazz (موسيقى إضافية)'), '—', () => '✓'],
               [t('MeGz Islamic وحارس الصوت'), t('حسب بوابة الخدمة'), () => '✓'],
@@ -91,7 +94,7 @@ export default async function PricingSection({ plans, freeCount, signedIn }) {
         </table>
       </div>
       <p className="muted" style={{ textAlign: 'center', marginTop: 16 }}>
-        {t('خدمات الاشتراك 👑:')} {paidKeys.map((k) => titleOf(k)).join(' · ') || t('كل الخدمات المقفولة بالتاج في لوحة التحكم')}
+        {t('خدمات الاشتراك:')} {paidKeys.map((k) => titleOf(k)).join(' · ') || t('كل الخدمات المقفولة بالتاج في لوحة التحكم')}
       </p>
       <p className="muted" style={{ textAlign: 'center', maxWidth: 760, margin: '10px auto 0' }}>{PRIME_VS_MEGZ}</p>
       <p className="muted" style={{ textAlign: 'center', maxWidth: 760, margin: '6px auto 0' }}>{FREE_BASIC_LINE}</p>
