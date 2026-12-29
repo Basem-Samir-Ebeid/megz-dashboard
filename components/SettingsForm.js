@@ -39,7 +39,7 @@ export default function SettingsForm({ guildId, initial, textChannels, categorie
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(f),
       });
       const j = await r.json().catch(() => ({}));
-      setMsg(r.ok ? { ok: true, t: 'تم الحفظ ✅ — بيتطبق على البوت دلوقتي — عادةً بسرعة، وممكن ياخد لحد 5 دقايق.' } : { ok: false, t: j.error || 'حصل خطأ' });
+      setMsg(r.ok ? { ok: true, t: 'تم الحفظ ✅ — بيتطبق على البوت فورًا تقريبًا.' } : { ok: false, t: j.error || 'حصل خطأ' });
     } catch { setMsg({ ok: false, t: 'مشكلة في الاتصال' }); }
     setSaving(false);
   }

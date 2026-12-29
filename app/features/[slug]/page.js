@@ -2,21 +2,23 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { FEATURES, FEATURE_LIST } from '@/lib/features';
 import { VERIFIED_AT } from '@/lib/compare';
-import { SERVICE_TOTAL, SERVICE_FREE, PLAN_LINE, PRIME_VS_MEGZ } from '@/lib/catalog';
+import { PLAN_LINE, PRIME_VS_MEGZ, withServiceCounts } from '@/lib/catalog';
+import { getServiceCounts } from '@/lib/serviceCounts';
 
 // صفحة تسويقية ثابتة (محتوى عربي من الكود، من غير جلسة/DB): SSG + ISR يومي.
 // force-static بيخلي كوكي اللغة في الـlayout تتقرأ فاضية (عربي) فالصفحة تتكاش بأمان
 // ومفيش أي حالة مستخدم بتتشارك. صفحات الداشبورد/الأدمن/المصادقة مش بتتكاش أبدًا.
-export const dynamic = 'force-static';
-export const revalidate = 86400;
+// الأعداد بتتحسب من DB وقت العرض/إعادة التحقق (ISR كل ساعة) — مفيش حالة مستخدم هنا.
+export const revalidate = 3600;
 export function generateStaticParams() {
   return FEATURE_LIST.map((f) => ({ slug: f.slug }));
 }
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const f = Object.hasOwn(FEATURES, slug) ? FEATURES[slug] : null;
-  if (!f) return {};
+  const raw = Object.hasOwn(FEATURES, slug) ? FEATURES[slug] : null;
+  if (!raw) return {};
+  const f = withServiceCounts(raw, await getServiceCounts());
   return {
     title: f.title,
     description: f.description,
@@ -43,8 +45,10 @@ const S = {
 
 export default async function Page({ params }) {
   const { slug } = await params;
-  const f = Object.hasOwn(FEATURES, slug) ? FEATURES[slug] : null;
-  if (!f) notFound();
+  const raw = Object.hasOwn(FEATURES, slug) ? FEATURES[slug] : null;
+  if (!raw) notFound();
+  const counts = await getServiceCounts();
+  const f = withServiceCounts(raw, counts);
   const faqLd = {
     '@context': 'https://schema.org', '@type': 'FAQPage',
     mainEntity: f.faqs.map(([q, a]) => ({
@@ -58,7 +62,7 @@ export default async function Page({ params }) {
       <h1 style={S.h1}>{f.name} في M̷e̷G̷z̷</h1>
       <p>{f.intro}</p>
       <Link href="/family" style={S.cta}>أضف العيلة لسيرفرك</Link>
-      <p style={S.muted}>{SERVICE_TOTAL} خدمة، {SERVICE_FREE} منها مجانية. خطط اختيارية: {PLAN_LINE} عبر InstaPay. {PRIME_VS_MEGZ} آخر تحديث: {VERIFIED_AT}.</p>
+      <p style={S.muted}>{counts.total} خدمة، {counts.free} منها مجانية. خطط اختيارية: {PLAN_LINE} عبر InstaPay. {PRIME_VS_MEGZ} آخر تحديث: {VERIFIED_AT}.</p>
 
       <h2 style={S.h2}>إيه اللي بتقدمه الخدمة؟</h2>
       <ul>{f.points.map((x) => <li key={x}>{x}</li>)}</ul>
@@ -76,7 +80,7 @@ export default async function Page({ params }) {
 
       <h2 style={S.h2}>خدمات تانية</h2>
       <ul>
-        {FEATURE_LIST.filter((x) => x.slug !== f.slug).map((x) => (
+        {withServiceCounts(FEATURE_LIST, counts).filter((x) => x.slug !== f.slug).map((x) => (
           <li key={x.slug}><Link href={`/features/${x.slug}`}>{x.name}</Link></li>
         ))}
         <li><Link href="/compare">مقارنات M̷e̷G̷z̷ مع Vetox وMEE6 وProBot وDyno وSaqrBot وCarl-bot</Link></li>

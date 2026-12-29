@@ -4,6 +4,7 @@ import { q, pool } from '@/lib/db';
 import { getChannels, getRoles, isRiskyRole } from '@/lib/discord';
 import { logActivity } from '@/lib/platform';
 import { ensureStream, getStreamConfig, newOverlayToken, pushStreamEvent, STREAM_EVENT_TYPES } from '@/lib/stream';
+import { notifyConfig } from '@/lib/notify';
 
 export const dynamic = 'force-dynamic';
 
@@ -140,6 +141,7 @@ export async function POST(req, { params }) {
         [gid, !!b.enabled, kick || null, yt || null, channel || null, ppm,
           JSON.stringify(rewards), !!b.tts_enabled, b.songs_enabled !== false],
       );
+      await notifyConfig(gid, 'stream');
       return done('حفظ إعدادات البث', { config: cfg });
     }
 

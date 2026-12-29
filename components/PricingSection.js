@@ -2,14 +2,14 @@ import { SVC } from '@/lib/schema';
 import { getLang } from '@/lib/lang';
 import { tr } from '@/lib/en';
 import PlanFeatures from '@/components/PlanFeatures';
-import { SERVICE_TOTAL, FREE_BASIC_SERVICES, PRIME_VS_MEGZ, FREE_BASIC_LINE } from '@/lib/catalog';
+import { FREE_BASIC_SERVICES, PRIME_VS_MEGZ, FREE_BASIC_LINE } from '@/lib/catalog';
 
 const UNITS = { en: 'days', fr: 'jours', es: 'días', tr: 'gün', it: 'giorni' };
 const DUR = { en: 'Duration: ', fr: 'Durée : ', es: 'Duración: ', tr: 'Süre: ', it: 'Durata: ' };
 const FREE = { en: 'free services', fr: 'services gratuits', es: 'servicios gratis', tr: 'ücretsiz hizmet', it: 'servizi gratuiti' };
 
 // خطط وأسعار على الصفحة الرئيسية (عرض بس، الاشتراك نفسه من لوحة التحكم)
-export default async function PricingSection({ plans, freeCount, signedIn }) {
+export default async function PricingSection({ plans, freeCount, totalCount, signedIn }) {
   if (!plans.length) return null;
   const lang = await getLang();
   const t = (x) => tr(lang, x);
@@ -32,7 +32,7 @@ export default async function PricingSection({ plans, freeCount, signedIn }) {
             <h3>{t('مجاني')}</h3>
             <div className="price">0</div>
             <p className="muted">{t('الميزات الأساسية لأي سيرفر.')}</p>
-            <ul className="plan-list"><li>{lang === 'ar' ? `${freeCount} خدمة مجانية من أصل ${SERVICE_TOTAL}` : `${freeCount} ${FREE[lang] || FREE.en}`}</li><li>{t('لوحة تذاكر واحدة + حماية أساسية')}</li><li>{t('لوحة تحكم كاملة')}</li></ul>
+            <ul className="plan-list"><li>{lang === 'ar' ? `${freeCount} خدمة مجانية من أصل ${totalCount}` : `${freeCount} ${FREE[lang] || FREE.en}`}</li><li>{t('لوحة تذاكر واحدة + حماية أساسية')}</li><li>{t('لوحة تحكم كاملة')}</li></ul>
             <a href={signedIn ? '/dashboard' : '/api/auth/login'} className="btn primary sm" style={{ marginTop: 14 }}>{t('ابدأ مجانًا')}</a>
           </div>
         )}

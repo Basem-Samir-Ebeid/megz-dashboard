@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import { guard, bad } from '@/lib/guard';
 import { q } from '@/lib/db';
 import { logActivity } from '@/lib/platform';
+import { enqueueBotCommand } from '@/lib/botCommands';
 
 export const dynamic = 'force-dynamic';
 
@@ -74,9 +75,7 @@ export async function POST(req, { params }) {
     // عشان «تطبيق إعدادات البوت» يفضل شغال مع الإعداد الآمن.
     payload.components = ['roles', 'categories', 'channels', 'permissions', 'settings'];
   }
-  const { rows: [r] } = await q("INSERT INTO bot_commands(guild_id,kind,payload,created_by,created_by_name) VALUES($1,$2,$3,$4,$5) RETURNING id",
-    [params.id, `backup_${action}`, JSON.stringify(payload), g.session.user.id, g.session.user.name || null]);
-  try { await q("SELECT pg_notify('megz_bot_commands','1')"); } catch { /* polling fallback */ }
+  const r = { id: await enqueueBotCommand(params.id, `backup_${action}`, payload, g.session.user.id, g.session.user.name || null) };
   if (action === 'restore') await logActivity(params.id, g.session.user, 'backup', sourceGuild !== params.id ? `تطبيق قالب (${preset}) من النسخة #${bid} (سيرفر ${sourceGuild})` : `استعادة (${preset}${deleteExtra ? ' + حذف الزائد' : ''}) من النسخة #${bid}${applySettings && preset === 'safe' ? ' + إعدادات البوت' : ''}`);
   return NextResponse.json({ ok: true, id: r.id });
 }
