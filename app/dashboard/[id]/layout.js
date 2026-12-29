@@ -56,8 +56,10 @@ export default async function GuildLayout({ children, params }) {
   // 👨‍👩‍👧 عائلة البوتات: زرار في السايد بار للمالك بس (الصفحة نفسها مقفولة على المالك + بوابة الأدمن)
   const ownerNav = isOwner(s.user.id);
   if (ownerNav) general.splice(1, 0, { label: 'عائلة البوتات', icon: '👨‍👩‍👧', path: `${base}/family`, cta: true });
+  // 👑 خدمات الاشتراك في السايد بار (اتنقلت من تاب جوه إدارة الاشتراكات)
+  general.splice(ownerNav ? 2 : 1, 0, { label: 'خدمات الاشتراك', icon: '👑', path: `${base}/subscription-services`, cta: true });
   let navGeneral = me.staff ? general.filter((it) => it.sec && (me.sections || []).includes(it.sec)) : general;
-  // 👑 خدمات الاشتراك اتنقلت لتاب في صفحة إدارة الاشتراكات؛ الخدمات نفسها في كاتيجوريها بالتاج والقفل
+  // 👑 خدمات الاشتراك ليها صفحة في السايد بار؛ والخدمات نفسها في كاتيجوريها بالتاج والقفل
   const groups0 = CATEGORIES.map(([ck, cl]) => ({
     title: cl,
     items: Object.entries(SVC).filter(([key, v]) => serviceInScope(botId, key) && v.cat === ck && (!v.only || v.only.includes(params.id))).map(([key, v]) => ({
@@ -70,7 +72,7 @@ export default async function GuildLayout({ children, params }) {
   const isl = groups0.find((g) => g.title === '🕌 الخدمات الإسلامية');
   if (isl && botId === 'quran') isl.items.unshift({ label: 'إعداد سريع (إنشاء الرومات)', icon: '⚡', path: `${base}/islamic-setup` });
   const groups = me.staff ? [] : groups0;
-  const MAIN_N = me.staff ? 0 : ownerNav ? 11 : 10;
+  const MAIN_N = me.staff ? 0 : ownerNav ? 12 : 11;
   const sidebarGroups = scoped && !me.staff
     ? [
         // بوت بخدمات كتير (Quran): عناوين الكاتيجوري بتفضل؛ خدمة واحدة: قايمة مسطحة
@@ -80,6 +82,7 @@ export default async function GuildLayout({ children, params }) {
         // صحة البوت المختار نفسه (الصفحة بتقرا كوكي megz_bot) + العيلة للمالك
         { title: 'عام', items: [
           ...(ownerNav ? [{ label: 'عائلة البوتات', icon: '👨‍👩‍👧', path: `${base}/family`, cta: true }] : []),
+          { label: 'خدمات الاشتراك', icon: '👑', path: `${base}/subscription-services`, cta: true },
           { label: 'صحة البوت', icon: '🩺', path: `${base}/health` },
         ] },
       ].filter((g) => g.items.length)
@@ -91,7 +94,7 @@ export default async function GuildLayout({ children, params }) {
       {scoped && <div style={{ padding: '10px 18px', fontWeight: 800, borderBottom: `3px solid ${bot.color}` }}>{bot.icon} أنت بتتحكم في {bot.label} — خدماته بس اللي ظاهرة في السايد بار</div>}
       <div className="shell">
         <Sidebar general={[]} groups={sidebarGroups} />
-<div className="content"><SubsServicesNotice />{children}</div>
+<div className="content"><SubsServicesNotice guildId={params.id} />{children}</div>
       </div>
     </>
   );
