@@ -5,6 +5,8 @@ import { getChannels } from '@/lib/discord';
 import { logActivity } from '@/lib/platform';
 import { ensureGuildPlaylists, validatePlaylist } from '@/lib/guildPlaylists';
 import { normMusicBot } from '@/lib/family';
+import { enqueueBotCommand } from '@/lib/botCommands';
+import { notifyConfig } from '@/lib/notify';
 
 export const dynamic = 'force-dynamic';
 
@@ -76,12 +78,14 @@ export async function POST(req, { params }) {
           [params.id, v.name, JSON.stringify(v.items), g.session.user.id]);
         row = r.rows[0];
       }
+      await notifyConfig(params.id, 'music');
       await logActivity(params.id, g.session.user, 'music', `حفظ بلاي ليست سيرفر: ${v.name}`);
       return NextResponse.json({ ok: true, playlist: row });
     }
     if (action === 'delete') {
       const r = await q('DELETE FROM guild_playlists WHERE guild_id=$1 AND id=$2 RETURNING name', [params.id, Number(b.id)]);
       if (!r.rows[0]) return bad('البلاي ليست مش موجودة', 404);
+      await notifyConfig(params.id, 'music');
       await logActivity(params.id, g.session.user, 'music', `حذف بلاي ليست سيرفر: ${r.rows[0].name}`);
       return NextResponse.json({ ok: true });
     }
@@ -96,13 +100,10 @@ export async function POST(req, { params }) {
       const vc = { id: channelId, name: channelId };
       const { rows: [c] } = await q("SELECT COUNT(*)::int AS n FROM bot_commands WHERE guild_id=$1 AND status IN ('pending','running')", [params.id]);
       if (c.n >= 10) return bad('فيه أوامر كتير بانتظار التنفيذ، استنى شوية.');
-      const { rows: [r] } = await q(
-        "INSERT INTO bot_commands(guild_id,kind,payload,created_by,created_by_name) VALUES($1,'music_playlist',$2,$3,$4) RETURNING id",
-        [params.id, JSON.stringify({ playlist_id: pl.id, channel_id: channelId, target_bot: normMusicBot(b.target_bot) }), g.session.user.id, g.session.user.name || null]);
-      // إشعار فوري للبوت (LISTEN) — من غيره الأمر كان بيستنى دورة
-      // الاستطلاع الاحتياطية (5 دقايق) وده سبب تأخير التشغيل ربع ساعة
-      // مع تراكم أوامر. best-effort: الاستطلاع احتياطي لو فشل.
-      try { await q("SELECT pg_notify('megz_bot_commands','1')"); } catch { /* polling fallback */ }
+      // enqueueBotCommand بيدخل الأمر ويبعت pg_notify فوري للبوت
+      const r = { id: await enqueueBotCommand(params.id, 'music_playlist',
+        { playlist_id: pl.id, channel_id: channelId, target_bot: normMusicBot(b.target_bot) },
+        g.session.user.id, g.session.user.name || null) };
       await logActivity(params.id, g.session.user, 'music', `تشغيل بلاي ليست ${pl.name} في ${vc.name} من اللوحة`);
       return NextResponse.json({ ok: true, id: r.id });
     }

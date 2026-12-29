@@ -65,6 +65,7 @@ export default function MusicControl({ guildId }) {
           <option value="main">الرئيسي</option><option value="pop">MeGz Pop (مجاني)</option><option value="rock">MeGz Rock 👑</option><option value="jazz">MeGz Jazz 👑</option>
         </select>
         <span className="hint">الأوامر بتروح للبوت المختار — Pop مجاني، وRock/Jazz للمشتركين 👑، وكل بوت يقدر يشغّل في روم مختلفة في نفس الوقت.</span>
+        {data?.legacy_state && <span className="hint">حالة التشغيل المعروضة لسه من الصف المشترك القديم لحد ما يتحدث البوت.</span>}
       </div>
       {data && !data.online && <div className="msg err" style={{ marginBottom: 12 }}>البوت المختار أوفلاين دلوقتي، الأوامر مش هتتنفّذ.</div>}
       <div className="card" style={{ marginBottom: 16 }}>

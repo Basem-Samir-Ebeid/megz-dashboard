@@ -3,6 +3,8 @@ import { guard, bad } from '@/lib/guard';
 import { q } from '@/lib/db';
 import { logActivity } from '@/lib/platform';
 import { getRoles, getChannels, isDangerousRole, dangerousPermsOf } from '@/lib/discord';
+import { notifyConfig } from '@/lib/notify';
+import { enqueueBotCommand } from '@/lib/botCommands';
 
 export const dynamic = 'force-dynamic';
 // 🧠 الأوامر الذكية والإشراف: محرر أوامر مخصصة سهل (شروط/أزرار/دخل) + استثناءات
@@ -22,13 +24,10 @@ async function mergeConfig(gid, service, patch) {
   await q(`INSERT INTO service_config(guild_id,service,config) VALUES($1,$2,$3)
     ON CONFLICT (guild_id,service) DO UPDATE SET config = service_config.config || EXCLUDED.config`,
     [gid, service, JSON.stringify(patch)]);
+  await notifyConfig(gid, service);
 }
 async function queueBot(gid, kind, payload, me) {
-  const { rows: [r] } = await q(
-    'INSERT INTO bot_commands(guild_id,kind,payload,created_by,created_by_name) VALUES($1,$2,$3,$4,$5) RETURNING id',
-    [gid, kind, JSON.stringify(payload), me.id, me.name || null]);
-  await q("SELECT pg_notify('megz_bot_commands', $1)", [String(r.id)]).catch(() => {});
-  return r.id;
+  return enqueueBotCommand(gid, kind, payload, me.id, me.name || null);
 }
 
 function sanitizeCommand(c) {

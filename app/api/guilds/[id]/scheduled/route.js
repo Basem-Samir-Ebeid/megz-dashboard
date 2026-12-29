@@ -3,6 +3,7 @@ import { guard, bad } from '@/lib/guard';
 import { q } from '@/lib/db';
 import { getChannels } from '@/lib/discord';
 import { logActivity } from '@/lib/platform';
+import { notifyConfig } from '@/lib/notify';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +23,7 @@ export async function POST(req, { params }) {
   try { b = await req.json(); } catch { return bad('بيانات غير صالحة'); }
   if (b.action === 'cancel') {
     await q("UPDATE scheduled_messages SET status='deleted' WHERE id=$1 AND guild_id=$2", [Number(b.id), params.id]);
+    await notifyConfig(params.id, 'scheduled');
     return NextResponse.json({ ok: true });
   }
   const channel = String(b.channel_id || '');
@@ -41,6 +43,7 @@ export async function POST(req, { params }) {
   if (c.n >= 25) return bad('وصلت الحد الأقصى (25 رسالة مجدولة).');
   await q('INSERT INTO scheduled_messages(guild_id,channel_id,content,embed,run_at,repeat,created_by) VALUES($1,$2,$3,$4,$5,$6,$7)',
     [params.id, channel, content, title || description ? JSON.stringify({ title, description, color }) : null, when, repeat, g.session.user.id]);
+  await notifyConfig(params.id, 'scheduled');
   await logActivity(params.id, g.session.user, 'bridge', 'جدولة رسالة');
   return NextResponse.json({ ok: true });
 }
