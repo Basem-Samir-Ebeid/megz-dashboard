@@ -1,3 +1,4 @@
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { q, ensure } from '@/lib/db';
 import { SUPPORT_URL } from '@/lib/links';
 import { botWatch } from '@/lib/botwatch';
@@ -34,18 +35,18 @@ export default async function Status() {
   const speed = ping == null ? '-' : ping < 200 ? t('ممتازة') : ping < 500 ? t('كويسة') : t('بطيئة');
   return (
     <div style={{ maxWidth: 760, margin: '0 auto', padding: '24px 14px' }}>
-      <div className="card" style={{ textAlign: 'center', padding: '28px 16px', borderColor: online ? '#2ecc71' : '#ff5c7a' }}>
+      <AxCard className="card" style={{ textAlign: 'center', padding: '28px 16px', borderColor: online ? '#2ecc71' : '#ff5c7a' }}>
         <div style={{ fontSize: '2.4rem' }}>{online ? '🟢' : '🔴'}</div>
         <h1 style={{ fontSize: '1.6rem', margin: '6px 0' }}>{online ? t('M̷e̷G̷z̷ شغال') : t('M̷e̷G̷z̷ واقف دلوقتي')}</h1>
         <div className="muted">{online ? t('كل الخدمات شغالة.') : t('بنشتغل على إرجاعه. جرّب كمان شوية.')}</div>
-      </div>
+      </AxCard>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))', gap: 10, margin: '12px 0' }}>
-        <div className="card"><div className="muted">{t('السيرفرات')}</div><h2>{s?.guild_count ?? '-'}</h2></div>
-        <div className="card"><div className="muted">{t('سرعة الاستجابة')}</div><h2>{online && ping != null ? `${ping}ms · ${speed}` : '-'}</h2></div>
-        <div className="card"><div className="muted">{t('شغال من')}</div><h2>{online && s?.started_at ? fmtDur(Date.now() - new Date(s.started_at).getTime()) : '-'}</h2></div>
+        <AxCard className="card"><div className="muted">{t('السيرفرات')}</div><h2>{s?.guild_count ?? '-'}</h2></AxCard>
+        <AxCard className="card"><div className="muted">{t('سرعة الاستجابة')}</div><h2>{online && ping != null ? `${ping}ms · ${speed}` : '-'}</h2></AxCard>
+        <AxCard className="card"><div className="muted">{t('شغال من')}</div><h2>{online && s?.started_at ? fmtDur(Date.now() - new Date(s.started_at).getTime()) : '-'}</h2></AxCard>
       </div>
       {family.length > 0 && (
-        <div className="card status-rows" style={{ marginBottom: 12 }}>
+        <AxCard className="card status-rows" style={{ marginBottom: 12 }}>
           <h2>{t('عائلة البوتات')}</h2>
           {family.map((b) => (
             <div key={b.bot_id} className="row" style={{ borderBottom: '1px dashed var(--border)' }}>
@@ -53,9 +54,9 @@ export default async function Status() {
               <span className="muted">{b.online ? `${b.guilds ?? '-'} · ${b.ping != null ? `${b.ping}ms` : '-'}` : t('واقف')}</span>
             </div>
           ))}
-        </div>
+        </AxCard>
       )}
-      <div className="card status-rows">
+      <AxCard className="card status-rows">
         <h2>{t('آخر الانقطاعات')}</h2>
         {!inc.length ? <div className="empty">{t('مفيش انقطاعات مسجلة.')}</div> : inc.map((i, n) => (
           <div key={n} className="row" style={{ borderBottom: '1px dashed var(--border)' }}>
@@ -64,7 +65,7 @@ export default async function Status() {
           </div>
         ))}
         {SUPPORT_URL && <p className="muted" style={{ marginTop: 10 }}>{t('لو فيه مشكلة:')} <a href={SUPPORT_URL} style={{ textDecoration: 'underline' }}>{t('سيرفر الدعم')}</a></p>}
-      </div>
+      </AxCard>
     </div>
   );
 }

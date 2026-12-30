@@ -1,4 +1,6 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
+import { Button as AxButton } from '@astryxdesign/core/Button';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 // كتالوج قوالب السيرفرات + بطاقة بروفايل البوت لكل سيرفر.
@@ -78,7 +80,7 @@ export default function TemplatesCatalog({ guilds, templates }) {
 
   return (
     <div>
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2 style={{ marginTop: 0 }}>🧩 قوالب سيرفرات جاهزة</h2>
         <p className="muted">
           اختار قالب وهيتبني فوق سيرفرك الحالي <b>بالدمج</b>: البوت بينشئ الرومات والرتب الناقصة بس،
@@ -94,15 +96,14 @@ export default function TemplatesCatalog({ guilds, templates }) {
         ) : <p className="muted">سجّل دخولك بحساب ديسكورد عشان تطبّق قالب على سيرفرك.</p>}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
           {cats.map((c) => (
-            <button key={c} type="button" className="btn sm" onClick={() => setCat(c)}
-              style={cat === c ? { outline: '2px solid currentColor' } : undefined}>{c}</button>
+            <AxButton key={c} label={c} variant={cat === c ? 'primary' : 'secondary'} size="sm" onClick={() => setCat(c)} style={{ minHeight: 40 }} />
           ))}
         </div>
         {msg && <p style={{ marginTop: 12 }}>{msg}</p>}
-      </div>
+      </AxCard>
 
       {preview && (
-        <div className="card" style={{ marginBottom: 16, border: '2px solid #f39c12' }}>
+        <AxCard className="card" style={{ marginBottom: 16, border: '2px solid #f39c12' }}>
           <h3 style={{ marginTop: 0 }}>⚠️ تأكيد تطبيق «{preview.title}» — فاضل {left} ثانية</h3>
           <p>
             هيتنشئ: <b>{preview.missing.categories.length}</b> تصنيف،{' '}
@@ -117,19 +118,15 @@ export default function TemplatesCatalog({ guilds, templates }) {
             <p className="muted">الرتب الجديدة: {preview.missing.roles.join('، ')}</p>
           )}
           <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" className="btn" onClick={doApply} disabled={busy === 'apply'}>
-              {busy === 'apply' ? 'جارٍ التسجيل…' : '✅ أكّد وطبّق بالدمج'}
-            </button>
-            <button type="button" className="btn sm" onClick={() => { clearInterval(timer.current); setPreview(null); }}>
-              إلغاء
-            </button>
+            <AxButton label={busy === 'apply' ? 'جارٍ التسجيل…' : '✅ أكّد وطبّق بالدمج'} variant="primary" onClick={doApply} isDisabled={busy === 'apply'} style={{ minHeight: 44 }} />
+            <AxButton label="إلغاء" variant="secondary" size="sm" onClick={() => { clearInterval(timer.current); setPreview(null); }} style={{ minHeight: 40 }} />
           </div>
-        </div>
+        </AxCard>
       )}
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))', gap: 16 }}>
         {shown.map((t) => (
-          <div key={t.key} className="card">
+          <AxCard key={t.key} className="card">
             <h3 style={{ marginTop: 0 }}>{t.icon} {t.title}{t.premium ? ' 👑 للمشتركين' : ''}</h3>
             <p className="muted">{t.desc}</p>
             <p className="muted">
@@ -137,15 +134,11 @@ export default function TemplatesCatalog({ guilds, templates }) {
               🎭 {t.counts.roles} رتبة · الحجم: {t.counts.size} · استُخدم {uses[t.key] ?? t.uses ?? 0} مرة
             </p>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <button type="button" className="btn sm" onClick={() => setOpen(open === t.key ? null : t.key)}>
-                {open === t.key ? 'إخفاء المعاينة' : '👁️ معاينة البنية'}
-              </button>
+              <AxButton label={open === t.key ? 'إخفاء المعاينة' : '👁️ معاينة البنية'} variant="secondary" size="sm" onClick={() => setOpen(open === t.key ? null : t.key)} style={{ minHeight: 40 }} />
               {t.premium && subscribed === false ? (
-                <a className="btn sm" href="/#pricing">🔒 للمشتركين — اشترك في أي خطة</a>
+                <AxButton href="/#pricing" label="🔒 للمشتركين — اشترك في أي خطة" variant="secondary" size="sm" style={{ minHeight: 40 }} />
               ) : (
-                <button type="button" className="btn sm" disabled={!gid || busy === t.key} onClick={() => doPreview(t)}>
-                  {busy === t.key ? 'جارٍ الفحص…' : '🧩 تطبيق بالدمج'}
-                </button>
+                <AxButton label={busy === t.key ? 'جارٍ الفحص…' : '🧩 تطبيق بالدمج'} variant="secondary" size="sm" isDisabled={!gid || busy === t.key} onClick={() => doPreview(t)} style={{ minHeight: 40 }} />
               )}
             </div>
             {open === t.key && (
@@ -164,7 +157,7 @@ export default function TemplatesCatalog({ guilds, templates }) {
                 ))}
               </div>
             )}
-          </div>
+          </AxCard>
         ))}
       </div>
 
@@ -217,7 +210,7 @@ function BotProfileCard({ guildId, poll }) {
   }
 
   return (
-    <div className="card" style={{ marginTop: 16 }}>
+    <AxCard className="card" style={{ marginTop: 16 }}>
       <h3 style={{ marginTop: 0 }}>🎭 بروفايل البوت في سيرفرك 👑 Prime+</h3>
       <p className="muted">
         اسم وصورة وغلاف وبايو خاصة بالسيرفر ده بس — باقي السيرفرات بتفضل بالمظهر الافتراضي.
@@ -241,12 +234,10 @@ function BotProfileCard({ guildId, poll }) {
             placeholder="سطرين يعرفوا الأعضاء بالبوت في سيرفرك…" />
         </label>
         <div>
-          <button type="button" className="btn" onClick={submit} disabled={busy || (gate && !gate.prime_plus)}>
-            {busy ? 'جارٍ التسجيل…' : 'تطبيق البروفايل'}
-          </button>
+          <AxButton label={busy ? 'جارٍ التسجيل…' : 'تطبيق البروفايل'} variant="primary" onClick={submit} isDisabled={busy || (gate && !gate.prime_plus)} style={{ minHeight: 44 }} />
         </div>
         {msg && <p>{msg}</p>}
       </div>
-    </div>
+    </AxCard>
   );
 }

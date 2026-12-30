@@ -1,3 +1,5 @@
+import { Card as AxCard } from '@astryxdesign/core/Card';
+import { Button as AxButton } from '@astryxdesign/core/Button';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import Topbar from '@/components/Topbar';
@@ -60,12 +62,12 @@ export default async function Servers() {
                 </p>
               )}
             </div>
-            <Link href="/dashboard/subscriptions" className="btn srv-subs">{t('اشتراكاتي')}</Link>
+            <AxButton href="/dashboard/subscriptions" label={t('اشتراكاتي')} variant="secondary" className="srv-subs" style={{ minHeight: 44 }} />
           </header>
           {!list.length ? (
-            <div className="card empty srv-empty">
+            <AxCard className="card empty srv-empty">
               <p>{t('مفيش سيرفرات بصلاحية إدارة على حسابك.')}</p>
-            </div>
+            </AxCard>
           ) : (
             <div className="srv-grid">
               {list.map((g) => {
@@ -80,7 +82,7 @@ export default async function Servers() {
                 if (g.owner) meta.push(t('المالك'));
                 else if (g.staff) meta.push(t('طاقم'));
                 return (
-                  <article key={g.id} className={`srv-card${inGuild ? '' : ' srv-card-off'}`}>
+                  <AxCard key={g.id} className={`srv-card${inGuild ? '' : ' srv-card-off'}`}>
                     {icon ? <img className="srv-ava" src={icon} alt="" /> : <div className="srv-ava srv-ph">{g.name[0]}</div>}
                     <div className="srv-info">
                       <div className="srv-name-row">
@@ -94,9 +96,9 @@ export default async function Servers() {
                       </p>
                     </div>
                     {inGuild
-                      ? <Link href={`/dashboard/${g.id}`} className="btn primary srv-act">{t('إدارة')}<span className="srv-arrow" aria-hidden="true">←</span></Link>
-                      : <a href={`/invite?guild_id=${g.id}`} className="btn srv-act">{t('إضافة العيلة')}</a>}
-                  </article>
+                      ? <AxButton href={`/dashboard/${g.id}`} label={t('إدارة')} variant="primary" className="srv-act" style={{ minHeight: 44 }} />
+                      : <AxButton href={`/invite?guild_id=${g.id}`} label={t('إضافة العيلة')} variant="secondary" className="srv-act" style={{ minHeight: 44 }} />}
+                  </AxCard>
                 );
               })}
             </div>

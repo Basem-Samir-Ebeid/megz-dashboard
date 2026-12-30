@@ -1,3 +1,5 @@
+import { Card as AxCard } from '@astryxdesign/core/Card';
+import { Button as AxButton } from '@astryxdesign/core/Button';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getSession } from '@/lib/session';
@@ -26,20 +28,20 @@ export default async function SubscriptionServices({ params }) {
         الخدمات المميزة اللي بيفتحها اشتراك سيرفرك. إدارة الاشتراك نفسه وسجل المدفوعات من قائمة البروفايل فوق.
       </p>
       {!services.length ? (
-        <div className="card empty"><p>مفيش خدمات اشتراك متاحة حاليًا.</p></div>
+        <AxCard className="card empty"><p>مفيش خدمات اشتراك متاحة حاليًا.</p></AxCard>
       ) : (
         <div className="grid g3">
           {services.map((sv) => (
-            <div key={sv.key} className="card" style={{ padding: 18 }}>
+            <AxCard key={sv.key} className="card" style={{ padding: 18 }}>
               <h3 style={{ margin: '0 0 6px' }}>{sv.icon} {sv.title} 👑</h3>
               <p className="muted" style={{ margin: '0 0 14px' }}>{sv.desc}</p>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                <Link href={`${base}/s/${sv.key}`} className="btn sm primary">افتح الخدمة</Link>
+                <AxButton href={`${base}/s/${sv.key}`} label="افتح الخدمة" variant="primary" size="sm" style={{ minHeight: 40 }} />
                 {sv.locked
-                  ? <><span className="badge amber">🔒 للمشتركين</span><Link href={`${base}/subscription`} className="btn sm">اشترك</Link></>
+                  ? <><span className="badge amber">🔒 للمشتركين</span><AxButton href={`${base}/subscription`} label="اشترك" variant="secondary" size="sm" style={{ minHeight: 40 }} /></>
                   : <span className="badge green">مفتوحة باشتراكك ✅</span>}
               </div>
-            </div>
+            </AxCard>
           ))}
         </div>
       )}

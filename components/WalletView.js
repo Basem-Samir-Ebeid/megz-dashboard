@@ -1,4 +1,6 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
+import { Button as AxButton } from '@astryxdesign/core/Button';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { notify } from './Dialog';
@@ -29,10 +31,10 @@ export default function WalletView({ info, rows }) {
         <div className="wl-stat"><span className="muted">النهاردة (ألعاب)</span><b>{info.todayGames}/{info.caps.games}</b></div>
       </div>
       <div className="btns" style={{ marginBottom: 16 }}>
-        <button className="btn primary" disabled={busy || info.checkedToday || info.frozen} onClick={claim}>{info.checkedToday ? '✅ سجّلت النهاردة' : '🎁 تسجيل يومي (+5)'}</button>
-        <a className="btn" href="/dashboard">افتح سيرفر وروح لمعرض القوالب</a>
+        <AxButton label={info.checkedToday ? '✅ سجّلت النهاردة' : '🎁 تسجيل يومي (+5)'} variant="primary" isDisabled={busy || info.checkedToday || info.frozen} onClick={claim} style={{ minHeight: 44 }} />
+        <AxButton href="/dashboard" label="افتح سيرفر وروح لمعرض القوالب" variant="secondary" style={{ minHeight: 44 }} />
       </div>
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <b>إزاي تكسب</b>
         <ul style={{ margin: '8px 0 0', paddingInlineStart: 20, lineHeight: 1.9 }}>
           <li>تسجيل يومي +5. تتابع 7 أيام +10، و30 يوم +30.</li>
@@ -42,8 +44,8 @@ export default function WalletView({ info, rows }) {
           <li>تجديد اشتراك +50. ألعاب البوت: +20 لكل فوز (لحد {info.caps.games} في اليوم).</li>
           <li>مكافآت السيرفرات بتتحسب بس لو السيرفر فيه {info.min.members} عضو على الأقل ومر عليه {info.min.days} أيام، ولمالك السيرفر.</li>
         </ul>
-      </div>
-      <div className="card">
+      </AxCard>
+      <AxCard className="card">
         <b>آخر العمليات</b>
         {rows.length === 0 ? <div className="muted" style={{ marginTop: 8 }}>لسه مفيش عمليات.</div> : (
           <table className="wl-led"><tbody>
@@ -57,7 +59,7 @@ export default function WalletView({ info, rows }) {
             ))}
           </tbody></table>
         )}
-      </div>
+      </AxCard>
     </div>
   );
 }
