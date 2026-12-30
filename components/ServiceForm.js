@@ -280,10 +280,10 @@ export default function ServiceForm({ guildId, service, svc, initial, ctx: ctx0 
     return r.ok ? { ok: true, t: j.message || 'تم ✅' } : { ok: false, t: j.error || 'حصل خطأ' };
   }
   async function save() {
-    setSaving(true); setMsg(null); setActMsg({});
+    setSaving(true); setMsg({ ok: true, t: '⏳ بيتطبق… بنحفظ الإعدادات وبنوصلها للبوت.' }); setActMsg({});
     try {
       const r = await post(`/api/guilds/${guildId}/config/${service}`, { values });
-      setMsg(r.ok ? { ok: true, t: 'تم الحفظ ✅ — بيتطبق على البوت خلال 30 ثانية.' } : r);
+      setMsg(r.ok ? { ok: true, t: 'تم الحفظ ✅ — بيتطبق على البوت فورًا تقريبًا.' } : r);
     } catch { setMsg({ ok: false, t: 'مشكلة في الاتصال' }); }
     setSaving(false);
   }
@@ -295,7 +295,7 @@ export default function ServiceForm({ guildId, service, svc, initial, ctx: ctx0 
     try {
       const sv = await post(`/api/guilds/${guildId}/config/${service}`, { values });
       if (!sv.ok) { setActMsg((m) => ({ ...m, [slot]: sv })); return; }
-      setMsg({ ok: true, t: 'تم الحفظ ✅ — بيتطبق على البوت خلال 30 ثانية.' });
+      setMsg({ ok: true, t: 'تم الحفظ ✅ — بيتطبق على البوت فورًا تقريبًا.' });
     } catch { setActMsg((m) => ({ ...m, [slot]: { ok: false, t: 'مشكلة في الاتصال' } })); return; }
     await run(key, { index: i, channel }, slot);
   }

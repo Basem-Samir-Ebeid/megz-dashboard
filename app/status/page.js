@@ -49,7 +49,7 @@ export default async function Status() {
           <h2>{t('عائلة البوتات')}</h2>
           {family.map((b) => (
             <div key={b.bot_id} className="row" style={{ borderBottom: '1px dashed var(--border)' }}>
-              <span>{b.online ? '🟢' : '🔴'} {b.name}</span>
+              <span>{b.online ? '🟢' : '🔴'} {b.name}{b.version ? <span className="muted"> · v{b.version}</span> : null}</span>
               <span className="muted">{b.online ? `${b.guilds ?? '-'} · ${b.ping != null ? `${b.ping}ms` : '-'}` : t('واقف')}</span>
             </div>
           ))}

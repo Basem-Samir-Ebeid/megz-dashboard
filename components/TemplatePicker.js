@@ -16,8 +16,10 @@ export default function TemplatePicker({ f, value, onChange, unlocked = [], open
   const [tab, setTab] = useState('all');
   const [page, setPage] = useState(0);
   const isInfo = f.kind === 'info';
-  const inRange = (i) => isInfo ? (i >= WT.IN0 && i < WT.MG0) || i >= WT.MG0 + WT.MG.length : i < WT.IN0 || (i >= WT.MG0 && i < WT.MG0 + WT.MG.length);
+  const inRange = (i) => isInfo ? (i >= WT.IN0 && i < WT.MG0) || (i >= WT.MG0 + WT.MG.length && i < WT.NB0) || i === WT.NB0 + 1 : i < WT.IN0 || (i >= WT.MG0 && i < WT.MG0 + WT.MG.length) || i === WT.NB0;
   const ids = []; for (let i = 0; i < WT.COUNT; i++) if (inRange(i) && (tab === 'all' || (tab === 'megz' ? i >= WT.MG0 : tab === 'glass' ? (i >= WT.CLASSIC && i < WT.PB0) : tab === 'pb' ? (i >= WT.PB0 && i < WT.IN0) : WT.tierOf(i) === tab))) ids.push(i);
+  // «أسود ليلي» وعائلة موف MeGz في أول المعرض دايمًا، بدل ما يضيعوا في آخر صفحة من آلاف القوالب.
+  ids.sort((a, b) => ((b >= WT.NB0) - (a >= WT.NB0)) || ((b >= WT.MG0) - (a >= WT.MG0)) || (a - b));
   const pages = Math.max(1, Math.ceil(ids.length / PER));
   const show = ids.slice(page * PER, page * PER + PER);
   const can = (i) => WT.tierOf(i) === 'free' || unlocked.includes(i);

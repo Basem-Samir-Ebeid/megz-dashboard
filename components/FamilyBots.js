@@ -27,7 +27,7 @@ export default function FamilyBots() {
       <h2>👨‍👩‍👧 عائلة البوتات</h2>
       <div className="hint" style={{ marginBottom: 10 }}>حالة كل بوت من نبضه (أونلاين = نبض آخر 3 دقايق). حط الـ Client ID بتاع كل بوت عشان يتولّد رابط دعوته بصلاحيات دوره.</div>
       {msg && <div className="msg" style={{ marginBottom: 10 }}>{msg}</div>}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 10 }}>
+      <div className="grid family-grid" style={{ gap: 10 }}>
         {family.map((bot) => {
           const d = draft[bot.bot_id] || {};
           return (

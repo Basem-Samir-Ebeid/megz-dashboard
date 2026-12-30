@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getLang } from '@/lib/lang';
-import { SUPPORT_URL, INVITE_URL } from '@/lib/links';
+import { SUPPORT_URL } from '@/lib/links';
 import { tr } from '@/lib/en';
 
 
@@ -33,11 +33,11 @@ export default async function Footer() {
           <Link href="/compare" className="flink"><span>{t('المقارنات')}</span></Link>
           <Link href="/best-discord-bots" className="flink"><span>{t('أفضل بوتات ديسكورد')}</span></Link>
           <Link href="/features" className="flink"><span>{t('كل المميزات')}</span></Link>
-          <Link href="/status" className="flink"><span>{t('حالة البوت')}</span></Link>
+          <Link href="/status" className="flink"><span>{t('حالة العيلة')}</span></Link>
           <Link href="/privacy" className="flink"><span>{t('الخصوصية')}</span></Link>
           <Link href="/terms" className="flink"><span>{t('الشروط')}</span></Link>
           <Link href="/refund" className="flink"><span>{t('الاسترجاع')}</span></Link>
-          <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" className="flink"><Ico d="plus" /><span>{t('إضافة البوت')}</span></a>
+          <Link href="/family" className="flink"><Ico d="plus" /><span>{t('أضف العيلة لسيرفرك')}</span></Link>
         </nav>
         <div className="footer-cols">
           <div className="footer-col">
@@ -60,8 +60,8 @@ export default async function Footer() {
           <div className="footer-col">
             <h4>{t('تواصل')}</h4>
             {SUPPORT_URL ? <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">{t('سيرفر الدعم')}</a> : null}
-            <a href={INVITE_URL} target="_blank" rel="noopener noreferrer">{t('إضافة البوت')}</a>
-            <Link href="/status">{t('حالة البوت')}</Link>
+            <Link href="/family">{t('أضف العيلة لسيرفرك')}</Link>
+            <Link href="/status">{t('حالة العيلة')}</Link>
           </div>
         </div>
         <div className="footer-wordmark" aria-hidden="true">M̷e̷G̷z̷</div>

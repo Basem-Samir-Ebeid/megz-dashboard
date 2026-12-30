@@ -1,12 +1,18 @@
 import { redirect } from 'next/navigation';
+import { cookies } from 'next/headers';
+import { BOT_COOKIE, normBot } from '@/lib/familyScope';
 import IslamicSetup from '@/components/IslamicSetup';
 import { getSession, hasGuild } from '@/lib/session';
 import { ensure } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
-export default async function IslamicSetupPage({ params }) {
+export default async function IslamicSetupPage({ params, searchParams }) {
   params = await params; // Next 15: params is a Promise
+  searchParams = await searchParams;
+  // الإعداد الإسلامي في لوحة بوت القرآن بس
+  const botId = normBot(searchParams?.bot || (await cookies()).get(BOT_COOKIE)?.value);
+  if (botId !== 'quran') redirect(`/dashboard/${params.id}/islamic-setup?bot=quran`);
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
   if (!hasGuild(s, params.id)) redirect('/dashboard');

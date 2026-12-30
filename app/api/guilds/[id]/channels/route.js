@@ -3,6 +3,7 @@ import { getSession, hasGuild } from '@/lib/session';
 import { getChannels } from '@/lib/discord';
 import { q, ensure } from '@/lib/db';
 import { ALL } from '@/lib/services';
+import { notifyConfig } from '@/lib/notify';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,5 +50,6 @@ export async function POST(req, { params }) {
        ON CONFLICT (guild_id,channel_id) DO UPDATE SET services=EXCLUDED.services`,
       [id, entries.map(([c]) => c), entries.map(([, v]) => v.join(','))]);
   }
+  await notifyConfig(id, 'channel_rules');
   return NextResponse.json({ ok: true });
 }

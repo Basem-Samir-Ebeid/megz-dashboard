@@ -1,21 +1,23 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { COMPARE, COMPARE_LIST, VERIFIED_AT, scoreOf } from '@/lib/compare';
-import { INVITE_URL } from '@/lib/links';
+import { PLAN_LINE, PRIME_VS_MEGZ, FREE_BASIC_LINE, withServiceCounts } from '@/lib/catalog';
+import { getServiceCounts } from '@/lib/serviceCounts';
 
 // صفحة تسويقية ثابتة (محتوى عربي من الكود، من غير جلسة/DB): SSG + ISR يومي.
 // force-static بيخلي كوكي اللغة في الـlayout تتقرأ فاضية (عربي) فالصفحة تتكاش بأمان
 // ومفيش أي حالة مستخدم بتتشارك. صفحات الداشبورد/الأدمن/المصادقة مش بتتكاش أبدًا.
-export const dynamic = 'force-static';
-export const revalidate = 86400;
+// الأعداد بتتحسب من DB وقت العرض/إعادة التحقق (ISR كل ساعة) — مفيش حالة مستخدم هنا.
+export const revalidate = 3600;
 export function generateStaticParams() {
   return COMPARE_LIST.map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const c = Object.hasOwn(COMPARE, slug) ? COMPARE[slug] : null;
-  if (!c) return {};
+  const raw = Object.hasOwn(COMPARE, slug) ? COMPARE[slug] : null;
+  if (!raw) return {};
+  const c = withServiceCounts(raw, await getServiceCounts());
   return {
     title: c.title,
     description: c.description,
@@ -54,8 +56,9 @@ const S = {
 
 export default async function Page({ params }) {
   const { slug } = await params;
-  const c = Object.hasOwn(COMPARE, slug) ? COMPARE[slug] : null;
-  if (!c) notFound();
+  const raw = Object.hasOwn(COMPARE, slug) ? COMPARE[slug] : null;
+  if (!raw) notFound();
+  const c = withServiceCounts(raw, await getServiceCounts());
   const score = scoreOf(c);
 
   const faqLd = {
@@ -78,7 +81,7 @@ export default async function Page({ params }) {
         <strong>🏆 الفائز للسيرفر العربي: M̷e̷G̷z̷</strong> — بيكسب {score.us} من {score.total} معايير في جدول المقارنة تحت (المعيار محسوب لصالح صاحب السيرفر العربي، وانتشار المنافس الأقدم معلن صراحة).
         <br />{c.verdict}
         <br />
-        <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" style={S.cta}>جرّب M̷e̷G̷z̷ مجانًا</a>
+        <Link href="/family" style={S.cta}>أضف العيلة لسيرفرك</Link>
       </section>
 
       <div style={S.cols}>
@@ -120,7 +123,7 @@ export default async function Page({ params }) {
       <p style={S.muted}>
         ملاحظات: «غير منشور/غير مؤكد» تعني أن المعلومة لم تكن مؤكدة من الصفحات العامة للمنافس بتاريخ {VERIFIED_AT}،
         وليست ادعاءً بغياب الميزة. أسعار وخطط المنافسين تتغير — راجع مصدرها قبل الشراء.
-        خطط M̷e̷G̷z̷: Go بـ100ج، Prime بـ200ج، MêGz بـ300ج، والدفع يدوي عبر InstaPay.
+        خطط M̷e̷G̷z̷: {PLAN_LINE}، والدفع يدوي عبر InstaPay. {PRIME_VS_MEGZ} {FREE_BASIC_LINE}
       </p>
 
       <h2 style={S.h2}>نصيحة النقل من {c.name}</h2>

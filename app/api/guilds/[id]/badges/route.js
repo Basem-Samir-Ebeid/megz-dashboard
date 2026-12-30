@@ -4,6 +4,7 @@ import { q } from '@/lib/db';
 import { logActivity } from '@/lib/platform';
 import { searchMembers, getMember, getUsers } from '@/lib/discord';
 import { BADGE_DEFS } from '@/components/BadgesStats';
+import { enqueueBotCommand } from '@/lib/botCommands';
 
 export const dynamic = 'force-dynamic';
 
@@ -100,11 +101,7 @@ export async function POST(req, { params }) {
     await q('DELETE FROM badge_revoked WHERE guild_id=$1 AND user_id=$2 AND badge=$3', [params.id, userId, badge]);
     if (changed) {
       // إعلان من البوت بنفس توجلز الخدمة (بيسكت لو الإعلان مقفول/مفيش روم)
-      await q(
-        "INSERT INTO bot_commands(guild_id,kind,payload,created_by,created_by_name) VALUES($1,'badge_announce',$2,$3,$4)",
-        [params.id, JSON.stringify({ user_id: userId, badge }), g.session.user.id, g.session.user.name || null],
-      ).catch(() => {});
-      try { await q("SELECT pg_notify('megz_bot_commands','1')"); } catch { /* polling fallback */ }
+      await enqueueBotCommand(params.id, 'badge_announce', { user_id: userId, badge }, g.session.user.id, g.session.user.name || null).catch(() => {});
     }
   } else {
     const r = await q('DELETE FROM badges WHERE guild_id=$1 AND user_id=$2 AND badge=$3', [params.id, userId, badge]);

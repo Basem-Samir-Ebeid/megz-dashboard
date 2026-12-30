@@ -9,6 +9,7 @@ import { getWallet } from '@/lib/coins';
 import LiveBadge from '@/components/LiveBadge';
 import BotBell from '@/components/BotBell';
 import BotSelector from '@/components/BotSelector';
+import MorningWelcome from '@/components/MorningWelcome';
 import { Suspense } from 'react';
 
 export default async function Topbar({ user, owner, guildId, bot }) {
@@ -23,7 +24,7 @@ export default async function Topbar({ user, owner, guildId, bot }) {
     dashboard: t('لوحة التحكم'),
     daily: t('الهدايا اليومية'),
     wallet: t('محفظتي'),
-    subscription: t('إدارة الاشتراك'),
+    subscription: t('إدارة الاشتراكات'),
     redeem: t('تفعيل الرمز'),
     commands: t('الأوامر'),
     help: t('المساعدة'),
@@ -55,9 +56,11 @@ export default async function Topbar({ user, owner, guildId, bot }) {
     { href: '/best-discord-bots', label: t('أفضل بوتات ديسكورد') },
     { href: '/features', label: t('كل المميزات') },
     { href: '/docs', label: t('الدليل') },
-    { href: '/status', label: t('حالة البوت') },
+    { href: '/status', label: t('حالة العيلة') },
   ];
   return (
+    <>
+    {user ? <MorningWelcome name={user.name} /> : null}
     <header className="topbar">
       <div className="topbar-in">
         <div className="topbar-start"><BackButton label={t('رجوع')} /><Link href="/" className="brand"><img src="/logo.png" alt="" className="logo" width="40" height="40" />M̷e̷G̷z̷</Link><LiveBadge en={lang === 'en'} /></div>
@@ -81,5 +84,6 @@ export default async function Topbar({ user, owner, guildId, bot }) {
         </div>
       </div>
     </header>
+    </>
   );
 }

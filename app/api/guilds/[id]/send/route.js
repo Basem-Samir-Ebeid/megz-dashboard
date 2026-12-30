@@ -3,6 +3,7 @@ import { guard, bad } from '@/lib/guard';
 import { q } from '@/lib/db';
 import { getChannels } from '@/lib/discord';
 import { logActivity } from '@/lib/platform';
+import { enqueueBotCommand } from '@/lib/botCommands';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,10 +30,7 @@ export async function POST(req, { params }) {
   const { rowCount } = await q("SELECT 1 FROM bot_commands WHERE guild_id=$1 AND status IN ('pending','running') HAVING COUNT(*) >= 5", [params.id]);
   if (rowCount) return bad('فيه أوامر كتير بانتظار التنفيذ، استنى شوية.');
   const payload = { channel_id: channel, content, embed: title || description ? { title, description, color, ...(footer ? { footer } : {}) } : null, ...(pin ? { pin: true } : {}) };
-  const { rows: [r] } = await q(
-    "INSERT INTO bot_commands(guild_id,kind,payload,created_by,created_by_name) VALUES($1,'send_message',$2,$3,$4) RETURNING id",
-    [params.id, JSON.stringify(payload), g.session.user.id, g.session.user.name || null]);
-  try { await q("SELECT pg_notify('megz_bot_commands','1')"); } catch { /* polling fallback */ }
+  const r = { id: await enqueueBotCommand(params.id, 'send_message', payload, g.session.user.id, g.session.user.name || null) };
   await logActivity(params.id, g.session.user, 'bridge', 'إرسال رسالة عن طريق البوت');
   return NextResponse.json({ ok: true, id: r.id });
 }

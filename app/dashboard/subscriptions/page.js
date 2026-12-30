@@ -8,12 +8,15 @@ import { isOwner } from '@/lib/platform';
 
 export const dynamic = 'force-dynamic';
 
-// اشتراكاتي: إدارة الاشتراكات (تجديد/ترقية/دعوة البوت) + سجل المدفوعات
-export default async function MySubscriptions() {
+// اشتراكاتي: إدارة الاشتراكات (تجديد/ترقية/دعوة العيلة) + سجل المدفوعات
+export default async function MySubscriptions({ searchParams }) {
+  searchParams = await searchParams;
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
   await ensure();
   const mine = s.guilds.filter((g) => !g.staff);
+  // رابط تاب خدمات الاشتراك القديم (?tab=services) بيتحول لمكانها الجديد في السايد بار
+  if (searchParams?.tab === 'services') redirect(mine[0] ? `/dashboard/${mine[0].id}/subscription-services` : '/dashboard');
   const ids = mine.map((g) => g.id);
   const [{ rows: subs }, { rows: pend }, { rows: pays }] = await Promise.all([
     q(`SELECT s.guild_id, s.expires_at, s.plan_id, p.name, p.price, p.duration_days FROM subscriptions s LEFT JOIN plans p ON p.id=s.plan_id WHERE s.guild_id = ANY($1::text[]) ORDER BY s.expires_at`, [ids]),
@@ -49,7 +52,7 @@ export default async function MySubscriptions() {
     <>
       <Topbar user={s.user} owner={isOwner(s.user.id)} />
       <main className="container">
-        <h1>👑 اشتراكاتي</h1>
+        <h1>👑 إدارة الاشتراكات</h1>
         <p className="muted" style={{ margin: '4px 0 22px' }}>إدارة اشتراكات سيرفراتك وسجل كل طلبات الدفع بتاعتك.</p>
         <SubsTabs rows={rows} payments={payments} />
       </main>

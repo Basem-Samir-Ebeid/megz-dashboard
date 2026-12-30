@@ -3,6 +3,7 @@ import { guard, bad } from '@/lib/guard';
 import { q } from '@/lib/db';
 import { SVC } from '@/lib/schema';
 import { logActivity } from '@/lib/platform';
+import { notifyConfig } from '@/lib/notify';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,6 +25,7 @@ export async function POST(req, { params }) {
     `INSERT INTO service_state(guild_id,service,enabled,disabled_commands) VALUES($1,$2,$3,$4)
      ON CONFLICT (guild_id,service) DO UPDATE SET enabled=EXCLUDED.enabled, disabled_commands=EXCLUDED.disabled_commands`,
     [params.id, params.service, enabled, disabled]);
+  await notifyConfig(params.id, params.service);
   await logActivity(params.id, g.session.user, params.service, enabled ? 'تفعيل/تحديث الأوامر' : 'إيقاف الخدمة');
   return NextResponse.json({ ok: true });
 }

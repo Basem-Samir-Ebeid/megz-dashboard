@@ -19,7 +19,7 @@ export async function POST(req, { params }) {
   if (g.res) return g.res;
   const t = Number(body.template);
   if (!Number.isInteger(t) || t < -1 || t >= WT.COUNT) return bad('قالب غير صالح');
-  const isInfoT = (t >= WT.IN0 && t < WT.MG0) || t >= WT.MG0 + WT.MG.length;
+  const isInfoT = (t >= WT.IN0 && t < WT.MG0) || (t >= WT.MG0 + WT.MG.length && t < WT.NB0) || t === WT.NB0 + 1;
   if (t >= 0 && (body.kind === 'info') !== isInfoT) return bad('القالب ده مش لنوع الكارت ده');
   if (t >= 0 && WT.tierOf(t) !== 'free' && !(await getUnlocks(params.id)).includes(t)) return bad('القالب ده مقفول. افتحه بالعملات الأول.', 403);
   const values = await readValues(params.id, m[0]);

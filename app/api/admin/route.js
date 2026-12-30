@@ -13,6 +13,7 @@ import { credit, getWallet, ledger, reversePurchase } from '@/lib/coins';
 import { enqueueBotCommand, enqueueWebhookEvent } from '@/lib/botCommands';
 import { buildDbBackup, createStoredBackup } from '@/lib/backup';
 import { ensureAdminExtra, segmentGuilds, SEGMENTS } from '@/lib/adminExtra';
+import { notifyConfig } from '@/lib/notify';
 
 export const dynamic = 'force-dynamic';
 
@@ -526,6 +527,7 @@ export async function POST(req) {
                    THEN expires_at + make_interval(days => $2) ELSE NOW() + make_interval(days => $2) END
                  WHERE guild_id = ANY($1) AND suspended_at IS NULL`, [guildIds, days]);
         audit = `تمديد جماعي ${days} يوم لشريحة «${SEGMENTS[segment]}» (${upd.rowCount} اشتراك اتمدد فعليًا من ${guildIds.length} سيرفر)`;
+        await notifyConfig(null, 'platform');
         await logAudit('segment_action', audit);
         return NextResponse.json({ ok: true, affected: upd.rowCount, total: guildIds.length });
       }
@@ -581,6 +583,11 @@ export async function POST(req) {
       audit = `حذف مهمة داخلية #${Number(b.id)}`;
       break;
     default: return bad('عملية غير معروفة');
+  }
+  // إعدادات منصة/خطط/اشتراكات: إشعار لحظي للبوت يعيد قراءة البوابات فورًا
+  if (audit && ['save_plan', 'delete_plan', 'save_services', 'save_settings', 'grant', 'revoke',
+    'extend_sub', 'suspend_sub', 'resume_sub', 'refund_sub', 'grant_user', 'revoke_user'].includes(b.op)) {
+    await notifyConfig(b.guild_id || null, 'platform');
   }
   if (audit) await logAudit(b.op, audit);
   return NextResponse.json({ ok: true });

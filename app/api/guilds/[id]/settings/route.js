@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSession, hasGuild } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
+import { notifyConfig } from '@/lib/notify';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,5 +47,6 @@ export async function POST(req, { params }) {
   await q('INSERT INTO guild_settings(guild_id) VALUES($1) ON CONFLICT DO NOTHING', [id]);
   await q(`UPDATE guild_settings SET ${keys.map((k, i) => `${k}=$${i + 2}`).join(',')} WHERE guild_id=$1`,
     [id, ...keys.map((k) => clean[k])]);
+  await notifyConfig(id, 'guild_settings');
   return NextResponse.json({ ok: true });
 }

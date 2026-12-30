@@ -62,11 +62,6 @@ export default async function Servers() {
             </div>
             <Link href="/dashboard/subscriptions" className="btn srv-subs">{t('اشتراكاتي')}</Link>
           </header>
-          <nav className="srv-quick" aria-label="quick">
-            <Link href="/ai-builder" className="btn sm">🤖 {t('ابني السيرفر بالذكاء الاصطناعي')}</Link>
-            <Link href="/templates" className="btn sm">🧩 {t('قوالب السيرفرات')}</Link>
-            <Link href="/analytics" className="btn sm">📊 {t('التحليلات ودرجة الصحة')}</Link>
-          </nav>
           {!list.length ? (
             <div className="card empty srv-empty">
               <p>{t('مفيش سيرفرات بصلاحية إدارة على حسابك.')}</p>
@@ -100,7 +95,7 @@ export default async function Servers() {
                     </div>
                     {inGuild
                       ? <Link href={`/dashboard/${g.id}`} className="btn primary srv-act">{t('إدارة')}<span className="srv-arrow" aria-hidden="true">←</span></Link>
-                      : <a href={`/invite?guild_id=${g.id}`} className="btn srv-act">{t('إضافة البوت')}</a>}
+                      : <a href={`/invite?guild_id=${g.id}`} className="btn srv-act">{t('إضافة العيلة')}</a>}
                   </article>
                 );
               })}
