@@ -28,7 +28,7 @@ export async function POST(req, { params }) {
   // لو فيه روم بنفس الاسم والنوع، نستخدمه بدل ما نعمل نسخة تانية
   const same = chans.find((c) => kind.match.includes(c.type) && norm(c.name) === norm(name));
   if (same) return NextResponse.json({ id: same.id, name: same.name, kind: b.kind, reused: true });
-  const r = await createChannel(params.id, { name, type: kind.make }, `MeGz: إنشاء روم لخدمة ${SVC[service].title}`);
+  const r = await createChannel(params.id, { name, type: kind.make }, `M̷e̷G̷z̷: إنشاء روم لخدمة ${SVC[service].title}`);
   if (!r.ok) return bad(r.status === 403 ? 'البوت محتاج صلاحية Manage Channels عشان يعمل الروم.' : `ديسكورد رفض: ${r.error}`, r.status === 403 ? 403 : 502);
   await logActivity(params.id, g.session.user, service, `إنشاء روم «${r.data.name}»`);
   return NextResponse.json({ id: r.data.id, name: r.data.name, kind: b.kind, reused: false });

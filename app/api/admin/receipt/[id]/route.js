@@ -1,15 +1,15 @@
 import { getSession } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
-import { isOwner } from '@/lib/platform';
-import { gateOk } from '@/lib/adminGate';
+import { adminRoleForSession } from '@/lib/adminRoles';
 
 export const dynamic = 'force-dynamic';
 
-// صورة إيصال التحويل: للمالك فقط (بعد دخول لوحة المالك)
+// صورة إيصال التحويل: للمالك والمشرف (اللي بيراجع طلبات الدفع) بس
 export async function GET(_req, { params }) {
   params = await params; // Next 15: params is a Promise
   const s = await getSession();
-  if (!s || !isOwner(s.user.id) || !(await gateOk(s.id))) return new Response('forbidden', { status: 403 });
+  const role = await adminRoleForSession(s);
+  if (role !== 'owner' && role !== 'moderator') return new Response('forbidden', { status: 403 });
   const id = Number(params.id);
   if (!Number.isInteger(id)) return new Response('not found', { status: 404 });
   await ensure();

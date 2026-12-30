@@ -35,7 +35,7 @@ export default function TransferForm({ guildId }) {
       </div>
       <div className="card">
         <h2>⬆️ استيراد</h2>
-        <p className="muted" style={{ marginBottom: 12 }}>ارفع ملف إعدادات اتصدّر من MeGz. الأفضل يكون من نفس السيرفر.</p>
+        <p className="muted" style={{ marginBottom: 12 }}>ارفع ملف إعدادات اتصدّر من M̷e̷G̷z̷. الأفضل يكون من نفس السيرفر.</p>
         <button className="btn" disabled={busy} onClick={() => ref.current?.click()}>اختيار ملف</button>
         <input ref={ref} type="file" accept="application/json,.json" hidden onChange={onFile} />
         {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 12 }}>{msg.t}</div>}

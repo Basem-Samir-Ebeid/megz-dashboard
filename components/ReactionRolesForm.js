@@ -15,7 +15,15 @@ export default function ReactionRolesForm({ guildId, channels, roles, items }) {
   const rName = (id) => roles.find((r) => r.id === id)?.name || id;
 
   async function poll() { try { const r = await fetch(`/api/guilds/${guildId}/reactionroles`); const j = await r.json(); if (r.ok) setLast(j.last); } catch {} }
-  useEffect(() => { poll(); const t = setInterval(poll, 3000); return () => clearInterval(t); }, []);
+  useEffect(() => { poll(); }, []);
+  const jobActive = !!last && ['pending', 'running'].includes(last.status);
+  useEffect(() => {
+    if (!jobActive) return;
+    const t = setInterval(() => { if (!document.hidden) poll(); }, 5000);
+    const onVis = () => { if (!document.hidden) poll(); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', onVis); };
+  }, [jobActive]);
 
   async function call(body) {
     setBusy(true); setMsg(null);

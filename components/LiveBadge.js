@@ -8,8 +8,10 @@ export default function LiveBadge({ en }) {
     let stop = false;
     const tick = () => fetch('/api/status').then((r) => r.json()).then((j) => { if (!stop) setOnline(!!j.online); }).catch(() => {});
     tick();
-    const t = setInterval(tick, 60000);
-    return () => { stop = true; clearInterval(t); };
+    const t = setInterval(() => { if (!document.hidden) tick(); }, 60000);
+    const onVis = () => { if (!document.hidden) tick(); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { stop = true; clearInterval(t); document.removeEventListener('visibilitychange', onVis); };
   }, []);
   if (online === null) return null;
   return (

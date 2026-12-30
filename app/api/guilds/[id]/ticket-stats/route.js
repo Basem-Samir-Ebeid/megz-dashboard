@@ -3,7 +3,7 @@ import { guard } from '@/lib/guard';
 import { q } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
-// MeGz Wave2/STAFF — إحصائيات طاقم التذاكر للداشبورد (قراءة بس):
+// M̷e̷G̷z̷ Wave2/STAFF — إحصائيات طاقم التذاكر للداشبورد (قراءة بس):
 // مستلمة/مقفولة + متوسط زمن أول رد لكل موظف، من ticket_staff_stats اللي البوت بيحدّثها.
 export async function GET(req, { params }) {
   params = await params; // Next 15: params is a Promise

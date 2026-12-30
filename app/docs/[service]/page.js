@@ -2,6 +2,11 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CATEGORIES, SVC } from '@/lib/schema';
 
+// صفحة تسويقية ثابتة (محتوى عربي من الكود، من غير جلسة/DB): SSG + ISR يومي.
+// force-static بيخلي كوكي اللغة في الـlayout تتقرأ فاضية (عربي) فالصفحة تتكاش بأمان
+// ومفيش أي حالة مستخدم بتتشارك. صفحات الداشبورد/الأدمن/المصادقة مش بتتكاش أبدًا.
+export const dynamic = 'force-static';
+export const revalidate = 86400;
 // صفحة توثيق لكل خدمة، مولّدة وقت البناء من lib/schema.js (نفس مصدر لوحة التحكم)
 // فالشرح عمره ما يخرج عن الإعدادات الحقيقية. ثابتة بالكامل (SSG).
 export function generateStaticParams() {
@@ -11,8 +16,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }) {
   params = await params; // Next 15: params is a Promise
   const v = SVC[params.service];
-  if (!v) return { title: 'الدليل | MeGz' };
-  return { title: `${v.title} | دليل MeGz`, description: v.desc || `شرح إعداد خدمة ${v.title} في MeGz خطوة بخطوة.` };
+  if (!v) return { title: 'الدليل | M̷e̷G̷z̷' };
+  return { title: `${v.title} | دليل M̷e̷G̷z̷`, description: v.desc || `شرح إعداد خدمة ${v.title} في M̷e̷G̷z̷ خطوة بخطوة.` };
 }
 
 const TYPE_AR = {

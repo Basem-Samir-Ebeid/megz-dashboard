@@ -25,7 +25,7 @@ export default function MessagePreview({ content, title, description, color = '#
         <div className="mp-msg">
           <img src="/megz-avatar.png" alt="" width="40" height="40" className="mp-av" />
           <div className="mp-body">
-            <div className="mp-head"><b>MeGz</b><span className="mp-bot">BOT</span>{channel ? <span className="muted" dir="ltr"> · #{channel}</span> : null}</div>
+            <div className="mp-head"><b>M̷e̷G̷z̷</b><span className="mp-bot">BOT</span>{channel ? <span className="muted" dir="ltr"> · #{channel}</span> : null}</div>
             {content ? <div className="mp-text">{md(content)}</div> : null}
             {hasEmbed ? (
               <div className="mp-embed" style={{ '--mp-c': color }}>

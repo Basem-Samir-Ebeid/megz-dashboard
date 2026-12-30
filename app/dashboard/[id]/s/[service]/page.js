@@ -1,10 +1,14 @@
 import BackupRestore from '@/components/BackupRestore';
 import CreateRoomsForm from '@/components/CreateRoomsForm';
 import MusicControl from '@/components/MusicControl';
+import BadgesStats from '@/components/BadgesStats';
+import BadgeGrant from '@/components/BadgeGrant';
 import EntranceForm from '@/components/EntranceForm';
 import EntranceRemote from '@/components/EntranceRemote';
 import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
+import { cookies } from 'next/headers';
+import { BOT_COOKIE, normBot, serviceInScope, ownerBotOf } from '@/lib/familyScope';
 import ServiceForm from '@/components/ServiceForm';
 import StateControls from '@/components/StateControls';
 import FCard from '@/components/FCard';
@@ -35,9 +39,9 @@ async function Backups({ id }) {
   );
 }
 
-async function BackupRestoreBox({ id }) {
+async function BackupRestoreBox({ id, guildName }) {
   const { rows } = await q('SELECT id, created_at, code FROM backups WHERE guild_id=$1 ORDER BY id DESC LIMIT 10', [id]);
-  return <BackupRestore guildId={id} backups={rows.map((r) => ({ id: r.id, code: r.code || null, created_at: r.created_at.toISOString ? r.created_at.toISOString() : r.created_at }))} />;
+  return <BackupRestore guildId={id} guildName={guildName} backups={rows.map((r) => ({ id: r.id, code: r.code || null, created_at: r.created_at.toISOString ? r.created_at.toISOString() : r.created_at }))} />;
 }
 
 async function CreateRooms({ id }) {
@@ -81,13 +85,20 @@ async function Reports({ id }) {
   );
 }
 
-export default async function ServicePage({ params }) {
+export default async function ServicePage({ params, searchParams }) {
   params = await params; // Next 15: params is a Promise
+  searchParams = await searchParams;
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
   const g = s.guilds.find((x) => x.id === params.id);
   if (!g || g.staff) redirect('/dashboard');
   const svc = SVC[params.service];
+  // الخدمة بتتعرض في لوحة صاحبها بس: رابط مباشر لخدمة بره نطاق البوت المختار
+  // بيحوّل تلقائيًا للوحة البوت الصح (?bot=) بدل ما يعرضها تحت اسم غلط.
+  if (svc) {
+    const botId = normBot(searchParams?.bot || (await cookies()).get(BOT_COOKIE)?.value);
+    if (!serviceInScope(botId, params.service)) redirect(`/dashboard/${params.id}/s/${params.service}?bot=${ownerBotOf(params.service)}`);
+  }
   if (svc?.only && !svc.only.includes(params.id)) notFound();
   if (!svc || svc.soon) notFound();
   await ensure();
@@ -154,10 +165,11 @@ export default async function ServicePage({ params }) {
           <StateControls guildId={g.id} service={params.service} enabled={st?.enabled !== false} commands={commands} disabledCommands={st?.disabled_commands || []} />
           <ServiceForm guildId={g.id} service={params.service} svc={svc} initial={initial} ctx={ctx} />
           {svc.extra === 'createrooms' && <CreateRooms id={g.id} />}
-          {svc.extra === 'backups' && <><Backups id={g.id} /><BackupRestoreBox id={g.id} /></>}
+          {svc.extra === 'backups' && <><Backups id={g.id} /><BackupRestoreBox id={g.id} guildName={g.name} /></>}
           {svc.extra === 'giveaways' && <Giveaways id={g.id} />}
           {svc.extra === 'reports' && <Reports id={g.id} />}
           {svc.extra === 'musiccontrol' && <MusicControl guildId={g.id} />}
+          {svc.extra === 'badges' && <><BadgeGrant guildId={g.id} /><BadgesStats guildId={g.id} /></>}
           {svc.extra === 'entrance' && <><EntranceForm guildId={g.id} /><EntranceRemote guildId={g.id} /></>}
           {svc.extra === 'eventlog' && <FCard icon="🧾" title="سجل الأحداث" sub="جدول بكل الأحداث المسجّلة (آخر 30 يوم) مع بحث وفلتر." style={{ marginTop: 16 }}><Link href={`/dashboard/${g.id}/logs`} className="btn primary" style={{ marginBottom: 14 }}>فتح سجل الأحداث</Link></FCard>}
         </>

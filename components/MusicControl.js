@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ask } from './Dialog';
 
+const FILTERS = [['bassboost','Bassboost 🔊','bassboost'],['nightcore','Nightcore ⚡','nightcore'],['8d','8D 🎧','8D'],['karaoke','Karaoke 🎤','karaoke'],['vaporwave','Vaporwave 🌆','vaporwave'],['lofi','Lo-Fi 📻','lofi']];
 const fmt = (ms) => { const s = Math.max(0, Math.floor((ms || 0) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
 export default function MusicControl({ guildId }) {
@@ -9,17 +10,44 @@ export default function MusicControl({ guildId }) {
   const [err, setErr] = useState(null);
   const [query, setQuery] = useState('');
   const [vol, setVol] = useState(null);
+  const [playlists, setPlaylists] = useState([]);
+  const [voiceChannels, setVoiceChannels] = useState([]);
+  const [plName, setPlName] = useState('');
+  const [plItems, setPlItems] = useState('');
+  const [plEditId, setPlEditId] = useState(null);
+  const [plChannel, setPlChannel] = useState('');
   const volTimer = useRef(null);
+  const [targetBot, setTargetBot] = useState(() => { try { const scope = localStorage.getItem('megz_bot'); if (['pop','rock','jazz'].includes(scope)) return scope; const v = localStorage.getItem(`megz-music-bot-${guildId}`); return ['main','pop','rock','jazz'].includes(v) ? v : 'main'; } catch { return 'main'; } });
 
   async function load() {
-    try { const r = await fetch(`/api/guilds/${guildId}/music`); const j = await r.json(); if (r.ok) setData(j); else setErr(j.error || 'حصل خطأ'); } catch {}
+    try { const r = await fetch(`/api/guilds/${guildId}/music?bot=${targetBot}`); const j = await r.json(); if (r.ok) setData(j); else setErr(j.error || 'حصل خطأ'); } catch {}
   }
-  useEffect(() => { load(); const t = setInterval(load, 3000); return () => clearInterval(t); }, []);
+  async function loadPlaylists() {
+    try { const r = await fetch(`/api/guilds/${guildId}/music/playlists`); const j = await r.json();
+      if (r.ok) { setPlaylists(j.playlists || []); setVoiceChannels(j.voiceChannels || []);
+        setPlChannel((cur) => cur || j.voiceChannels?.[0]?.id || ''); } } catch {}
+  }
+  async function plAct(body) {
+    setErr(null);
+    try {
+      const r = await fetch(`/api/guilds/${guildId}/music/playlists`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, target_bot: targetBot }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setErr(j.error || 'حصل خطأ'); return false; }
+      await loadPlaylists(); setTimeout(load, 2500); return true;
+    } catch { setErr('مشكلة في الاتصال'); return false; }
+  }
+  useEffect(() => {
+    load(); loadPlaylists();
+    const t = setInterval(() => { if (!document.hidden) load(); }, 10000);
+    const onVis = () => { if (!document.hidden) load(); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', onVis); };
+  }, [targetBot]);
 
   async function act(action, extra = {}) {
     setErr(null);
     try {
-      const r = await fetch(`/api/guilds/${guildId}/music`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...extra }) });
+      const r = await fetch(`/api/guilds/${guildId}/music`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, target_bot: targetBot, ...extra }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) setErr(j.error || 'حصل خطأ');
       else setTimeout(load, 2500);
@@ -31,7 +59,15 @@ export default function MusicControl({ guildId }) {
   const volume = vol ?? st?.volume ?? 50;
   return (
     <>
-      {data && !data.online && <div className="msg err" style={{ marginBottom: 12 }}>البوت أوفلاين دلوقتي، الأوامر مش هتتنفّذ.</div>}
+      <div className="card" style={{ marginBottom: 16, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+        <label className="lbl" style={{ margin: 0 }}>🎧 بوت الموسيقى</label>
+        <select value={targetBot} onChange={(e) => { setTargetBot(e.target.value); try { localStorage.setItem(`megz-music-bot-${guildId}`, e.target.value); } catch {} }}>
+          <option value="main">الرئيسي</option><option value="pop">MeGz Pop (مجاني)</option><option value="rock">MeGz Rock 👑</option><option value="jazz">MeGz Jazz 👑</option>
+        </select>
+        <span className="hint">الأوامر بتروح للبوت المختار — Pop مجاني، وRock/Jazz للمشتركين 👑، وكل بوت يقدر يشغّل في روم مختلفة في نفس الوقت.</span>
+        {data?.legacy_state && <span className="hint">حالة التشغيل المعروضة لسه من الصف المشترك القديم لحد ما يتحدث البوت.</span>}
+      </div>
+      {data && !data.online && <div className="msg err" style={{ marginBottom: 12 }}>البوت المختار أوفلاين دلوقتي، الأوامر مش هتتنفّذ.</div>}
       <div className="card" style={{ marginBottom: 16 }}>
         {!st ? (
           <div className="empty">مفيش حاجة شغالة دلوقتي. شغّل أغنية من تحت (لازم تكون في روم صوتي، أو البوت يكون في روم).</div>
@@ -56,6 +92,15 @@ export default function MusicControl({ guildId }) {
               <button className="btn" onClick={() => act('shuffle')}>🔀</button>
               <button className="btn ghost" onClick={async () => (await ask('إيقاف الموسيقى ومسح القائمة؟')) && act('stop')}>⏹️ إيقاف</button>
             </div>
+            <div style={{ marginTop: 14 }}>
+              <div className="lbl" style={{ marginBottom: 6 }}>🎚️ فلاتر الصوت (دمج لحد 3 معًا — دوس للتبديل)</div>
+              <div className="item-actions" style={{ flexWrap: 'wrap', justifyContent: 'center', marginTop: 0 }}>
+                {FILTERS.map(([key, label, dp]) => (
+                  <button key={key} className={`btn ${(st.filters || []).includes(dp) ? 'primary' : ''}`} onClick={() => act('filter', { value: key })}>{label}</button>
+                ))}
+                <button className="btn ghost" onClick={() => act('filter', { value: 'off' })}>🚫 إيقاف الكل</button>
+              </div>
+            </div>
             <div className="item-grid" style={{ marginTop: 14 }}>
               <div className="field"><label className="lbl">الصوت: {volume}%</label>
                 <input type="range" min="1" max="100" value={volume}
@@ -75,6 +120,35 @@ export default function MusicControl({ guildId }) {
           <button className="btn primary" disabled={!query.trim()} onClick={() => { act('play', { query }); setQuery(''); }}>تشغيل</button>
         </div>
         <div className="hint">لو البوت مش في روم صوتي، بيدخل الروم اللي إنت فيه حاليًا على ديسكورد.</div>
+      </div>
+      <div className="card" style={{ marginBottom: 16 }}>
+        <h2>📻 بلاي ليستات السيرفر</h2>
+        <div className="hint" style={{ marginBottom: 10 }}>ضيف أكتر من بلاي ليست كاملة: رابط قائمة YouTube / Spotify / SoundCloud، أو روابط/أسماء أغاني (سطر لكل عنصر). شغّلها فورًا في أي روم صوتية، أو من البوت بـ /playlist server.</div>
+        <div className="field"><label className="lbl">اسم البلاي ليست</label>
+          <input type="text" maxLength={60} value={plName} onChange={(e) => setPlName(e.target.value)} placeholder="مثال: سهرة الخميس" /></div>
+        <div className="field"><label className="lbl">العناصر (سطر لكل رابط قائمة أو أغنية)</label>
+          <textarea rows={4} value={plItems} onChange={(e) => setPlItems(e.target.value)} placeholder={'https://youtube.com/playlist?list=...\nأو اسم أغنية في كل سطر'} /></div>
+        <div className="item-actions" style={{ justifyContent: 'flex-start' }}>
+          <button className="btn primary" disabled={!plName.trim() || !plItems.trim()} onClick={async () => {
+            if (await plAct({ action: 'save', id: plEditId, name: plName, items: plItems })) { setPlName(''); setPlItems(''); setPlEditId(null); }
+          }}>{plEditId ? 'حفظ التعديل' : '➕ إضافة بلاي ليست'}</button>
+          {plEditId && <button className="btn ghost" onClick={() => { setPlEditId(null); setPlName(''); setPlItems(''); }}>إلغاء</button>}
+        </div>
+        <div className="field" style={{ marginTop: 14 }}><label className="lbl">الروم الصوتية للتشغيل الفوري</label>
+          <select value={plChannel} onChange={(e) => setPlChannel(e.target.value)}>
+            {!voiceChannels.length && <option value="">مفيش رومات صوتية</option>}
+            {voiceChannels.map((c) => <option key={c.id} value={c.id}>🔊 {c.name}</option>)}
+          </select></div>
+        {!playlists.length ? <div className="empty">مفيش بلاي ليستات سيرفر لسه.</div> : playlists.map((pl) => (
+          <div key={pl.id} className="item-actions" style={{ justifyContent: 'space-between', flexWrap: 'wrap', borderTop: '1px solid var(--border)', paddingTop: 10 }}>
+            <span><strong>{pl.name}</strong> <span className="muted">— {(pl.items || []).length} عنصر</span></span>
+            <span className="item-actions" style={{ marginTop: 0 }}>
+              <button className="btn primary sm" disabled={!plChannel} onClick={() => plAct({ action: 'play', id: pl.id, channel_id: plChannel })}>▶️ تشغيل</button>
+              <button className="btn sm" onClick={() => { setPlEditId(pl.id); setPlName(pl.name); setPlItems((pl.items || []).map((x) => x.query || x.url || x).join('\n')); }}>✏️ تعديل</button>
+              <button className="btn sm ghost" onClick={async () => (await ask(`حذف بلاي ليست ${pl.name}؟`)) && plAct({ action: 'delete', id: pl.id })}>🗑️ حذف</button>
+            </span>
+          </div>
+        ))}
       </div>
       {st && (
         <div className="card" style={{ marginBottom: 16 }}>

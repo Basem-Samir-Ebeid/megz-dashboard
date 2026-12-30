@@ -3,6 +3,7 @@ import { guard, bad } from '@/lib/guard';
 import { q } from '@/lib/db';
 import { getRoles, isRiskyRole } from '@/lib/discord';
 import { logActivity } from '@/lib/platform';
+import { notifyConfig } from '@/lib/notify';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,16 +31,19 @@ export async function POST(req, { params }) {
   if (b.action === 'settings') {
     const ch = /^\d{17,20}$/.test(String(b.log_channel || '')) ? String(b.log_channel) : '';
     await q('INSERT INTO shop_settings(guild_id,log_channel) VALUES($1,$2) ON CONFLICT (guild_id) DO UPDATE SET log_channel=EXCLUDED.log_channel', [gid, ch]);
+    await notifyConfig(gid, 'shop');
     await log('تعديل إعدادات المتجر');
     return NextResponse.json({ ok: true });
   }
   if (b.action === 'delete') {
     await q('DELETE FROM shop_items WHERE id=$1 AND guild_id=$2', [Number(b.id), gid]);
+    await notifyConfig(gid, 'shop');
     await log(`حذف عرض #${Number(b.id)}`);
     return NextResponse.json({ ok: true });
   }
   if (b.action === 'toggle') {
     await q('UPDATE shop_items SET active = NOT active WHERE id=$1 AND guild_id=$2', [Number(b.id), gid]);
+    await notifyConfig(gid, 'shop');
     return NextResponse.json({ ok: true });
   }
   if (b.action === 'deliver') {
@@ -74,6 +78,7 @@ export async function POST(req, { params }) {
     if (c.n >= 25) return bad('الحد الأقصى 25 عرض');
     await q('INSERT INTO shop_items(guild_id,name,description,price,kind,role_id,duration_days,stock,max_per_user,active) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)', f);
   }
+  await notifyConfig(gid, 'shop');
   await log(`حفظ عرض: ${name}`);
   return NextResponse.json({ ok: true });
 }

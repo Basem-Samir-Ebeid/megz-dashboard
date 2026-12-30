@@ -1,4 +1,4 @@
-# MeGz Dashboard ✦
+# M̷e̷G̷z̷ Dashboard ✦
 
 لوحة تحكم Next.js 14 للبوت — بتشتغل على Vercel وبتستخدم **نفس قاعدة Neon** بتاعة البوت.
 

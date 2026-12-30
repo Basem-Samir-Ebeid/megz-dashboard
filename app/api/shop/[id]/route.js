@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { balanceOf } from '@/lib/shop';
+import { enqueueBotCommand } from '@/lib/botCommands';
 
 export const dynamic = 'force-dynamic';
 const bad = (error, status = 400) => NextResponse.json({ error }, { status });
@@ -47,6 +48,6 @@ export async function POST(req, { params }) {
   if (!it) return bad('العرض مش متاح');
   const { rows: [pend] } = await q("SELECT COUNT(*)::int AS n FROM bot_commands WHERE guild_id=$1 AND created_by=$2 AND kind='shop_buy' AND status IN ('pending','running')", [params.id, b.s.user.id]);
   if (pend.n >= 1) return bad('استنى لحد ما الطلب اللي قبله يخلص.');
-  const { rows: [r] } = await q('INSERT INTO bot_commands(guild_id,kind,payload,created_by,created_by_name) VALUES($1,$2,$3,$4,$5) RETURNING id', [params.id, 'shop_buy', JSON.stringify({ item_id: itemId }), b.s.user.id, b.s.user.name || null]);
-  return NextResponse.json({ ok: true, cmd: r.id });
+  const cmd = await enqueueBotCommand(params.id, 'shop_buy', { item_id: itemId }, b.s.user.id, b.s.user.name || null);
+  return NextResponse.json({ ok: true, cmd });
 }

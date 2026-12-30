@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import RedeemForm from '@/components/RedeemForm';
 import PaymentForm from '@/components/PaymentForm';
 import PlanCards from '@/components/PlanCards';
+import TrialCard from '@/components/TrialCard';
 import { getSession, hasGuild } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
 import { getPlatform, getSub, isPremium } from '@/lib/platform';
@@ -18,7 +19,8 @@ export default async function Subscription({ params, searchParams }) {
   if (!s) redirect('/api/auth/login');
   if (!hasGuild(s, params.id)) redirect('/dashboard');
   await ensure();
-  const [p, sub, { rows: plans }, { rows: [pending] }, { rows: [lastReq] }] = await Promise.all([getPlatform(), getSub(params.id), q('SELECT * FROM plans WHERE active ORDER BY sort, id'), q("SELECT id FROM payment_requests WHERE guild_id=$1 AND status='pending' LIMIT 1", [params.id]), q('SELECT id, status, note FROM payment_requests WHERE guild_id=$1 ORDER BY id DESC LIMIT 1', [params.id])]);
+  const [p, sub, { rows: plans }, { rows: [pending] }, { rows: [lastReq] }, { rows: [trial] }] = await Promise.all([getPlatform(), getSub(params.id), q('SELECT * FROM plans WHERE active ORDER BY sort, id'), q("SELECT id FROM payment_requests WHERE guild_id=$1 AND status='pending' LIMIT 1", [params.id]), q('SELECT id, status, note FROM payment_requests WHERE guild_id=$1 ORDER BY id DESC LIMIT 1', [params.id]), q("SELECT 1 AS used FROM codes WHERE kind='trial' AND used_by_guild=$1 LIMIT 1", [params.id])]);
+  const isOwner = !!s.guilds.find((x) => x.id === params.id)?.owner;
   const premium = Object.entries(SVC).filter(([k, v]) => !v.soon && isPremium(p, k));
   const days = sub ? Math.ceil((new Date(sub.expires_at) - Date.now()) / 864e5) : 0;
   const titleOf = (k) => (k === '*' ? 'كل الخدمات المدفوعة' : `${SVC[k]?.icon || ''} ${SVC[k]?.title || k}`);
@@ -48,6 +50,8 @@ export default async function Subscription({ params, searchParams }) {
         <p style={{ marginTop: 10 }}><a href="/dashboard/subscriptions" className="linkbtn">كل اشتراكاتي ←</a></p>
         <div style={{ marginTop: 14 }}><RedeemForm guildId={params.id} /></div>
       </div>
+
+      <TrialCard guildId={params.id} isOwner={isOwner} trialUsed={!!trial} hasSub={!!sub} />
 
       <div className="card" style={{ marginBottom: 16 }}>
         <h2>الخدمات اللي بإشتراك</h2>

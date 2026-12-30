@@ -3,6 +3,7 @@ import { guard, bad } from '@/lib/guard';
 import { q } from '@/lib/db';
 import { logActivity } from '@/lib/platform';
 import { searchMembers, getMember, avatarOf, iconUrl } from '@/lib/discord';
+import { enqueueBotCommand } from '@/lib/botCommands';
 
 export const dynamic = 'force-dynamic';
 const ID = /^\d{17,20}$/;
@@ -75,10 +76,8 @@ export async function POST(req, { params }) {
   if (c.n >= 10) return bad('فيه أوامر كتير بانتظار التنفيذ، استنى شوية.');
 
   if (b.op === 'voice') {
-    const { rows: [r] } = await q(
-      "INSERT INTO bot_commands(guild_id,kind,payload,created_by,created_by_name) VALUES($1,'entrance_voice','{}',$2,$3) RETURNING id",
-      [bg.guild_id, g.session.user.id, g.session.user.name || null]);
-    return NextResponse.json({ ok: true, id: r.id });
+    const id = await enqueueBotCommand(bg.guild_id, 'entrance_voice', {}, g.session.user.id, g.session.user.name || null);
+    return NextResponse.json({ ok: true, id });
   }
 
   if (b.op === 'play') {
@@ -87,9 +86,7 @@ export async function POST(req, { params }) {
     const tid = Number(b.track_id) || 0;
     const { rows: [t] } = await q('SELECT id, name FROM entrance_tracks WHERE id=$1 AND guild_id=$2 AND done IS NOT FALSE', [tid, bg.guild_id]);
     if (!t) return bad('المقطع مش موجود في السيرفر ده', 404);
-    const { rows: [r] } = await q(
-      "INSERT INTO bot_commands(guild_id,kind,payload,created_by,created_by_name) VALUES($1,'entrance_play',$2,$3,$4) RETURNING id",
-      [bg.guild_id, JSON.stringify({ user_id: uid, track_id: tid }), g.session.user.id, g.session.user.name || null]);
+    const r = { id: await enqueueBotCommand(bg.guild_id, 'entrance_play', { user_id: uid, track_id: tid }, g.session.user.id, g.session.user.name || null) };
     await logActivity(bg.guild_id, g.session.user, 'entrance', `تشغيل دخلة يدويًا من اللوحة: «${t.name}»`);
     return NextResponse.json({ ok: true, id: r.id });
   }

@@ -1,21 +1,19 @@
 'use client';
 import { useMemo, useState } from 'react';
+import { normalizeCommands, filterCommands } from '@/lib/commandsSearch';
 
 // متصفح الأوامر العام: بحث + فلاتر الفئات + كروت
-export default function CommandsBrowser({ commands }) {
+export default function CommandsBrowser({ commands: raw }) {
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
+  // تطبيع قبل أي فلترة: حقول ناقصة (desc/category null) كانت بتوقع البحث
+  const commands = useMemo(() => normalizeCommands(raw), [raw]);
   const cats = useMemo(() => {
     const m = new Map();
     for (const c of commands) m.set(c.category, (m.get(c.category) || 0) + 1);
     return [...m.entries()];
   }, [commands]);
-  const list = useMemo(() => {
-    const t = q.trim().toLowerCase();
-    return commands.filter((c) =>
-      (!cat || c.category === cat) &&
-      (!t || c.name.toLowerCase().includes(t) || c.desc.toLowerCase().includes(t) || (c.subs || []).some((s) => s.name.toLowerCase().includes(t))));
-  }, [commands, q, cat]);
+  const list = useMemo(() => filterCommands(commands, q, cat), [commands, q, cat]);
   return (
     <>
       <div className="cmd-toolbar">

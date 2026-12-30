@@ -12,15 +12,15 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }) {
   params = await params;
   const { guildId, userId } = params;
-  let title = 'بروفايل عضو — MeGz';
-  let description = 'بروفايل عضو في سيرفر على MeGz: المستوى والخبرة والرصيد والمركز.';
+  let title = 'بروفايل عضو — M̷e̷G̷z̷';
+  let description = 'بروفايل عضو في سيرفر على M̷e̷G̷z̷: المستوى والخبرة والرصيد والمركز.';
   try {
     await ensure();
     const { rows: [g] } = await q('SELECT name FROM bot_guilds WHERE guild_id=$1', [guildId]);
     const names = await getUsers([userId]).catch(() => ({}));
     const uname = names[userId]?.username;
     if (g) {
-      title = `${uname || 'عضو'} في ${g.name} — MeGz`;
+      title = `${uname || 'عضو'} في ${g.name} — M̷e̷G̷z̷`;
       description = `بروفايل ${uname || 'عضو'} في سيرفر ${g.name}: المستوى والخبرة والرصيد ومركزه بين الأعضاء.`;
     }
   } catch { /* ميتا افتراضية */ }
@@ -75,7 +75,7 @@ export default async function MemberProfile({ params }) {
         {stat('مستوى الصوت', u.vlevel || 0)}
         {firstSeen && stat('أول ظهور', new Date(firstSeen).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }))}
       </div>
-      <div className="hint" style={{ textAlign: 'center', marginTop: 12 }}>صفحة عامة من بوت MeGz — شارك الرابط في أي مكان</div>
+      <div className="hint" style={{ textAlign: 'center', marginTop: 12 }}>صفحة عامة من بوت M̷e̷G̷z̷ — شارك الرابط في أي مكان</div>
     </div>
   );
 }

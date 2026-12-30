@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getLang } from '@/lib/lang';
-import { SUPPORT_URL, INVITE_URL } from '@/lib/links';
+import { SUPPORT_URL } from '@/lib/links';
 import { tr } from '@/lib/en';
 
 
@@ -20,18 +20,24 @@ export default async function Footer() {
     <footer className="site-footer">
       <div className="footer-in">
         <div className="footer-brand">
-          <div className="brand"><img src="/logo.png" alt="" className="logo" width="40" height="40" />MeGz</div>
+          <div className="brand"><img src="/logo.png" alt="" className="logo" width="40" height="40" />M̷e̷G̷z̷</div>
           <p>{t('عدّل كل إعدادات السيرفر من الداشبورد بدون أوامر.')}</p>
         </div>
         <nav className="footer-links" aria-label="footer">
           <Link href="/" className="flink"><Ico d="home" /><span>{t('الرئيسية')}</span></Link>
           <Link href="/commands" className="flink"><span>{t('الأوامر')}</span></Link>
           <Link href="/docs" className="flink"><span>{t('الدليل')}</span></Link>
-          <Link href="/status" className="flink"><span>{t('حالة البوت')}</span></Link>
+          <Link href="/ai-builder" className="flink"><span>{t('ابني السيرفر بالذكاء الاصطناعي')}</span></Link>
+          <Link href="/templates" className="flink"><span>{t('قوالب السيرفرات')}</span></Link>
+          <Link href="/analytics" className="flink"><span>{t('التحليلات ودرجة الصحة')}</span></Link>
+          <Link href="/compare" className="flink"><span>{t('المقارنات')}</span></Link>
+          <Link href="/best-discord-bots" className="flink"><span>{t('أفضل بوتات ديسكورد')}</span></Link>
+          <Link href="/features" className="flink"><span>{t('كل المميزات')}</span></Link>
+          <Link href="/status" className="flink"><span>{t('حالة العيلة')}</span></Link>
           <Link href="/privacy" className="flink"><span>{t('الخصوصية')}</span></Link>
           <Link href="/terms" className="flink"><span>{t('الشروط')}</span></Link>
           <Link href="/refund" className="flink"><span>{t('الاسترجاع')}</span></Link>
-          <a href={INVITE_URL} target="_blank" rel="noopener noreferrer" className="flink"><Ico d="plus" /><span>{t('إضافة البوت')}</span></a>
+          <Link href="/family" className="flink"><Ico d="plus" /><span>{t('أضف العيلة لسيرفرك')}</span></Link>
         </nav>
         <div className="footer-cols">
           <div className="footer-col">
@@ -39,6 +45,11 @@ export default async function Footer() {
             <Link href="/#pricing">{t('الأسعار')}</Link>
             <Link href="/commands">{t('الأوامر')}</Link>
             <Link href="/docs">{t('الدليل')}</Link>
+            <Link href="/ai-builder">{t('ابني السيرفر بالذكاء الاصطناعي')}</Link>
+            <Link href="/templates">{t('قوالب السيرفرات')}</Link>
+            <Link href="/analytics">{t('التحليلات ودرجة الصحة')}</Link>
+            <Link href="/compare">{t('المقارنات')}</Link>
+            <Link href="/best-discord-bots">{t('أفضل بوتات ديسكورد')}</Link>
           </div>
           <div className="footer-col">
             <h4>{t('قانون')}</h4>
@@ -49,14 +60,14 @@ export default async function Footer() {
           <div className="footer-col">
             <h4>{t('تواصل')}</h4>
             {SUPPORT_URL ? <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">{t('سيرفر الدعم')}</a> : null}
-            <a href={INVITE_URL} target="_blank" rel="noopener noreferrer">{t('إضافة البوت')}</a>
-            <Link href="/status">{t('حالة البوت')}</Link>
+            <Link href="/family">{t('أضف العيلة لسيرفرك')}</Link>
+            <Link href="/status">{t('حالة العيلة')}</Link>
           </div>
         </div>
-        <div className="footer-wordmark" aria-hidden="true">MeGz</div>
+        <div className="footer-wordmark" aria-hidden="true">M̷e̷G̷z̷</div>
       </div>
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} MeGz</span>
+        <span>© {new Date().getFullYear()} M̷e̷G̷z̷</span>
         <span>{t('صُنع لمجتمعك · تحكم آمن عبر Discord')}</span>
       </div>
     </footer>

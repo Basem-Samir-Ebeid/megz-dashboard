@@ -26,7 +26,7 @@ export default function TestimonialsAdmin({ rows }) {
     return <span className="badge">مخفي</span>;
   };
 
-  if (!list.length) return <div className="card empty">لسه مفيش آراء وصلت. البوت بيسأل أصحاب السيرفرات اللي كملوا 30 يوم مع MeGz تلقائيًا.</div>;
+  if (!list.length) return <div className="card empty">لسه مفيش آراء وصلت. البوت بيسأل أصحاب السيرفرات اللي كملوا 30 يوم مع M̷e̷G̷z̷ تلقائيًا.</div>;
   return (
     <div className="card">
       <h2 style={{ marginTop: 0 }}>⭐ آراء أصحاب السيرفرات <span className="sub" style={{ fontSize: '.8rem', fontWeight: 400 }}>{list.length} رأي</span></h2>

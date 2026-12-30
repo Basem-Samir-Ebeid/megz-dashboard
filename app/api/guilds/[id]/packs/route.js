@@ -5,6 +5,7 @@ import { SVC } from '@/lib/schema';
 import { readValues, saveValues } from '@/lib/config';
 import { getPlatform, getSub, getStates, isPremium, allowed, isDisabled, logActivity } from '@/lib/platform';
 import { PACKS } from '@/lib/packs';
+import { notifyConfig } from '@/lib/notify';
 
 export const dynamic = 'force-dynamic';
 
@@ -82,6 +83,7 @@ export async function POST(req, { params }) {
           `INSERT INTO service_state(guild_id,service,enabled,disabled_commands) VALUES($1,$2,TRUE,$3)
            ON CONFLICT (guild_id,service) DO UPDATE SET enabled=TRUE`,
           [gid, key, states[key]?.disabled_commands || []]);
+        await notifyConfig(gid, key);
       }
       results.push({ service: key, title, status: 'applied' });
     } catch (e) {

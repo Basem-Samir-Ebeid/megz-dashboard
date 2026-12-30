@@ -4,7 +4,7 @@ import { q } from '@/lib/db';
 import { logActivity } from '@/lib/platform';
 
 export const dynamic = 'force-dynamic';
-// MeGz Wave2/STAFF — ردود لوحة التحكم على التذاكر:
+// M̷e̷G̷z̷ Wave2/STAFF — ردود لوحة التحكم على التذاكر:
 // الداشبورد بيكتب صف «pending» في dashboard_ticket_replies، والبوت بينشره في روم
 // التذكرة خلال ~30 ثانية بهيدر «📩 رد من لوحة التحكم — اسم الموظف» وبيعلّم الحالة.
 const ID = /^\d{17,20}$/;

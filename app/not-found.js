@@ -4,7 +4,7 @@ import { getSession } from '@/lib/session';
 import { getLang } from '@/lib/lang';
 import { tr } from '@/lib/en';
 
-export const metadata = { title: '404 — MeGz' };
+export const metadata = { title: '404 — M̷e̷G̷z̷' };
 
 export default async function NotFound() {
   const lang = await getLang();

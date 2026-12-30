@@ -48,7 +48,7 @@ export default function CoverageForm({ guildId, services, channels, bindValues: 
       const j = await r.json().catch(() => ({}));
       if (r.ok) {
         setExtra((p) => ({ ...p, ...rules }));
-        setMsg({ ok: true, t: 'تم الحفظ ✅ — بيتطبق خلال 30 ثانية.' });
+        setMsg({ ok: true, t: 'تم الحفظ ✅ — بيتطبق فورًا تقريبًا.' });
       } else setMsg({ ok: false, t: j.error || 'حصل خطأ' });
     } catch { setMsg({ ok: false, t: 'مشكلة في الاتصال' }); }
     setBusy('');
@@ -82,7 +82,7 @@ export default function CoverageForm({ guildId, services, channels, bindValues: 
           next[c.id] = [...(next[c.id] || []), { service: t.service, serviceLabel: t.serviceLabel, field: t.fieldLabel }];
           return next;
         });
-        setBindMsg({ cid: c.id, ok: true, t: 'اتربطت ✅ — بيتطبق خلال 30 ثانية.' });
+        setBindMsg({ cid: c.id, ok: true, t: 'اتربطت ✅ — بيتطبق فورًا تقريبًا.' });
       } else setBindMsg({ cid: c.id, ok: false, t: j.error || 'حصل خطأ' });
     } catch { setBindMsg({ cid: c.id, ok: false, t: 'مشكلة في الاتصال' }); }
     setBindBusy('');
@@ -97,7 +97,7 @@ export default function CoverageForm({ guildId, services, channels, bindValues: 
   const [annMsg, setAnnMsg] = useState(null); // {cid, ok, t}
 
   const annOf = (c) => annForm[c.id] || {
-    title: `MeGz | ${effBindings(c)[0]?.serviceLabel || c.name}`,
+    title: `M̷e̷G̷z̷ | ${effBindings(c)[0]?.serviceLabel || c.name}`,
     body: '', showSvc: true, pin: false,
   };
   const setAnnField = (c, k, v) => setAnnForm((p) => ({ ...p, [c.id]: { ...annOf(c), [k]: v } }));
@@ -141,7 +141,7 @@ export default function CoverageForm({ guildId, services, channels, bindValues: 
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           channel_id: c.id, pin: a.pin,
-          embed: { title: a.title.trim(), description: desc, color: '#d4a017', footer: 'دليل القسم • MeGz' },
+          embed: { title: a.title.trim(), description: desc, color: '#d4a017', footer: 'دليل القسم • M̷e̷G̷z̷' },
         }),
       });
       const j = await r.json().catch(() => ({}));
@@ -178,7 +178,7 @@ export default function CoverageForm({ guildId, services, channels, bindValues: 
           <button className="btn sm primary" disabled={annBusy === c.id || !a.body.trim()} onClick={() => postBanner(c)}>
             {annBusy === c.id ? 'بينشر…' : 'نشر في الروم'}
           </button>
-          <span className="muted" style={{ fontSize: '.8rem' }}>الرسالة بتتنشر بإمبد ذهبي وفوتر «دليل القسم • MeGz» زي بانرات الأدلة.</span>
+          <span className="muted" style={{ fontSize: '.8rem' }}>الرسالة بتتنشر بإمبد ذهبي وفوتر «دليل القسم • M̷e̷G̷z̷» زي بانرات الأدلة.</span>
         </div>
         {annMsg?.cid === c.id && <div className={annMsg.ok ? 'msg ok' : 'msg err'} style={{ marginTop: 8 }}>{annMsg.t}</div>}
       </div>

@@ -87,10 +87,20 @@ function walk(root) {
   }
 }
 
+const LANG_IDS = ['ar', 'en', 'fr', 'es', 'tr', 'it'];
 export default function LangDom({ lang }) {
   useEffect(() => {
-    if (lang === 'ar') return undefined;
-    CUR = lang;
+    // الصفحات التسويقية الثابتة (force-static) بتترندر عربي دايمًا عشان تتكاش بأمان،
+    // فبنسترجع لغة المستخدم المحفوظة من الكوكي على العميل ونترجم بيها.
+    let eff = lang;
+    if (eff === 'ar') {
+      const m = document.cookie.match(/(?:^|;\s*)lang=([a-z]{2})(?:;|$)/);
+      if (m && LANG_IDS.includes(m[1])) eff = m[1];
+    }
+    if (eff === 'ar') return undefined;
+    document.documentElement.lang = eff;
+    document.documentElement.dir = 'ltr';
+    CUR = eff;
     let t = null;
     const run = () => { t = null; walk(document.body); if (pending) t = requestAnimationFrame(() => setTimeout(run, 250)); const o = trText(document.title); if (o) document.title = o; };
     run();

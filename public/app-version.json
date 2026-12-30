@@ -1,6 +1,1 @@
-{
-  "versionCode": 8,
-  "versionName": "7.0",
-  "apkUrl": "https://muse.ai/files/1520034991186706/29579075428412265/8ue3l87c0xki5a16pm6ijb9n/megz-dashboard-v7.apk",
-  "notes": "v7: blob downloads, runtime mic/cam permissions, popup routing, WebView hardening, lifecycle, splash timeout, no pull-refresh on /admin, download guards, error-screen browser escape, biometric lock, launcher shortcuts, update banner."
-}
+{"apkUrl":"https://muse.ai/files/1520034991186706/1717502676582571/8ufzy61mbac3r66xzkulezh8/megz-dashboard-v9.apk","notes":"v9: username+password app lock on open (set on first open), mobile header fits without clipping. Installs over v8 without deleting data.","versionCode":10,"versionName":"9.0"}

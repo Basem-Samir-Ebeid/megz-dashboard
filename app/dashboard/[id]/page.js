@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import Topbar from '@/components/Topbar';
 import SettingsForm from '@/components/SettingsForm';
+import OwnerRecoveryCard from '@/components/OwnerRecoveryCard';
 import ChannelsForm from '@/components/ChannelsForm';
 import CoverageForm from '@/components/CoverageForm';
 import { suggestServices, suggestBinding, BIND_TARGETS } from '@/lib/coverage';
@@ -22,6 +23,7 @@ import { cookies } from 'next/headers';
 import { bindReferral } from '@/lib/refshare';
 import { fmt, ago, uptime } from '@/lib/format';
 import { readValues } from '@/lib/config';
+import { BOT_COOKIE, normBot, botHome, serviceInScope } from '@/lib/familyScope';
 import { computeHealth } from '@/lib/healthscore';
 
 export const dynamic = 'force-dynamic';
@@ -153,7 +155,7 @@ async function Overview({ id, bg }) {
     q('SELECT * FROM guild_settings WHERE guild_id=$1', [id]),
   ]);
   const b = st.rows[0];
-  const online = !!b && Date.now() - new Date(b.last_heartbeat).getTime() < 90000;
+  const online = !!b && Date.now() - new Date(b.last_heartbeat).getTime() < 150000;
   const s = set.rows[0] || {};
   const [cfgRows, stRows] = await Promise.all([
     q('SELECT service, config FROM service_config WHERE guild_id=$1', [id]),
@@ -227,6 +229,7 @@ async function Settings({ id }) {
   return (
     <>
       {!channels && <div className="card" style={{ marginBottom: 16, borderColor: 'var(--red)' }}>مقدرتش أجيب الرومات والرتب — اتأكد من DISCORD_BOT_TOKEN في إعدادات الداشبورد.</div>}
+      <OwnerRecoveryCard guildId={id} />
       <SettingsForm guildId={id} initial={initial} textChannels={textChannels} categories={categories} roles={roleList} />
     </>
   );
@@ -368,6 +371,10 @@ export default async function GuildPage({ params, searchParams }) {
   if (!s) redirect('/api/auth/login');
   const g = s.guilds.find((x) => x.id === params.id);
   if (!g) redirect('/dashboard');
+  // لوحة كل بوت لوحده: الصفحة دي (الخدمات/النظرة/الإعدادات) بتاعة الأساسي بس —
+  // أي بوت عيلة مختار بيروح لصفحته هو، ومفيش بيانات أساسي تتسرب تحت اسمه.
+  const botId = normBot(searchParams.bot || (await cookies()).get(BOT_COOKIE)?.value);
+  if (botId !== 'main' && !g.staff) redirect(`${botHome(`/dashboard/${params.id}`, botId)}?bot=${botId}`);
   if (g.staff) redirect(`/dashboard/${params.id}/${g.sections?.[0] === 'music' ? 'music' : g.sections?.[0] || 'stats'}`);
   await ensure();
   const { rows: [bg] } = await q('SELECT * FROM bot_guilds WHERE guild_id=$1', [g.id]);
@@ -393,12 +400,12 @@ export default async function GuildPage({ params, searchParams }) {
         </div>
         {!bg ? (
           <div className="card empty">
-            <p style={{ marginBottom: 14 }}>MeGz مش موجود في السيرفر ده لسه.</p>
-            <a className="btn primary" href={`/invite?guild_id=${g.id}`}>إضافة البوت</a>
+            <p style={{ marginBottom: 14 }}>M̷e̷G̷z̷ مش موجود في السيرفر ده لسه.</p>
+            <a className="btn primary" href={`/invite?guild_id=${g.id}`}>إضافة العيلة</a>
           </div>
         ) : (
           <>
-            {tab === 'services' && <ServicesHub guildId={g.id} categories={[...CATEGORIES, ['premium', '👑 خدمات الاشتراك']]} services={Object.entries(SVC).filter(([, v]) => !v.only || v.only.includes(g.id)).map(([key, v]) => ({ key, cat: !!plat && !v.soon && isPremium(plat, key) ? 'premium' : v.cat, icon: v.icon, title: v.title, desc: v.desc, soon: !!v.soon, premium: !!plat && isPremium(plat, key), locked: !!plat && isPremium(plat, key) && !allowed(plat, sub, key) }))} />}
+            {tab === 'services' && <><p className="muted" style={{ margin: '0 0 14px' }}>الخدمات المجانية هنا، وخدمات الاشتراك 👑 تحكمها من زرار «خدمات الاشتراك» في السايد بار.</p><ServicesHub guildId={g.id} categories={CATEGORIES} services={Object.entries(SVC).filter(([key, v]) => serviceInScope('main', key) && !(!!plat && isPremium(plat, key)) && (!v.only || v.only.includes(g.id))).map(([key, v]) => ({ key, cat: v.cat, icon: v.icon, title: v.title, desc: v.desc, soon: !!v.soon, premium: false, locked: false }))} /></>}
             {tab === 'overview' && <Overview id={g.id} bg={bg} />}
             {tab === 'settings' && <Settings id={g.id} />}
             {tab === 'channels' && <Channels id={g.id} />}

@@ -6,20 +6,12 @@ import { getUsers } from '@/lib/discord';
 import { ago } from '@/lib/format';
 import { getLang } from '@/lib/lang';
 import { tr } from '@/lib/en';
+import { BADGE_DEFS } from '@/components/BadgesStats';
 
 export const dynamic = 'force-dynamic';
 
-// تعريفات الأوسمة (نفس المفاتيح اللي البوت بيسجلها في جدول badges)
-const BADGES = {
-  first_daily: ['🌅', 'أول هدية', 'استلم الهدية اليومية أول مرة'],
-  level5: ['⭐', 'نجم صاعد', 'وصل للمستوى 5'],
-  level10: ['🌟', 'نجم لامع', 'وصل للمستوى 10'],
-  level25: ['💫', 'أسطورة السيرفر', 'وصل للمستوى 25'],
-  rich: ['💰', 'جيب مليان', 'جمع 10,000 عملة'],
-  recruiter: ['📣', 'مسوّق السيرفر', 'جاب 5 أعضاء بدعواته'],
-  gamer: ['🎮', 'بطل الألعاب', 'جمع 50 نقطة ألعاب'],
-  veteran: ['🎖️', 'قديم الخير', 'عضو في السيرفر من 90 يوم'],
-};
+// تعريفات الشارات مشتركة مع لوحة إحصائيات صفحة الخدمة (19 شارة)
+const BADGES = Object.fromEntries(Object.entries(BADGE_DEFS).map(([k, [icon, name]]) => [k, [icon, name, '']]));
 
 export default async function BadgesPage({ params }) {
   params = await params; // Next 15: params is a Promise
@@ -34,7 +26,7 @@ export default async function BadgesPage({ params }) {
   for (const r of rows) counts[r.badge] = (counts[r.badge] || 0) + 1;
   return (
     <>
-      <FCard icon="🏅" title={t('الأوسمة')}>
+      <FCard icon="🏅" title={t('الشارات والملخص')}>
         <div className="badge-summary">
           {Object.entries(BADGES).map(([k, [icon, name, desc]]) => (
             <div key={k} className={`badge-chip ${counts[k] ? '' : 'zero'}`} title={t(desc)}>

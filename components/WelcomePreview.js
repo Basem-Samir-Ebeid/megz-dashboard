@@ -12,7 +12,7 @@ export default function WelcomePreview({ all, guildName, prefix = 'image_', kind
     const opts = {
       template: tpl, kind,
       title: fillSample(g('title') || '', guildName).split('{userName}').join('Basem').split('{boostCount}').join('7').split('{level}').join('5'), subtitle: fillSample(g('subtitle') || '', guildName).split('{boostCount}').join('7').split('{level}').join('5'),
-      username: 'Basem', serverName: guildName || 'MeGz', memberCount: 1234,
+      username: 'Basem', serverName: guildName || 'M̷e̷G̷z̷', memberCount: 1234,
       accent: g('accent_custom') ? g('accent') : '', textColor: g('accent_custom') ? g('text_color') : '',
       showAvatar: g('avatar') !== false, avatarShape: g('shape'), bgUrl: bg,
     };
