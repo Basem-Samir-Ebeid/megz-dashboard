@@ -2,6 +2,7 @@ import { SVC } from '@/lib/schema';
 import { getLang } from '@/lib/lang';
 import { tr } from '@/lib/en';
 import PlanFeatures from '@/components/PlanFeatures';
+import { Card } from '@astryxdesign/core/Card';
 import { FREE_BASIC_SERVICES, PRIME_VS_MEGZ, FREE_BASIC_LINE } from '@/lib/catalog';
 
 const UNITS = { en: 'days', fr: 'jours', es: 'días', tr: 'gün', it: 'giorni' };
@@ -40,13 +41,13 @@ export default async function PricingSection({ plans, freeCount, totalCount, sig
       <p className="muted" style={{ textAlign: 'center', maxWidth: 720, margin: '0 auto 18px' }}>{t('الاشتراك واحد للعيلة كلها: الرئيسي وPop وRock وJazz وMeGz Islamic وVoice، وكل بوت بخدماته من نفس لوحة التحكم.')}</p>
       <div className="grid g3">
         {freeCount > 0 && (
-          <div className="card plan">
+          <Card className="card plan">
             <h3>{t('مجاني')}</h3>
             <div className="price">0</div>
             <p className="muted">{t('الميزات الأساسية لأي سيرفر.')}</p>
             <ul className="plan-list"><li>{lang === 'ar' ? `${freeCount} خدمة مجانية من أصل ${totalCount}` : `${freeCount} ${FREE[lang] || FREE.en}`}</li><li>{t('لوحة تذاكر واحدة + حماية أساسية')}</li><li>{t('لوحة تحكم كاملة')}</li></ul>
             <a href={signedIn ? '/dashboard' : '/api/auth/login'} className="btn primary sm" style={{ marginTop: 14 }}>{t('ابدأ مجانًا')}</a>
-          </div>
+          </Card>
         )}
         {plans.map((pl) => {
           const raw = pl.features || [];
@@ -68,7 +69,7 @@ export default async function PricingSection({ plans, freeCount, totalCount, sig
           const desc = pl.description && pl.description !== PLAN_DIFF[pl.name]
             && (isAll || !pl.description.includes('كل الخدمات المدفوعة')) ? pl.description : null;
           return (
-            <div key={pl.id} className={`card plan${pl.highlighted ? ' featured' : ''}`}>
+            <Card key={pl.id} className={`card plan${pl.highlighted ? ' featured' : ''}`}>
               {pl.highlighted && <span className="plan-badge">{t('الأفضل قيمة')}</span>}
               <h3>{pl.name}</h3>
               {pl.price && <div className="price">{pl.price}</div>}
@@ -86,7 +87,7 @@ export default async function PricingSection({ plans, freeCount, totalCount, sig
                 </p>
               )}
               <a href={signedIn ? '/dashboard' : '/api/auth/login'} className="btn primary sm" style={{ marginTop: 14 }}>{t('اشترك من لوحة التحكم')}</a>
-            </div>
+            </Card>
           );
         })}
       </div>

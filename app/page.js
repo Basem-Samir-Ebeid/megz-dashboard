@@ -13,6 +13,8 @@ import StarsCanvas from '@/components/StarsCanvas';
 import FamilyLive from '@/components/FamilyLive';
 import ServiceDemo from '@/components/ServiceDemo';
 import { getServiceCounts } from '@/lib/serviceCounts';
+import { Card } from '@astryxdesign/core/Card';
+import { Button } from '@astryxdesign/core/Button';
 
 // ملحوظة أداء (من مراجعة 2026-12-03): الصفحة دي مقصود تفضل force-dynamic ومش بتتحوّل ISR،
 // لأنها بتقرأ جلسة المستخدم الحالي (getSession → Topbar بحالة تسجيل الدخول + signedIn لقسم الأسعار)
@@ -194,22 +196,22 @@ export default async function Home({ searchParams }) {
           </div>
         </section>
         <section className="grid g3 home-stats">
-          <div className="card stat"><div className="label">{t('السيرفرات')}</div><div className="value">{st.guilds == null ? '—' : fmt(st.guilds)}</div></div>
-          <div className="card stat"><div className="label">{t('الخدمات')}</div><div className="value">{fmt(counts.total)}</div></div>
-          <div className="card stat"><div className="label">{t('سرعة الاستجابة (ms)')}</div><div className="value">{st.ping ? fmt(Math.round(st.ping)) : '—'}</div></div>
+          <Card className="card stat"><div className="label">{t('السيرفرات')}</div><div className="value">{st.guilds == null ? '—' : fmt(st.guilds)}</div></Card>
+          <Card className="card stat"><div className="label">{t('الخدمات')}</div><div className="value">{fmt(counts.total)}</div></Card>
+          <Card className="card stat"><div className="label">{t('سرعة الاستجابة (ms)')}</div><div className="value">{st.ping ? fmt(Math.round(st.ping)) : '—'}</div></Card>
         </section>
         <section className="home-family" id="family">
           <h2 className="home-features-title">{t('عيلة بوتات M̷e̷G̷z̷')}</h2>
           <p className="muted" style={{ textAlign: 'center', maxWidth: 720, margin: '0 auto 18px' }}>{t('ضيف اللي محتاجه بس: القرآن وحارس الصوت والموسيقى كل واحد في رومه، من غير ما يفصلوا بعض. Pop مجاني، وRock وJazz مع الاشتراكات.')}</p>
           <div className="grid family-grid">
             {family.map((b) => (
-              <div key={b.bot_id} className="card" style={{ textAlign: 'center', padding: 20 }}>
+              <Card key={b.bot_id} className="card" style={{ textAlign: 'center', padding: 20 }}>
                 <h3 style={{ margin: '0 0 6px' }}>{b.name}</h3>
                 <p className="muted" style={{ margin: '0 0 14px' }}>{t(FAM_ROLES[b.bot_id] || '')}</p>
                 {b.invite
-                  ? <a href={b.invite} target="_blank" rel="noopener noreferrer" className={b.bot_id === 'main' ? 'btn primary' : 'btn ghost'}>{t('إضافة للسيرفر')}</a>
+                  ? <Button href={b.invite} target="_blank" rel="noopener noreferrer" label={t('إضافة للسيرفر')} variant={b.bot_id === 'main' ? 'primary' : 'secondary'} size="lg" style={{ minHeight: 48, paddingInline: 20 }} />
                   : <span className="muted">{t('قريبًا')}</span>}
-              </div>
+              </Card>
             ))}
           </div>
         </section>
