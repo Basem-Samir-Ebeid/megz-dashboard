@@ -1,4 +1,6 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
+import { Button as AxButton } from '@astryxdesign/core/Button';
 import { useState } from 'react';
 import Link from 'next/link';
 
@@ -16,17 +18,17 @@ export default function SubsTabs({ rows, payments }) {
       {tab === 'subs' ? (
         <>
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 14 }}>
-            <Link href="/dashboard" className="btn primary sm">➕ اشتراك جديد</Link>
+            <AxButton href="/dashboard" label="➕ اشتراك جديد" variant="primary" size="sm" style={{ minHeight: 40 }} />
           </div>
           {!rows.length ? (
-            <div className="card empty">
+            <AxCard className="card empty">
               <p>مفيش اشتراكات على سيرفراتك لسه.</p>
-              <Link href="/dashboard" className="btn primary sm" style={{ marginTop: 12 }}>اختار سيرفر واشترك</Link>
-            </div>
+              <AxButton href="/dashboard" label="اختار سيرفر واشترك" variant="primary" size="sm" style={{ marginTop: 12, minHeight: 40 }} />
+            </AxCard>
           ) : (
             <div className="grid g2">
               {rows.map((r) => (
-                <div key={r.guild_id} className={`card mysub ${r.state}`}>
+                <AxCard key={r.guild_id} className={`card mysub ${r.state}`}>
                   <div className="mysub-head">
                     {r.icon ? <img src={r.icon} alt="" /> : <div className="ph">{r.gname[0]}</div>}
                     <div className="info">
@@ -44,17 +46,17 @@ export default function SubsTabs({ rows, payments }) {
                   <div className="subcard-actions">
                     {r.pending
                       ? <span className="badge">طلب تجديد بانتظار المراجعة</span>
-                      : <Link href={r.renewHref} className={`btn sm ${r.state === 'active' ? '' : 'primary'}`}>🔄 تجديد</Link>}
-                    <Link href={r.upgradeHref} className="btn sm subcard-upgrade">⬆️ ترقية</Link>
-                    <a href={r.inviteHref} target="_blank" rel="noreferrer" className="btn sm ghost">🤖 دعوة البوت</a>
+                      : <AxButton href={r.renewHref} label="🔄 تجديد" variant={r.state === 'active' ? 'secondary' : 'primary'} size="sm" style={{ minHeight: 40 }} />}
+                    <AxButton href={r.upgradeHref} label="⬆️ ترقية" variant="secondary" size="sm" className="subcard-upgrade" style={{ minHeight: 40 }} />
+                    <AxButton href={r.inviteHref} target="_blank" rel="noreferrer" label="🤖 دعوة البوت" variant="ghost" size="sm" style={{ minHeight: 40 }} />
                   </div>
-                </div>
+                </AxCard>
               ))}
             </div>
           )}
         </>
       ) : (
-        <div className="card">
+        <AxCard className="card">
           {!payments.length ? <p className="muted">مفيش مدفوعات لسه.</p> : (
             <div className="table-wrap"><table>
               <thead><tr><th>التاريخ</th><th>الخطة</th><th>المبلغ</th><th>المدة</th><th>الحالة</th></tr></thead>
@@ -69,7 +71,7 @@ export default function SubsTabs({ rows, payments }) {
               ))}</tbody>
             </table></div>
           )}
-        </div>
+        </AxCard>
       )}
     </div>
   );

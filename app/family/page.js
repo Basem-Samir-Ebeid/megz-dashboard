@@ -1,3 +1,5 @@
+import { Card as AxCard } from '@astryxdesign/core/Card';
+import { Button as AxButton } from '@astryxdesign/core/Button';
 import Link from 'next/link';
 import Topbar from '@/components/Topbar';
 import { getSession } from '@/lib/session';
@@ -48,20 +50,20 @@ export default async function FamilyPage() {
           {family.map((b) => {
             const info = BOTS[b.bot_id] || { icon: '🤖', name: b.name, desc: '' };
             return (
-              <div key={b.bot_id} className="card" style={{ textAlign: 'center', padding: 24, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <AxCard key={b.bot_id} className="card" style={{ textAlign: 'center', padding: 24, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                 <div style={{ fontSize: '2.2rem', lineHeight: 1.2 }} aria-hidden="true">{info.icon}</div>
                 <h2 style={{ margin: '8px 0 6px', fontSize: '1.25rem' }}>{info.name}</h2>
                 <p className="muted" style={{ margin: '0 0 16px', flex: 1 }}>{t(info.desc)}</p>
                 {b.invite
-                  ? <a href={b.invite} target="_blank" rel="noopener noreferrer" className="btn primary lg" style={{ width: '100%', justifyContent: 'center' }}>{t('إضافة للسيرفر')}</a>
+                  ? <AxButton href={b.invite} target="_blank" rel="noopener noreferrer" label={t('إضافة للسيرفر')} variant="primary" size="lg" style={{ width: '100%', minHeight: 48 }} />
                   : <span className="muted">{t('قريبًا')}</span>}
-              </div>
+              </AxCard>
             );
           })}
         </div>
         <div className="cta" style={{ justifyContent: 'center', marginTop: 28 }}>
-          <Link href="/dashboard" className="btn ghost lg">{t('افتح لوحة التحكم')}</Link>
-          <Link href="/" className="btn ghost lg">{t('الرئيسية')}</Link>
+          <AxButton href="/dashboard" label={t('افتح لوحة التحكم')} variant="ghost" size="lg" style={{ minHeight: 48 }} />
+          <AxButton href="/" label={t('الرئيسية')} variant="ghost" size="lg" style={{ minHeight: 48 }} />
         </div>
       </main>
     </>

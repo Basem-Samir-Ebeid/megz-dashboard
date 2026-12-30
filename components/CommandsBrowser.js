@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useMemo, useState } from 'react';
 import { normalizeCommands, filterCommands } from '@/lib/commandsSearch';
 
@@ -27,7 +28,7 @@ export default function CommandsBrowser({ commands: raw }) {
       </div>
       <div className="cmd-grid">
         {list.map((c) => (
-          <div key={c.name} className="card cmd-card">
+          <AxCard key={c.name} className="card cmd-card">
             <div className="cmd-head">
               <code className="cmd-name">{`/${c.name}`}</code>
               <span className="chip sm">{c.category}</span>
@@ -39,7 +40,7 @@ export default function CommandsBrowser({ commands: raw }) {
                 {(c.options || []).map((o) => <code key={o.name} className={`cmd-opt ${o.required ? 'req' : ''}`}>{o.name}{o.required ? ' *' : ''}</code>)}
               </div>
             ) : null}
-          </div>
+          </AxCard>
         ))}
         {!list.length && <p className="muted" style={{ textAlign: 'center', padding: 30 }}>مفيش أوامر مطابقة لبحثك.</p>}
       </div>

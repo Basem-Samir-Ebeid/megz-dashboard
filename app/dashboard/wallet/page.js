@@ -1,3 +1,5 @@
+import { Card as AxCard } from '@astryxdesign/core/Card';
+import { Button as AxButton } from '@astryxdesign/core/Button';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import Topbar from '@/components/Topbar';
@@ -54,11 +56,11 @@ export default async function Wallet({ searchParams }) {
           {managed.length > 1 && (
             <nav className="srv-quick" aria-label="guild" style={{ marginBottom: 12 }}>
               {managed.map((g) => (
-                <Link key={g.id} href={`/dashboard/wallet?guild=${g.id}`} className={`btn sm${g.id === gid ? ' primary' : ''}`}>{g.name}</Link>
+                <AxButton key={g.id} href={`/dashboard/wallet?guild=${g.id}`} label={g.name} variant={g.id === gid ? 'primary' : 'secondary'} size="sm" style={{ minHeight: 40 }} />
               ))}
             </nav>
           )}
-          {studio || <div className="card empty"><p>مفيش سيرفر بصلاحية إدارة على حسابك عشان تفتحله قوالب.</p></div>}
+          {studio || <AxCard className="card empty"><p>مفيش سيرفر بصلاحية إدارة على حسابك عشان تفتحله قوالب.</p></AxCard>}
         </section>
       </main>
     </>
