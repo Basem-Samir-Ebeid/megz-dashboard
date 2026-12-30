@@ -15,13 +15,25 @@ export default async function PricingSection({ plans, freeCount, totalCount, sig
   const t = (x) => tr(lang, x);
   const titleOf = (k) => (k === '*' ? t('كل الخدمات المدفوعة') : t(SVC[k]?.title || k));
   // فرق واحد واضح لكل خطة يتشاف من أول نظرة (تدقيق تصميم 2026-12-29)
-  const PLAN_DIFF = { Go: 'الأساسيات المدفوعة بسعر أقل', Prime: 'كل الخدمات المدفوعة + أولوية دعم', 'MêGz': 'كل حاجة + أولوية دعم قصوى ومميزات إضافية' };
+  const PLAN_DIFF = { Go: 'الأساسيات المدفوعة بسعر أقل', Prime: 'خدمات مدفوعة أكثر من Go + أولوية دعم', 'MêGz': 'كل الخدمات المدفوعة + أولوية دعم قصوى ومميزات إضافية' };
   const days = (n) => {
     if (lang === 'ar') return n % 30 === 0 && n >= 30 ? `${n / 30} ${n / 30 === 1 ? 'شهر' : n / 30 === 2 ? 'شهرين' : 'شهور'}` : `${n} يوم`;
     return `${n} ${UNITS[lang] || UNITS.en}`;
   };
-  // خطة فيها '*' يعني كل الخدمات المدفوعة: نجمع مفاتيح خدمات الخطط المدفوعة التانية عشان نعرضها كلها بدل شارة واحدة
+  // مصدر الحقيقة للأرقام (تدقيق 2026-12-30): الإجمالي/المجاني من lib/serviceCounts.js
+  // (SVC + بوابة premium_services في DB)، فالمدفوع = الإجمالي − المجاني (82−45=37).
+  // أما features كل خطة في جدول plans فهي الخدمات المذكورة بالاسم للخطة دي بس
+  // (Go=10 منها الحماية/التذاكر الأساسيتان المجانيتان أصلًا فالمدفوع المفتوح 8،
+  // وPrime=14، واتحاد أسماء Go+Prime=15) — وخطة '*' بس هي اللي بتفتح الـ37 كلهم،
+  // بنفس منطق البوابة الفعلية lib/platform.js:allowed. العرض تحت بيفرّق الفئات دي
+  // صراحة بدل ما يبان تناقض، من غير أي تغيير في الأسعار أو البوابات.
+  const paidCount = Math.max((totalCount || 0) - (freeCount || 0), 0);
   const paidKeys = [...new Set(plans.flatMap((p) => (p.features || []).filter((k) => k !== '*' && !FREE_BASIC_SERVICES.includes(k))))];
+  const allPlan = plans.find((p) => (p.features || []).includes('*'));
+  // عدد الخدمات المدفوعة اللي الخطة بتفتحها فعليًا (من غير الأساسيات المجانية)
+  const paidOpened = (pl) => (pl.features || []).includes('*')
+    ? paidCount
+    : (pl.features || []).filter((k) => !FREE_BASIC_SERVICES.includes(k)).length;
   return (
     <section className="pricing" id="pricing">
       <h2 className="sec">{t('الخطط والأسعار')}</h2>
@@ -38,16 +50,23 @@ export default async function PricingSection({ plans, freeCount, totalCount, sig
         )}
         {plans.map((pl) => {
           const raw = pl.features || [];
+          const isAll = raw.includes('*');
           let f = raw;
-          if (raw.includes('*')) {
+          if (isAll) {
             // خطة الكل (*): رتّب الخدمات بحيث تتصدّر الخدمات غير الموجودة في أكبر خطة تانية، ثم الزائدة عن أصغر خطة — عشان معاينة أول 8 شرائح متبقاش نسخة من خطة أرخص (مراجعة التصميم 2026-12-10)
+            // (مع إزالة التكرار: مفتاح موجود في أصغر خطة وغايب عن أكبرها كان بيظهر مرتين)
             const others = plans.filter((x) => !(x.features || []).includes('*')).map((x) => x.features || []);
             const biggest = others.reduce((a, b) => (b.length > a.length ? b : a), []);
             const smallest = others.reduce((a, b) => (b.length < a.length ? b : a), others[0] || []);
             const all = paidKeys.length ? paidKeys : raw;
-            f = [...all.filter((k) => !biggest.includes(k)), ...all.filter((k) => biggest.includes(k) && !smallest.includes(k)), ...all.filter((k) => smallest.includes(k))];
+            f = [...new Set([...all.filter((k) => !biggest.includes(k)), ...all.filter((k) => biggest.includes(k) && !smallest.includes(k)), ...all.filter((k) => smallest.includes(k))])];
           }
           const shown = f;
+          const hasFreeBasic = raw.some((k) => FREE_BASIC_SERVICES.includes(k));
+          // وصف الخطة جاي من DB؛ لو بيقول «كل الخدمات المدفوعة» والخطة مش '*' فعلًا
+          // ما نعرضوش عشان ما يناقضش الأرقام (PLAN_DIFF فوق بيقول الفرق الصح)
+          const desc = pl.description && pl.description !== PLAN_DIFF[pl.name]
+            && (isAll || !pl.description.includes('كل الخدمات المدفوعة')) ? pl.description : null;
           return (
             <div key={pl.id} className={`card plan${pl.highlighted ? ' featured' : ''}`}>
               {pl.highlighted && <span className="plan-badge">{t('الأفضل قيمة')}</span>}
@@ -55,8 +74,17 @@ export default async function PricingSection({ plans, freeCount, totalCount, sig
               {pl.price && <div className="price">{pl.price}</div>}
               <div className="muted" style={{ fontSize: '.85rem' }}>{lang === 'ar' ? `المدة: ${days(pl.duration_days)}` : `${DUR[lang] || DUR.en}${days(pl.duration_days)}`}</div>
               {PLAN_DIFF[pl.name] && <p style={{ margin: '8px 0', fontWeight: 800, color: '#f5c542' }}>{t(PLAN_DIFF[pl.name])}</p>}
-              {pl.description && pl.description !== PLAN_DIFF[pl.name] && <p className="muted" style={{ margin: '8px 0' }}>{pl.description}</p>}
+              {desc && <p className="muted" style={{ margin: '8px 0' }}>{desc}</p>}
               <PlanFeatures items={shown.map(titleOf)} moreLabel={t('خدمة أخرى')} showAllLabel={t('عرض الكل')} showLessLabel={t('عرض أقل')} />
+              {paidCount > 0 && (
+                <p className="muted" style={{ margin: '8px 0 0', fontSize: '.85rem' }}>
+                  {lang === 'ar'
+                    ? (isAll
+                      ? `بتفتح كل الخدمات المدفوعة: ${paidCount} من ${paidCount} خدمة.`
+                      : `بتفتح ${paidOpened(pl)} من ${paidCount} خدمة مدفوعة${hasFreeBasic ? ' (والحماية والتذاكر أساسيتان مجانًا أصلًا)' : ''}.`)
+                    : `Unlocks ${paidOpened(pl)} of ${paidCount} paid services.`}
+                </p>
+              )}
               <a href={signedIn ? '/dashboard' : '/api/auth/login'} className="btn primary sm" style={{ marginTop: 14 }}>{t('اشترك من لوحة التحكم')}</a>
             </div>
           );
@@ -77,7 +105,7 @@ export default async function PricingSection({ plans, freeCount, totalCount, sig
               [t('السعر'), '0', (pl) => pl.price || '—'],
               [t('المدة'), t('دائمًا'), (pl) => days(pl.duration_days)],
               [t('الخدمات المجانية'), freeCount > 0 ? freeCount : '✓', () => '✓'],
-              [t('الخدمات المدفوعة'), '—', (pl) => (pl.features || []).includes('*') ? t('كلها') : (pl.features || []).length],
+              [t('الخدمات المدفوعة المفتوحة'), '—', (pl) => (pl.features || []).includes('*') ? `${t('كلها')} (${paidCount})` : (lang === 'ar' ? `${paidOpened(pl)} من ${paidCount}` : `${paidOpened(pl)} of ${paidCount}`)],
               [t('MeGz Pop (موسيقى مجانية)'), '✓', () => '✓'],
               [t('Rock وJazz (موسيقى إضافية)'), '—', () => '✓'],
               [t('MeGz Islamic وحارس الصوت'), t('حسب بوابة الخدمة'), () => '✓'],
@@ -93,8 +121,10 @@ export default async function PricingSection({ plans, freeCount, totalCount, sig
           </tbody>
         </table>
       </div>
-      <p className="muted" style={{ textAlign: 'center', marginTop: 16 }}>
-        {t('خدمات الاشتراك:')} {paidKeys.map((k) => titleOf(k)).join(' · ') || t('كل الخدمات المقفولة بالتاج في لوحة التحكم')}
+      <p className="muted" style={{ textAlign: 'center', marginTop: 16, maxWidth: 860, marginInline: 'auto' }}>
+        {lang === 'ar'
+          ? <>الخدمات المذكورة بالاسم في خطط Go وPrime ({paidKeys.length} من أصل {paidCount} خدمة مدفوعة): {paidKeys.map((k) => titleOf(k)).join(' · ') || t('كل الخدمات المقفولة بالتاج في لوحة التحكم')}{paidCount > paidKeys.length && allPlan ? `. وباقي الخدمات المدفوعة (${paidCount - paidKeys.length}) مش مذكورة في Go/Prime وبتتفتح مع خطة ${allPlan.name} اللي فيها كل الخدمات المدفوعة.` : ''}</>
+          : <>{t('خدمات الاشتراك:')} {paidKeys.map((k) => titleOf(k)).join(' · ')}</>}
       </p>
       <p className="muted" style={{ textAlign: 'center', maxWidth: 760, margin: '10px auto 0' }}>{PRIME_VS_MEGZ}</p>
       <p className="muted" style={{ textAlign: 'center', maxWidth: 760, margin: '6px auto 0' }}>{FREE_BASIC_LINE}</p>
