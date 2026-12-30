@@ -1,4 +1,6 @@
+import '@astryxdesign/core/astryx.css';
 import './globals.css';
+import AstryxProviders from '@/components/AstryxProviders';
 import Footer from '@/components/Footer';
 import LangDom from '@/components/LangDom';
 import CardIcons from '@/components/CardIcons';
@@ -70,8 +72,10 @@ export default async function RootLayout({ children }) {
       </head>
       <body>
         <div className="splash" aria-hidden="true"><img src="/logo.png" alt="" width="84" height="84" /><i /></div>
-        {children}
-        <Footer />
+        <AstryxProviders lang={lang}>
+          {children}
+          <Footer />
+        </AstryxProviders>
         <LangDom lang={lang} />
         <CardIcons />
         <DialogHost />
