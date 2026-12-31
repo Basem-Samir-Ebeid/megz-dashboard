@@ -1,3 +1,4 @@
+import { AxTable } from '../../../components/AstryxFields';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { q } from '@/lib/db';
@@ -62,7 +63,7 @@ export default async function PublicBoard({ params, searchParams }) {
       )}
       <div className="card">
         {!rows.length ? <div className="empty">لسه مفيش نشاط.</div> : (
-          <div className="table-wrap"><table><tbody>
+          <div className="table-wrap"><AxTable><tbody>
             {rows.map((r, n) => (
               <tr key={r.user_id}>
                 <td className="rank">{medal(n)}</td>
@@ -72,7 +73,7 @@ export default async function PublicBoard({ params, searchParams }) {
                 <td><Link href={`/profile/${g.id}/${r.user_id}`} className="muted">الملف ↗</Link></td>
               </tr>
             ))}
-          </tbody></table></div>
+          </tbody></AxTable></div>
         )}
       </div>
       <div className="hint" style={{ textAlign: 'center', marginTop: 12 }}>صفحة عامة من بوت M̷e̷G̷z̷</div>

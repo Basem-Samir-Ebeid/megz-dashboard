@@ -1,4 +1,5 @@
 'use client';
+import { AxNumberInput, AxTable, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useState } from 'react';
 import { ask } from './Dialog';
@@ -49,15 +50,15 @@ export default function MembersForm({ guildId }) {
       <form className="card" onSubmit={search} style={{ marginBottom: 16 }}>
         <div className="item-grid">
           <div className="field"><label className="lbl">اختار عضو</label><MemberPicker guildId={guildId} sec="members" value={[]} onChange={([m]) => { if (!m) return; setMsg(null); setQy(m.id); setList([{ ...m, bot: false }]); search(null, m.id, true); }} /></div>
-          <div className="field"><label className="lbl">السبب (اختياري)</label><input type="text" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} /></div>
-          <div className="field"><label className="lbl">مدة التايم آوت (دقايق)</label><input type="number" min="1" max="40320" value={mins} onChange={(e) => setMins(e.target.value)} /></div>
-          <div className="field"><label className="lbl">مدة الحظر المؤقت (ساعات)</label><input type="number" min="1" max="8760" value={hours} onChange={(e) => setHours(e.target.value)} /></div>
+          <div className="field"><label className="lbl">السبب (اختياري)</label><AxTextInput type="text" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} /></div>
+          <div className="field"><label className="lbl">مدة التايم آوت (دقايق)</label><AxNumberInput type="number" min="1" max="40320" value={mins} onChange={(e) => setMins(e.target.value)} /></div>
+          <div className="field"><label className="lbl">مدة الحظر المؤقت (ساعات)</label><AxNumberInput type="number" min="1" max="8760" value={hours} onChange={(e) => setHours(e.target.value)} /></div>
         </div>
         <button className="btn primary" disabled={busy || !qy.trim()}>🔄 تحديث</button>
         {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 12 }}>{msg.t}</div>}
       </form>
       {list && (!list.length ? <AxCard className="card empty">مفيش نتايج.</AxCard> : (
-        <AxCard className="card"><div className="table-wrap"><table>
+        <AxCard className="card"><div className="table-wrap"><AxTable>
           <thead><tr><th>العضو</th><th>دخل في</th><th>إجراءات</th></tr></thead>
           <tbody>{list.map((m) => (
             <tr key={m.id}>
@@ -72,7 +73,7 @@ export default function MembersForm({ guildId }) {
                 <button className="btn sm ghost" disabled={busy} onClick={() => act(m, 'ban', '⚠️ حظر')}>🔨 حظر</button>
               </div></td>
             </tr>))}</tbody>
-        </table></div></AxCard>
+        </AxTable></div></AxCard>
       ))}
       <BansList guildId={guildId} />
     </>

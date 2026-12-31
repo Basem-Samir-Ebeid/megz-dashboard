@@ -1,3 +1,4 @@
+import { AxTable } from '../../../components/AstryxFields';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CATEGORIES, SVC } from '@/lib/schema';
@@ -87,10 +88,10 @@ export default async function ServiceDoc({ params }) {
       {fields.length > 0 && (
         <div className="card" style={{ marginBottom: 14 }}>
           <h2>الإعدادات المتاحة ({fields.length})</h2>
-          <div className="table-wrap"><table>
+          <div className="table-wrap"><AxTable>
             <thead><tr><th>الإعداد</th><th>النوع</th><th>تفاصيل</th></tr></thead>
             <tbody>{fields.map((f, i) => <FieldRow key={i} f={f} />)}</tbody>
-          </table></div>
+          </AxTable></div>
         </div>
       )}
 

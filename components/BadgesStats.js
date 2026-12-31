@@ -1,3 +1,4 @@
+import { AxTable } from './AstryxFields';
 import Link from 'next/link';
 import FCard from './FCard';
 import { q } from '@/lib/db';
@@ -82,18 +83,18 @@ export default async function BadgesStats({ guildId }) {
     <>
       <FCard icon="🏆" title="أكتر جامعي الشارات" sub="مرتبين بنقاط الشارات، وبعدها بعددها." style={{ marginTop: 16 }}>
         {!collectors.length ? <div className="empty">لسه مفيش شارات اتسجلت. فعّل الخدمة فوق والبوت هيسجل شارات الأعضاء تلقائيًا كل 10 دقايق.</div> : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap"><AxTable>
             <thead><tr><th>#</th><th>العضو</th><th>شارات</th><th>نقاط</th></tr></thead>
             <tbody>{collectors.map((c, i) => (
               <tr key={c.userId}><td>{i + 1}</td><td><b>{names[c.userId]?.username || c.userId}</b></td><td>{c.count}</td><td>{c.points}</td></tr>
             ))}</tbody>
-          </table></div>
+          </AxTable></div>
         )}
         <Link href={`/dashboard/${guildId}/badges`} className="btn sm" style={{ marginTop: 12 }}>آخر الشارات المكتسبة ←</Link>
       </FCard>
 
       <FCard icon="💎" title="ندرة الشارات" sub={holdersN ? `النسبة من ${holdersN} عضو معاهم شارة واحدة على الأقل.` : 'لسه مفيش حد خد شارة.'} style={{ marginTop: 16 }}>
-        <div className="table-wrap"><table>
+        <div className="table-wrap"><AxTable>
           <thead><tr><th>الشارة</th><th>نقاطها</th><th>خدوها</th><th>الندرة</th></tr></thead>
           <tbody>{Object.entries(BADGE_DEFS).map(([key, [icon, name, points]]) => {
             const n = rarityMap[key] || 0;
@@ -104,26 +105,26 @@ export default async function BadgesStats({ guildId }) {
               </tr>
             );
           })}</tbody>
-        </table></div>
+        </AxTable></div>
       </FCard>
 
       <FCard icon="🎁" title={`ملخص السنة Wrapped ${year}`} sub="حالة تجميع بيانات الملخص السنوي من أول السنة." style={{ marginTop: 16 }}>
-        <div className="table-wrap"><table><tbody>
+        <div className="table-wrap"><AxTable><tbody>
           <tr><td>أعضاء عندهم بيانات متجمعة</td><td><b>{w.members}</b></td></tr>
           <tr><td>رسائل متسجلة</td><td><b>{Number(w.messages).toLocaleString('ar-EG')}</b></td></tr>
           <tr><td>ساعات صوت متسجلة</td><td><b>{voiceHours.toLocaleString('ar-EG')}</b></td></tr>
           <tr><td>انتصارات ألعاب متسجلة</td><td><b>{w.wins}</b></td></tr>
           <tr><td>شافوا ملخصهم السنة دي</td><td><b>{views.rows[0]?.n || 0}</b></td></tr>
-        </tbody></table></div>
+        </tbody></AxTable></div>
       </FCard>
 
       <FCard icon="🎉" title="محطات عضوية جاية" sub="أعضاء هيكملوا 3 شهور / 6 شهور / سنة خلال 30 يوم." style={{ marginTop: 16 }}>
         {!upcoming.length ? <div className="empty">مفيش محطات عضوية جاية خلال 30 يوم.</div> : (
-          <div className="table-wrap"><table><tbody>
+          <div className="table-wrap"><AxTable><tbody>
             {upcoming.slice(0, 15).map((u, i) => (
               <tr key={i}><td>{u.icon}</td><td><b>{u.name}</b></td><td>{u.label}</td><td className="muted">بعد {u.inDays} يوم</td></tr>
             ))}
-          </tbody></table></div>
+          </tbody></AxTable></div>
         )}
       </FCard>
     </>

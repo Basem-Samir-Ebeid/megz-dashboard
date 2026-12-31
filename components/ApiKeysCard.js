@@ -1,4 +1,5 @@
 'use client';
+import { AxTable, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -62,16 +63,16 @@ export default function ApiKeysCard({ guildId }) {
       <p className="muted">مفاتيح قراءة بس لسيرفرك: <code>GET /api/public/v1/guild</code> · <code>/leaderboard</code> · <code>/member/&lt;userId&gt;</code> بهيدر <code>Authorization: Bearer &lt;key&gt;</code>.</p>
       {msg && <p className="hint">{msg}</p>}
       <div className="btns" style={{ margin: '10px 0' }}>
-        <input style={{ maxWidth: 220 }} placeholder="اسم المفتاح" value={name} onChange={(e) => setName(e.target.value)} />
+        <AxTextInput style={{ maxWidth: 220 }} placeholder="اسم المفتاح" value={name} onChange={(e) => setName(e.target.value)} />
         <button className="btn primary" onClick={createKey}>إنشاء مفتاح</button>
       </div>
       {plain && (
         <div className="btns" style={{ marginBottom: 10 }}>
-          <input readOnly style={{ maxWidth: 460 }} value={plain} onFocus={(e) => e.target.select()} />
+          <AxTextInput readOnly style={{ maxWidth: 460 }} value={plain} onFocus={(e) => e.target.select()} />
           <button className="btn ghost" onClick={() => navigator.clipboard?.writeText(plain)}>نسخ</button>
         </div>
       )}
-      <table className="wl-led"><tbody>
+      <AxTable className="wl-led"><tbody>
         {keys.map((k) => (
           <tr key={k.id}>
             <td>{k.name}</td><td className="muted">{k.scopes}</td>
@@ -79,23 +80,23 @@ export default function ApiKeysCard({ guildId }) {
             <td><button className="btn sm ghost" onClick={() => revokeKey(k.id)}>إلغاء</button></td>
           </tr>
         ))}
-      </tbody></table>
+      </tbody></AxTable>
 
       <h4 style={{ marginTop: 18 }}>🪝 الويبهوكات</h4>
       <p className="muted">أحداث: <code>member.join</code> · <code>member.leave</code> · <code>announcement</code> (أو * للكل). الجسم JSON ومتوقّع بـ HMAC-SHA256 في هيدر <code>X-MeGz-Signature</code>.</p>
       <div className="btns" style={{ margin: '10px 0' }}>
-        <input style={{ maxWidth: 320 }} placeholder="https://example.com/hook" value={hookUrl} onChange={(e) => setHookUrl(e.target.value)} />
-        <input style={{ maxWidth: 260 }} placeholder="الأحداث (بفواصل)" value={hookEvents} onChange={(e) => setHookEvents(e.target.value)} />
+        <AxTextInput style={{ maxWidth: 320 }} placeholder="https://example.com/hook" value={hookUrl} onChange={(e) => setHookUrl(e.target.value)} />
+        <AxTextInput style={{ maxWidth: 260 }} placeholder="الأحداث (بفواصل)" value={hookEvents} onChange={(e) => setHookEvents(e.target.value)} />
         <button className="btn primary" disabled={!hookUrl.trim()} onClick={createHook}>إضافة ويبهوك</button>
       </div>
       {hookSecret && (
         <div className="btns" style={{ marginBottom: 10 }}>
           <span className="muted">السر:</span>
-          <input readOnly style={{ maxWidth: 380 }} value={hookSecret} onFocus={(e) => e.target.select()} />
+          <AxTextInput readOnly style={{ maxWidth: 380 }} value={hookSecret} onFocus={(e) => e.target.select()} />
           <button className="btn ghost" onClick={() => navigator.clipboard?.writeText(hookSecret)}>نسخ</button>
         </div>
       )}
-      <table className="wl-led"><tbody>
+      <AxTable className="wl-led"><tbody>
         {hooks.map((h) => (
           <tr key={h.id}>
             <td style={{ wordBreak: 'break-all' }}>{h.url}</td><td className="muted">{h.events}</td>
@@ -106,7 +107,7 @@ export default function ApiKeysCard({ guildId }) {
             </td>
           </tr>
         ))}
-      </tbody></table>
+      </tbody></AxTable>
     </AxCard>
   );
 }

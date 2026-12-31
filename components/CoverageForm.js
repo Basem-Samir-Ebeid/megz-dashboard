@@ -1,4 +1,5 @@
 'use client';
+import { AxCheckbox, AxSelect, AxTable, AxTextArea, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useState } from 'react';
 
@@ -163,16 +164,16 @@ export default function CoverageForm({ guildId, services, channels, bindValues: 
     return (
       <div style={{ marginTop: 10, border: '1px solid var(--border)', borderRadius: 10, padding: 12 }}>
         <div className="field"><label className="lbl">عنوان الإعلان</label>
-          <input type="text" maxLength={250} value={a.title} onChange={(e) => setAnnField(c, 'title', e.target.value)} /></div>
+          <AxTextInput type="text" maxLength={250} value={a.title} onChange={(e) => setAnnField(c, 'title', e.target.value)} /></div>
         <div className="field"><label className="lbl">نص الإعلان</label>
-          <textarea rows={5} maxLength={3000} value={a.body} onChange={(e) => setAnnField(c, 'body', e.target.value)} placeholder="اكتب دليل الروم وقوانينها…" /></div>
+          <AxTextArea rows={5} maxLength={3000} value={a.body} onChange={(e) => setAnnField(c, 'body', e.target.value)} placeholder="اكتب دليل الروم وقوانينها…" /></div>
         <label className="row" style={{ gap: 8, alignItems: 'center', marginTop: 4 }}>
-          <input type="checkbox" checked={a.showSvc} onChange={(e) => setAnnField(c, 'showSvc', e.target.checked)} style={{ width: 'auto' }} />
+          <AxCheckbox type="checkbox" checked={a.showSvc} onChange={(e) => setAnnField(c, 'showSvc', e.target.checked)} style={{ width: 'auto' }} />
           <span>إظهار خدمة الروم في الإعلان</span>
         </label>
         {line && <div className="muted" style={{ fontSize: '.8rem', marginTop: 4 }}>{line}</div>}
         <label className="row" style={{ gap: 8, alignItems: 'center', marginTop: 6 }}>
-          <input type="checkbox" checked={a.pin} onChange={(e) => setAnnField(c, 'pin', e.target.checked)} style={{ width: 'auto' }} />
+          <AxCheckbox type="checkbox" checked={a.pin} onChange={(e) => setAnnField(c, 'pin', e.target.checked)} style={{ width: 'auto' }} />
           <span>ثبّت الرسالة بعد النشر</span>
         </label>
         <div className="row" style={{ gap: 8, marginTop: 10, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -197,12 +198,12 @@ export default function CoverageForm({ guildId, services, channels, bindValues: 
     return (
       <div style={{ marginTop: 8 }}>
         <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-          <select value={pick} onChange={(e) => { setBindPick((p) => ({ ...p, [c.id]: e.target.value })); setBindMsg(null); }} style={{ width: 'auto', minWidth: 180 }}>
+          <AxSelect value={pick} onChange={(e) => { setBindPick((p) => ({ ...p, [c.id]: e.target.value })); setBindMsg(null); }} style={{ width: 'auto', minWidth: 180 }}>
             <option value="">— اختار خدمة —</option>
             {opts.map(([key, tt]) => (
               <option key={key} value={key}>{tt.label}{c.bindingSuggestion?.target === key ? ' · مقترحة حسب الاسم' : ''}</option>
             ))}
-          </select>
+          </AxSelect>
           {t?.mode === 'link' ? (
             <a className="btn sm" href={`/dashboard/${guildId}/s/${t.service}`}>افتح الخدمة</a>
           ) : (
@@ -297,7 +298,7 @@ export default function CoverageForm({ guildId, services, channels, bindValues: 
       <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>🟢 رومات شغالة</h2>
         <div className="table-wrap">
-          <table className="matrix">
+          <AxTable className="matrix">
             <thead><tr><th>الروم</th><th>خدمات مفعّلة فيها</th><th>خدمتها المستقلة</th><th>الحالة</th><th>إعلان</th></tr></thead>
             <tbody>
               {covered.map((c) => {
@@ -317,7 +318,7 @@ export default function CoverageForm({ guildId, services, channels, bindValues: 
                 ];
               })}
             </tbody>
-          </table>
+          </AxTable>
         </div>
         {!covered.length && <div className="empty">مفيش رومات شغالة لسه.</div>}
         {!channels.length && <div className="empty">مفيش رومات.</div>}
@@ -328,7 +329,7 @@ export default function CoverageForm({ guildId, services, channels, bindValues: 
           <h2>📂 الكاتيجوريات</h2>
           <p className="muted" style={{ marginBottom: 8, fontSize: '.9rem' }}>الكاتيجوريات ملهاش خدمات بوابة، لكن ممكن تكون مربوطة بخدمة مستقلة (زي كاتيجوري التذاكر).</p>
           <div className="table-wrap">
-            <table className="matrix">
+            <AxTable className="matrix">
               <thead><tr><th>الكاتيجوري</th><th>خدمتها المستقلة</th></tr></thead>
               <tbody>
                 {catRows.map((c) => (
@@ -338,7 +339,7 @@ export default function CoverageForm({ guildId, services, channels, bindValues: 
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </AxTable>
           </div>
         </AxCard>
       )}

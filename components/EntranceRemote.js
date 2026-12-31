@@ -1,4 +1,5 @@
 'use client';
+import { AxSelect, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useRef, useState } from 'react';
 
@@ -95,15 +96,15 @@ export default function EntranceRemote({ guildId }) {
       {!online && <div className="msg err" style={{ marginBottom: 12 }}>البوت أوفلاين دلوقتي، الأوامر مش هتتنفّذ.</div>}
       <div className="item-grid">
         <div className="field"><label className="lbl">السيرفر</label>
-          <select value={target} onChange={(e) => chooseGuild(e.target.value)}>
+          <AxSelect value={target} onChange={(e) => chooseGuild(e.target.value)}>
             <option value="">— اختار سيرفر —</option>
             {guilds.map((g) => <option key={g.id} value={g.id}>{g.name} ({g.members ?? '؟'} عضو)</option>)}
-          </select></div>
+          </AxSelect></div>
         <div className="field"><label className="lbl">المقطع (مقاطع السيرفر المختار)</label>
-          <select value={trackId} onChange={(e) => setTrackId(e.target.value)} disabled={!target}>
+          <AxSelect value={trackId} onChange={(e) => setTrackId(e.target.value)} disabled={!target}>
             <option value="">— اختار مقطع —</option>
             {tracks.map((t) => <option key={t.id} value={t.id}>🎵 {t.name} ({Number(t.seconds).toFixed(1)} ث)</option>)}
-          </select>
+          </AxSelect>
           {target && !tracks.length && <div className="hint">السيرفر ده معندوش مقاطع دخول لسه — المقاطع بتتضاف لكل سيرفر من صفحة الخدمة بتاعته.</div>}</div>
       </div>
 
@@ -126,7 +127,7 @@ export default function EntranceRemote({ guildId }) {
             </div>
           ) : (
             <>
-              <input type="text" value={qy} placeholder="أو ابحث عن عضو بالاسم / الـ ID…" onChange={(e) => search(e.target.value)} />
+              <AxTextInput type="text" value={qy} placeholder="أو ابحث عن عضو بالاسم / الـ ID…" onChange={(e) => search(e.target.value)} />
               {found.length > 0 && (
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
                   {found.map((m) => chip(m, m.username ? ` · @${m.username}` : ''))}

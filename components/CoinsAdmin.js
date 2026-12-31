@@ -1,4 +1,5 @@
 'use client';
+import { AxNumberInput, AxSelect, AxTable, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useState } from 'react';
 import { ask } from './Dialog';
@@ -27,7 +28,7 @@ export default function CoinsAdmin({ call }) {
       <h3>عملات المستخدمين</h3>
       <p className="muted">بتعدّل رصيد أي مستخدم للبوت (حسابك أو غيرك) بالـDiscord ID. كل تعديل بيتسجّل في الدفتر مع ملاحظة.</p>
       <div className="btns" style={{ margin: '10px 0' }}>
-        <input style={{ maxWidth: 260 }} placeholder="Discord ID" value={uid} onChange={(e) => setUid(e.target.value)} />
+        <AxTextInput style={{ maxWidth: 260 }} placeholder="Discord ID" value={uid} onChange={(e) => setUid(e.target.value)} />
         <button className="btn primary" disabled={!uid.trim()} onClick={() => look()}>بحث</button>
       </div>
       {data && (
@@ -38,15 +39,15 @@ export default function CoinsAdmin({ call }) {
             <div className="wl-stat"><span className="muted">الحالة</span><b>{data.wallet.frozen ? '🧊 متجمّد' : 'نشط'}</b></div>
           </div>
           <div className="btns" style={{ marginBottom: 8 }}>
-            <select value={mode} onChange={(e) => setMode(e.target.value)} style={{ width: 'auto' }}>
+            <AxSelect value={mode} onChange={(e) => setMode(e.target.value)} style={{ width: 'auto' }}>
               <option value="add">إضافة</option><option value="deduct">خصم</option><option value="set">ضبط الرصيد على</option>
-            </select>
-            <input type="number" min="0" style={{ maxWidth: 120 }} placeholder="الكمية" value={amount} onChange={(e) => setAmount(e.target.value)} />
-            <input style={{ maxWidth: 260 }} placeholder="ملاحظة (اختياري)" value={note} onChange={(e) => setNote(e.target.value)} />
+            </AxSelect>
+            <AxNumberInput type="number" min="0" style={{ maxWidth: 120 }} placeholder="الكمية" value={amount} onChange={(e) => setAmount(e.target.value)} />
+            <AxTextInput style={{ maxWidth: 260 }} placeholder="ملاحظة (اختياري)" value={note} onChange={(e) => setNote(e.target.value)} />
             <button className="btn primary" disabled={amount === ''} onClick={apply}>نفّذ</button>
             <button className="btn ghost" onClick={async () => { if (await ask(data.wallet.frozen ? 'تفك تجميد المحفظة؟' : 'تجمّد المحفظة (مفيش كسب ولا شراء)؟')) { await call('coins_freeze', { user_id: uid, frozen: !data.wallet.frozen }); look(uid); loadTop(); } }}>{data.wallet.frozen ? 'فك التجميد' : 'تجميد'}</button>
           </div>
-          <table className="wl-led"><tbody>
+          <AxTable className="wl-led"><tbody>
             {data.ledger.map((l) => (
               <tr key={l.id}>
                 <td className={l.delta > 0 ? 'wl-pos' : 'wl-neg'}>{l.delta > 0 ? '+' : ''}{l.delta}</td>
@@ -55,11 +56,11 @@ export default function CoinsAdmin({ call }) {
                 <td>{l.kind === 'purchase' && !l.reversed && <button className="btn sm ghost" onClick={async () => { if (await ask('تسترجع الشراء ده؟ العملات هترجع والقالب هيتقفل.')) { await call('coins_reverse', { ledger_id: l.id }); look(uid); loadTop(); } }}>استرجاع</button>}</td>
               </tr>
             ))}
-          </tbody></table>
+          </tbody></AxTable>
         </div>
       )}
       <h4 style={{ marginTop: 16 }}>المستخدمين ({users.length})</h4>
-      <input placeholder="دوّر بالاسم أو الـID" value={fq} onChange={(e) => setFq(e.target.value)} style={{ maxWidth: 320, marginBottom: 8 }} />
+      <AxTextInput placeholder="دوّر بالاسم أو الـID" value={fq} onChange={(e) => setFq(e.target.value)} style={{ maxWidth: 320, marginBottom: 8 }} />
       {users.length === 0 ? <div className="muted">مفيش مستخدمين لسه. أي حد يدخل الداشبورد أو يكسب عملات هيظهر هنا.</div> : (
         <div className="cu-list">
           {users.filter((u) => !fq.trim() || (u.name || '').toLowerCase().includes(fq.trim().toLowerCase()) || u.id.includes(fq.trim())).map((u) => (

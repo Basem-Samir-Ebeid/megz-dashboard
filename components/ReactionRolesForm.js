@@ -1,4 +1,5 @@
 'use client';
+import { AxSelect, AxTable, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -43,13 +44,13 @@ export default function ReactionRolesForm({ guildId, channels, roles, items }) {
         <p className="muted" style={{ marginBottom: 10 }}>اختار رسالة موجودة في روم، وإيموجي، ورتبة. لما حد يضغط الريأكشن ياخد الرتبة، ولما يشيله بتتشال (إلا لو اخترت «إضافة فقط»). رتبة البوت لازم تكون أعلى من الرتبة.</p>
         <div className="item-grid">
           <div className="field"><label className="lbl">الروم</label>
-            <select value={f.channel_id} onChange={(e) => setF({ ...f, channel_id: e.target.value })}>{channels.map((c) => <option key={c.id} value={c.id}>#{c.name}</option>)}</select></div>
-          <div className="field"><label className="lbl">ID الرسالة</label><input type="text" inputMode="numeric" value={f.message_id} onChange={(e) => setF({ ...f, message_id: e.target.value.replace(/\D/g, '') })} /></div>
-          <div className="field"><label className="lbl">الإيموجي (عادي أو من سيرفر البوت)</label><input type="text" maxLength={64} placeholder="🎮" value={f.emoji} onChange={(e) => setF({ ...f, emoji: e.target.value })} /></div>
+            <AxSelect value={f.channel_id} onChange={(e) => setF({ ...f, channel_id: e.target.value })}>{channels.map((c) => <option key={c.id} value={c.id}>#{c.name}</option>)}</AxSelect></div>
+          <div className="field"><label className="lbl">ID الرسالة</label><AxTextInput type="text" inputMode="numeric" value={f.message_id} onChange={(e) => setF({ ...f, message_id: e.target.value.replace(/\D/g, '') })} /></div>
+          <div className="field"><label className="lbl">الإيموجي (عادي أو من سيرفر البوت)</label><AxTextInput type="text" maxLength={64} placeholder="🎮" value={f.emoji} onChange={(e) => setF({ ...f, emoji: e.target.value })} /></div>
           <div className="field"><label className="lbl">الرتبة</label>
-            <select value={f.role_id} onChange={(e) => setF({ ...f, role_id: e.target.value })}>{roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></div>
+            <AxSelect value={f.role_id} onChange={(e) => setF({ ...f, role_id: e.target.value })}>{roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</AxSelect></div>
           <div className="field"><label className="lbl">الوضع</label>
-            <select value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value })}><option value="toggle">ياخد ويتشال بإزالة الريأكشن</option><option value="add_only">إضافة فقط</option></select></div>
+            <AxSelect value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value })}><option value="toggle">ياخد ويتشال بإزالة الريأكشن</option><option value="add_only">إضافة فقط</option></AxSelect></div>
         </div>
         <button className="btn primary" disabled={busy || !f.message_id || !f.emoji || !f.role_id} onClick={() => call(f)}>ربط</button>
         {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 8 }}>{msg.t}</div>}
@@ -58,14 +59,14 @@ export default function ReactionRolesForm({ guildId, channels, roles, items }) {
       <AxCard className="card">
         <h2>الربط الحالي</h2>
         {!items.length ? <div className="empty">مفيش ربط.</div> : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap"><AxTable>
             <thead><tr><th>الإيموجي</th><th>الرتبة</th><th>الروم</th><th>الرسالة</th><th>الوضع</th><th /></tr></thead>
             <tbody>{items.map((r) => (
               <tr key={r.id}><td style={{ fontSize: '1.2rem' }}>{r.emoji_raw && r.emoji_raw.includes(':') ? r.emoji_raw : r.emoji}</td><td>{rName(r.role_id)}</td><td>#{chName(r.channel_id)}</td>
                 <td><code>{r.message_id}</code></td><td>{r.mode === 'add_only' ? 'إضافة فقط' : 'تبديل'}</td>
                 <td><button className="btn sm ghost" disabled={busy} onClick={async () => (await ask('حذف الربط؟ (الريأكشن هتفضل على الرسالة)')) && call({ action: 'delete', id: r.id })}>🗑️</button></td></tr>
             ))}</tbody>
-          </table></div>
+          </AxTable></div>
         )}
       </AxCard>
     </>

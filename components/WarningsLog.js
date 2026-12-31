@@ -1,4 +1,5 @@
 'use client';
+import { AxTable, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -33,13 +34,13 @@ export default function WarningsLog({ guildId, rows, counts }) {
         <div className="field"><label className="lbl">العضو</label>
           {add.user_id && <div className="row" style={{ padding: '4px 0' }}><span>{addName || add.user_id}</span><button type="button" className="btn ghost sm" onClick={() => { setAdd({ ...add, user_id: '' }); setAddName(''); }}>تغيير</button></div>}
           {!add.user_id && <MemberPicker guildId={guildId} sec="moderation" allowId value={[]} onChange={([m]) => { setAdd({ ...add, user_id: m.id }); setAddName(m.name); }} />}</div>
-        <div className="field"><label className="lbl">السبب</label><input type="text" maxLength={200} value={add.reason} onChange={(e) => setAdd({ ...add, reason: e.target.value })} /></div>
+        <div className="field"><label className="lbl">السبب</label><AxTextInput type="text" maxLength={200} value={add.reason} onChange={(e) => setAdd({ ...add, reason: e.target.value })} /></div>
       </div>
       <button className="btn primary" disabled={busy || !add.user_id.trim() || !add.reason.trim()} onClick={async () => { if (await call({ op: 'add', ...add }, 'تم تسجيل التحذير')) setAdd({ user_id: '', reason: '' }); }}>⚠️ سجّل تحذير</button>
       {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 8 }}>{msg.t}</div>}
-      <div className="field" style={{ marginTop: 14 }}><label className="lbl">بحث (اسم / ID / سبب)</label><input type="text" value={f} onChange={(e) => setF(e.target.value)} /></div>
+      <div className="field" style={{ marginTop: 14 }}><label className="lbl">بحث (اسم / ID / سبب)</label><AxTextInput type="text" value={f} onChange={(e) => setF(e.target.value)} /></div>
       {!list.length ? <div className="empty">مفيش تحذيرات.</div> : (
-        <div className="table-wrap"><table>
+        <div className="table-wrap"><AxTable>
           <thead><tr><th>العضو</th><th>إجمالي</th><th>السبب</th><th>بواسطة</th><th>الوقت</th><th /></tr></thead>
           <tbody>{list.map((r) => (
             <tr key={r.id}>
@@ -52,7 +53,7 @@ export default function WarningsLog({ guildId, rows, counts }) {
               </td>
             </tr>
           ))}</tbody>
-        </table></div>
+        </AxTable></div>
       )}
     </AxCard>
   );

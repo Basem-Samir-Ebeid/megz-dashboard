@@ -1,3 +1,4 @@
+import { AxTable } from './AstryxFields';
 import { SVC } from '@/lib/schema';
 import { getLang } from '@/lib/lang';
 import { tr } from '@/lib/en';
@@ -93,7 +94,7 @@ export default async function PricingSection({ plans, freeCount, totalCount, sig
       </div>
       <h3 style={{ textAlign: 'center', margin: '34px 0 14px' }}>{t('مقارنة سريعة بين الخطط')}</h3>
       <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 560, textAlign: 'center' }}>
+        <AxTable style={{ width: '100%', borderCollapse: 'collapse', minWidth: 560, textAlign: 'center' }}>
           <thead>
             <tr>
               <th style={{ padding: 10, borderBottom: '2px solid rgba(245,197,66,.5)' }}>{t('الميزة')}</th>
@@ -120,7 +121,7 @@ export default async function PricingSection({ plans, freeCount, totalCount, sig
               </tr>
             ))}
           </tbody>
-        </table>
+        </AxTable>
       </div>
       <p className="muted" style={{ textAlign: 'center', marginTop: 16, maxWidth: 860, marginInline: 'auto' }}>
         {lang === 'ar'

@@ -1,3 +1,4 @@
+import { AxTable } from '../../../../components/AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { redirect } from 'next/navigation';
 import Bars from '@/components/Bars';
@@ -97,13 +98,13 @@ export default async function StatsPage({ params, searchParams }) {
         <AxCard className="card">
           <h2>🏆 أنشط الأعضاء</h2>
           {!topUsers.rows.length ? <div className="empty">لسه مفيش بيانات.</div> : (
-            <div className="table-wrap"><table><tbody>
+            <div className="table-wrap"><AxTable><tbody>
               {topUsers.rows.map((r, n) => (
                 <tr key={r.user_id}><td className="rank">{['🥇', '🥈', '🥉'][n] || n + 1}</td>
                   <td><div className="ucell"><img src={avatarOf(names[r.user_id])} alt="" /><span>{names[r.user_id]?.username || r.user_id}</span></div></td>
                   <td>لفل <b>{r.level}</b></td><td className="muted">🎙️ {r.vlevel || 0}</td></tr>
               ))}
-            </tbody></table></div>
+            </tbody></AxTable></div>
           )}
         </AxCard>
       </div>

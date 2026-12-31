@@ -1,4 +1,5 @@
 'use client';
+import { AxCheckbox, AxSelect, AxTable, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useState } from 'react';
 import { ask } from './Dialog';
@@ -103,7 +104,7 @@ export default function BackupRestore({ guildId, guildName, backups }) {
       <p className="muted" style={{ marginBottom: 10 }}>الإعداد الآمن بيضيف الرتب والرومات اللي اتحذفت (بالاسم) من غير حذف أو تعديل. الإعدادات الكاملة (Prime+) بتعدّل الموجود لتطابق النسخة، وحذف الزائد بيحذف اللي مش في النسخة. اعمل «معاينة» الأول.</p>
       {!backups.length ? <div className="empty">مفيش نسخ.</div> : (
         <>
-          <div className="table-wrap"><table><tbody>
+          <div className="table-wrap"><AxTable><tbody>
             {backups.map((b) => (
               <tr key={b.id}><td>#{b.id}</td><td className="muted">{new Date(b.created_at).toLocaleString('ar-EG')}</td>
                 <td>{codes[b.id]
@@ -114,10 +115,10 @@ export default function BackupRestore({ guildId, guildName, backups }) {
                   <button className="btn sm primary" disabled={busy || running} onClick={() => go('restore', b.id)}>استعادة</button>
                 </div></td></tr>
             ))}
-          </tbody></table></div>
+          </tbody></AxTable></div>
           {preset === 'safe' && (
             <label style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 10, fontSize: '.9rem' }}>
-              <input type="checkbox" checked={applySettings} onChange={(e) => setApplySettings(e.target.checked)} />
+              <AxCheckbox type="checkbox" checked={applySettings} onChange={(e) => setApplySettings(e.target.checked)} />
               تطبيق إعدادات البوت كمان عند الاستعادة (بتتكتب فوق إعداداتك الحالية)
             </label>
           )}
@@ -126,12 +127,12 @@ export default function BackupRestore({ guildId, guildName, backups }) {
       <div style={{ marginTop: 14, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
         <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: '.9rem' }}>
           إعداد الاستعادة:
-          <select value={preset} onChange={(e) => { setPreset(e.target.value); if (!FULL_PRESETS.includes(e.target.value)) setDeleteExtra(false); }}>
+          <AxSelect value={preset} onChange={(e) => { setPreset(e.target.value); if (!FULL_PRESETS.includes(e.target.value)) setDeleteExtra(false); }}>
             {PRESETS.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
-          </select>
+          </AxSelect>
         </label>
         <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: '.9rem' }} title={fullMode ? '' : 'متاح مع الاستعادة الكاملة بس'}>
-          <input type="checkbox" checked={deleteExtra} disabled={!fullMode} onChange={(e) => setDeleteExtra(e.target.checked)} />
+          <AxCheckbox type="checkbox" checked={deleteExtra} disabled={!fullMode} onChange={(e) => setDeleteExtra(e.target.checked)} />
           حذف العناصر الزائدة عن النسخة ⚠️ (مالك السيرفر بس)
         </label>
       </div>
@@ -139,7 +140,7 @@ export default function BackupRestore({ guildId, guildName, backups }) {
         <div style={{ marginTop: 10 }}>
           <label style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: '.9rem' }}>
             للتأكيد اكتب اسم السيرفر بالظبط «{guildName}»:
-            <input value={confirmName} onChange={(e) => setConfirmName(e.target.value)} placeholder={guildName || 'اسم السيرفر'} style={{ minWidth: 200 }} />
+            <AxTextInput value={confirmName} onChange={(e) => setConfirmName(e.target.value)} placeholder={guildName || 'اسم السيرفر'} style={{ minWidth: 200 }} />
             {confirmName && (confirmOk ? <span>✅</span> : <span className="muted">الاسم مش مطابق</span>)}
           </label>
         </div>
@@ -148,7 +149,7 @@ export default function BackupRestore({ guildId, guildName, backups }) {
         <h3 style={{ marginBottom: 6 }}>📥 تطبيق قالب بكود</h3>
         <p className="muted" style={{ marginBottom: 10 }}>عندك كود قالب من سيرفر تاني؟ حطّه هنا: المعاينة بتعرض الفرق، والتطبيق بينسخ الهيكل والإعدادات لهنا بالإعداد الآمن بس (بيضيف الناقص ومبيحذفش حاجة) — الإعدادات الكاملة لنسخ سيرفرك نفسه بس.</p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          <input value={tplCode} onChange={(e) => setTplCode(e.target.value)} placeholder="TPL-XXXXXXXX" style={{ direction: 'ltr', minWidth: 180 }} />
+          <AxTextInput value={tplCode} onChange={(e) => setTplCode(e.target.value)} placeholder="TPL-XXXXXXXX" style={{ direction: 'ltr', minWidth: 180 }} />
           <button className="btn sm" disabled={busy || running || !tplCode.trim()} onClick={() => goCode('preview')}>معاينة</button>
           <button className="btn sm primary" disabled={busy || running || !tplCode.trim()} onClick={() => goCode('restore')}>تطبيق القالب</button>
         </div>

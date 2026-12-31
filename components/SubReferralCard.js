@@ -1,4 +1,5 @@
 'use client';
+import { AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -25,7 +26,7 @@ export default function SubReferralCard({ guildId }) {
       <h3 style={{ marginTop: 0 }}>🔗 إحالة الاشتراكات — اكسب {data.rewardDays} يوم</h3>
       <p className="muted">شارك رابط سيرفرك مع أصحاب سيرفرات تانية. لو سيرفر جديد ضاف M̷e̷G̷z̷ من رابطك واشترك لأول مرة، بيوصلك <b>{data.rewardDays} يوم</b> زيادة على اشتراكك — تمديد فوري لو اشتراكك شغال، أو رصيد بيُطبق مع أول تجديد.</p>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-        <input readOnly value={data.link} onFocus={(e) => e.target.select()} style={{ flex: '1 1 280px', direction: 'ltr' }} />
+        <AxTextInput readOnly value={data.link} onFocus={(e) => e.target.select()} style={{ flex: '1 1 280px', direction: 'ltr' }} />
         <button type="button" className="btn" onClick={copy}>{copied ? 'اتنسخ ✅' : 'نسخ الرابط'}</button>
       </div>
       <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', marginTop: 12 }}>

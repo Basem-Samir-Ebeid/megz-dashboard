@@ -1,3 +1,4 @@
+import { AxTable } from '../../../components/AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -89,7 +90,7 @@ export default async function Business() {
         <AxCard className="card">
           <h2 style={{ marginTop: 0 }}>⏰ اشتراكات بتنتهي خلال 7 أيام</h2>
           {!expiring.rows.length ? <div className="empty">مفيش اشتراكات بتنتهي قريب 🎉</div> : (
-            <div className="table-wrap"><table><tbody>
+            <div className="table-wrap"><AxTable><tbody>
               {expiring.rows.map((r) => (
                 <tr key={r.guild_id}>
                   <td>{r.guild_name || r.guild_id}</td>
@@ -98,20 +99,20 @@ export default async function Business() {
                   <td><span className="badge">باقي {Math.max(0, Math.ceil((new Date(r.expires_at) - Date.now()) / 864e5))} يوم</span></td>
                 </tr>
               ))}
-            </tbody></table></div>
+            </tbody></AxTable></div>
           )}
         </AxCard>
         <AxCard className="card">
           <h2 style={{ marginTop: 0 }}>🏆 أكتر 10 خدمات تفعيلًا</h2>
           {!topServices.rows.length ? <div className="empty">لسه مفيش بيانات.</div> : (
-            <div className="table-wrap"><table><tbody>
+            <div className="table-wrap"><AxTable><tbody>
               {topServices.rows.map((r) => (
                 <tr key={r.service}>
                   <td>{SVC[r.service]?.icon || '🧩'} {SVC[r.service]?.title || r.service}</td>
                   <td><b>{fmt(r.n)}</b> <span className="muted">سيرفر</span></td>
                 </tr>
               ))}
-            </tbody></table></div>
+            </tbody></AxTable></div>
           )}
           <p className="muted" style={{ fontSize: '.8rem', marginBottom: 0 }}>بتتحسب من السيرفرات اللي فعّلت الخدمة من مفتاح التفعيل أو حفظت إعداداتها.</p>
         </AxCard>

@@ -1,4 +1,5 @@
 'use client';
+import { AxNumberInput, AxSelect, AxTextArea, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { Button as AxButton } from '@astryxdesign/core/Button';
 import { Switch as AxSwitch } from '@astryxdesign/core/Switch';
@@ -65,10 +66,10 @@ function LogEvents({ f, value, onChange, ctx }) {
       <AxCard className="card" style={{ marginBottom: 12 }}>
         <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 0 }}>
           <b>تطبيق روم على كل الأحداث:</b>
-          <select value={bulk} onChange={(e) => setBulk(e.target.value)} style={{ width: 'auto', minWidth: 160 }}>
+          <AxSelect value={bulk} onChange={(e) => setBulk(e.target.value)} style={{ width: 'auto', minWidth: 160 }}>
             <option value="">اختار روم…</option>
             {ctx.text.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-          </select>
+          </AxSelect>
           <button className="btn sm primary" disabled={!bulk} onClick={() => all({ channel: bulk })}>تطبيق على الكل</button>
           <button className="btn sm" onClick={() => all({ on: true })}>تفعيل الكل</button>
           <button className="btn sm ghost" onClick={() => all({ on: false })}>إيقاف الكل</button>
@@ -84,10 +85,10 @@ function LogEvents({ f, value, onChange, ctx }) {
                 <AxCard key={k} className="card log-ev">
                   <div className="row" style={{ padding: 0 }}><b>{l}</b>
                     <label className="switch"><input type="checkbox" checked={e.on} onChange={(ev) => set(k, { on: ev.target.checked })} /><span /></label></div>
-                  <select value={e.channel || ''} onChange={(ev) => set(k, { channel: ev.target.value || null })}>
+                  <AxSelect value={e.channel || ''} onChange={(ev) => set(k, { channel: ev.target.value || null })}>
                     <option value="">الروم الافتراضي</option>
                     {ctx.text.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-                  </select>
+                  </AxSelect>
                   <input type="color" value={e.color} onChange={(ev) => set(k, { color: ev.target.value })} title="لون الأمبد" />
                 </AxCard>
               );
@@ -151,7 +152,7 @@ function CreateChannel({ f, ctx, onChange }) {
       {!open && <button type="button" className="btn sm ghost" onClick={() => { setName(suggestName(f, ctx)); setOpen(true); setMsg(null); }}>➕ إنشاء الروم لو مش موجود</button>}
       {open && (
         <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          <input type="text" value={name} maxLength={100} onChange={(e) => setName(e.target.value)} style={{ flex: '1 1 180px' }} aria-label="اسم الروم" />
+          <AxTextInput type="text" value={name} maxLength={100} onChange={(e) => setName(e.target.value)} style={{ flex: '1 1 180px' }} aria-label="اسم الروم" />
           <button type="button" className="btn sm primary" disabled={busy || !name.trim()} onClick={go}>{busy ? 'بينشئ…' : 'موافق'}</button>
           <button type="button" className="btn sm ghost" disabled={busy} onClick={() => setOpen(false)}>إلغاء</button>
         </div>
@@ -178,10 +179,10 @@ function Field({ f, value, onChange, ctx, all, onItemAction }) {
       return (
         <div className="field">
           <label className="lbl">{f.label}</label>
-          <select value={value || ''} onChange={(e) => onChange(e.target.value || null)}>
+          <AxSelect value={value || ''} onChange={(e) => onChange(e.target.value || null)}>
             <option value="">— مش مفعّل —</option>
             {pick(ctx, f.type).map((o) => { const lock = f.safe && (o.risky || o.high) && o.id !== value; return <option key={o.id} value={o.id} disabled={lock}>{lock ? `⛔ ${o.name} (${o.risky ? 'صلاحيات إدارية' : 'أعلى من رتبة البوت'})` : o.name}</option>; })}
-          </select>
+          </AxSelect>
           <Hint f={f} />
           {f.type !== 'role' && ctx.guildId && ctx.addChannel && <CreateChannel f={f} ctx={ctx} onChange={onChange} />}
         </div>
@@ -189,14 +190,14 @@ function Field({ f, value, onChange, ctx, all, onItemAction }) {
     case 'select':
       return (
         <div className="field"><label className="lbl">{f.label}</label>
-          <select value={value ?? f.def} onChange={(e) => onChange(e.target.value)}>
+          <AxSelect value={value ?? f.def} onChange={(e) => onChange(e.target.value)}>
             {f.options.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-          </select></div>
+          </AxSelect></div>
       );
     case 'number':
       return (
         <div className="field"><label className="lbl">{f.label}</label>
-          <input type="number" min={f.min} max={f.max} value={value ?? ''} onChange={(e) => onChange(e.target.value === '' ? '' : Number(e.target.value))} /><Hint f={f} /></div>
+          <AxNumberInput type="number" min={f.min} max={f.max} value={value ?? ''} onChange={(e) => onChange(e.target.value === '' ? '' : Number(e.target.value))} /><Hint f={f} /></div>
       );
     case 'time':
       return (
@@ -211,7 +212,7 @@ function Field({ f, value, onChange, ctx, all, onItemAction }) {
     case 'textarea':
       return (
         <div className="field"><label className="lbl">{f.label}</label>
-          <textarea maxLength={f.max} value={value || ''} onChange={(e) => onChange(e.target.value)} /><Hint f={f} /></div>
+          <AxTextArea maxLength={f.max} value={value || ''} onChange={(e) => onChange(e.target.value)} /><Hint f={f} /></div>
       );
     case 'roles': return <ChipsPicker f={f} value={value} onChange={onChange} items={ctx.roles} />;
     case 'channels': return <ChipsPicker f={f} value={value} onChange={onChange} items={ctx.text} />;
@@ -248,7 +249,7 @@ function Field({ f, value, onChange, ctx, all, onItemAction }) {
     default:
       return (
         <div className="field"><label className="lbl">{f.label}</label>
-          <input type="text" maxLength={f.max || 200} value={value || ''} onChange={(e) => onChange(e.target.value)} /><Hint f={f} /></div>
+          <AxTextInput type="text" maxLength={f.max || 200} value={value || ''} onChange={(e) => onChange(e.target.value)} /><Hint f={f} /></div>
       );
   }
 }
@@ -257,10 +258,10 @@ function ItemAction({ act, ctx, onRun }) {
   const [ch, setCh] = useState('');
   return (
     <>
-      <select value={ch} onChange={(e) => setCh(e.target.value)} style={{ width: 'auto', minWidth: 140 }}>
+      <AxSelect value={ch} onChange={(e) => setCh(e.target.value)} style={{ width: 'auto', minWidth: 140 }}>
         <option value="">اختار روم…</option>
         {ctx.text.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-      </select>
+      </AxSelect>
       <button className="btn sm primary" disabled={!ch} onClick={() => onRun(ch)}>{act.label}</button>
     </>
   );

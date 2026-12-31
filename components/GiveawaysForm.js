@@ -1,4 +1,5 @@
 'use client';
+import { AxNumberInput, AxSelect, AxTable, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useState } from 'react';
 import { ask } from './Dialog';
@@ -40,17 +41,17 @@ export default function GiveawaysForm({ guildId, channels }) {
       <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>إنشاء قيف أواي</h2>
         <div className="item-grid">
-          <div className="field"><label className="lbl">الجائزة</label><input type="text" maxLength={200} value={f.prize} onChange={(e) => setF({ ...f, prize: e.target.value })} /></div>
+          <div className="field"><label className="lbl">الجائزة</label><AxTextInput type="text" maxLength={200} value={f.prize} onChange={(e) => setF({ ...f, prize: e.target.value })} /></div>
           <div className="field"><label className="lbl">الروم</label>
-            <select value={f.channel_id} onChange={(e) => setF({ ...f, channel_id: e.target.value })}>{channels.map((c) => <option key={c.id} value={c.id}>#{c.name}</option>)}</select></div>
+            <AxSelect value={f.channel_id} onChange={(e) => setF({ ...f, channel_id: e.target.value })}>{channels.map((c) => <option key={c.id} value={c.id}>#{c.name}</option>)}</AxSelect></div>
           <div className="field"><label className="lbl">المدة</label>
             <div style={{ display: 'flex', gap: 6 }}>
-              <input type="number" min="1" value={f.value} onChange={(e) => setF({ ...f, value: e.target.value })} />
-              <select value={f.unit} onChange={(e) => setF({ ...f, unit: e.target.value })}><option value={1}>دقيقة</option><option value={60}>ساعة</option><option value={1440}>يوم</option></select>
+              <AxNumberInput type="number" min="1" value={f.value} onChange={(e) => setF({ ...f, value: e.target.value })} />
+              <AxSelect value={f.unit} onChange={(e) => setF({ ...f, unit: e.target.value })}><option value={1}>دقيقة</option><option value={60}>ساعة</option><option value={1440}>يوم</option></AxSelect>
             </div></div>
-          <div className="field"><label className="lbl">عدد الفايزين (حتى 20)</label><input type="number" min="1" max="20" value={f.winners} onChange={(e) => setF({ ...f, winners: e.target.value })} /></div>
+          <div className="field"><label className="lbl">عدد الفايزين (حتى 20)</label><AxNumberInput type="number" min="1" max="20" value={f.winners} onChange={(e) => setF({ ...f, winners: e.target.value })} /></div>
           <div className="field"><label className="lbl">طريقة المشاركة</label>
-            <select value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value })}><option value="button">زر «دخول / انسحاب»</option><option value="reaction">ريأكشن 🎉</option></select></div>
+            <AxSelect value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value })}><option value="button">زر «دخول / انسحاب»</option><option value="reaction">ريأكشن 🎉</option></AxSelect></div>
         </div>
         <div className="hint">السحب بيخلص تلقائيًا في الميعاد والبوت بيختار فايزين عشوائيين وبيعلن في الروم. رسائل البدء والانتهاء المخصصة من خدمة «قيف اواي» بتتطبق. ريأكشن 🎉 محتاج تحديث index.js على البوت.</div>
         <button className="btn primary" disabled={busy || !f.prize || !f.channel_id} onClick={create}>إنشاء</button>
@@ -60,7 +61,7 @@ export default function GiveawaysForm({ guildId, channels }) {
       <AxCard className="card">
         <h2>السحوبات</h2>
         {!items.length ? <div className="empty">مفيش سحوبات.</div> : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap"><AxTable>
             <thead><tr><th>#</th><th>الجائزة</th><th>الروم</th><th>مشاركين</th><th>الفايزين</th><th>الحالة</th><th /></tr></thead>
             <tbody>{items.map((g) => (
               <tr key={g.id}><td>{g.id}</td><td>{g.prize}</td><td>#{chName(g.channel_id)}</td><td>{g.entries}</td><td>{g.winners}</td>
@@ -71,7 +72,7 @@ export default function GiveawaysForm({ guildId, channels }) {
                   {g.ended && !g.cancelled && <button className="btn sm" disabled={busy} onClick={() => post({ action: 'reroll', id: g.id })}>🔄 فايز جديد</button>}
                 </div></td></tr>
             ))}</tbody>
-          </table></div>
+          </AxTable></div>
         )}
       </AxCard>
     </>

@@ -1,3 +1,4 @@
+import { AxTable } from '../../../../components/AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { redirect } from 'next/navigation';
 import { getSession, hasGuild } from '@/lib/session';
@@ -64,13 +65,13 @@ export default async function Moderation({ params }) {
           <h2>🎫 التذاكر</h2>
           <p className="muted" style={{ marginBottom: 10 }}>مقفولة: {fmt(t.closed || 0)} · آخر 30 يوم: {fmt(t.recent || 0)} · متوسط وقت الإقفال: {t.avg_ms ? dur(t.avg_ms) : '—'}</p>
           {!tickets.rows.length ? <div className="empty">مفيش تذاكر.</div> : (
-            <div className="table-wrap"><table>
+            <div className="table-wrap"><AxTable>
               <thead><tr><th>#</th><th>صاحبها</th><th>مستلمها</th><th>السبب</th><th>الحالة</th><th>فُتحت</th></tr></thead>
               <tbody>{tickets.rows.map((r) => (
                 <tr key={r.number + '-' + r.created_at}><td>{r.number}</td><td>{who(r.owner_id)}</td><td>{who(r.claimed_by)}</td><td>{(r.reason || '').slice(0, 40)}</td>
                   <td><span className={`badge ${r.status === 'open' ? 'green' : ''}`}>{r.status === 'open' ? 'مفتوحة' : 'مقفولة'}</span></td><td className="muted">{ago(r.created_at)}</td></tr>
               ))}</tbody>
-            </table></div>
+            </AxTable></div>
           )}
         </AxCard>
         <AxCard className="card">
@@ -93,11 +94,11 @@ export default async function Moderation({ params }) {
               <div className="grid g2" style={{ marginTop: 14 }}>
                 <div>
                   <h3 className="sec">متوسط كل مستلم تذاكر</h3>
-                  {!ratStaff.rows.length ? <div className="empty">مفيش بيانات.</div> : <div className="table-wrap"><table><thead><tr><th>المستلم</th><th>المتوسط</th><th>عدد</th></tr></thead><tbody>{ratStaff.rows.map((x) => <tr key={x.claimed_by}><td>{who(x.claimed_by)}</td><td>{x.avg.toFixed(2)}</td><td>{x.n}</td></tr>)}</tbody></table></div>}
+                  {!ratStaff.rows.length ? <div className="empty">مفيش بيانات.</div> : <div className="table-wrap"><AxTable><thead><tr><th>المستلم</th><th>المتوسط</th><th>عدد</th></tr></thead><tbody>{ratStaff.rows.map((x) => <tr key={x.claimed_by}><td>{who(x.claimed_by)}</td><td>{x.avg.toFixed(2)}</td><td>{x.n}</td></tr>)}</tbody></AxTable></div>}
                 </div>
                 <div>
                   <h3 className="sec">آخر التقييمات</h3>
-                  {!ratRecent.rows.length ? <div className="empty">مفيش بيانات.</div> : <div className="table-wrap"><table><thead><tr><th>#</th><th>العضو</th><th>النجوم</th><th>تعليق</th></tr></thead><tbody>{ratRecent.rows.map((x, i) => <tr key={i}><td>{x.number}</td><td>{who(x.user_id)}</td><td>{'⭐'.repeat(x.stars)}</td><td>{(x.comment || '').slice(0, 120)}</td></tr>)}</tbody></table></div>}
+                  {!ratRecent.rows.length ? <div className="empty">مفيش بيانات.</div> : <div className="table-wrap"><AxTable><thead><tr><th>#</th><th>العضو</th><th>النجوم</th><th>تعليق</th></tr></thead><tbody>{ratRecent.rows.map((x, i) => <tr key={i}><td>{x.number}</td><td>{who(x.user_id)}</td><td>{'⭐'.repeat(x.stars)}</td><td>{(x.comment || '').slice(0, 120)}</td></tr>)}</tbody></AxTable></div>}
                 </div>
               </div>
             </>
@@ -114,12 +115,12 @@ export default async function Moderation({ params }) {
       <AxCard className="card" style={{ marginTop: 16 }}>
         <h2>🔨 آخر إجراءات الإشراف</h2>
         {!actions.rows.length ? <div className="empty">مفيش إجراءات مسجّلة.</div> : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap"><AxTable>
             <thead><tr><th>النوع</th><th>المنفّذ</th><th>الهدف</th><th>التفاصيل</th><th>الوقت</th></tr></thead>
             <tbody>{actions.rows.map((r, i) => (
               <tr key={i}><td><span className="badge">{KIND_L[r.kind] || r.kind}</span></td><td>{who(r.actor_id)}</td><td>{who(r.target_id)}</td><td>{(r.summary || '').slice(0, 120)}</td><td className="muted">{ago(r.created_at)}</td></tr>
             ))}</tbody>
-          </table></div>
+          </AxTable></div>
         )}
       </AxCard>
     </div>

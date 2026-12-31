@@ -1,4 +1,5 @@
 'use client';
+import { AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useRef, useState } from 'react';
 import { ask } from './Dialog';
@@ -96,7 +97,7 @@ export default function OwnerEntrance() {
           ) : <div className="empty" style={{ marginBottom: 10 }}>مفيش مقطع مرفوع لسه.</div>}
           <div style={{ paddingTop: 10, borderTop: '1px dashed var(--border)' }}>
             <div className="item-grid">
-              <div className="field"><label className="lbl">اسم المقطع (اختياري)</label><input type="text" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="هيتاخد من اسم الملف لو سبته فاضي" /></div>
+              <div className="field"><label className="lbl">اسم المقطع (اختياري)</label><AxTextInput type="text" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="هيتاخد من اسم الملف لو سبته فاضي" /></div>
               <div className="field"><label className="lbl">{st.has_clip ? 'استبدال المقطع' : 'الملف'} (mp3 / ogg / m4a / wav، حد أقصى 3 دقايق و12 ميجا)</label>
                 <input ref={fileRef} type="file" accept="audio/*" onChange={(e) => setFile(e.target.files?.[0] || null)} /></div>
             </div>

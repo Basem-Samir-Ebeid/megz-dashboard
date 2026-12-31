@@ -1,4 +1,5 @@
 'use client';
+import { AxTable } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { Button as AxButton } from '@astryxdesign/core/Button';
 import { useState } from 'react';
@@ -48,7 +49,7 @@ export default function WalletView({ info, rows }) {
       <AxCard className="card">
         <b>آخر العمليات</b>
         {rows.length === 0 ? <div className="muted" style={{ marginTop: 8 }}>لسه مفيش عمليات.</div> : (
-          <table className="wl-led"><tbody>
+          <AxTable className="wl-led"><tbody>
             {rows.map((r) => (
               <tr key={r.id}>
                 <td className={r.delta > 0 ? 'wl-pos' : 'wl-neg'}>{r.delta > 0 ? '+' : ''}{r.delta}</td>
@@ -57,7 +58,7 @@ export default function WalletView({ info, rows }) {
                 <td className="muted" style={{ whiteSpace: 'nowrap' }}>{new Date(r.created_at).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' })}</td>
               </tr>
             ))}
-          </tbody></table>
+          </tbody></AxTable>
         )}
       </AxCard>
     </div>

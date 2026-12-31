@@ -1,4 +1,5 @@
 'use client';
+import { AxTextInput } from './AstryxFields';
 import { useRef, useState } from 'react';
 
 const MAX_SIDE = 1024;
@@ -51,7 +52,7 @@ export default function ImageUrlInput({ guildId, value, onChange, placeholder, l
     <div className="field">
       {label && <label className="lbl">{label}</label>}
       <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 0, flexWrap: 'wrap' }}>
-        <input type="text" maxLength={500} placeholder={placeholder || 'رابط صورة (https)'} value={value || ''} onChange={(e) => onChange(e.target.value)} style={{ flex: 1, minWidth: 160 }} />
+        <AxTextInput type="text" maxLength={500} placeholder={placeholder || 'رابط صورة (https)'} value={value || ''} onChange={(e) => onChange(e.target.value)} style={{ flex: 1, minWidth: 160 }} />
         <button type="button" className="btn sm" disabled={busy} onClick={() => file.current?.click()}>{busy ? 'بيرفع…' : '📁 اختيار من الجهاز'}</button>
         {value && <button type="button" className="btn sm ghost" onClick={() => onChange('')}>إزالة</button>}
         <input ref={file} type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={onFile} style={{ display: 'none' }} />

@@ -1,4 +1,5 @@
 'use client';
+import { AxSelect } from './AstryxFields';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import FCard from './FCard';
@@ -10,11 +11,11 @@ function Pick({ label, hint, value, onChange, items, createLabel, current }) {
   return (
     <div className="field">
       <label className="lbl">{label}{current && <span className="badge green" style={{ marginInlineStart: 8 }}>متظبط حاليًا</span>}</label>
-      <select value={sel} onChange={(e) => { const v = e.target.value; onChange(v === '' ? { mode: 'skip' } : v === '__create' ? { mode: 'create' } : { mode: 'existing', id: v }); }}>
+      <AxSelect value={sel} onChange={(e) => { const v = e.target.value; onChange(v === '' ? { mode: 'skip' } : v === '__create' ? { mode: 'create' } : { mode: 'existing', id: v }); }}>
         <option value="">— تخطي —</option>
         {createLabel && <option value="__create">➕ {createLabel}</option>}
         {items.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-      </select>
+      </AxSelect>
       {hint && <div className="hint">{hint}</div>}
     </div>
   );
@@ -58,10 +59,10 @@ export default function SetupWizard({ guildId, text, cats, roles, current }) {
         <FCard icon="🏷️" title="3. الرتبة التلقائية" sub="رتبة بتتدّي لكل عضو جديد أول ما يدخل." body="is-grid">
           <div className="field">
             <label className="lbl">الرتبة{current.autorole && <span className="badge green" style={{ marginInlineStart: 8 }}>متظبطة حاليًا</span>}</label>
-            <select value={autorole} onChange={(e) => setAutorole(e.target.value)}>
+            <AxSelect value={autorole} onChange={(e) => setAutorole(e.target.value)}>
               <option value="">— تخطي —</option>
               {roles.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-            </select>
+            </AxSelect>
             <div className="hint">لازم تكون أقل من رتبة البوت في ترتيب الرتب.</div>
           </div>
         </FCard>
@@ -69,10 +70,10 @@ export default function SetupWizard({ guildId, text, cats, roles, current }) {
           <Pick label="كاتيجوري التذاكر" value={cat} onChange={setCat} items={cats} createLabel="إنشاء كاتيجوري «التذاكر»" current={!!current.category} />
           <div className="field">
             <label className="lbl">رتبة الدعم{current.supportRole && <span className="badge green" style={{ marginInlineStart: 8 }}>متظبطة حاليًا</span>}</label>
-            <select value={support} onChange={(e) => setSupport(e.target.value)}>
+            <AxSelect value={support} onChange={(e) => setSupport(e.target.value)}>
               <option value="">— تخطي —</option>
               {roles.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-            </select>
+            </AxSelect>
             <div className="hint">لوحة التذاكر نفسها بتبعتها من خدمة «التذاكر».</div>
           </div>
         </FCard>

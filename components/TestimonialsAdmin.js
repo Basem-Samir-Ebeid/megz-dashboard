@@ -1,4 +1,5 @@
 'use client';
+import { AxTable } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useState } from 'react';
 
@@ -32,7 +33,7 @@ export default function TestimonialsAdmin({ rows }) {
     <AxCard className="card">
       <h2 style={{ marginTop: 0 }}>⭐ آراء أصحاب السيرفرات <span className="sub" style={{ fontSize: '.8rem', fontWeight: 400 }}>{list.length} رأي</span></h2>
       {msg && <p style={{ color: 'var(--red)' }}>{msg}</p>}
-      <div className="table-wrap"><table>
+      <div className="table-wrap"><AxTable>
         <thead><tr><th>التقييم</th><th>التعليق</th><th>السيرفر</th><th>الموافقة</th><th>الحالة</th><th>إجراءات</th></tr></thead>
         <tbody>
           {list.map((r) => (
@@ -50,7 +51,7 @@ export default function TestimonialsAdmin({ rows }) {
             </tr>
           ))}
         </tbody>
-      </table></div>
+      </AxTable></div>
       <p className="muted" style={{ fontSize: '.8rem', marginBottom: 0 }}>المنشور بس هو اللي بيظهر في الصفحة الرئيسية، ولازم يكون صاحب السيرفر وافق على النشر صراحةً وقت التقييم.</p>
     </AxCard>
   );

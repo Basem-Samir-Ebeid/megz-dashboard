@@ -1,4 +1,5 @@
 'use client';
+import { AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useState } from 'react';
 
@@ -41,7 +42,7 @@ export default function FamilyBots() {
                 {bot.lastHeartbeat ? ` · آخر نبض: ${new Date(bot.lastHeartbeat).toLocaleString('ar-EG')}` : ' · لسه ما اشتغلش'}
               </div>
               <div className="field"><label className="lbl">Client ID</label>
-                <input type="text" inputMode="numeric" placeholder="123456789012345678" value={d.client_id ?? bot.client_id ?? ''}
+                <AxTextInput type="text" inputMode="numeric" placeholder="123456789012345678" value={d.client_id ?? bot.client_id ?? ''}
                   onChange={(e) => setDraft({ ...draft, [bot.bot_id]: { ...d, client_id: e.target.value } })} /></div>
               <div className="item-actions" style={{ justifyContent: 'flex-start', flexWrap: 'wrap' }}>
                 <button className="btn primary" onClick={() => save(bot)}>حفظ</button>

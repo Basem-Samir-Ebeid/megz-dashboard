@@ -1,4 +1,5 @@
 'use client';
+import { AxTextArea, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useRef, useState } from 'react';
 
@@ -105,7 +106,7 @@ export default function AdminChat({ role = 'owner', onUnread }) {
         </p>
       )}
       <div style={{ marginTop: 10 }}>
-        <input type="text" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="🔎 فلترة المحادثات بالاسم أو نص آخر رسالة…" style={{ width: '100%' }} />
+        <AxTextInput type="text" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="🔎 فلترة المحادثات بالاسم أو نص آخر رسالة…" style={{ width: '100%' }} />
       </div>
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 12 }}>
         <div style={{ flex: '1 1 260px', maxWidth: 360, display: 'flex', flexDirection: 'column', gap: 6, maxHeight: '60vh', overflowY: 'auto' }}>
@@ -161,13 +162,13 @@ export default function AdminChat({ role = 'owner', onUnread }) {
               ) : (
                 <>
                 <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-                  <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} rows={2}
+                  <AxTextArea value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} rows={2}
                     placeholder="اكتب الرد…" style={{ flex: 1, resize: 'vertical' }}
                     onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }} />
                   <button type="button" className="btn primary" onClick={send} disabled={busy || !text.trim()}>{busy ? '…' : 'رد 📩'}</button>
                 </div>
                 <div style={{ display: 'flex', gap: 8, marginTop: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                  <input type="text" value={cannedTitle} onChange={(e) => setCannedTitle(e.target.value)} maxLength={80}
+                  <AxTextInput type="text" value={cannedTitle} onChange={(e) => setCannedTitle(e.target.value)} maxLength={80}
                     placeholder="عنوان رد جاهز جديد (النص من خانة الرد)" style={{ flex: '1 1 220px' }} />
                   <button type="button" className="btn sm ghost" onClick={addCanned} disabled={!cannedTitle.trim() || !text.trim()}>💾 حفظ كرَد جاهز</button>
                 </div>

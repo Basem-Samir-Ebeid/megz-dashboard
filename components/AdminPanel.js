@@ -1,4 +1,5 @@
 'use client';
+import { AxCheckbox, AxNumberInput, AxSelect, AxTable, AxTextArea, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -213,13 +214,13 @@ function Overview({ pays, monthly, subs, botGuilds, go, radar = null, growth = [
         <AxCard className="card">
           <h2>أحدث طلبات الدفع</h2>
           {!recent.length ? <div className="empty">مفيش طلبات لسه.</div> : (
-            <div className="table-wrap"><table>
+            <div className="table-wrap"><AxTable>
               <thead><tr><th>السيرفر</th><th>الخطة</th><th>المبلغ</th><th>الحالة</th></tr></thead>
               <tbody>{recent.map((r) => (
                 <tr key={r.id}><td>{r.guild_name || r.guild_id}</td><td>{r.plan_name}</td><td>{r.amount_text}</td>
                   <td><span className={`badge ${label[r.status]?.[1] || ''}`}>{label[r.status]?.[0] || r.status}</span></td></tr>
               ))}</tbody>
-            </table></div>
+            </AxTable></div>
           )}
           <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 12 }}>
             <button type="button" className="btn sm" onClick={() => go('pays')}>كل طلبات الدفع</button>
@@ -229,10 +230,10 @@ function Overview({ pays, monthly, subs, botGuilds, go, radar = null, growth = [
         <AxCard className="card">
           <h2>بتنتهي خلال 14 يوم</h2>
           {!soon.length ? <div className="empty">مفيش اشتراكات قربت تخلص.</div> : (
-            <div className="table-wrap"><table>
+            <div className="table-wrap"><AxTable>
               <thead><tr><th>السيرفر</th><th>الخطة</th><th>باقي</th></tr></thead>
               <tbody>{soon.map((s) => <tr key={s.guild_id}><td>{s.name || s.guild_id}</td><td>{s.plan}</td><td><span className={`badge ${s.days <= 3 ? 'red' : ''}`}>{s.days} يوم</span></td></tr>)}</tbody>
-            </table></div>
+            </AxTable></div>
           )}
           <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 12 }}>
             <button type="button" className="btn sm" onClick={() => go('subs')}>إدارة الاشتراكات</button>
@@ -249,12 +250,12 @@ function Overview({ pays, monthly, subs, botGuilds, go, radar = null, growth = [
           </div>
           <h3 style={{ marginTop: 14 }}>أغنى 10 عبر السيرفرات</h3>
           {!(radar.topRich || []).length ? <div className="empty">مفيش أرصدة لسه.</div> : (
-            <div className="table-wrap"><table>
+            <div className="table-wrap"><AxTable>
               <thead><tr><th>#</th><th>المستخدم</th><th>السيرفر</th><th>الرصيد</th></tr></thead>
               <tbody>{(radar.topRich || []).slice(0, 10).map((r, i) => (
                 <tr key={`${r.guild_id}-${r.user_id}`}><td>{i + 1}</td><td>{r.user_name || '—'}<div className="muted" dir="ltr" style={{ fontSize: '.72rem' }}>{r.user_id}</div></td><td>{r.guild_name || r.guild_id}</td><td>{fmt(r.balance)}</td></tr>
               ))}</tbody>
-            </table></div>
+            </AxTable></div>
           )}
         </AxCard>
       )}
@@ -317,22 +318,22 @@ function PlanCard({ plan, services, call, supportRoles = [], platform = {} }) {
   return (
     <AxCard className="card">
       <h2>{plan.id ? `خطة #${plan.id}` : 'خطة جديدة'}</h2>
-      <div className="field"><label className="lbl">اسم الخطة</label><input type="text" value={f.name} onChange={(e) => set('name')(e.target.value)} /></div>
-      <div className="field"><label className="lbl">الوصف</label><input type="text" value={f.description} onChange={(e) => set('description')(e.target.value)} /></div>
+      <div className="field"><label className="lbl">اسم الخطة</label><AxTextInput type="text" value={f.name} onChange={(e) => set('name')(e.target.value)} /></div>
+      <div className="field"><label className="lbl">الوصف</label><AxTextInput type="text" value={f.description} onChange={(e) => set('description')(e.target.value)} /></div>
       <div className="item-grid">
-        <div className="field"><label className="lbl">السعر (نص حر)</label><input type="text" placeholder="مثال: 5$ / شهر" value={f.price} onChange={(e) => set('price')(e.target.value)} /></div>
-        <div className="field"><label className="lbl">المدة الافتراضية (أيام)</label><input type="number" min="1" value={f.duration_days} onChange={(e) => set('duration_days')(e.target.value)} /></div>
+        <div className="field"><label className="lbl">السعر (نص حر)</label><AxTextInput type="text" placeholder="مثال: 5$ / شهر" value={f.price} onChange={(e) => set('price')(e.target.value)} /></div>
+        <div className="field"><label className="lbl">المدة الافتراضية (أيام)</label><AxNumberInput type="number" min="1" value={f.duration_days} onChange={(e) => set('duration_days')(e.target.value)} /></div>
       </div>
       <div className="item-grid">
         <div className="field"><label className="lbl">نوع الخطة</label>
-          <select value={f.period || 'month'} onChange={(e) => set('period')(e.target.value)}><option value="month">شهري</option><option value="year">سنوي</option></select></div>
-        <div className="field"><label className="lbl">السعر الرقمي (جنيه)</label><input type="number" min="0" placeholder="مثال: 100" value={f.price_num ?? ''} onChange={(e) => set('price_num')(e.target.value)} /></div>
+          <AxSelect value={f.period || 'month'} onChange={(e) => set('period')(e.target.value)}><option value="month">شهري</option><option value="year">سنوي</option></AxSelect></div>
+        <div className="field"><label className="lbl">السعر الرقمي (جنيه)</label><AxNumberInput type="number" min="0" placeholder="مثال: 100" value={f.price_num ?? ''} onChange={(e) => set('price_num')(e.target.value)} /></div>
       </div>
       <div className="field"><label className="lbl">رتبة الخطة في سيرفر الدعم (اختياري، فاضي = رتبة المشترك العامة)</label>
         {supportRoles.length ? (
-          <select value={f.role_id || ''} onChange={(e) => set('role_id')(e.target.value)}><option value="">— الرتبة العامة —</option>{supportRoles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
+          <AxSelect value={f.role_id || ''} onChange={(e) => set('role_id')(e.target.value)}><option value="">— الرتبة العامة —</option>{supportRoles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</AxSelect>
         ) : (
-          <input type="text" dir="ltr" placeholder="ID الرتبة (حدد سيرفر الدعم في الإعدادات الأول)" value={f.role_id || ''} onChange={(e) => set('role_id')(e.target.value)} />
+          <AxTextInput type="text" dir="ltr" placeholder="ID الرتبة (حدد سيرفر الدعم في الإعدادات الأول)" value={f.role_id || ''} onChange={(e) => set('role_id')(e.target.value)} />
         )}</div>
       <div className="row"><b>تشمل كل الخدمات المدفوعة</b><label className="switch"><input type="checkbox" checked={all} onChange={(e) => set('features')(e.target.checked ? ['*'] : [])} /><span /></label></div>
       {!all && (() => {
@@ -383,7 +384,7 @@ function Services({ services, platform, call }) {
         <span className="muted" style={{ fontSize: '.85rem' }}>{allPrem ? `الكل من ${services.length} بإشتراك` : `${prem.length} من ${services.length} بإشتراك`}</span>
       </div>
       <div className="hint muted" style={{ fontSize: '.8rem', marginBottom: 8 }}>⛔ التعطيل العام بيقفل الخدمة على كل السيرفرات فورًا — مختلف عن «بإشتراك».</div>
-      <div className="table-wrap"><table>
+      <div className="table-wrap"><AxTable>
         <thead><tr><th>الخدمة</th><th style={{ textAlign: 'center' }}>بإشتراك</th><th style={{ textAlign: 'center' }}>تعطيل عام</th></tr></thead>
         <tbody>{[...CATEGORIES.map(([ck, cl]) => [ck, cl, services.filter((s) => s.cat === ck)]), ['other', 'أخرى', services.filter((s) => !CATEGORIES.some(([ck]) => ck === s.cat))]].filter(([, , list]) => list.length).map(([ck, cl, list]) => [
           <tr key={`h-${ck}`}><td colSpan={3} style={{ fontWeight: 700, background: 'var(--card2, rgba(127,127,127,.08))' }}>{cl}</td></tr>,
@@ -397,7 +398,7 @@ function Services({ services, platform, call }) {
               </label></td></tr>
           )),
         ])}</tbody>
-      </table></div>
+      </AxTable></div>
       <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 12 }}>
         <button className="btn primary" onClick={() => call('save_services', { premium_services: prem, all_premium: allPrem, disabled_services: disabled })}>حفظ</button>
         <span className="muted" style={{ fontSize: '.85rem' }}>التغيير بيتطبق على البوت خلال 30 ثانية.</span>
@@ -416,21 +417,21 @@ function Subs({ subs, plans, guilds, call, role = 'owner' }) {
         <h2>منح اشتراك لسيرفر</h2>
         <div className="item-grid">
           <div className="field"><label className="lbl">السيرفر</label>
-            <select value={g.guild_id} onChange={(e) => setG({ ...g, guild_id: e.target.value })}>
+            <AxSelect value={g.guild_id} onChange={(e) => setG({ ...g, guild_id: e.target.value })}>
               <option value="">اختار سيرفر…</option>
               {guilds.map((x) => <option key={x.guild_id} value={x.guild_id}>{x.name}</option>)}
-            </select></div>
-          <div className="field"><label className="lbl">أو ID سيرفر</label><input type="text" value={g.guild_id} onChange={(e) => setG({ ...g, guild_id: e.target.value })} /></div>
+            </AxSelect></div>
+          <div className="field"><label className="lbl">أو ID سيرفر</label><AxTextInput type="text" value={g.guild_id} onChange={(e) => setG({ ...g, guild_id: e.target.value })} /></div>
           <div className="field"><label className="lbl">الخطة</label>
-            <select value={g.plan_id} onChange={(e) => setG({ ...g, plan_id: e.target.value })}>{plans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
-          <div className="field"><label className="lbl">المدة (أيام)</label><input type="number" min="1" value={g.days} onChange={(e) => setG({ ...g, days: e.target.value })} /></div>
+            <AxSelect value={g.plan_id} onChange={(e) => setG({ ...g, plan_id: e.target.value })}>{plans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</AxSelect></div>
+          <div className="field"><label className="lbl">المدة (أيام)</label><AxNumberInput type="number" min="1" value={g.days} onChange={(e) => setG({ ...g, days: e.target.value })} /></div>
         </div>
         <button className="btn primary" onClick={() => call('grant', g)}>منح الاشتراك</button>
       </AxCard>
       <AxCard className="card">
         <h2>الاشتراكات الشغالة</h2>
         {!active.length ? <div className="empty">مفيش اشتراكات شغالة.</div> : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap"><AxTable>
             <thead><tr><th>السيرفر</th><th>الخطة</th><th>ينتهي</th><th>إجراءات سريعة</th></tr></thead>
             <tbody>{active.map((s) => (
               <tr key={s.guild_id}><td>{s.guild_name || <>سيرفر لسه البوت مش فيه <small className="muted" style={{ opacity: .6 }}>{s.guild_id}</small></>}</td><td>{s.plan_name}</td>
@@ -448,12 +449,12 @@ function Subs({ subs, plans, guilds, call, role = 'owner' }) {
                   }}>↩️ استرداد</button>}
                 </div></td></tr>
             ))}</tbody>
-          </table></div>
+          </AxTable></div>
         )}
         {suspended.length > 0 && (
           <>
             <h2 style={{ marginTop: 18 }}>⏸️ اشتراكات موقوفة مؤقتًا</h2>
-            <div className="table-wrap"><table>
+            <div className="table-wrap"><AxTable>
               <thead><tr><th>السيرفر</th><th>الخطة</th><th>المدة المحفوظة</th><th /></tr></thead>
               <tbody>{suspended.map((s) => (
                 <tr key={s.guild_id}><td>{s.guild_name || s.guild_id}</td><td>{s.plan_name}</td>
@@ -463,7 +464,7 @@ function Subs({ subs, plans, guilds, call, role = 'owner' }) {
                     <button className="btn sm ghost" onClick={() => call('extend_sub', { guild_id: s.guild_id, days: 30 })}>➕ 30 يوم</button>
                   </div></td></tr>
               ))}</tbody>
-            </table></div>
+            </AxTable></div>
           </>
         )}
       </AxCard>
@@ -487,16 +488,16 @@ function Codes({ codes, plans, call, newCodes, setNewCodes }) {
         <h2>إنشاء أكواد اشتراك</h2>
         <div className="item-grid">
           <div className="field"><label className="lbl">الخطة</label>
-            <select value={g.plan_id} onChange={(e) => setG({ ...g, plan_id: e.target.value })}>{plans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
-          <div className="field"><label className="lbl">المدة (أيام)</label><input type="number" min="1" value={g.days} onChange={(e) => setG({ ...g, days: e.target.value })} /></div>
+            <AxSelect value={g.plan_id} onChange={(e) => setG({ ...g, plan_id: e.target.value })}>{plans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</AxSelect></div>
+          <div className="field"><label className="lbl">المدة (أيام)</label><AxNumberInput type="number" min="1" value={g.days} onChange={(e) => setG({ ...g, days: e.target.value })} /></div>
           <div className="field"><label className="lbl">النوع</label>
-            <select value={g.kind} onChange={(e) => setG({ ...g, kind: e.target.value, days: e.target.value === 'trial' && g.days === 30 ? 7 : g.days })}><option value="paid">كود اشتراك / كوبون</option><option value="trial">كود تجريبي (مرة لكل سيرفر)</option></select></div>
-          <div className="field"><label className="lbl">ملاحظة (اختياري)</label><input type="text" maxLength={80} value={g.note} onChange={(e) => setG({ ...g, note: e.target.value })} /></div>
-          <div className="field"><label className="lbl">صلاحية الكود (أيام، فاضي = بلا انتهاء)</label><input type="number" min="1" value={g.expires_days} onChange={(e) => setG({ ...g, expires_days: e.target.value })} /></div>
-          <div className="field"><label className="lbl">عدد الأكواد (حتى 50)</label><input type="number" min="1" max="50" value={g.count} onChange={(e) => setG({ ...g, count: e.target.value })} /></div>
+            <AxSelect value={g.kind} onChange={(e) => setG({ ...g, kind: e.target.value, days: e.target.value === 'trial' && g.days === 30 ? 7 : g.days })}><option value="paid">كود اشتراك / كوبون</option><option value="trial">كود تجريبي (مرة لكل سيرفر)</option></AxSelect></div>
+          <div className="field"><label className="lbl">ملاحظة (اختياري)</label><AxTextInput type="text" maxLength={80} value={g.note} onChange={(e) => setG({ ...g, note: e.target.value })} /></div>
+          <div className="field"><label className="lbl">صلاحية الكود (أيام، فاضي = بلا انتهاء)</label><AxNumberInput type="number" min="1" value={g.expires_days} onChange={(e) => setG({ ...g, expires_days: e.target.value })} /></div>
+          <div className="field"><label className="lbl">عدد الأكواد (حتى 50)</label><AxNumberInput type="number" min="1" max="50" value={g.count} onChange={(e) => setG({ ...g, count: e.target.value })} /></div>
         </div>
         <button className="btn primary" onClick={gen}>إنشاء</button>
-        {newCodes.length > 0 && <textarea readOnly style={{ marginTop: 12 }} value={newCodes.join('\n')} onFocus={(e) => e.target.select()} />}
+        {newCodes.length > 0 && <AxTextArea readOnly style={{ marginTop: 12 }} value={newCodes.join('\n')} onFocus={(e) => e.target.select()} />}
       </AxCard>
       <AxCard className="card">
         <h2>آخر الأكواد</h2>
@@ -511,14 +512,14 @@ function Codes({ codes, plans, call, newCodes, setNewCodes }) {
           </div>
         )}
         {!codes.length ? <div className="empty">مفيش أكواد.</div> : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap"><AxTable>
             <thead><tr><th>الكود</th><th>النوع</th><th>الخطة</th><th>الأيام</th><th>ينتهي</th><th>الحالة</th><th /></tr></thead>
             <tbody>{codes.map((c) => { const [stTxt, stCls] = codeStatus(c); return (
               <tr key={c.code}><td><code>{c.code}</code>{c.note ? <div className="muted" style={{ fontSize: '.75rem' }}>{c.note}</div> : null}</td><td>{c.kind === 'trial' ? 'تجريبي' : 'اشتراك'}</td><td>{c.plan_name}</td><td>{c.days}</td><td>{c.expires_at ? new Date(c.expires_at).toLocaleDateString('ar-EG') : '—'}</td>
                 <td><span className={`badge ${stCls}`}>{stTxt}</span></td>
                 <td><button className="btn sm ghost" onClick={() => call('delete_code', { code: c.code })}>🗑️</button></td></tr>
             ); })}</tbody>
-          </table></div>
+          </AxTable></div>
         )}
       </AxCard>
     </>
@@ -533,27 +534,27 @@ function Coupons({ coupons, plans, call }) {
         <h2>إنشاء كود خصم</h2>
         <p className="muted" style={{ marginBottom: 10 }}>العميل بيكتب الكود في صفحة الاشتراك والسعر بيتخصم قبل التحويل. الاستخدام بيتحسب لما تعمل موافقة على الطلب.</p>
         <div className="item-grid">
-          <div className="field"><label className="lbl">الكود (حروف إنجليزي وأرقام)</label><input type="text" dir="ltr" maxLength={30} value={g.code} onChange={(e) => setG({ ...g, code: e.target.value })} /></div>
-          <div className="field"><label className="lbl">نسبة الخصم %</label><input type="number" min="1" max="100" value={g.percent} onChange={(e) => setG({ ...g, percent: e.target.value })} /></div>
+          <div className="field"><label className="lbl">الكود (حروف إنجليزي وأرقام)</label><AxTextInput type="text" dir="ltr" maxLength={30} value={g.code} onChange={(e) => setG({ ...g, code: e.target.value })} /></div>
+          <div className="field"><label className="lbl">نسبة الخصم %</label><AxNumberInput type="number" min="1" max="100" value={g.percent} onChange={(e) => setG({ ...g, percent: e.target.value })} /></div>
           <div className="field"><label className="lbl">الخطة</label>
-            <select value={g.plan_id} onChange={(e) => setG({ ...g, plan_id: e.target.value })}><option value="">كل الخطط</option>{plans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
-          <div className="field"><label className="lbl">أقصى عدد استخدامات (فاضي = بلا حد)</label><input type="number" min="1" value={g.max_uses} onChange={(e) => setG({ ...g, max_uses: e.target.value })} /></div>
-          <div className="field"><label className="lbl">صلاحية (أيام، فاضي = بلا انتهاء)</label><input type="number" min="1" value={g.expires_days} onChange={(e) => setG({ ...g, expires_days: e.target.value })} /></div>
-          <div className="field"><label className="lbl">ملاحظة (اختياري)</label><input type="text" maxLength={80} value={g.note} onChange={(e) => setG({ ...g, note: e.target.value })} /></div>
+            <AxSelect value={g.plan_id} onChange={(e) => setG({ ...g, plan_id: e.target.value })}><option value="">كل الخطط</option>{plans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</AxSelect></div>
+          <div className="field"><label className="lbl">أقصى عدد استخدامات (فاضي = بلا حد)</label><AxNumberInput type="number" min="1" value={g.max_uses} onChange={(e) => setG({ ...g, max_uses: e.target.value })} /></div>
+          <div className="field"><label className="lbl">صلاحية (أيام، فاضي = بلا انتهاء)</label><AxNumberInput type="number" min="1" value={g.expires_days} onChange={(e) => setG({ ...g, expires_days: e.target.value })} /></div>
+          <div className="field"><label className="lbl">ملاحظة (اختياري)</label><AxTextInput type="text" maxLength={80} value={g.note} onChange={(e) => setG({ ...g, note: e.target.value })} /></div>
         </div>
         <button className="btn primary" onClick={async () => { const j = await call('save_coupon', g); if (j) setG({ ...g, code: '' }); }}>إنشاء</button>
       </AxCard>
       <AxCard className="card">
         <h2>أكواد الخصم</h2>
         {!coupons.length ? <div className="empty">مفيش أكواد خصم.</div> : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap"><AxTable>
             <thead><tr><th>الكود</th><th>الخصم</th><th>الخطة</th><th>الاستخدام</th><th>ينتهي</th><th>الحالة</th><th /></tr></thead>
             <tbody>{coupons.map((c) => (
               <tr key={c.code}><td><code>{c.code}</code>{c.note ? <div className="muted" style={{ fontSize: '.75rem' }}>{c.note}</div> : null}</td><td>{c.percent}%</td><td>{c.plan_name || 'الكل'}</td><td>{c.used_count}{c.max_uses != null ? ` / ${c.max_uses}` : ''}</td><td>{c.expires_at ? new Date(c.expires_at).toLocaleDateString('ar-EG') : '—'}</td>
                 <td><span className={`badge ${c.active ? 'green' : ''}`}>{c.active ? 'شغّال' : 'موقوف'}</span></td>
                 <td><button className="btn sm ghost" onClick={() => call('toggle_coupon', { code: c.code })}>{c.active ? 'إيقاف' : 'تشغيل'}</button> <button className="btn sm ghost" onClick={() => call('delete_coupon', { code: c.code })}>🗑️</button></td></tr>
             ))}</tbody>
-          </table></div>
+          </AxTable></div>
         )}
       </AxCard>
     </>
@@ -588,55 +589,55 @@ function Settings({ platform, call, roleGrants = [], loginLog = [], adminRoles =
     </AxCard>
     <AxCard className="card">
       <h2 style={{ marginTop: 16 }}>الهدايا اليومية</h2>
-      <div className="field"><label className="lbl">عدد الكوينز في اليوم</label><input type="number" min="1" max="100000" value={f.daily_checkin_amount} onChange={(e) => setF({ ...f, daily_checkin_amount: e.target.value })} />
+      <div className="field"><label className="lbl">عدد الكوينز في اليوم</label><AxNumberInput type="number" min="1" max="100000" value={f.daily_checkin_amount} onChange={(e) => setF({ ...f, daily_checkin_amount: e.target.value })} />
         <div className="hint">العضو بيستلم هديته مرة في اليوم من قائمة البروفايل (🎁 الهدايا اليومية) أو من محفظته.</div></div>
       <h2 style={{ marginTop: 16 }}>الدفع عن طريق InstaPay</h2>
       <div className="item-grid">
-        <div className="field"><label className="lbl">رقم InstaPay (الموبايل أو العنوان)</label><input type="text" value={f.instapay_number} onChange={(e) => setF({ ...f, instapay_number: e.target.value })} /></div>
-        <div className="field"><label className="lbl">اسم المستلم (اختياري)</label><input type="text" value={f.instapay_name} onChange={(e) => setF({ ...f, instapay_name: e.target.value })} /></div>
+        <div className="field"><label className="lbl">رقم InstaPay (الموبايل أو العنوان)</label><AxTextInput type="text" value={f.instapay_number} onChange={(e) => setF({ ...f, instapay_number: e.target.value })} /></div>
+        <div className="field"><label className="lbl">اسم المستلم (اختياري)</label><AxTextInput type="text" value={f.instapay_name} onChange={(e) => setF({ ...f, instapay_name: e.target.value })} /></div>
       </div>
-      <div className="field"><label className="lbl">تعليمات تحت رقم الدفع (اختياري)</label><input type="text" placeholder="مثال: ابعت لقطة التحويل في خاص ..." value={f.instapay_note} onChange={(e) => setF({ ...f, instapay_note: e.target.value })} /></div>
+      <div className="field"><label className="lbl">تعليمات تحت رقم الدفع (اختياري)</label><AxTextInput type="text" placeholder="مثال: ابعت لقطة التحويل في خاص ..." value={f.instapay_note} onChange={(e) => setF({ ...f, instapay_note: e.target.value })} /></div>
       <h2 style={{ marginTop: 16 }}>إشعارات طلبات الدفع (من البوت)</h2>
       <div className="item-grid">
-        <div className="field"><label className="lbl">Discord ID بتاعك (رسالة خاصة)</label><input type="text" inputMode="numeric" value={f.notify_user_id} onChange={(e) => setF({ ...f, notify_user_id: e.target.value.replace(/\D/g, '') })} /></div>
-        <div className="field"><label className="lbl">ID روم للإشعار (اختياري)</label><input type="text" inputMode="numeric" value={f.notify_channel_id} onChange={(e) => setF({ ...f, notify_channel_id: e.target.value.replace(/\D/g, '') })} /></div>
+        <div className="field"><label className="lbl">Discord ID بتاعك (رسالة خاصة)</label><AxTextInput type="text" inputMode="numeric" value={f.notify_user_id} onChange={(e) => setF({ ...f, notify_user_id: e.target.value.replace(/\D/g, '') })} /></div>
+        <div className="field"><label className="lbl">ID روم للإشعار (اختياري)</label><AxTextInput type="text" inputMode="numeric" value={f.notify_channel_id} onChange={(e) => setF({ ...f, notify_channel_id: e.target.value.replace(/\D/g, '') })} /></div>
       </div>
       <div className="hint">لما يجي طلب دفع جديد البوت بيبعتلك خاص و/أو في الروم (خلال دقيقة تقريبًا). لازم تفتح الخاص مع البوت.</div>
       <h2 style={{ marginTop: 16 }}>رتبة «مشترك» أوتوماتيك</h2>
       <div className="item-grid">
-        <div className="field"><label className="lbl">ID سيرفر الدعم (اللي فيه الرتبة)</label><input type="text" inputMode="numeric" value={f.support_guild_id} onChange={(e) => setF({ ...f, support_guild_id: e.target.value.replace(/\D/g, '') })} /></div>
-        <div className="field"><label className="lbl">ID رتبة «مشترك»</label><input type="text" inputMode="numeric" value={f.subscriber_role_id} onChange={(e) => setF({ ...f, subscriber_role_id: e.target.value.replace(/\D/g, '') })} /></div>
+        <div className="field"><label className="lbl">ID سيرفر الدعم (اللي فيه الرتبة)</label><AxTextInput type="text" inputMode="numeric" value={f.support_guild_id} onChange={(e) => setF({ ...f, support_guild_id: e.target.value.replace(/\D/g, '') })} /></div>
+        <div className="field"><label className="lbl">ID رتبة «مشترك»</label><AxTextInput type="text" inputMode="numeric" value={f.subscriber_role_id} onChange={(e) => setF({ ...f, subscriber_role_id: e.target.value.replace(/\D/g, '') })} /></div>
       </div>
       <div className="hint">لما تقبل طلب دفع أو حد يفعّل كود، البوت بيدّي صاحب الطلب الرتبة دي في سيرفر الدعم (لازم يكون عضو فيه)، ويشيلها لما اشتراك السيرفر يخلص أو يتلغي. لازم رتبة البوت تكون أعلى منها. فاضي = متوقف.</div>
       {roleGrants.length > 0 && (
         <>
         <h2 style={{ marginTop: 16 }}>سجل رتبة المشترك</h2>
-        <div className="table-wrap" style={{ marginTop: 8 }}><table>
+        <div className="table-wrap" style={{ marginTop: 8 }}><AxTable>
           <thead><tr><th>المستخدم</th><th>السيرفر المشترك</th><th>الحالة</th><th /></tr></thead>
           <tbody>{roleGrants.map((r, i) => (
             <tr key={i}><td><code>{r.user_id}</code></td><td><code>{r.sub_guild_id}</code></td>
               <td><span className={`badge ${r.status === 'active' ? 'green' : r.status === 'failed' ? 'red' : ''}`}>{{ pending: 'بانتظار البوت', active: 'معطاة', removed: 'اتشالت', failed: 'فشلت' }[r.status] || r.status}</span></td>
               <td className="muted" style={{ fontSize: '.75rem' }}>{r.note}</td></tr>
           ))}</tbody>
-        </table></div>
+        </AxTable></div>
         </>
       )}
       <h2 style={{ marginTop: 16 }}>تذكير انتهاء الاشتراك</h2>
-      <div className="field"><label className="lbl">ID روم للتذكيرات (اختياري)</label><input type="text" inputMode="numeric" value={f.reminder_channel_id} onChange={(e) => setF({ ...f, reminder_channel_id: e.target.value.replace(/\D/g, '') })} /></div>
+      <div className="field"><label className="lbl">ID روم للتذكيرات (اختياري)</label><AxTextInput type="text" inputMode="numeric" value={f.reminder_channel_id} onChange={(e) => setF({ ...f, reminder_channel_id: e.target.value.replace(/\D/g, '') })} /></div>
       <div className="hint">قبل انتهاء أي اشتراك بـ 3 أيام البوت بيبعتلك خاص (على الـ ID فوق) وفي الروم ده لو محدده. وأول كل شهر بيبعتلك تقرير الإيرادات.</div>
       <h2 style={{ marginTop: 16 }}>طريقة تواصل إضافية</h2>
       <div className="field"><label className="lbl">رابط التواصل / الدفع</label>
-        <input type="text" placeholder="https://discord.gg/... أو رابط واتساب" value={f.contact_link} onChange={(e) => setF({ ...f, contact_link: e.target.value })} />
+        <AxTextInput type="text" placeholder="https://discord.gg/... أو رابط واتساب" value={f.contact_link} onChange={(e) => setF({ ...f, contact_link: e.target.value })} />
         <div className="hint">بيظهر كزر «اشترك الآن» في صفحة الاشتراك.</div></div>
       <div className="field"><label className="lbl">نص تحت الزر</label>
-        <input type="text" placeholder="تواصل معنا وهنفعّل اشتراكك فورًا" value={f.contact_text} onChange={(e) => setF({ ...f, contact_text: e.target.value })} /></div>
+        <AxTextInput type="text" placeholder="تواصل معنا وهنفعّل اشتراكك فورًا" value={f.contact_text} onChange={(e) => setF({ ...f, contact_text: e.target.value })} /></div>
       <h2 style={{ marginTop: 16 }}>وضع الصيانة</h2>
       <div className="row">
         <div><b>تفعيل وضع الصيانة</b><div className="hint muted" style={{ fontSize: '.8rem' }}>بيظهر شريط صيانة في الصفحة الرئيسية ولوحات السيرفرات، والبوت بيرد على أوامر الأعضاء برسالة الصيانة (أوامرك إنت كمالك بتشتغل عادي).</div></div>
         <label className="switch"><input type="checkbox" checked={!!f.maintenance_on} onChange={(e) => setF({ ...f, maintenance_on: e.target.checked })} /><span /></label>
       </div>
       <div className="field"><label className="lbl">رسالة الصيانة</label>
-        <input type="text" maxLength={300} placeholder="مثال: البوت في صيانة دلوقتي، هنرجع خلال ساعات 🙏" value={f.maintenance_msg} onChange={(e) => setF({ ...f, maintenance_msg: e.target.value })} />
+        <AxTextInput type="text" maxLength={300} placeholder="مثال: البوت في صيانة دلوقتي، هنرجع خلال ساعات 🙏" value={f.maintenance_msg} onChange={(e) => setF({ ...f, maintenance_msg: e.target.value })} />
         <div className="hint">لو سبتها فاضية هتظهر رسالة افتراضية: «البوت في صيانة حاليًا، هنرجع قريب.»</div></div>
       <button className="btn primary" onClick={() => call('save_settings', f)}>حفظ</button>
     </AxCard>
@@ -649,14 +650,14 @@ function Settings({ platform, call, roleGrants = [], loginLog = [], adminRoles =
       <h2>🔐 محاولات الدخول للوحة</h2>
       <p className="muted" style={{ marginBottom: 10 }}>آخر 50 محاولة دخول بكلمة سر اللوحة — الناجحة والفاشلة. كلمة السر نفسها مش بتتسجل أبدًا.</p>
       {!loginLog.length ? <div className="empty">مفيش محاولات مسجلة لسه.</div> : (
-        <div className="table-wrap"><table>
+        <div className="table-wrap"><AxTable>
           <thead><tr><th>الوقت</th><th>IP</th><th>اسم المستخدم</th><th>النتيجة</th></tr></thead>
           <tbody>{loginLog.map((a) => (
             <tr key={a.id}><td className="muted" style={{ whiteSpace: 'nowrap' }}>{new Date(a.at).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Cairo' })}</td>
               <td><code dir="ltr">{a.ip || 'unknown'}</code></td><td>{a.username || '—'}</td>
               <td><span className={`badge ${a.ok ? 'green' : 'red'}`}>{a.ok ? 'ناجحة ✅' : 'فاشلة ❌'}</span></td></tr>
           ))}</tbody>
-        </table></div>
+        </AxTable></div>
       )}
     </AxCard>
     </>
@@ -670,24 +671,24 @@ function AdminRolesManager({ list = [], call }) {
   return (
     <>
       <div className="item-grid">
-        <div className="field"><label className="lbl">Discord ID بتاع الشخص</label><input type="text" inputMode="numeric" dir="ltr" value={f.user_id} onChange={(e) => setF({ ...f, user_id: e.target.value.replace(/\D/g, '') })} /></div>
+        <div className="field"><label className="lbl">Discord ID بتاع الشخص</label><AxTextInput type="text" inputMode="numeric" dir="ltr" value={f.user_id} onChange={(e) => setF({ ...f, user_id: e.target.value.replace(/\D/g, '') })} /></div>
         <div className="field"><label className="lbl">الدور</label>
-          <select value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>
+          <AxSelect value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>
             <option value="moderator">مشرف — دفعات واشتراكات</option>
             <option value="viewer">مشاهد — عرض بس</option>
-          </select></div>
-        <div className="field"><label className="lbl">ملاحظة (اختياري)</label><input type="text" maxLength={120} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></div>
+          </AxSelect></div>
+        <div className="field"><label className="lbl">ملاحظة (اختياري)</label><AxTextInput type="text" maxLength={120} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></div>
       </div>
       <button className="btn primary" onClick={async () => { const j = await call('set_admin_role', f); if (j) setF({ user_id: '', role: 'moderator', note: '' }); }}>إضافة / تحديث الدور</button>
       {!list.length ? <div className="empty" style={{ marginTop: 12 }}>مفيش أدمنز تانيين — إنت بس اللي بتدخل اللوحة.</div> : (
-        <div className="table-wrap" style={{ marginTop: 14 }}><table>
+        <div className="table-wrap" style={{ marginTop: 14 }}><AxTable>
           <thead><tr><th>الشخص</th><th>الدور</th><th>ملاحظة</th><th /></tr></thead>
           <tbody>{list.map((r) => (
             <tr key={r.user_id}><td>{r.name || '—'}<div className="muted" dir="ltr" style={{ fontSize: '.72rem' }}>{r.user_id}</div></td>
               <td><span className="badge green">{roleAr[r.role] || r.role}</span></td><td className="muted">{r.note || '—'}</td>
               <td><button className="btn sm ghost" onClick={async () => (await ask('حذف دور الأدمن ده؟ هيفقد دخول اللوحة فورًا.')) && call('remove_admin_role', { user_id: r.user_id })}>🗑️ حذف</button></td></tr>
           ))}</tbody>
-        </table></div>
+        </AxTable></div>
       )}
     </>
   );
@@ -735,18 +736,18 @@ function Announcements({ list, call, platform = {}, botGuilds = [] }) {
         <p className="muted" style={{ marginBottom: 10 }}>اختار سيرفر وروم، وإعلانات الأدمن هتتبعت في الروم دي قبل أي روم تانية — الاختيار بيخص السيرفر المختار بس (عادةً سيرفرك الرئيسي/الدعم). في باقي السيرفرات البوت بيختار روم الإعلانات لوحده زي ما هو مشروح تحت.</p>
         <div className="item-grid">
           <div className="field"><label className="lbl">السيرفر</label>
-            <select value={gid} onChange={(e) => pickGuild(e.target.value)}>
+            <AxSelect value={gid} onChange={(e) => pickGuild(e.target.value)}>
               <option value="">— اختار سيرفر —</option>
               {botGuilds.map((g) => <option key={g.id} value={g.id}>{g.name || g.id}</option>)}
-            </select></div>
+            </AxSelect></div>
           <div className="field"><label className="lbl">الروم</label>
-            <select value={cid} onChange={(e) => setCid(e.target.value)} disabled={!gid || channels === null}>
+            <AxSelect value={cid} onChange={(e) => setCid(e.target.value)} disabled={!gid || channels === null}>
               {!gid && <option value="">اختار السيرفر الأول</option>}
               {gid && channels === null && <option value="">بنحمّل الرومات…</option>}
               {channels && <option value="">— من غير روم مخصصة —</option>}
               {channels && cid && !channels.some((c) => c.id === cid) && <option value={cid}>روم محفوظة ({cid})</option>}
               {(channels || []).map((c) => <option key={c.id} value={c.id}># {c.name}</option>)}
-            </select></div>
+            </AxSelect></div>
         </div>
         {chErr && <div className="hint">⚠️ مقدرتش أجيب رومات السيرفر ده — اتأكد إن البوت لسه موجود فيه وحاول تاني.</div>}
         <div className="row" style={{ marginTop: 12 }}>
@@ -759,15 +760,15 @@ function Announcements({ list, call, platform = {}, botGuilds = [] }) {
       <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>إعلان جديد لكل السيرفرات</h2>
         <p className="muted" style={{ marginBottom: 10 }}>البوت هيبعت الإعلان في كل سيرفر موجود فيه، في روم إعلانات واحدة مخصصة لكل سيرفر (بيكتشفها من اسمها أو بينشئ «📣・إعلانات» لو الإنشاء التلقائي مفعّل، وخاص لمالك السيرفر لو مفيش روم مناسبة). الإرسال بيتم خلال ثواني من الحفظ.</p>
-        <div className="field"><label className="lbl">العنوان</label><input type="text" maxLength={120} placeholder="مثال: تحديث جديد في M̷e̷G̷z̷ 🎉" value={title} onChange={(e) => setTitle(e.target.value)} /></div>
-        <div className="field"><label className="lbl">النص</label><textarea rows={4} maxLength={2000} placeholder="اكتب نص الإعلان…" value={body} onChange={(e) => setBody(e.target.value)} /></div>
+        <div className="field"><label className="lbl">العنوان</label><AxTextInput type="text" maxLength={120} placeholder="مثال: تحديث جديد في M̷e̷G̷z̷ 🎉" value={title} onChange={(e) => setTitle(e.target.value)} /></div>
+        <div className="field"><label className="lbl">النص</label><AxTextArea rows={4} maxLength={2000} placeholder="اكتب نص الإعلان…" value={body} onChange={(e) => setBody(e.target.value)} /></div>
         <div className="field"><label className="lbl">الإرسال في وقت معين (اختياري — فاضي = فورًا)</label><input type="datetime-local" value={sendAt} onChange={(e) => setSendAt(e.target.value)} /></div>
         <button className="btn primary" disabled={!title.trim()} onClick={send}>📣 إرسال الإعلان</button>
       </AxCard>
       <AxCard className="card">
         <h2>الإعلانات السابقة</h2>
         {!list.length ? <div className="empty">مفيش إعلانات لسه.</div> : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap"><AxTable>
             <thead><tr><th>العنوان</th><th>الحالة</th><th>وصل لكام سيرفر</th><th>التاريخ</th><th /></tr></thead>
             <tbody>{list.map((a) => (
               <tr key={a.id}><td><b>{a.title}</b>{a.body ? <div className="muted" style={{ fontSize: '.78rem', whiteSpace: 'pre-wrap' }}>{a.body}</div> : null}</td>
@@ -776,7 +777,7 @@ function Announcements({ list, call, platform = {}, botGuilds = [] }) {
                 <td className="muted">{new Date(a.created_at).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' })}</td>
                 <td><button className="btn sm ghost" onClick={async () => (await ask('تحذف الإعلان ده من السجل؟ (الإعلانات اللي اتبعتت خلاص مش هتتمسح من ديسكورد)')) && call('delete_announcement', { id: a.id })}>🗑️</button></td></tr>
             ))}</tbody>
-          </table></div>
+          </AxTable></div>
         )}
       </AxCard>
     </>
@@ -790,7 +791,7 @@ function AuditLog({ entries }) {
       <h2>سجل العمليات</h2>
       <p className="muted" style={{ marginBottom: 10 }}>آخر 100 عملية تعديل اتعملت من لوحة الأدمن (العمليات القديمة قبل التحديث ده مش مسجلة).</p>
       {!entries.length ? <div className="empty">مفيش عمليات مسجلة لسه.</div> : (
-        <div className="table-wrap"><table>
+        <div className="table-wrap"><AxTable>
           <thead><tr><th>الوقت</th><th>العملية</th><th>المنفّذ</th><th>التفاصيل</th></tr></thead>
           <tbody>{entries.map((e) => (
             <tr key={e.id}><td className="muted" style={{ whiteSpace: 'nowrap' }}>{new Date(e.created_at).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' })}</td>
@@ -798,7 +799,7 @@ function AuditLog({ entries }) {
               <td>{e.actor_name || '—'}<div className="muted" dir="ltr" style={{ fontSize: '.72rem' }}>{e.actor_id}</div></td>
               <td>{e.summary}</td></tr>
           ))}</tbody>
-        </table></div>
+        </AxTable></div>
       )}
     </AxCard>
   );
@@ -819,9 +820,9 @@ function Pays({ pays, call }) {
         <button className="btn sm ghost" onClick={async () => (await ask('⚠️ تصفير كل أرقام الإيرادات؟\nالطلبات والاشتراكات هتفضل، بس المبالغ هتتصفّر. التراجع مش ممكن.')) && call('reset_revenue')}>♻️ ريسيت للإيرادات</button>
       </div>
       <p className="muted" style={{ marginBottom: 10 }}>اتأكد إن التحويل وصلك على InstaPay قبل الموافقة. الموافقة بتفعّل الاشتراك للسيرفر فورًا. الطلبات المشبوهة/المكررة عليها تحذير 🚩 تلقائي.</p>
-      <div style={{ marginBottom: 10 }}><input type="text" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="🔎 بحث في طلبات الدفع (سيرفر، مستخدم، مرجع، رقم)…" style={{ width: '100%' }} /></div>
+      <div style={{ marginBottom: 10 }}><AxTextInput type="text" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="🔎 بحث في طلبات الدفع (سيرفر، مستخدم، مرجع، رقم)…" style={{ width: '100%' }} /></div>
       {!shown.length ? <div className="empty">{pays.length ? 'مفيش طلبات مطابقة للبحث.' : 'مفيش طلبات.'}</div> : (
-        <div className="table-wrap"><table>
+        <div className="table-wrap"><AxTable>
           <thead><tr><th>#</th><th>السيرفر</th><th>مقدّم الطلب</th><th>الخطة</th><th>المبلغ</th><th>المرجع</th><th>الحالة</th><th /></tr></thead>
           <tbody>{shown.map((r) => (
             <tr key={r.id}>
@@ -830,15 +831,15 @@ function Pays({ pays, call }) {
                 {(r.flags || []).map((f, i) => <div key={i} style={{ color: 'var(--red, #e05252)', fontSize: '.78rem', marginTop: 4 }}>{f}</div>)}</td>
               <td>{r.status === 'pending' && (
                 <div className="item-actions" style={{ marginTop: 0, flexWrap: 'wrap' }}>
-                  <input type="number" min="1" style={{ width: 80 }} placeholder={String(r.days || 30)} value={days[r.id] || ''} onChange={(e) => setDays({ ...days, [r.id]: e.target.value })} title="عدد الأيام" />
-                  <input type="number" min="0" style={{ width: 90 }} placeholder="المبلغ (ج)" value={amts[r.id] ?? ''} onChange={(e) => setAmts({ ...amts, [r.id]: e.target.value })} title="المبلغ المستلم بالجنيه (لو فاضي بيتاخد من الخطة)" />
-                  <input type="text" style={{ width: 140 }} placeholder="ملاحظة" value={notes[r.id] || ''} onChange={(e) => setNotes({ ...notes, [r.id]: e.target.value })} />
+                  <AxNumberInput type="number" min="1" style={{ width: 80 }} placeholder={String(r.days || 30)} value={days[r.id] || ''} onChange={(e) => setDays({ ...days, [r.id]: e.target.value })} title="عدد الأيام" />
+                  <AxNumberInput type="number" min="0" style={{ width: 90 }} placeholder="المبلغ (ج)" value={amts[r.id] ?? ''} onChange={(e) => setAmts({ ...amts, [r.id]: e.target.value })} title="المبلغ المستلم بالجنيه (لو فاضي بيتاخد من الخطة)" />
+                  <AxTextInput type="text" style={{ width: 140 }} placeholder="ملاحظة" value={notes[r.id] || ''} onChange={(e) => setNotes({ ...notes, [r.id]: e.target.value })} />
                   <button className="btn sm primary" onClick={async () => (await ask('أكدت وصول التحويل؟')) && call('approve_payment', { id: r.id, days: days[r.id] || r.days, amount: amts[r.id], note: notes[r.id] })}>✅ موافقة</button>
                   <button className="btn sm ghost" onClick={() => call('reject_payment', { id: r.id, note: notes[r.id] })}>رفض</button>
                 </div>)}</td>
             </tr>
           ))}</tbody>
-        </table></div>
+        </AxTable></div>
       )}
     </AxCard>
   );
@@ -854,11 +855,11 @@ function UserGrants({ grants, services, call, onProfile }) {
         <h2>صلاحية خاصة لمستخدم</h2>
         <p className="muted" style={{ marginBottom: 10 }}>«سماح» بيخلي المستخدم يستخدم الخدمات المدفوعة (الأوامر والأزرار) في أي سيرفر حتى من غير اشتراك. «منع» بيمنعه منها حتى لو السيرفر مشترك. مش بتأثر على الخدمات التلقائية (الترحيب والسجلات وغيرها).</p>
         <div className="item-grid">
-          <div className="field"><label className="lbl">ID المستخدم على ديسكورد</label><input type="text" value={g.user_id} onChange={(e) => setG({ ...g, user_id: e.target.value })} /></div>
+          <div className="field"><label className="lbl">ID المستخدم على ديسكورد</label><AxTextInput type="text" value={g.user_id} onChange={(e) => setG({ ...g, user_id: e.target.value })} /></div>
           <div className="field"><label className="lbl">النوع</label>
-            <select value={g.mode} onChange={(e) => setG({ ...g, mode: e.target.value })}><option value="allow">سماح</option><option value="deny">منع</option></select></div>
-          <div className="field"><label className="lbl">المدة (أيام، فاضي = دايم)</label><input type="number" min="1" value={g.days} onChange={(e) => setG({ ...g, days: e.target.value })} /></div>
-          <div className="field"><label className="lbl">ملاحظة</label><input type="text" maxLength={120} value={g.note} onChange={(e) => setG({ ...g, note: e.target.value })} /></div>
+            <AxSelect value={g.mode} onChange={(e) => setG({ ...g, mode: e.target.value })}><option value="allow">سماح</option><option value="deny">منع</option></AxSelect></div>
+          <div className="field"><label className="lbl">المدة (أيام، فاضي = دايم)</label><AxNumberInput type="number" min="1" value={g.days} onChange={(e) => setG({ ...g, days: e.target.value })} /></div>
+          <div className="field"><label className="lbl">ملاحظة</label><AxTextInput type="text" maxLength={120} value={g.note} onChange={(e) => setG({ ...g, note: e.target.value })} /></div>
         </div>
         <div className="row"><b>كل الخدمات المدفوعة</b><label className="switch"><input type="checkbox" checked={g.all} onChange={(e) => setG({ ...g, all: e.target.checked })} /><span /></label></div>
         {!g.all && <div className="chips" style={{ margin: '8px 0' }}>{services.map((s) => (
@@ -869,7 +870,7 @@ function UserGrants({ grants, services, call, onProfile }) {
       <AxCard className="card">
         <h2>المستخدمين اللي ليهم صلاحية خاصة</h2>
         {!grants.length ? <div className="empty">مفيش.</div> : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap"><AxTable>
             <thead><tr><th>المستخدم</th><th>النوع</th><th>الخدمات</th><th>ينتهي</th><th>ملاحظة</th><th /></tr></thead>
             <tbody>{grants.map((u) => (
               <tr key={u.user_id}><td><code>{u.user_id}</code></td>
@@ -881,7 +882,7 @@ function UserGrants({ grants, services, call, onProfile }) {
                   {onProfile && <button className="btn sm ghost" onClick={() => onProfile(u.user_id)}>👤 الملف</button>}
                   <button className="btn sm ghost" onClick={() => call('revoke_user', { user_id: u.user_id })}>حذف</button></div></td></tr>
             ))}</tbody>
-          </table></div>
+          </AxTable></div>
         )}
       </AxCard>
     </>
@@ -912,20 +913,20 @@ function Insights({ pays, subs }) {
         <AxCard className="card">
           <h2>بتنتهي خلال 14 يوم</h2>
           {!b.soon.length ? <div className="empty">مفيش اشتراكات قربت تخلص.</div> : (
-            <div className="table-wrap"><table>
+            <div className="table-wrap"><AxTable>
               <thead><tr><th>السيرفر</th><th>الخطة</th><th>باقي</th></tr></thead>
               <tbody>{b.soon.map((s) => <tr key={s.guild_id}><td>{s.name || s.guild_id}</td><td>{s.plan}</td><td><span className={`badge ${s.days <= 3 ? 'red' : ''}`}>{s.days} يوم</span></td></tr>)}</tbody>
-            </table></div>
+            </AxTable></div>
           )}
         </AxCard>
       </div>
       {b.months.length > 0 && (
         <AxCard className="card" style={{ marginBottom: 16 }}>
           <h2>عملاء جدد مقابل تجديدات (شهريًا)</h2>
-          <div className="table-wrap"><table>
+          <div className="table-wrap"><AxTable>
             <thead><tr><th>الشهر</th><th>جدد</th><th>تجديدات</th></tr></thead>
             <tbody>{b.months.map((m) => <tr key={m.month}><td>{m.month}</td><td>{m.fresh}</td><td>{m.renew}</td></tr>)}</tbody>
-          </table></div>
+          </AxTable></div>
         </AxCard>
       )}
     </>
@@ -960,22 +961,22 @@ function Revenue({ pays, monthly, subs = [] }) {
           </div>
         )}
         {!monthly.length ? <div className="empty">مفيش مدفوعات مقبولة لسه.</div> : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap"><AxTable>
             <thead><tr><th>الشهر</th><th>عدد العمليات</th><th>الإيراد (ج)</th><th /></tr></thead>
             <tbody>{monthly.map((m) => (
               <tr key={m.month}><td>{m.month}</td><td>{m.n}</td><td><b>{fmt(m.total)}</b></td>
                 <td style={{ width: '40%' }}><div style={{ height: 8, borderRadius: 4, background: 'var(--accent)', width: `${Math.max(3, (m.total / max) * 100)}%` }} /></td></tr>
             ))}</tbody>
-          </table></div>
+          </AxTable></div>
         )}
       </AxCard>
       <AxCard className="card">
         <h2>سجل المدفوعات</h2>
         <div className="item-grid">
           <div className="field"><label className="lbl">الشهر</label>
-            <select value={month} onChange={(e) => setMonth(e.target.value)}><option value="">الكل</option>{monthly.map((m) => <option key={m.month} value={m.month}>{m.month}</option>)}</select></div>
+            <AxSelect value={month} onChange={(e) => setMonth(e.target.value)}><option value="">الكل</option>{monthly.map((m) => <option key={m.month} value={m.month}>{m.month}</option>)}</AxSelect></div>
           <div className="field"><label className="lbl">الحالة</label>
-            <select value={status} onChange={(e) => setStatus(e.target.value)}><option value="all">الكل</option><option value="approved">مقبول</option><option value="rejected">مرفوض</option></select></div>
+            <AxSelect value={status} onChange={(e) => setStatus(e.target.value)}><option value="all">الكل</option><option value="approved">مقبول</option><option value="rejected">مرفوض</option></AxSelect></div>
         </div>
         <p className="muted" style={{ marginBottom: 10 }}>المجموع المعروض (المقبول): <b>{fmt(sum)} ج</b></p>
         {rows.length > 0 && (
@@ -989,14 +990,14 @@ function Revenue({ pays, monthly, subs = [] }) {
           </div>
         )}
         {!rows.length ? <div className="empty">مفيش سجلات.</div> : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap"><AxTable>
             <thead><tr><th>#</th><th>التاريخ</th><th>السيرفر</th><th>مقدّم الطلب</th><th>الخطة</th><th>المبلغ</th><th>المرجع</th><th>الحالة</th></tr></thead>
             <tbody>{rows.map((r) => (
               <tr key={r.id}><td>{r.id}</td><td>{r.decided_at ? new Date(r.decided_at).toLocaleDateString('ar-EG') : ''}</td><td>{r.guild_name || r.guild_id}</td><td>{r.user_name || r.user_id}</td><td>{r.plan_name}</td>
                 <td>{r.amount_num != null ? `${fmt(r.amount_num)} ج` : r.amount_text}</td><td>{r.reference}</td>
                 <td><span className={`badge ${label[r.status]?.[1] || ''}`}>{label[r.status]?.[0] || r.status}</span></td></tr>
             ))}</tbody>
-          </table></div>
+          </AxTable></div>
         )}
       </AxCard>
     </>
@@ -1030,7 +1031,7 @@ function BotGuilds({ list, call, churn = [] }) {
         </div>
       )}
       {!list.length ? <div className="empty">البوت مش في أي سيرفر دلوقتي (أو لسه ما بعتش البيانات).</div> : (
-        <div className="table-wrap"><table>
+        <div className="table-wrap"><AxTable>
           <thead><tr><th>السيرفر</th><th>الأعضاء</th><th>المالك</th><th>الاشتراك</th><th>أول ظهور</th><th></th></tr></thead>
           <tbody>{list.map((g) => (
             <tr key={g.id}>
@@ -1042,7 +1043,7 @@ function BotGuilds({ list, call, churn = [] }) {
               <td><div className="item-actions" style={{ marginTop: 0, flexWrap: 'wrap' }}><button className="btn sm ghost" onClick={() => { setDmFor(dmFor === g.id ? null : g.id); setDmText(''); }}>💬 مراسلة المالك</button><button className="btn sm ghost" onClick={async () => (await ask(`⚠️ إخراج البوت من سيرفر «${g.name}»؟\nالبوت هيخرج منه خلال ثواني، وإعدادات السيرفر هتفضل محفوظة لو رجعته. تأكيد؟`)) && call('leave_guild', { guild_id: g.id })}>🚪 إخراج البوت</button></div>
                 {dmFor === g.id && (
                   <div style={{ marginTop: 8, minWidth: 220 }}>
-                    <textarea rows={3} maxLength={2000} placeholder="اكتب رسالة لمالك السيرفر…" value={dmText} onChange={(e) => setDmText(e.target.value)} style={{ width: '100%' }} />
+                    <AxTextArea rows={3} maxLength={2000} placeholder="اكتب رسالة لمالك السيرفر…" value={dmText} onChange={(e) => setDmText(e.target.value)} style={{ width: '100%' }} />
                     <div className="item-actions" style={{ marginTop: 6, justifyContent: 'flex-start' }}>
                       <button className="btn sm primary" disabled={!dmText.trim()} onClick={async () => { const j = await call('dm_owner', { guild_id: g.id, body: dmText }); if (j) { setDmFor(null); setDmText(''); } }}>إرسال</button>
                       <button className="btn sm ghost" onClick={() => setDmFor(null)}>إلغاء</button>
@@ -1051,17 +1052,17 @@ function BotGuilds({ list, call, churn = [] }) {
                 )}</td>
             </tr>
           ))}</tbody>
-        </table></div>
+        </AxTable></div>
       )}
       <div className="hint" style={{ marginTop: 10 }}>البيانات من نبض البوت (بتتحدث كل شوية). "أول ظهور" للسيرفرات اللي كانت موجودة قبل التحديث ده = وقت تفعيل الصفحة، وللجداد بعده = وقت دخول البوت فعلًا. المالك بيتجاب من ديسكورد مباشرة (أول 100 سيرفر).</div>
       <h3 style={{ marginTop: 18 }}>سيرفرات سابت البوت</h3>
       {!churn.length ? <div className="empty">مفيش سيرفرات سابت البوت لسه.</div> : (
-        <div className="table-wrap"><table>
+        <div className="table-wrap"><AxTable>
           <thead><tr><th>السيرفر</th><th>الأعضاء</th><th>ساب إمتى</th></tr></thead>
           <tbody>{churn.map((c) => (
             <tr key={c.id}><td><b>{c.name || '—'}</b><div className="muted" dir="ltr" style={{ fontSize: '.72rem' }}>{c.guild_id}</div></td><td>{c.member_count != null ? Number(c.member_count).toLocaleString() : '—'}</td><td className="muted">{d(c.left_at)}</td></tr>
           ))}</tbody>
-        </table></div>
+        </AxTable></div>
       )}
     </AxCard>
   );
@@ -1089,7 +1090,7 @@ function BotOps({ status, call, dbHealth = null, recentErrors = [], role = 'owne
       </div>
       <h3 style={{ marginTop: 14 }}>آخر الأخطاء</h3>
       {!recentErrors.length ? <div className="empty">مفيش أخطاء مسجلة 🎉</div> : (
-        <div className="table-wrap"><table>
+        <div className="table-wrap"><AxTable>
           <thead><tr><th>الوقت</th><th>المصدر</th><th>المكان</th><th>الخطأ</th></tr></thead>
           <tbody>{recentErrors.map((e) => (
             <tr key={e.id}><td className="muted" style={{ whiteSpace: 'nowrap' }}>{fmtDT(e.created_at)}</td>
@@ -1097,7 +1098,7 @@ function BotOps({ status, call, dbHealth = null, recentErrors = [], role = 'owne
               <td><code dir="ltr" style={{ fontSize: '.72rem' }}>{e.where_at || '—'}</code></td>
               <td className="muted" style={{ fontSize: '.78rem', maxWidth: 420, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={e.message || ''}>{String(e.message || '').split('\n')[0]}</td></tr>
           ))}</tbody>
-        </table></div>
+        </AxTable></div>
       )}
     </>
   );
@@ -1157,14 +1158,14 @@ function Backups({ list, call }) {
         <p className="muted" style={{ marginBottom: 10 }}>نسخ كاملة من قاعدة البيانات (JSON) متخزنة في جدول <code>backup_exports</code> — الكرون الأسبوعي بيعمل واحدة تلقائيًا، وبيتفضل آخر 4 نسخ بس. زرار التنزيل في الإعدادات بيعمل نسخة فورية للتنزيل بس؛ اللي هنا دي النسخ المخزنة نفسها.</p>
         <button type="button" className="btn primary" disabled={busy} onClick={create}>{busy ? 'بنجهّز النسخة…' : '💾 إنشاء نسخة الآن'}</button>
         {!list.length ? <div className="empty" style={{ marginTop: 12 }}>مفيش نسخ مخزنة لسه.</div> : (
-          <div className="table-wrap" style={{ marginTop: 14 }}><table>
+          <div className="table-wrap" style={{ marginTop: 14 }}><AxTable>
             <thead><tr><th>التاريخ</th><th>الحجم</th><th /></tr></thead>
             <tbody>{list.map((b) => (
               <tr key={b.id}><td className="muted" style={{ whiteSpace: 'nowrap' }}>{new Date(b.created_at).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Cairo' })}</td>
                 <td>{fmtSize(b.size_bytes)}</td>
                 <td><a className="btn sm ghost" href={`/api/admin/backups/download?id=${b.id}`}>⬇️ تنزيل</a></td></tr>
             ))}</tbody>
-          </table></div>
+          </AxTable></div>
         )}
       </AxCard>
     </>
@@ -1365,7 +1366,7 @@ function Growth({ extra, monthly = [], call, role = 'owner' }) {
       <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>🔎 بحث في الرسائل وطلبات الدفع</h2>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <input type="text" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="كلمة من رسالة شات أو مرجع تحويل أو ملاحظة…" style={{ flex: '1 1 260px' }}
+          <AxTextInput type="text" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="كلمة من رسالة شات أو مرجع تحويل أو ملاحظة…" style={{ flex: '1 1 260px' }}
             onKeyDown={(e) => { if (e.key === 'Enter') doSearch(); }} />
           <button type="button" className="btn primary" onClick={doSearch}>بحث</button>
         </div>
@@ -1381,12 +1382,12 @@ function Growth({ extra, monthly = [], call, role = 'owner' }) {
             ))}
             <h3 style={{ marginTop: 14 }}>💳 طلبات دفع ({results.payments.length})</h3>
             {!results.payments.length ? <div className="empty">مفيش نتائج.</div> : (
-              <div className="table-wrap"><table>
+              <div className="table-wrap"><AxTable>
                 <thead><tr><th>#</th><th>السيرفر</th><th>المستخدم</th><th>المرجع</th><th>المبلغ</th><th>الحالة</th></tr></thead>
                 <tbody>{results.payments.map((r) => (
                   <tr key={r.id}><td>{r.id}</td><td>{r.guild_name || r.guild_id}</td><td>{r.user_name || '—'}</td><td>{r.reference}</td><td>{r.amount_text}</td><td>{r.status}</td></tr>
                 ))}</tbody>
-              </table></div>
+              </AxTable></div>
             )}
           </div>
         )}
@@ -1398,7 +1399,7 @@ function Growth({ extra, monthly = [], call, role = 'owner' }) {
           <div style={{ marginBottom: 14 }}>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
               <span>🎯 هدف إيراد الشهر: <b>{goalNum ? `${fmt(goalNum)} ج` : 'مش متحدد'}</b> · الحالي {fmt(curRevenue)} ج{goalNum > 0 && ` (${goalPct}%)`}</span>
-              <input type="number" min="0" value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="الهدف بالجنيه" style={{ width: 140 }} />
+              <AxNumberInput type="number" min="0" value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="الهدف بالجنيه" style={{ width: 140 }} />
               <button type="button" className="btn sm" onClick={() => call('save_settings', { revenue_goal: String(goal || 0) })}>حفظ الهدف</button>
             </div>
             {goalNum > 0 && (
@@ -1423,7 +1424,7 @@ function Growth({ extra, monthly = [], call, role = 'owner' }) {
         <h2>🧲 استرجاع العملاء (Win-back)</h2>
         <h3>اشتراكات انتهت آخر 90 يوم</h3>
         {!winback?.expired?.length ? <div className="empty">مفيش.</div> : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap"><AxTable>
             <thead><tr><th>السيرفر</th><th>الخطة</th><th>انتهى</th><th /></tr></thead>
             <tbody>{winback.expired.map((r) => (
               <tr key={r.guild_id}><td>{r.guild_name || r.guild_id}</td><td>{r.plan_name || '—'}</td>
@@ -1433,17 +1434,17 @@ function Growth({ extra, monthly = [], call, role = 'owner' }) {
                   if (j?.code) window.alert(`اتعمل كوبون ${j.code} (خصم 20%، 14 يوم) واتبعت لمالك السيرفر على الخاص.`);
                 }}>🎟️ كوبون استرجاع 20%</button>}</td></tr>
             ))}</tbody>
-          </table></div>
+          </AxTable></div>
         )}
         <h3 style={{ marginTop: 14 }}>سيرفرات سابت البوت</h3>
         {!winback?.churned?.length ? <div className="empty">مفيش.</div> : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap"><AxTable>
             <thead><tr><th>السيرفر</th><th>الأعضاء</th><th>ساب إمتى</th></tr></thead>
             <tbody>{winback.churned.map((r, i) => (
               <tr key={`${r.guild_id}-${i}`}><td>{r.guild_name || r.guild_id}</td><td>{fmt(r.member_count)}</td>
                 <td className="muted">{new Date(r.left_at).toLocaleDateString('ar-EG')}</td></tr>
             ))}</tbody>
-          </table></div>
+          </AxTable></div>
         )}
         <p className="muted" style={{ fontSize: '.82rem' }}>كوبون الاسترجاع بيتبعت لمالك السيرفر على الخاص من البوت (لو البوت لسه في السيرفر).</p>
       </AxCard>
@@ -1452,18 +1453,18 @@ function Growth({ extra, monthly = [], call, role = 'owner' }) {
         <h2>📣 إجراءات جماعية بشرائح</h2>
         <div className="item-grid">
           <div className="field"><label className="lbl">الشريحة</label>
-            <select value={seg} onChange={(e) => setSeg(e.target.value)}>
+            <AxSelect value={seg} onChange={(e) => setSeg(e.target.value)}>
               <option value="expiring3">هينتهوا خلال 3 أيام</option>
               <option value="expiring14">هينتهوا خلال 14 يوم</option>
               <option value="expired30">انتهوا آخر 30 يوم</option>
               <option value="free_active">سيرفرات مجانية نشطة</option>
               <option value="paid_active">مشتركين شغالين</option>
-            </select></div>
+            </AxSelect></div>
           <div className="field"><label className="lbl">تمديد (أيام)</label>
-            <input type="number" min="1" max="365" value={segDays} onChange={(e) => setSegDays(e.target.value)} /></div>
+            <AxNumberInput type="number" min="1" max="365" value={segDays} onChange={(e) => setSegDays(e.target.value)} /></div>
         </div>
         <div className="field"><label className="lbl">نص رسالة المراسلة (بتروح لمالك كل سيرفر في الشريحة على الخاص)</label>
-          <textarea rows={3} maxLength={2000} value={segBody} onChange={(e) => setSegBody(e.target.value)} placeholder="اكتب الرسالة…" style={{ width: '100%' }} /></div>
+          <AxTextArea rows={3} maxLength={2000} value={segBody} onChange={(e) => setSegBody(e.target.value)} placeholder="اكتب الرسالة…" style={{ width: '100%' }} /></div>
         {role === 'owner' ? (
         <div className="item-actions" style={{ justifyContent: 'flex-start' }}>
           <button type="button" className="btn primary" disabled={!segBody.trim()} onClick={async () => {
@@ -1480,7 +1481,7 @@ function Growth({ extra, monthly = [], call, role = 'owner' }) {
         <AxCard className="card">
           <h2>📌 مهام داخلية</h2>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
-            <input type="text" value={task.title} onChange={(e) => setTask({ ...task, title: e.target.value })} placeholder="مهمة جديدة…" maxLength={300} style={{ flex: '1 1 180px' }} />
+            <AxTextInput type="text" value={task.title} onChange={(e) => setTask({ ...task, title: e.target.value })} placeholder="مهمة جديدة…" maxLength={300} style={{ flex: '1 1 180px' }} />
             <input type="datetime-local" value={task.due_at} onChange={(e) => setTask({ ...task, due_at: e.target.value })} title="معاد التذكير" />
             <button type="button" className="btn sm primary" disabled={!task.title.trim()} onClick={async () => {
               const j = await call('add_task', { title: task.title.trim(), due_at: task.due_at || null });
@@ -1491,7 +1492,7 @@ function Growth({ extra, monthly = [], call, role = 'owner' }) {
             const overdue = !t.done && t.due_at && new Date(t.due_at).getTime() < Date.now();
             return (
               <div key={t.id} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '6px 0', borderBottom: '1px solid rgba(127,127,127,.2)' }}>
-                <input type="checkbox" checked={!!t.done} onChange={() => call('toggle_task', { id: t.id })} />
+                <AxCheckbox type="checkbox" checked={!!t.done} onChange={() => call('toggle_task', { id: t.id })} />
                 <span style={{ flex: 1, textDecoration: t.done ? 'line-through' : 'none', opacity: t.done ? .6 : 1 }}>
                   {t.title}
                   {t.due_at && <span className="muted" style={{ fontSize: '.78rem' }}> · ⏰ {new Date(t.due_at).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo' })}{overdue ? ' (عدّى معادها!)' : ''}</span>}
@@ -1505,14 +1506,14 @@ function Growth({ extra, monthly = [], call, role = 'owner' }) {
           <h2>🗒️ ملاحظات CRM</h2>
           <div className="item-grid">
             <div className="field"><label className="lbl">النوع</label>
-              <select value={note.target_type} onChange={(e) => setNote({ ...note, target_type: e.target.value })}>
+              <AxSelect value={note.target_type} onChange={(e) => setNote({ ...note, target_type: e.target.value })}>
                 <option value="user">مستخدم</option><option value="guild">سيرفر</option>
-              </select></div>
+              </AxSelect></div>
             <div className="field"><label className="lbl">Discord ID</label>
-              <input type="text" value={note.target_id} onChange={(e) => setNote({ ...note, target_id: e.target.value })} /></div>
+              <AxTextInput type="text" value={note.target_id} onChange={(e) => setNote({ ...note, target_id: e.target.value })} /></div>
           </div>
           <div className="field"><label className="lbl">الملاحظة</label>
-            <textarea rows={2} maxLength={1000} value={note.body} onChange={(e) => setNote({ ...note, body: e.target.value })} placeholder="وعدته بخصم، عنده مشكلة متكررة…" style={{ width: '100%' }} /></div>
+            <AxTextArea rows={2} maxLength={1000} value={note.body} onChange={(e) => setNote({ ...note, body: e.target.value })} placeholder="وعدته بخصم، عنده مشكلة متكررة…" style={{ width: '100%' }} /></div>
           <button type="button" className="btn sm primary" disabled={!note.target_id.trim() || !note.body.trim()} onClick={async () => {
             const j = await call('add_note', note);
             if (j) setNote({ ...note, body: '' });
@@ -1534,14 +1535,14 @@ function Growth({ extra, monthly = [], call, role = 'owner' }) {
         <AxCard className="card">
           <h2>↩️ سجل الاستردادات</h2>
           {!refunds.length ? <div className="empty">مفيش استردادات مسجلة. الاسترداد بيتم من تبويب «الاشتراكات» بزر «استرداد».</div> : (
-            <div className="table-wrap"><table>
+            <div className="table-wrap"><AxTable>
               <thead><tr><th>التاريخ</th><th>السيرفر</th><th>الخطة</th><th>أيام متبقية</th><th>المبلغ</th><th>السبب</th><th>بواسطة</th></tr></thead>
               <tbody>{refunds.map((r) => (
                 <tr key={r.id}><td className="muted">{new Date(r.created_at).toLocaleDateString('ar-EG')}</td>
                   <td>{r.guild_name || r.guild_id}</td><td>{r.plan_name || '—'}</td><td>{r.remaining_days}</td>
                   <td>{fmt(r.amount)} ج</td><td>{r.reason}</td><td>{r.actor_name || '—'}</td></tr>
               ))}</tbody>
-            </table></div>
+            </AxTable></div>
           )}
         </AxCard>
       )}
@@ -1585,24 +1586,24 @@ function UserProfileModal({ userId, onClose }) {
             )}
             <h3 style={{ marginTop: 16 }}>اشتراكات سيرفراته</h3>
             {!data.subscriptions.length ? <div className="empty">مفيش اشتراكات مرتبطة بدفعاته.</div> : (
-              <div className="table-wrap"><table>
+              <div className="table-wrap"><AxTable>
                 <thead><tr><th>السيرفر</th><th>الخطة</th><th>ينتهي</th><th>الحالة</th></tr></thead>
                 <tbody>{data.subscriptions.map((s) => (
                   <tr key={s.guild_id}><td>{s.guild_name || s.guild_id}</td><td>{s.plan_name || '—'}</td><td>{d(s.expires_at)}</td>
                     <td>{s.suspended_at ? <span className="badge red">موقوف مؤقتًا</span> : <span className="badge green">شغال</span>}</td></tr>
                 ))}</tbody>
-              </table></div>
+              </AxTable></div>
             )}
             <h3 style={{ marginTop: 16 }}>طلبات الدفع</h3>
             {!data.payments.length ? <div className="empty">مفيش طلبات دفع.</div> : (
-              <div className="table-wrap"><table>
+              <div className="table-wrap"><AxTable>
                 <thead><tr><th>#</th><th>التاريخ</th><th>السيرفر</th><th>الخطة</th><th>المبلغ</th><th>الحالة</th></tr></thead>
                 <tbody>{data.payments.map((r) => (
                   <tr key={r.id}><td>{r.id}</td><td>{d(r.created_at)}</td><td>{r.guild_name || r.guild_id}</td><td>{r.plan_name || '—'}</td>
                     <td>{r.amount_num != null ? `${fmt(r.amount_num)} ج` : (r.amount_text || '—')}</td>
                     <td><span className={`badge ${label[r.status]?.[1] || ''}`}>{label[r.status]?.[0] || r.status}</span></td></tr>
                 ))}</tbody>
-              </table></div>
+              </AxTable></div>
             )}
             <h3 style={{ marginTop: 16 }}>آخر رسائل الإدارة</h3>
             {!data.messages.length ? <div className="empty">مفيش رسائل.</div> : data.messages.map((m, i) => (
@@ -1672,7 +1673,7 @@ function AdminSearch({ go, onUser }) {
   let lastGroup = null;
   return (
     <div className="adm-search" ref={box}>
-      <input ref={inputRef} type="search" value={q} onChange={onChange} placeholder="🔎 بحث سريع… (Ctrl+K)" aria-label="بحث شامل في اللوحة"
+      <AxTextInput ref={inputRef} type="search" value={q} onChange={onChange} placeholder="🔎 بحث سريع… (Ctrl+K)" aria-label="بحث شامل في اللوحة"
         onFocus={() => { if (res) setOpen(true); }}
         onKeyDown={onKey} />
       {open && res && (

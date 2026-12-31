@@ -1,4 +1,5 @@
 'use client';
+import { AxTable } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { Button as AxButton } from '@astryxdesign/core/Button';
 import { useState } from 'react';
@@ -58,7 +59,7 @@ export default function SubsTabs({ rows, payments }) {
       ) : (
         <AxCard className="card">
           {!payments.length ? <p className="muted">مفيش مدفوعات لسه.</p> : (
-            <div className="table-wrap"><table>
+            <div className="table-wrap"><AxTable>
               <thead><tr><th>التاريخ</th><th>الخطة</th><th>المبلغ</th><th>المدة</th><th>الحالة</th></tr></thead>
               <tbody>{payments.map((x) => (
                 <tr key={x.id}>
@@ -69,7 +70,7 @@ export default function SubsTabs({ rows, payments }) {
                   <td><span className={`badge ${PSTATE[x.status]?.[1] || ''}`}>{PSTATE[x.status]?.[0] || x.status}</span>{x.note ? <div className="muted" style={{ fontSize: '.75rem' }}>{x.note}</div> : null}</td>
                 </tr>
               ))}</tbody>
-            </table></div>
+            </AxTable></div>
           )}
         </AxCard>
       )}

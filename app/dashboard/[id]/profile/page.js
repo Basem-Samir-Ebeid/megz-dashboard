@@ -1,3 +1,4 @@
+import { AxTable } from '../../../../components/AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
@@ -100,30 +101,30 @@ export default async function Profile({ params, searchParams }) {
           <AxCard className="card" style={{ marginBottom: 16 }}>
             <h2>التحذيرات ({body.warns.length})</h2>
             {!body.warns.length ? <div className="empty">مفيش تحذيرات.</div> : (
-              <div className="table-wrap"><table>
+              <div className="table-wrap"><AxTable>
                 <thead><tr><th>السبب</th><th>بواسطة</th><th>الوقت</th></tr></thead>
                 <tbody>{body.warns.map((w) => <tr key={w.id}><td>{w.reason}</td><td>{body.modNames[w.mod_id]?.username || w.mod_id || '—'}</td><td className="muted">{when(w.created_at)}</td></tr>)}</tbody>
-              </table></div>
+              </AxTable></div>
             )}
           </AxCard>
 
           <AxCard className="card" style={{ marginBottom: 16 }}>
             <h2>رسائل الإدارة الرسمية</h2>
             {!body.dms.length ? <div className="empty">مفيش رسائل.</div> : (
-              <div className="table-wrap"><table>
+              <div className="table-wrap"><AxTable>
                 <thead><tr><th>الموضوع</th><th>الحالة</th><th>الوقت</th></tr></thead>
                 <tbody>{body.dms.map((d) => <tr key={d.id}><td>{d.subject || `S-${d.id}`}</td><td>{d.status}</td><td className="muted">{when(d.created_at)}</td></tr>)}</tbody>
-              </table></div>
+              </AxTable></div>
             )}
           </AxCard>
 
           <AxCard className="card">
             <h2>آخر الأحداث</h2>
             {!body.ev.length ? <div className="empty">مفيش أحداث مسجّلة.</div> : (
-              <div className="table-wrap"><table>
+              <div className="table-wrap"><AxTable>
                 <thead><tr><th>النوع</th><th>التفاصيل</th><th>الوقت</th></tr></thead>
                 <tbody>{body.ev.map((e, i) => <tr key={i}><td>{e.kind}</td><td>{e.summary}</td><td className="muted">{when(e.created_at)}</td></tr>)}</tbody>
-              </table></div>
+              </AxTable></div>
             )}
           </AxCard>
         </>

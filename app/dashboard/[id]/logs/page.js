@@ -1,3 +1,4 @@
+import { AxSelect, AxTable, AxTextInput } from '../../../../components/AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { redirect } from 'next/navigation';
 import { getSession, hasGuild } from '@/lib/session';
@@ -32,21 +33,21 @@ export default async function Logs({ params, searchParams }) {
       <h1>🧾 سجل الأحداث</h1>
       <p className="muted" style={{ margin: '4px 0 16px' }}>آخر 30 يوم من الأحداث المسجّلة (الأحداث المفعّلة في «السجلات»).</p>
       <form method="get" className="card item-actions" style={{ justifyContent: 'flex-start', marginBottom: 16, marginTop: 0 }}>
-        <input type="text" name="q" defaultValue={term} placeholder="🔎 بحث في التفاصيل…" style={{ maxWidth: 280 }} />
-        <select name="kind" defaultValue={kind || ''} style={{ width: 'auto', minWidth: 180 }}>
+        <AxTextInput type="text" name="q" defaultValue={term} placeholder="🔎 بحث في التفاصيل…" style={{ maxWidth: 280 }} />
+        <AxSelect name="kind" defaultValue={kind || ''} style={{ width: 'auto', minWidth: 180 }}>
           <option value="">كل الأنواع</option>
           {LOG_GROUPS.map(([t, evs]) => <optgroup key={t} label={t}>{evs.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</optgroup>)}
-        </select>
+        </AxSelect>
         <button className="btn primary sm" type="submit">تطبيق</button>
       </form>
       <AxCard className="card">
         {!rows.length ? <div className="empty">مفيش أحداث مسجّلة.</div> : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap"><AxTable>
             <thead><tr><th>النوع</th><th>المنفّذ</th><th>الهدف</th><th>التفاصيل</th><th>الوقت</th></tr></thead>
             <tbody>{rows.map((r) => (
               <tr key={r.id}><td><span className="badge">{KINDS[r.kind] || r.kind}</span></td><td>{who(r.actor_id)}</td><td>{who(r.target_id)}</td><td>{r.summary}</td><td className="muted">{ago(r.created_at)}</td></tr>
             ))}</tbody>
-          </table></div>
+          </AxTable></div>
         )}
       </AxCard>
     </div>

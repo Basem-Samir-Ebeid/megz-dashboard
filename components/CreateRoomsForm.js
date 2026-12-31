@@ -1,4 +1,5 @@
 'use client';
+import { AxNumberInput, AxSelect, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useState } from 'react';
 
@@ -60,7 +61,7 @@ export default function CreateRoomsForm({ guildId, categories }) {
         <div className="grid g2">
           <div className="field">
             <label className="lbl">اسم الروم</label>
-            <input type="text" value={name} maxLength={100} disabled={mode === 'random'}
+            <AxTextInput type="text" value={name} maxLength={100} disabled={mode === 'random'}
               placeholder="مثال: شات" onChange={(e) => setName(e.target.value)} />
             <div className="hint">
               {mode === 'random'
@@ -70,17 +71,17 @@ export default function CreateRoomsForm({ guildId, categories }) {
           </div>
           <div className="field">
             <label className="lbl">العدد</label>
-            <input type="number" min={1} max={50} value={count} onChange={(e) => setCount(e.target.value)} />
+            <AxNumberInput type="number" min={1} max={50} value={count} onChange={(e) => setCount(e.target.value)} />
             <div className="hint">من 1 لـ 50 روم في المرة الواحدة.</div>
           </div>
         </div>
 
         <div className="field">
           <label className="lbl">الكاتيجوري (اختياري)</label>
-          <select value={parentId} onChange={(e) => setParentId(e.target.value)}>
+          <AxSelect value={parentId} onChange={(e) => setParentId(e.target.value)}>
             <option value="">بدون كاتيجوري</option>
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          </AxSelect>
         </div>
       </AxCard>
 

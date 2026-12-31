@@ -1,4 +1,5 @@
 'use client';
+import { AxNumberInput, AxSelect, AxTable, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useState } from 'react';
 import { ask } from './Dialog';
@@ -36,16 +37,16 @@ export default function ShopAdmin({ guildId, channels, roles }) {
       <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>{f.id ? `تعديل العرض #${f.id}` : 'إضافة عرض'}</h2>
         <div className="item-grid">
-          <div className="field"><label className="lbl">الاسم</label><input type="text" maxLength={80} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
-          <div className="field"><label className="lbl">السعر (نقاط)</label><input type="number" min="1" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} /></div>
+          <div className="field"><label className="lbl">الاسم</label><AxTextInput type="text" maxLength={80} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
+          <div className="field"><label className="lbl">السعر (نقاط)</label><AxNumberInput type="number" min="1" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} /></div>
           <div className="field"><label className="lbl">النوع</label>
-            <select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}><option value="role">رتبة (بتتدّي أوتوماتيك)</option><option value="perk">ميزة (تسليم يدوي)</option></select></div>
+            <AxSelect value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}><option value="role">رتبة (بتتدّي أوتوماتيك)</option><option value="perk">ميزة (تسليم يدوي)</option></AxSelect></div>
           {f.kind === 'role' && <div className="field"><label className="lbl">الرتبة</label>
-            <select value={f.role_id} onChange={(e) => setF({ ...f, role_id: e.target.value })}>{roles.map((r) => <option key={r.id} value={r.id} disabled={r.risky && r.id !== f.role_id}>{r.risky ? `⛔ ${r.name} (صلاحيات إدارية)` : r.name}</option>)}</select></div>}
-          {f.kind === 'role' && <div className="field"><label className="lbl">المدة بالأيام (0 = دائمة)</label><input type="number" min="0" value={f.duration_days} onChange={(e) => setF({ ...f, duration_days: e.target.value })} /></div>}
-          <div className="field"><label className="lbl">الكمية (فاضي = غير محدود)</label><input type="number" min="0" value={f.stock} onChange={(e) => setF({ ...f, stock: e.target.value })} /></div>
-          <div className="field"><label className="lbl">أقصى شراء لكل عضو (0 = بلا حد)</label><input type="number" min="0" value={f.max_per_user} onChange={(e) => setF({ ...f, max_per_user: e.target.value })} /></div>
-          <div className="field"><label className="lbl">الوصف</label><input type="text" maxLength={200} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></div>
+            <AxSelect value={f.role_id} onChange={(e) => setF({ ...f, role_id: e.target.value })}>{roles.map((r) => <option key={r.id} value={r.id} disabled={r.risky && r.id !== f.role_id}>{r.risky ? `⛔ ${r.name} (صلاحيات إدارية)` : r.name}</option>)}</AxSelect></div>}
+          {f.kind === 'role' && <div className="field"><label className="lbl">المدة بالأيام (0 = دائمة)</label><AxNumberInput type="number" min="0" value={f.duration_days} onChange={(e) => setF({ ...f, duration_days: e.target.value })} /></div>}
+          <div className="field"><label className="lbl">الكمية (فاضي = غير محدود)</label><AxNumberInput type="number" min="0" value={f.stock} onChange={(e) => setF({ ...f, stock: e.target.value })} /></div>
+          <div className="field"><label className="lbl">أقصى شراء لكل عضو (0 = بلا حد)</label><AxNumberInput type="number" min="0" value={f.max_per_user} onChange={(e) => setF({ ...f, max_per_user: e.target.value })} /></div>
+          <div className="field"><label className="lbl">الوصف</label><AxTextInput type="text" maxLength={200} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></div>
         </div>
         <div className="hint">لازم رتبة البوت تكون أعلى من الرتبة المباعة. الصرف مش بيقلل مستوى العضو، النقاط = إجمالي XP اللي كسبه ناقص اللي صرفه.</div>
         <div className="item-actions">
@@ -58,7 +59,7 @@ export default function ShopAdmin({ guildId, channels, roles }) {
       <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>العروض</h2>
         {!data.items.length ? <div className="empty">مفيش عروض لسه.</div> : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap"><AxTable>
             <thead><tr><th>#</th><th>الاسم</th><th>السعر</th><th>النوع</th><th>الكمية</th><th>الحالة</th><th /></tr></thead>
             <tbody>{data.items.map((i) => (
               <tr key={i.id}><td>{i.id}</td><td>{i.name}<div className="muted" style={{ fontSize: '.75rem' }}>{i.description}</div></td><td>{i.price.toLocaleString()}</td>
@@ -70,14 +71,14 @@ export default function ShopAdmin({ guildId, channels, roles }) {
                   <button className="btn sm ghost" disabled={busy} onClick={async () => (await ask('حذف العرض؟')) && post({ action: 'delete', id: i.id }).then(() => setBusy(false))}>حذف</button>
                 </div></td></tr>
             ))}</tbody>
-          </table></div>
+          </AxTable></div>
         )}
       </AxCard>
 
       <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>الإعدادات والرابط</h2>
         <div className="field"><label className="lbl">روم إشعارات المشتريات (اختياري)</label>
-          <select value={data.log_channel} onChange={(e) => setData({ ...data, log_channel: e.target.value })}><option value="">بدون</option>{channels.map((c) => <option key={c.id} value={c.id}>#{c.name}</option>)}</select></div>
+          <AxSelect value={data.log_channel} onChange={(e) => setData({ ...data, log_channel: e.target.value })}><option value="">بدون</option>{channels.map((c) => <option key={c.id} value={c.id}>#{c.name}</option>)}</AxSelect></div>
         <button className="btn" disabled={busy} onClick={() => post({ action: 'settings', log_channel: data.log_channel }).then(() => setBusy(false))}>حفظ</button>
         <div className="hint" style={{ marginTop: 10 }}>صفحة الشراء للأعضاء (من الموقع): <b dir="ltr">{link}</b><br />ومن ديسكورد: <b>/shop list</b> و <b>/shop buy</b> و <b>/points</b></div>
       </AxCard>
@@ -85,7 +86,7 @@ export default function ShopAdmin({ guildId, channels, roles }) {
       <AxCard className="card">
         <h2>آخر المشتريات</h2>
         {!data.purchases.length ? <div className="empty">لسه مفيش مشتريات.</div> : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap"><AxTable>
             <thead><tr><th>#</th><th>العضو</th><th>العرض</th><th>السعر</th><th>الحالة</th><th>المصدر</th><th /></tr></thead>
             <tbody>{data.purchases.map((p) => (
               <tr key={p.id}><td>{p.id}</td><td dir="ltr">{p.user_id}</td><td>{p.item_name}</td><td>{p.price}</td>
@@ -93,7 +94,7 @@ export default function ShopAdmin({ guildId, channels, roles }) {
                 <td>{p.source === 'web' ? 'الموقع' : 'ديسكورد'}</td>
                 <td>{p.status === 'pending' && <button className="btn sm primary" disabled={busy} onClick={() => post({ action: 'deliver', id: p.id }).then(() => setBusy(false))}>تم التسليم</button>}</td></tr>
             ))}</tbody>
-          </table></div>
+          </AxTable></div>
         )}
       </AxCard>
     </>
