@@ -391,9 +391,7 @@ function Services({ services, platform, call }) {
           ...list.map((s) => (
             <tr key={s.key}><td>{s.icon} {s.title}{disabled.includes(s.key) ? <span className="badge red" style={{ marginInlineStart: 6 }}>⛔ معطّلة عامًا</span> : null}</td>
               <td style={{ textAlign: 'center' }}><AxSwitchInput type="checkbox" checked={allPrem || prem.includes(s.key)} disabled={allPrem} onChange={() => toggle(s.key)} /></td>
-              <td style={{ textAlign: 'center' }}><label className="switch danger" style={{ display: 'inline-block' }} title="تعطيل عام">
-                <input type="checkbox" checked={disabled.includes(s.key)} onChange={() => toggleDisabled(s.key)} /><span style={disabled.includes(s.key) ? { background: '#c0392b' } : undefined} />
-              </label></td></tr>
+              <td style={{ textAlign: 'center' }}><AxSwitchInput type="checkbox" danger title="تعطيل عام" aria-label={`تعطيل عام: ${s.title}`} checked={disabled.includes(s.key)} onChange={() => toggleDisabled(s.key)} /></td></tr>
           )),
         ])}</tbody>
       </AxTable></div>
