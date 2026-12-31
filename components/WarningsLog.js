@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ask } from './Dialog';
@@ -26,7 +27,7 @@ export default function WarningsLog({ guildId, rows, counts }) {
   const q = f.trim().toLowerCase();
   const list = q ? rows.filter((r) => `${r.user_id} ${r.user_name} ${r.reason || ''}`.toLowerCase().includes(q)) : rows;
   return (
-    <div className="card" style={{ marginTop: 16 }}>
+    <AxCard className="card" style={{ marginTop: 16 }}>
       <h2>📋 سجل التحذيرات</h2>
       <div className="item-grid">
         <div className="field"><label className="lbl">العضو</label>
@@ -53,6 +54,6 @@ export default function WarningsLog({ guildId, rows, counts }) {
           ))}</tbody>
         </table></div>
       )}
-    </div>
+    </AxCard>
   );
 }

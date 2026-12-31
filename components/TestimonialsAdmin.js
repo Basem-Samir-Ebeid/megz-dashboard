@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useState } from 'react';
 
 // مراجعة آراء أصحاب السيرفرات: نشر (بموافقة صاحب السيرفر بس) / إخفاء / حذف
@@ -26,9 +27,9 @@ export default function TestimonialsAdmin({ rows }) {
     return <span className="badge">مخفي</span>;
   };
 
-  if (!list.length) return <div className="card empty">لسه مفيش آراء وصلت. البوت بيسأل أصحاب السيرفرات اللي كملوا 30 يوم مع M̷e̷G̷z̷ تلقائيًا.</div>;
+  if (!list.length) return <AxCard className="card empty">لسه مفيش آراء وصلت. البوت بيسأل أصحاب السيرفرات اللي كملوا 30 يوم مع M̷e̷G̷z̷ تلقائيًا.</AxCard>;
   return (
-    <div className="card">
+    <AxCard className="card">
       <h2 style={{ marginTop: 0 }}>⭐ آراء أصحاب السيرفرات <span className="sub" style={{ fontSize: '.8rem', fontWeight: 400 }}>{list.length} رأي</span></h2>
       {msg && <p style={{ color: 'var(--red)' }}>{msg}</p>}
       <div className="table-wrap"><table>
@@ -51,6 +52,6 @@ export default function TestimonialsAdmin({ rows }) {
         </tbody>
       </table></div>
       <p className="muted" style={{ fontSize: '.8rem', marginBottom: 0 }}>المنشور بس هو اللي بيظهر في الصفحة الرئيسية، ولازم يكون صاحب السيرفر وافق على النشر صراحةً وقت التقييم.</p>
-    </div>
+    </AxCard>
   );
 }

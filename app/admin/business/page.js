@@ -1,3 +1,4 @@
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/session';
@@ -16,7 +17,7 @@ export default async function Business() {
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
   if (!isOwner(s.user.id)) {
-    return <main className="container"><div className="card empty">🔒 الصفحة دي لمالك البوت بس.</div></main>;
+    return <main className="container"><AxCard className="card empty">🔒 الصفحة دي لمالك البوت بس.</AxCard></main>;
   }
   if (!(await gateOk(s.id))) {
     return <main className="container"><AdminLogin /></main>;
@@ -60,32 +61,32 @@ export default async function Business() {
       </div>
 
       <div className="grid g3">
-        <div className="card stat"><div className="label">✅ اشتراكات نشطة</div><div className="value">{fmt(activeTotal)}</div>
-          <div className="sub">{byPlan.rows.map((r) => `${r.name}: ${fmt(r.n)}`).join(' · ') || '—'}</div></div>
-        <div className="card stat"><div className="label">💰 إيراد الشهر ده</div><div className="value">{fmt(Math.round(revNow.total))} جنيه</div>
-          <div className="sub">{fmt(revNow.n)} عملية · الشهر اللي فات: {fmt(Math.round(revPrev.total))} جنيه ({fmt(revPrev.n)} عملية)</div></div>
-        <div className="card stat"><div className="label">🆕 سيرفرات جديدة الشهر ده</div><div className="value">{fmt(newGuilds.rows[0].n)}</div>
-          <div className="sub">إجمالي السيرفرات: {fmt(totalGuilds.rows[0].n)}</div></div>
-        <div className="card stat"><div className="label">🆓 سيرفرات على الخطة المجانية</div><div className="value">{fmt(freeCount.rows[0].n)}</div>
-          <div className="sub">من غير اشتراك نشط حاليًا</div></div>
+        <AxCard className="card stat"><div className="label">✅ اشتراكات نشطة</div><div className="value">{fmt(activeTotal)}</div>
+          <div className="sub">{byPlan.rows.map((r) => `${r.name}: ${fmt(r.n)}`).join(' · ') || '—'}</div></AxCard>
+        <AxCard className="card stat"><div className="label">💰 إيراد الشهر ده</div><div className="value">{fmt(Math.round(revNow.total))} جنيه</div>
+          <div className="sub">{fmt(revNow.n)} عملية · الشهر اللي فات: {fmt(Math.round(revPrev.total))} جنيه ({fmt(revPrev.n)} عملية)</div></AxCard>
+        <AxCard className="card stat"><div className="label">🆕 سيرفرات جديدة الشهر ده</div><div className="value">{fmt(newGuilds.rows[0].n)}</div>
+          <div className="sub">إجمالي السيرفرات: {fmt(totalGuilds.rows[0].n)}</div></AxCard>
+        <AxCard className="card stat"><div className="label">🆓 سيرفرات على الخطة المجانية</div><div className="value">{fmt(freeCount.rows[0].n)}</div>
+          <div className="sub">من غير اشتراك نشط حاليًا</div></AxCard>
       </div>
 
       {funnel && (
-        <div className="card" style={{ marginTop: 16 }}>
+        <AxCard className="card" style={{ marginTop: 16 }}>
           <h2 style={{ marginTop: 0 }}>🎯 قمع التجريبي ← المدفوع</h2>
           <div className="grid g3">
-            <div className="card stat"><div className="label">أكواد تجريبية</div><div className="value">{fmt(funnel.trialCodes)}</div><div className="sub">اتفعّل منها {fmt(funnel.trialUsed)}</div></div>
-            <div className="card stat"><div className="label">سيرفرات جرّبت</div><div className="value">{fmt(funnel.trialGuilds)}</div><div className="sub">سيرفرات فريدة استخدمت تجريبي</div></div>
-            <div className="card stat"><div className="label">اتحوّلوا لمدفوع</div><div className="value">{fmt(funnel.converted)}</div><div className="sub">نسبة التحويل {funnel.rate}%</div></div>
+            <AxCard className="card stat"><div className="label">أكواد تجريبية</div><div className="value">{fmt(funnel.trialCodes)}</div><div className="sub">اتفعّل منها {fmt(funnel.trialUsed)}</div></AxCard>
+            <AxCard className="card stat"><div className="label">سيرفرات جرّبت</div><div className="value">{fmt(funnel.trialGuilds)}</div><div className="sub">سيرفرات فريدة استخدمت تجريبي</div></AxCard>
+            <AxCard className="card stat"><div className="label">اتحوّلوا لمدفوع</div><div className="value">{fmt(funnel.converted)}</div><div className="sub">نسبة التحويل {funnel.rate}%</div></AxCard>
           </div>
           <div style={{ height: 10, borderRadius: 5, background: 'var(--card2, rgba(127,127,127,.15))', marginTop: 12 }}>
             <div style={{ height: '100%', borderRadius: 5, background: 'var(--accent)', width: `${Math.min(100, funnel.rate)}%` }} />
           </div>
-        </div>
+        </AxCard>
       )}
 
       <div className="grid g2" style={{ marginTop: 16 }}>
-        <div className="card">
+        <AxCard className="card">
           <h2 style={{ marginTop: 0 }}>⏰ اشتراكات بتنتهي خلال 7 أيام</h2>
           {!expiring.rows.length ? <div className="empty">مفيش اشتراكات بتنتهي قريب 🎉</div> : (
             <div className="table-wrap"><table><tbody>
@@ -99,8 +100,8 @@ export default async function Business() {
               ))}
             </tbody></table></div>
           )}
-        </div>
-        <div className="card">
+        </AxCard>
+        <AxCard className="card">
           <h2 style={{ marginTop: 0 }}>🏆 أكتر 10 خدمات تفعيلًا</h2>
           {!topServices.rows.length ? <div className="empty">لسه مفيش بيانات.</div> : (
             <div className="table-wrap"><table><tbody>
@@ -113,7 +114,7 @@ export default async function Business() {
             </tbody></table></div>
           )}
           <p className="muted" style={{ fontSize: '.8rem', marginBottom: 0 }}>بتتحسب من السيرفرات اللي فعّلت الخدمة من مفتاح التفعيل أو حفظت إعداداتها.</p>
-        </div>
+        </AxCard>
       </div>
     </main>
   );

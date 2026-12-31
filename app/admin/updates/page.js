@@ -1,3 +1,4 @@
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/session';
@@ -15,7 +16,7 @@ export default async function AdminUpdatesPage() {
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
   if (!isOwner(s.user.id)) {
-    return <main className="container"><div className="card empty">🔒 الصفحة دي لمالك البوت بس.</div></main>;
+    return <main className="container"><AxCard className="card empty">🔒 الصفحة دي لمالك البوت بس.</AxCard></main>;
   }
   if (!(await gateOk(s.id))) {
     return <main className="container"><AdminLogin /></main>;

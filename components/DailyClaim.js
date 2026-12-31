@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -20,7 +21,7 @@ export default function DailyClaim({ claimed, streak, balance, amount }) {
     setBusy(false);
   }
   return (
-    <div className="card daily-card">
+    <AxCard className="card daily-card">
       <div className="daily-gift">{done ? '✅' : '🎁'}</div>
       {done ? (
         <>
@@ -38,6 +39,6 @@ export default function DailyClaim({ claimed, streak, balance, amount }) {
           {err && <div className="msg err" style={{ marginTop: 10 }}>{err}</div>}
         </>
       )}
-    </div>
+    </AxCard>
   );
 }

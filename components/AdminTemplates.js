@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useCallback, useEffect, useState } from 'react';
 
 // إضافة قوالب سيرفرات بكود قالب Discord من لوحة الأدمن.
@@ -76,7 +77,7 @@ export default function AdminTemplates({ initial }) {
 
   return (
     <div>
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2 style={{ marginTop: 0 }}>➕ إضافة قالب بكود Discord</h2>
         <p className="muted">
           الصق كود قالب السيرفر أو رابطه (discord.new/...)، عاينه، وبعدين ضيفه لقائمة القوالب.
@@ -131,9 +132,9 @@ export default function AdminTemplates({ initial }) {
             ))}
           </div>
         )}
-      </div>
+      </AxCard>
 
-      <div className="card">
+      <AxCard className="card">
         <h2 style={{ marginTop: 0 }}>🧩 القوالب المضافة بالكود ({rows.length})</h2>
         {!rows.length && <p className="muted">لسه مفيش قوالب مضافة — القائمة فيها القوالب الأساسية بس.</p>}
         <div style={{ display: 'grid', gap: 12 }}>
@@ -158,7 +159,7 @@ export default function AdminTemplates({ initial }) {
             </div>
           ))}
         </div>
-      </div>
+      </AxCard>
     </div>
   );
 }

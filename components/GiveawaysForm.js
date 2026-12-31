@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useState } from 'react';
 import { ask } from './Dialog';
 
@@ -36,7 +37,7 @@ export default function GiveawaysForm({ guildId, channels }) {
 
   return (
     <>
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>إنشاء قيف أواي</h2>
         <div className="item-grid">
           <div className="field"><label className="lbl">الجائزة</label><input type="text" maxLength={200} value={f.prize} onChange={(e) => setF({ ...f, prize: e.target.value })} /></div>
@@ -55,8 +56,8 @@ export default function GiveawaysForm({ guildId, channels }) {
         <button className="btn primary" disabled={busy || !f.prize || !f.channel_id} onClick={create}>إنشاء</button>
         {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 8 }}>{msg.t}</div>}
         {last && <div className={`msg ${last.status === 'error' ? 'err' : 'ok'}`} style={{ marginTop: 8 }}>آخر أمر: {ST[last.status] || last.status}{last.result ? ` · ${last.result}` : ''}</div>}
-      </div>
-      <div className="card">
+      </AxCard>
+      <AxCard className="card">
         <h2>السحوبات</h2>
         {!items.length ? <div className="empty">مفيش سحوبات.</div> : (
           <div className="table-wrap"><table>
@@ -72,7 +73,7 @@ export default function GiveawaysForm({ guildId, channels }) {
             ))}</tbody>
           </table></div>
         )}
-      </div>
+      </AxCard>
     </>
   );
 }

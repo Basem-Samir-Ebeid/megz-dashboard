@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useRef, useState } from 'react';
 import { ask } from './Dialog';
 import MemberPicker from './MemberPicker';
@@ -69,7 +70,7 @@ export default function EntranceForm({ guildId }) {
 
   return (
     <>
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>إضافة مقطع</h2>
         <div className="item-grid">
           <div className="field"><label className="lbl">اسم المقطع</label><input type="text" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} /></div>
@@ -78,9 +79,9 @@ export default function EntranceForm({ guildId }) {
         </div>
         <button className="btn primary" disabled={busy || !file || !name.trim() || tracks.length >= 20} onClick={add}>➕ إضافة المقطع</button>
         {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 10 }}>{msg.t}</div>}
-      </div>
+      </AxCard>
 
-      <div className="card">
+      <AxCard className="card">
         <h2>المقاطع والأشخاص</h2>
         {!tracks.length ? <div className="empty">مفيش مقاطع لسه. ضيف مقطع الأول.</div> : tracks.map((t) => {
           const mine = users.filter((u) => u.track_id === t.id);
@@ -105,7 +106,7 @@ export default function EntranceForm({ guildId }) {
             </div>
           );
         })}
-      </div>
+      </AxCard>
     </>
   );
 }

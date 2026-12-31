@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useCallback, useEffect, useState } from 'react';
 
 // تحديثات البوت: إنشاء/تعديل/حذف + نشر في روم إشعارات Discord — للمالك فقط.
@@ -85,7 +86,7 @@ export default function AdminBotUpdates({ initial, initialSettings, initialGuild
 
   return (
     <div>
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2 style={{ marginTop: 0 }}>📣 روم إشعارات التحديثات</h2>
         <p className="muted">
           اختر السيرفر والروم النصي اللي هيتنشر فيه كل تحديث. الحالي:
@@ -109,9 +110,9 @@ export default function AdminBotUpdates({ initial, initialSettings, initialGuild
             {busy === 'settings' ? 'جارٍ الحفظ…' : '💾 حفظ روم الإشعارات'}
           </button>
         </div>
-      </div>
+      </AxCard>
 
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2 style={{ marginTop: 0 }}>{form.id ? '✏️ تعديل تحديث' : '➕ تحديث جديد'}</h2>
         <p className="muted">اكتب كل خدمة في سطر لوحدها تحت تصنيفها: زادت، اتعدلت، أو اتحذفت.</p>
         <div style={{ display: 'grid', gap: 10, maxWidth: 720 }}>
@@ -145,9 +146,9 @@ export default function AdminBotUpdates({ initial, initialSettings, initialGuild
           </div>
           {msg && <p style={{ margin: 0 }}>{msg}</p>}
         </div>
-      </div>
+      </AxCard>
 
-      <div className="card">
+      <AxCard className="card">
         <h2 style={{ marginTop: 0 }}>🗂️ سجل التحديثات ({rows.length})</h2>
         {!rows.length && <p className="muted">لسه مفيش تحديثات — أنشئ أول تحديث من فوق.</p>}
         <div style={{ display: 'grid', gap: 12 }}>
@@ -170,7 +171,7 @@ export default function AdminBotUpdates({ initial, initialSettings, initialGuild
             </div>
           ))}
         </div>
-      </div>
+      </AxCard>
     </div>
   );
 }

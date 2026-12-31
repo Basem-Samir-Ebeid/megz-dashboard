@@ -1,3 +1,4 @@
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { redirect } from 'next/navigation';
 import RedeemForm from '@/components/RedeemForm';
 import PaymentForm from '@/components/PaymentForm';
@@ -42,35 +43,35 @@ export default async function Subscription({ params, searchParams }) {
       <h1>👑 إدارة الاشتراك</h1>
       <p className="muted" style={{ margin: '4px 0 20px' }}>اشترك لفتح الخدمات المميزة في سيرفرك.</p>
 
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>حالة الاشتراك</h2>
         {sub ? (
           <p><span className="badge green">فعّال</span> خطة <b>{sub.name}</b> — بتنتهي بعد <b>{days}</b> يوم ({new Date(sub.expires_at).toLocaleDateString('ar-EG')})</p>
         ) : <p><span className="badge">مفيش اشتراك</span> <span className="muted">السيرفر على النسخة المجانية.</span></p>}
         <p style={{ marginTop: 10 }}><a href="/dashboard/subscriptions" className="linkbtn">كل اشتراكاتي ←</a></p>
         <div style={{ marginTop: 14 }}><RedeemForm guildId={params.id} /></div>
-      </div>
+      </AxCard>
 
       <TrialCard guildId={params.id} isOwner={isOwner} trialUsed={!!trial} hasSub={!!sub} />
 
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>الخدمات اللي بإشتراك</h2>
         {p.all_premium ? <p>كل الخدمات حاليًا للمشتركين فقط.</p> : !premium.length ? <p className="muted">كل الخدمات مجانية حاليًا 🎉</p> : (
           <div className="chips">{premium.map(([k, v]) => <span key={k} className="chip on">{v.icon} {v.title} 👑</span>)}</div>
         )}
-      </div>
+      </AxCard>
 
       <h3 className="sec">الخطط المتاحة</h3>
       <PlanCards guildId={params.id} free={freeCard} monthly={monthly} yearly={yearly} />
-      <div className="card" id="pay" style={{ marginTop: 16, scrollMarginTop: 80 }}>
+      <AxCard className="card" id="pay" style={{ marginTop: 16, scrollMarginTop: 80 }}>
         <h2>💳 الدفع عن طريق InstaPay</h2>
         <PaymentForm guildId={params.id} initialPlan={searchParams?.plan || searchParams?.renew} plans={plans.map((x) => ({ id: x.id, name: x.name, price: x.price, duration_days: x.duration_days }))} instapay={{ number: p.instapay_number, name: p.instapay_name, note: p.instapay_note }} pending={pending || null} rejected={lastReq?.status === 'rejected' ? { id: lastReq.id, note: lastReq.note || '' } : null} />
-      </div>
+      </AxCard>
       {p.contact_link && (
-        <div className="card" style={{ marginTop: 16, textAlign: 'center' }}>
+        <AxCard className="card" style={{ marginTop: 16, textAlign: 'center' }}>
           <a className="btn primary" href={p.contact_link} target="_blank" rel="noreferrer">اشترك الآن</a>
           {p.contact_text && <p className="muted" style={{ marginTop: 8 }}>{p.contact_text}</p>}
-        </div>
+        </AxCard>
       )}
     </div>
   );

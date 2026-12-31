@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useState } from 'react';
 import { ask } from './Dialog';
 import MemberPicker from './MemberPicker';
@@ -55,8 +56,8 @@ export default function MembersForm({ guildId }) {
         <button className="btn primary" disabled={busy || !qy.trim()}>🔄 تحديث</button>
         {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 12 }}>{msg.t}</div>}
       </form>
-      {list && (!list.length ? <div className="card empty">مفيش نتايج.</div> : (
-        <div className="card"><div className="table-wrap"><table>
+      {list && (!list.length ? <AxCard className="card empty">مفيش نتايج.</AxCard> : (
+        <AxCard className="card"><div className="table-wrap"><table>
           <thead><tr><th>العضو</th><th>دخل في</th><th>إجراءات</th></tr></thead>
           <tbody>{list.map((m) => (
             <tr key={m.id}>
@@ -71,7 +72,7 @@ export default function MembersForm({ guildId }) {
                 <button className="btn sm ghost" disabled={busy} onClick={() => act(m, 'ban', '⚠️ حظر')}>🔨 حظر</button>
               </div></td>
             </tr>))}</tbody>
-        </table></div></div>
+        </table></div></AxCard>
       ))}
       <BansList guildId={guildId} />
     </>

@@ -1,3 +1,4 @@
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { redirect } from 'next/navigation';
 import FamilyBots from '@/components/FamilyBots';
 import AdminLogin from '@/components/AdminLogin';
@@ -13,7 +14,7 @@ export default async function FamilyPage() {
   const s = await getSession();
   if (!s) redirect('/api/auth/login');
   if (!isOwner(s.user.id)) {
-    return <div className="card empty">🔒 الصفحة دي لمالك البوت بس.</div>;
+    return <AxCard className="card empty">🔒 الصفحة دي لمالك البوت بس.</AxCard>;
   }
   if (!(await gateOk(s.id))) {
     return (

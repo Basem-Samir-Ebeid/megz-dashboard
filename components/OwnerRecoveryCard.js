@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useState } from 'react';
 
 // كارت استرداد صلاحيات صاحب السيرفر — يظهر في تبويب الإعدادات،
@@ -24,7 +25,7 @@ export default function OwnerRecoveryCard({ guildId }) {
   }
 
   return (
-    <div className="card" style={{ marginBottom: 16 }}>
+    <AxCard className="card" style={{ marginBottom: 16 }}>
       <h2>🛟 استرداد صلاحيات صاحب السيرفر</h2>
       <p className="muted" style={{ marginBottom: 12, fontSize: '.9rem' }}>
         لو غيّرت رولاتك بالغلط، ده بيرجعلك رول إداري جاهز. بيشتغل لصاحب السيرفر الفعلي بس
@@ -39,6 +40,6 @@ export default function OwnerRecoveryCard({ guildId }) {
           {msg.text}
         </p>
       )}
-    </div>
+    </AxCard>
   );
 }

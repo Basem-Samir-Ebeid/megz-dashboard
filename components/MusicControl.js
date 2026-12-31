@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useRef, useState } from 'react';
 import { ask } from './Dialog';
 
@@ -59,16 +60,16 @@ export default function MusicControl({ guildId }) {
   const volume = vol ?? st?.volume ?? 50;
   return (
     <>
-      <div className="card" style={{ marginBottom: 16, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+      <AxCard className="card" style={{ marginBottom: 16, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
         <label className="lbl" style={{ margin: 0 }}>🎧 بوت الموسيقى</label>
         <select value={targetBot} onChange={(e) => { setTargetBot(e.target.value); try { localStorage.setItem(`megz-music-bot-${guildId}`, e.target.value); } catch {} }}>
           <option value="main">الرئيسي</option><option value="pop">MeGz Pop (مجاني)</option><option value="rock">MeGz Rock 👑</option><option value="jazz">MeGz Jazz 👑</option>
         </select>
         <span className="hint">الأوامر بتروح للبوت المختار — Pop مجاني، وRock/Jazz للمشتركين 👑، وكل بوت يقدر يشغّل في روم مختلفة في نفس الوقت.</span>
         {data?.legacy_state && <span className="hint">حالة التشغيل المعروضة لسه من الصف المشترك القديم لحد ما يتحدث البوت.</span>}
-      </div>
+      </AxCard>
       {data && !data.online && <div className="msg err" style={{ marginBottom: 12 }}>البوت المختار أوفلاين دلوقتي، الأوامر مش هتتنفّذ.</div>}
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         {!st ? (
           <div className="empty">مفيش حاجة شغالة دلوقتي. شغّل أغنية من تحت (لازم تكون في روم صوتي، أو البوت يكون في روم).</div>
         ) : (
@@ -111,8 +112,8 @@ export default function MusicControl({ guildId }) {
             </div>
           </>
         )}
-      </div>
-      <div className="card" style={{ marginBottom: 16 }}>
+      </AxCard>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>إضافة أغنية</h2>
         <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 0 }}>
           <input type="text" placeholder="اسم الأغنية أو رابط YouTube / SoundCloud / Spotify" maxLength={300} value={query} onChange={(e) => setQuery(e.target.value)} style={{ flex: 1 }}
@@ -120,8 +121,8 @@ export default function MusicControl({ guildId }) {
           <button className="btn primary" disabled={!query.trim()} onClick={() => { act('play', { query }); setQuery(''); }}>تشغيل</button>
         </div>
         <div className="hint">لو البوت مش في روم صوتي، بيدخل الروم اللي إنت فيه حاليًا على ديسكورد.</div>
-      </div>
-      <div className="card" style={{ marginBottom: 16 }}>
+      </AxCard>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>📻 بلاي ليستات السيرفر</h2>
         <div className="hint" style={{ marginBottom: 10 }}>ضيف أكتر من بلاي ليست كاملة: رابط قائمة YouTube / Spotify / SoundCloud، أو روابط/أسماء أغاني (سطر لكل عنصر). شغّلها فورًا في أي روم صوتية، أو من البوت بـ /playlist server.</div>
         <div className="field"><label className="lbl">اسم البلاي ليست</label>
@@ -149,9 +150,9 @@ export default function MusicControl({ guildId }) {
             </span>
           </div>
         ))}
-      </div>
+      </AxCard>
       {st && (
-        <div className="card" style={{ marginBottom: 16 }}>
+        <AxCard className="card" style={{ marginBottom: 16 }}>
           <h2>القائمة ({st.size || 0})</h2>
           {!st.queue?.length ? <div className="empty">مفيش مقاطع تانية.</div> : (
             <div className="table-wrap"><table>
@@ -163,7 +164,7 @@ export default function MusicControl({ guildId }) {
             </table></div>
           )}
           {st.size > 0 && <button className="btn sm ghost" style={{ marginTop: 8 }} onClick={async () => (await ask('مسح القائمة؟')) && act('clear')}>مسح القائمة</button>}
-        </div>
+        </AxCard>
       )}
       {err && <div className="msg err">{err}</div>}
       {last && last.status === 'error' && <div className="msg err">آخر أمر ({last.kind.replace('music_', '')}) فشل: {last.result}</div>}

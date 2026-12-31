@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useState } from 'react';
 
 // صفحة تفعيل الرمز المستقلة: كود + اختيار السيرفر + زر التفعيل
@@ -21,7 +22,7 @@ export default function ActivateForm({ guilds }) {
     setBusy(false);
   }
   return (
-    <div className="card daily-card">
+    <AxCard className="card daily-card">
       <div className="daily-gift">🔑</div>
       <h2 style={{ margin: '6px 0' }}>تفعيل الرمز</h2>
       <p className="muted">أدخل الرمز الخاص بك لتفعيل اشتراكك.</p>
@@ -37,6 +38,6 @@ export default function ActivateForm({ guilds }) {
       </div>
       {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginBottom: 10 }}>{msg.t}</div>}
       <button className="btn primary daily-btn" disabled={busy} onClick={submit}>{busy ? 'بنفعّل...' : 'تفعيل'}</button>
-    </div>
+    </AxCard>
   );
 }

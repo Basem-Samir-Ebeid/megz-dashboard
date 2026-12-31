@@ -1,4 +1,5 @@
 'use client';
+import { Button as AxButton } from '@astryxdesign/core/Button';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -62,7 +63,7 @@ export default function AdminLogin() {
         <input type="password" autoComplete="current-password" value={p} onChange={(e) => setP(e.target.value)} required /></div>
       {TS_KEY && <div ref={tsBox} style={{ marginBottom: 10 }} />}
       {err && <div className="msg err" style={{ marginBottom: 10 }}>{err}</div>}
-      <button className="btn primary" style={{ width: '100%', justifyContent: 'center' }} disabled={busy || (!!TS_KEY && !tsToken)}>{busy ? 'بيتحقق…' : 'دخول'}</button>
+      <AxButton type="submit" label={busy ? 'بيتحقق…' : 'دخول'} variant="primary" isDisabled={busy || (!!TS_KEY && !tsToken)} style={{ width: '100%', minHeight: 44 }} />
     </form>
   );
 }

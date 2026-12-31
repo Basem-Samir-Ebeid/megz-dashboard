@@ -1,4 +1,7 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
+import { Button as AxButton } from '@astryxdesign/core/Button';
+import { Switch as AxSwitch } from '@astryxdesign/core/Switch';
 import { useState } from 'react';
 
 function Select({ label, hint, value, onChange, items }) {
@@ -18,10 +21,7 @@ function Toggle({ label, hint, checked, onChange }) {
   return (
     <div className="row">
       <div><b>{label}</b>{hint && <div className="hint muted" style={{ fontSize: '.8rem' }}>{hint}</div>}</div>
-      <label className="switch">
-        <input type="checkbox" checked={!!checked} onChange={(e) => onChange(e.target.checked)} />
-        <span />
-      </label>
+      <AxSwitch label={label} isLabelHidden value={!!checked} onChange={(v) => onChange(v)} />
     </div>
   );
 }
@@ -47,7 +47,7 @@ export default function SettingsForm({ guildId, initial, textChannels, categorie
   return (
     <>
       <div className="grid g2">
-        <div className="card">
+        <AxCard className="card">
           <h2>👋 الترحيب</h2>
           <Select label="روم الترحيب" value={f.welcome_channel} onChange={set('welcome_channel')} items={textChannels} />
           <div className="field">
@@ -57,15 +57,15 @@ export default function SettingsForm({ guildId, initial, textChannels, categorie
             <div className="hint">المتغيرات: {'{user}'} {'{server}'} {'{count}'} — سيبها فاضية للرسالة الافتراضية.</div>
           </div>
           <Select label="روم المغادرة" value={f.leave_channel} onChange={set('leave_channel')} items={textChannels} />
-        </div>
+        </AxCard>
 
-        <div className="card">
+        <AxCard className="card">
           <h2>📜 السجلات والرتب</h2>
           <Select label="روم اللوجات" hint="بيتسجل فيه الحذف والتعديل والدخول والخروج والإجراءات." value={f.log_channel} onChange={set('log_channel')} items={textChannels} />
           <Select label="الرتبة التلقائية" hint="بتتدّي لكل عضو جديد. لازم تكون أقل من رتبة البوت." value={f.autorole} onChange={set('autorole')} items={roles} />
-        </div>
+        </AxCard>
 
-        <div className="card">
+        <AxCard className="card">
           <h2>🤖 الحماية التلقائية</h2>
           <Toggle label="منع الروابط" hint="حذف أي رابط من الأعضاء العاديين" checked={f.automod_links} onChange={set('automod_links')} />
           <Toggle label="منع السبام" hint="6 رسايل في 5 ثواني = حذف وتايم أوت دقيقة" checked={f.automod_spam} onChange={set('automod_spam')} />
@@ -74,19 +74,19 @@ export default function SettingsForm({ guildId, initial, textChannels, categorie
             <input type="text" maxLength={1000} value={f.automod_words} onChange={(e) => set('automod_words')(e.target.value)} placeholder="كلمة1, كلمة2, كلمة3" />
             <div className="hint">افصل بينهم بفاصلة.</div>
           </div>
-        </div>
+        </AxCard>
 
-        <div className="card">
+        <AxCard className="card">
           <h2>🎫 التذاكر</h2>
           <Select label="كاتيجوري التذاكر" value={f.ticket_category} onChange={set('ticket_category')} items={categories} />
           <Select label="رتبة الدعم" value={f.ticket_role} onChange={set('ticket_role')} items={roles} />
           <div className="hint">بعد الحفظ، ابعت لوحة التذاكر في أي روم بأمر <b>/ticketpanel</b>.</div>
-        </div>
+        </AxCard>
       </div>
 
       <div className="savebar">
         <span className={`msg ${msg ? (msg.ok ? 'ok' : 'err') : ''}`}>{msg?.t || 'عدّل الإعدادات واضغط حفظ.'}</span>
-        <button className="btn primary" onClick={save} disabled={saving}>{saving ? 'بيحفظ…' : 'حفظ التغييرات'}</button>
+        <AxButton label={saving ? 'بيحفظ…' : 'حفظ التغييرات'} variant="primary" isDisabled={saving} onClick={save} style={{ minHeight: 44 }} />
       </div>
     </>
   );

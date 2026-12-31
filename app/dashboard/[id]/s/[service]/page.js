@@ -1,3 +1,4 @@
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import BackupRestore from '@/components/BackupRestore';
 import CreateRoomsForm from '@/components/CreateRoomsForm';
 import MusicControl from '@/components/MusicControl';
@@ -146,22 +147,22 @@ export default async function ServicePage({ params, searchParams }) {
       </div>
 
       {platformOff ? (
-        <div className="card empty">
+        <AxCard className="card empty">
           <div style={{ fontSize: '2.2rem' }}>⛔</div>
           <h2 style={{ marginTop: 8 }}>الخدمة دي معطّلة مؤقتاً من إدارة المنصة</h2>
           <p className="muted">هترجع قريب. إعداداتك محفوظة زي ما هي.</p>
-        </div>
+        </AxCard>
       ) : locked ? (
-        <div className="card empty">
+        <AxCard className="card empty">
           <div style={{ fontSize: '2.2rem' }}>🔒</div>
           <h2 style={{ marginTop: 8 }}>الخدمة دي للمشتركين</h2>
           <p className="muted" style={{ marginBottom: 14 }}>فعّل اشتراك على السيرفر عشان تفتح «{svc.title}» وباقي الخدمات المميزة.</p>
           <Link href={`/dashboard/${g.id}/subscription`} className="btn primary">عرض الخطط والاشتراك</Link>
-        </div>
+        </AxCard>
       ) : (
         <>
-          {needsDiscord && !chans && <div className="card" style={{ marginBottom: 16, borderColor: 'var(--red)' }}>مقدرتش أجيب الرومات والرتب — اتأكد من DISCORD_BOT_TOKEN في Vercel.</div>}
-          {svc.note && <div className="card" style={{ marginBottom: 16 }}>ℹ️ {svc.note}</div>}
+          {needsDiscord && !chans && <AxCard className="card" style={{ marginBottom: 16, borderColor: 'var(--red)' }}>مقدرتش أجيب الرومات والرتب — اتأكد من DISCORD_BOT_TOKEN في Vercel.</AxCard>}
+          {svc.note && <AxCard className="card" style={{ marginBottom: 16 }}>ℹ️ {svc.note}</AxCard>}
           <StateControls guildId={g.id} service={params.service} enabled={st?.enabled !== false} commands={commands} disabledCommands={st?.disabled_commands || []} />
           <ServiceForm guildId={g.id} service={params.service} svc={svc} initial={initial} ctx={ctx} />
           {svc.extra === 'createrooms' && <CreateRooms id={g.id} />}

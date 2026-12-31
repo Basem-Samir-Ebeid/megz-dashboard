@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ask } from './Dialog';
@@ -19,11 +20,11 @@ export default function IslamicSetup({ guildId }) {
     setBusy(false);
   }
   return (
-    <div className="card" style={{ margin: '0 0 14px' }}>
+    <AxCard className="card" style={{ margin: '0 0 14px' }}>
       <b>⚡ إعداد سريع</b>
       <p className="muted" style={{ margin: '4px 0 10px' }}>يعمل كاتيجوري «الخدمات الإسلامية» بـ9 رومات، واحد لكل خدمة، ويربطهم تلقائيًا.</p>
       <button className="btn primary sm" disabled={busy} onClick={go}>{busy ? 'بيجهّز…' : '🕌 إنشاء الرومات وربط الخدمات'}</button>
       {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 10, whiteSpace: 'pre-line' }}>{msg.t}</div>}
-    </div>
+    </AxCard>
   );
 }

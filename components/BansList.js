@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useMemo, useState } from 'react';
 import { ask } from './Dialog';
 
@@ -34,7 +35,7 @@ export default function BansList({ guildId }) {
   const shown = useMemo(() => (bans || []).filter((b) => !n || b.name.toLowerCase().includes(n) || b.username.toLowerCase().includes(n) || b.id.includes(n) || (b.reason || '').toLowerCase().includes(n)), [bans, n]);
 
   return (
-    <div className="card" style={{ marginTop: 16 }}>
+    <AxCard className="card" style={{ marginTop: 16 }}>
       <div className="row" style={{ marginBottom: 10, gap: 8 }}>
         <h2 style={{ margin: 0 }}>🚫 المحظورين{bans ? ` (${bans.length})` : ''}</h2>
         <button type="button" className="btn sm ghost" onClick={() => { setBans(null); load(); }}>🔄 تحديث</button>
@@ -57,6 +58,6 @@ export default function BansList({ guildId }) {
         </table></div>
       )}
       {shown.length > 300 && <div className="muted" style={{ marginTop: 8 }}>معروض أول 300، استخدم البحث.</div>}
-    </div>
+    </AxCard>
   );
 }

@@ -1,3 +1,4 @@
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { redirect } from 'next/navigation';
 import Bars from '@/components/Bars';
 import { getSession, hasGuild } from '@/lib/session';
@@ -66,34 +67,34 @@ export default async function StatsPage({ params, searchParams }) {
         {[7, 30, 90].map((n) => <Link key={n} href={`?range=${n}`} className={`btn sm ${DAYS === n ? 'primary' : 'ghost'}`}>{n} يوم</Link>)}
         <a className="btn sm ghost" href={csv} download={`stats-${id}-${DAYS}d.csv`}>⬇️ تصدير CSV</a>
       </div>
-      <div className="grid g3">{cards.map(([l, v, sub]) => <div key={l} className="card stat"><div className="label">{l}</div><div className="value">{v}</div>{sub ? <div className="sub">{sub}</div> : null}</div>)}</div>
+      <div className="grid g3">{cards.map(([l, v, sub]) => <AxCard key={l} className="card stat"><div className="label">{l}</div><div className="value">{v}</div>{sub ? <div className="sub">{sub}</div> : null}</AxCard>)}</div>
 
       <div className="grid g2" style={{ marginTop: 16 }}>
-        <div className="card"><h2>💬 الرسائل يوميًا</h2><Bars data={series('messages')} /></div>
-        <div className="card"><h2>🎙️ دقائق الصوت يوميًا</h2><Bars data={series('voice_minutes')} color="var(--accent2)" /></div>
-        <div className="card"><h2>📥 الداخلين يوميًا</h2><Bars data={series('joins')} color="var(--green)" /></div>
-        <div className="card"><h2>📤 الخارجين يوميًا</h2><Bars data={series('leaves')} color="var(--red)" /></div>
-        <div className="card"><h2>📅 الرسائل حسب يوم الأسبوع</h2>{wd.map((v, i) => <div key={i} className="hbar"><span>{WD[i]}</span><div className="hbar-t"><div style={{ width: `${(v / Math.max(1, ...wd)) * 100}%` }} /></div><b>{fmt(v)}</b></div>)}</div>
+        <AxCard className="card"><h2>💬 الرسائل يوميًا</h2><Bars data={series('messages')} /></AxCard>
+        <AxCard className="card"><h2>🎙️ دقائق الصوت يوميًا</h2><Bars data={series('voice_minutes')} color="var(--accent2)" /></AxCard>
+        <AxCard className="card"><h2>📥 الداخلين يوميًا</h2><Bars data={series('joins')} color="var(--green)" /></AxCard>
+        <AxCard className="card"><h2>📤 الخارجين يوميًا</h2><Bars data={series('leaves')} color="var(--red)" /></AxCard>
+        <AxCard className="card"><h2>📅 الرسائل حسب يوم الأسبوع</h2>{wd.map((v, i) => <div key={i} className="hbar"><span>{WD[i]}</span><div className="hbar-t"><div style={{ width: `${(v / Math.max(1, ...wd)) * 100}%` }} /></div><b>{fmt(v)}</b></div>)}</AxCard>
       </div>
 
       <div className="grid g2" style={{ marginTop: 16 }}>
-        <div className="card"><h2>⌨️ استخدام الأوامر يوميًا</h2>{!cmdTotal ? <div className="empty">لسه مفيش بيانات (بتبدأ تتسجل بعد تشغيل ملف إحصائيات الأوامر في البوت).</div> : <><div className="muted" style={{ marginBottom: 6 }}>إجمالي {DAYS} يوم: <b>{fmt(cmdTotal)}</b> استخدام</div><Bars data={cmdSeries} color="var(--accent2)" /></>}</div>
-        <div className="card">
+        <AxCard className="card"><h2>⌨️ استخدام الأوامر يوميًا</h2>{!cmdTotal ? <div className="empty">لسه مفيش بيانات (بتبدأ تتسجل بعد تشغيل ملف إحصائيات الأوامر في البوت).</div> : <><div className="muted" style={{ marginBottom: 6 }}>إجمالي {DAYS} يوم: <b>{fmt(cmdTotal)}</b> استخدام</div><Bars data={cmdSeries} color="var(--accent2)" /></>}</AxCard>
+        <AxCard className="card">
           <h2>🏅 أكتر الأوامر استخدامًا</h2>
           {!cmdTop.rows.length ? <div className="empty">لسه مفيش بيانات.</div> : cmdTop.rows.map((r) => (
             <div key={r.command} className="hbar"><span>/{r.command}</span><div className="hbar-t"><div style={{ width: `${(r.n / maxCmd) * 100}%` }} /></div><b>{fmt(r.n)}</b></div>
           ))}
-        </div>
+        </AxCard>
       </div>
 
       <div className="grid g2" style={{ marginTop: 16 }}>
-        <div className="card">
+        <AxCard className="card">
           <h2>🔥 أنشط الرومات</h2>
           {!topCh.rows.length ? <div className="empty">لسه مفيش بيانات.</div> : topCh.rows.map((r) => (
             <div key={r.channel_id} className="hbar"><span># {chName(r.channel_id)}</span><div className="hbar-t"><div style={{ width: `${(r.m / maxCh) * 100}%` }} /></div><b>{fmt(r.m)}</b></div>
           ))}
-        </div>
-        <div className="card">
+        </AxCard>
+        <AxCard className="card">
           <h2>🏆 أنشط الأعضاء</h2>
           {!topUsers.rows.length ? <div className="empty">لسه مفيش بيانات.</div> : (
             <div className="table-wrap"><table><tbody>
@@ -104,7 +105,7 @@ export default async function StatsPage({ params, searchParams }) {
               ))}
             </tbody></table></div>
           )}
-        </div>
+        </AxCard>
       </div>
     </div>
   );

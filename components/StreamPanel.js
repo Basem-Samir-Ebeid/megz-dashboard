@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ask } from './Dialog';
 
@@ -91,7 +92,7 @@ export default function StreamPanel({ guildId, channels, roles }) {
   }
 
   if (!data || !cfg) {
-    return <div className="card"><div className="empty">{msg && !msg.ok ? msg.t : 'جاري تحميل بيانات البث…'}</div></div>;
+    return <AxCard className="card"><div className="empty">{msg && !msg.ok ? msg.t : 'جاري تحميل بيانات البث…'}</div></AxCard>;
   }
 
   const overlayUrl = data.config?.overlay_token
@@ -107,24 +108,24 @@ export default function StreamPanel({ guildId, channels, roles }) {
       {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginBottom: 14 }}>{msg.t}</div>}
 
       <div className="grid g3" style={{ marginBottom: 16 }}>
-        <div className="card stat">
+        <AxCard className="card stat">
           <div className="label">حالة البث</div>
           <div className="value" style={{ fontSize: '1.4rem' }}>{session ? `🔴 لايف — ${fmtUptime(uptime)}` : '⚪ مش لايف'}</div>
           <div className="sub">{session ? `${PLATFORM[session.platform] || session.platform}${session.title ? ` · ${session.title}` : ''}` : 'مدة البث الحالي بتظهر هنا أول ما يبدأ'}</div>
-        </div>
-        <div className="card stat">
+        </AxCard>
+        <AxCard className="card stat">
           <div className="label">إجمالي وقت المشاهدة</div>
           <div className="value" style={{ fontSize: '1.4rem' }}>{fmtWatch(data.totals?.watch_minutes)}</div>
           <div className="sub">من {fmtNum(data.totals?.viewers)} مشاهد مسجل</div>
-        </div>
-        <div className="card stat">
+        </AxCard>
+        <AxCard className="card stat">
           <div className="label">إجمالي نقاط المشاهدين</div>
           <div className="value" style={{ fontSize: '1.4rem' }}>{fmtNum(data.totals?.points)}</div>
           <div className="sub">{cfg.points_per_min} نقطة لكل دقيقة مشاهدة</div>
-        </div>
+        </AxCard>
       </div>
 
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>⚙️ إعدادات البث</h2>
         <Switch checked={cfg.enabled} onChange={(v) => setCfg({ ...cfg, enabled: v })}
           label="تفعيل خدمة البث" hint="البوت هيتابع القنوات دي ويدي نقاط للمشاهدين وقت اللايف" />
@@ -191,9 +192,9 @@ export default function StreamPanel({ guildId, channels, roles }) {
             حفظ الإعدادات
           </button>
         </div>
-      </div>
+      </AxCard>
 
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>🖥️ أوفرلاي OBS (تنبيهات البث)</h2>
         <p className="muted" style={{ fontSize: '.9rem' }}>
           حط الرابط ده في OBS كمصدر <b>Browser Source</b> بمقاس الشاشة كله وخلفية شفافة.
@@ -223,9 +224,9 @@ export default function StreamPanel({ guildId, channels, roles }) {
         <div className="hint" style={{ marginTop: 8 }}>
           ملحوظة: نطق الـTTS بيشتغل من متصفح الأوفرلاي نفسه، وOBS أحيانًا بيحتاج تفعيل صوت الـBrowser Source من إعداداته.
         </div>
-      </div>
+      </AxCard>
 
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>🔑 إعداد البوت (مرة واحدة)</h2>
         <p className="muted" style={{ fontSize: '.9rem' }}>
           مفاتيح المنصات بتتحط في ملف <code dir="ltr">.env</code> بتاع البوت على جهازك بس — مش هنا في الداشبورد ومش في الشات:
@@ -235,9 +236,9 @@ export default function StreamPanel({ guildId, channels, roles }) {
           <li><code dir="ltr">YOUTUBE_API_KEY</code> و <code dir="ltr">YOUTUBE_ACCESS_TOKEN</code> — من Google Cloud (YouTube Data API).</li>
           <li>بعد ما تحطهم اعمل ريستارت للبوت، فعّل الخدمة من فوق، وحط رابط الأوفرلاي في OBS.</li>
         </ul>
-      </div>
+      </AxCard>
 
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>🏆 المتصدرين من المشاهدين</h2>
         {!data.viewers?.length ? <div className="empty">لسه مفيش مشاهدين مسجلين — هيظهروا هنا وقت أول بث.</div> : (
           <div className="table-wrap"><table>
@@ -271,10 +272,10 @@ export default function StreamPanel({ guildId, channels, roles }) {
             </tbody>
           </table></div>
         )}
-      </div>
+      </AxCard>
 
       <div className="grid g2" style={{ marginBottom: 16, alignItems: 'start' }}>
-        <div className="card">
+        <AxCard className="card">
           <h2>🎵 طلبات الأغاني</h2>
           <div className="field">
             <label className="lbl">إضافة يدوية</label>
@@ -306,9 +307,9 @@ export default function StreamPanel({ guildId, channels, roles }) {
               </tbody>
             </table></div>
           )}
-        </div>
+        </AxCard>
 
-        <div className="card">
+        <AxCard className="card">
           <h2>🎮 قائمة اللعب مع المشاهدين</h2>
           <div style={{ display: 'flex', gap: 8 }}>
             <input type="text" placeholder="اسم المشاهد" value={queueName} onChange={(e) => setQueueName(e.target.value)} />
@@ -340,10 +341,10 @@ export default function StreamPanel({ guildId, channels, roles }) {
               </tbody>
             </table></div>
           )}
-        </div>
+        </AxCard>
       </div>
 
-      <div className="card">
+      <AxCard className="card">
         <h2>🔮 التوقعات</h2>
         <div className="item-grid">
           <div className="field">
@@ -415,7 +416,7 @@ export default function StreamPanel({ guildId, channels, roles }) {
             })}
           </div>
         )}
-      </div>
+      </AxCard>
     </>
   );
 }

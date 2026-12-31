@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ask } from './Dialog';
@@ -28,18 +29,18 @@ export default function TransferForm({ guildId }) {
   }
   return (
     <div className="grid g2">
-      <div className="card">
+      <AxCard className="card">
         <h2>⬇️ تصدير</h2>
         <p className="muted" style={{ marginBottom: 12 }}>بينزّل ملف فيه إعدادات كل الخدمات (من غير أي كلمات سر أو مفاتيح).</p>
         <a className="btn primary" href={`/api/guilds/${guildId}/transfer`} download>تنزيل ملف الإعدادات</a>
-      </div>
-      <div className="card">
+      </AxCard>
+      <AxCard className="card">
         <h2>⬆️ استيراد</h2>
         <p className="muted" style={{ marginBottom: 12 }}>ارفع ملف إعدادات اتصدّر من M̷e̷G̷z̷. الأفضل يكون من نفس السيرفر.</p>
         <button className="btn" disabled={busy} onClick={() => ref.current?.click()}>اختيار ملف</button>
         <input ref={ref} type="file" accept="application/json,.json" hidden onChange={onFile} />
         {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 12 }}>{msg.t}</div>}
-      </div>
+      </AxCard>
     </div>
   );
 }

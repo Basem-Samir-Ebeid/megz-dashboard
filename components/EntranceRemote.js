@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useRef, useState } from 'react';
 
 // تشغيل مقطع دخول يدويًا لعضو في أي سيرفر البوت فيه: اختيار سيرفر ← عضو
@@ -88,7 +89,7 @@ export default function EntranceRemote({ guildId }) {
   );
 
   return (
-    <div className="card" style={{ marginTop: 16 }}>
+    <AxCard className="card" style={{ marginTop: 16 }}>
       <h2>🎙️ تشغيل دخلة في أي سيرفر</h2>
       <p className="muted" style={{ margin: '4px 0 14px' }}>شغّل مقطع دخول لأي عضو في أي سيرفر البوت فيه، مرة واحدة دلوقتي. البوت بيدخل روم العضو الصوتي ويشغّل المقطع ويخرج — وبيتخطى لو فيه موسيقى شغالة أو البوت مشغول.</p>
       {!online && <div className="msg err" style={{ marginBottom: 12 }}>البوت أوفلاين دلوقتي، الأوامر مش هتتنفّذ.</div>}
@@ -141,6 +142,6 @@ export default function EntranceRemote({ guildId }) {
         {busy ? 'بيتنفّذ…' : '▶️ تشغيل الدخلة'}
       </button>
       {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 10 }}>{msg.t}</div>}
-    </div>
+    </AxCard>
   );
 }

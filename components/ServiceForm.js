@@ -1,4 +1,7 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
+import { Button as AxButton } from '@astryxdesign/core/Button';
+import { Switch as AxSwitch } from '@astryxdesign/core/Switch';
 import AdhanField from './AdhanField';
 import { useState } from 'react';
 import MessageEditor from './MessageEditor';
@@ -59,7 +62,7 @@ function LogEvents({ f, value, onChange, ctx }) {
   return (
     <div className="field">
       <label className="lbl">{f.label}</label>
-      <div className="card" style={{ marginBottom: 12 }}>
+      <AxCard className="card" style={{ marginBottom: 12 }}>
         <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 0 }}>
           <b>تطبيق روم على كل الأحداث:</b>
           <select value={bulk} onChange={(e) => setBulk(e.target.value)} style={{ width: 'auto', minWidth: 160 }}>
@@ -70,7 +73,7 @@ function LogEvents({ f, value, onChange, ctx }) {
           <button className="btn sm" onClick={() => all({ on: true })}>تفعيل الكل</button>
           <button className="btn sm ghost" onClick={() => all({ on: false })}>إيقاف الكل</button>
         </div>
-      </div>
+      </AxCard>
       {f.groups.map(([title, evs]) => (
         <div key={title}>
           <h3 className="sec">{title}</h3>
@@ -78,7 +81,7 @@ function LogEvents({ f, value, onChange, ctx }) {
             {evs.map(([k, l]) => {
               const e = get(k);
               return (
-                <div key={k} className="card log-ev">
+                <AxCard key={k} className="card log-ev">
                   <div className="row" style={{ padding: 0 }}><b>{l}</b>
                     <label className="switch"><input type="checkbox" checked={e.on} onChange={(ev) => set(k, { on: ev.target.checked })} /><span /></label></div>
                   <select value={e.channel || ''} onChange={(ev) => set(k, { channel: ev.target.value || null })}>
@@ -86,7 +89,7 @@ function LogEvents({ f, value, onChange, ctx }) {
                     {ctx.text.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
                   </select>
                   <input type="color" value={e.color} onChange={(ev) => set(k, { color: ev.target.value })} title="لون الأمبد" />
-                </div>
+                </AxCard>
               );
             })}
           </div>
@@ -168,7 +171,7 @@ function Field({ f, value, onChange, ctx, all, onItemAction }) {
       return (
         <div className="row">
           <div><b>{f.label}</b><Hint f={f} /></div>
-          <label className="switch"><input type="checkbox" checked={!!value} onChange={(e) => onChange(e.target.checked)} /><span /></label>
+          <AxSwitch label={f.label} isLabelHidden value={!!value} onChange={(checked) => onChange(checked)} />
         </div>
       );
     case 'channel': case 'voice': case 'category': case 'role':
@@ -318,10 +321,10 @@ export default function ServiceForm({ guildId, service, svc, initial, ctx: ctx0 
             if (g.kind === 'bare') return <div key={gi}>{body}</div>;
             const hasPrev = g.fields.some((f) => f.type === 'welcomepreview');
             return (
-              <section key={gi} className="card fcard">
+              <AxCard key={gi} className="card fcard">
                 <header className="fcard-head"><span className="card-ico fcard-ico">{g.icon}</span><div><h3>{g.fields.length === 1 ? g.fields[0].label : g.title}</h3>{g.sub && <p>{g.sub}</p>}</div></header>
                 <div className={`fcard-body ${g.kind === 'message' ? 'is-msg' : hasPrev ? 'is-split' : 'is-grid'}`}>{body}</div>
-              </section>
+              </AxCard>
             );
           })}
           {svc.fields.filter((f) => f.itemAction).map((f) => (values[f.key] || []).map((_, i) => actMsg[`${f.key}-${i}`] && (
@@ -337,7 +340,7 @@ export default function ServiceForm({ guildId, service, svc, initial, ctx: ctx0 
               onChange={(v) => setAct((p) => ({ ...p, [a.key]: { ...p[a.key], [f.key]: v } }))} />
           ))}
           <div className="act-foot">
-            <button className="btn primary" onClick={() => run(a.key, act[a.key])}>{a.label}</button>
+            <AxButton label={a.label} variant="primary" onClick={() => run(a.key, act[a.key])} style={{ minHeight: 44 }} />
             {actMsg[a.key] && <span className={`msg ${actMsg[a.key].ok ? 'ok' : 'err'}`}>{actMsg[a.key].t}</span>}
           </div>
         </FCard>
@@ -346,7 +349,7 @@ export default function ServiceForm({ guildId, service, svc, initial, ctx: ctx0 
       {svc.fields.length > 0 && (
         <div className="savebar">
           <span className={`msg ${msg ? (msg.ok ? 'ok' : 'err') : ''}`}>{msg?.t || 'عدّل واضغط حفظ.'}</span>
-          <button className="btn primary" onClick={save} disabled={saving}>{saving ? 'بيحفظ…' : 'حفظ التغييرات'}</button>
+          <AxButton label={saving ? 'بيحفظ…' : 'حفظ التغييرات'} variant="primary" isDisabled={saving} onClick={save} style={{ minHeight: 44 }} />
         </div>
       )}
     </>

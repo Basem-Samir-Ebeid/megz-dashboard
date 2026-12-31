@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ask } from './Dialog';
@@ -25,7 +26,7 @@ export default function StaffForm({ guildId, sections, staff }) {
   }
   return (
     <>
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>إضافة عضو طاقم</h2>
         <p className="muted" style={{ marginBottom: 10 }}>الطاقم يدخل الأقسام اللي إنت تحددها بس (من غير ما يكون عنده Manage Server). مش هيقدر يغيّر إعدادات الخدمات أو الاشتراك أو النسخ الاحتياطية. الصلاحيات بتسري فورًا.</p>
         <div className="item-grid">
@@ -39,8 +40,8 @@ export default function StaffForm({ guildId, sections, staff }) {
         <div className="hint">تحذير: «إرسال رسالة» و«رسائل مجدولة» و«تحكم الموسيقى» بتخلّي الشخص يتصرف بالبوت في السيرفر، فاديهم لحد تثق فيه.</div>
         <button className="btn primary" disabled={busy || !f.user_id} onClick={() => call(f)}>حفظ</button>
         {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 8 }}>{msg.t}</div>}
-      </div>
-      <div className="card">
+      </AxCard>
+      <AxCard className="card">
         <h2>الطاقم الحالي</h2>
         {!staff.length ? <div className="empty">مفيش طاقم.</div> : (
           <div className="table-wrap"><table>
@@ -54,7 +55,7 @@ export default function StaffForm({ guildId, sections, staff }) {
             ))}</tbody>
           </table></div>
         )}
-      </div>
+      </AxCard>
     </>
   );
 }

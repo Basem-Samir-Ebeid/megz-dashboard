@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ask } from './Dialog';
@@ -37,7 +38,7 @@ export default function ReactionRolesForm({ guildId, channels, roles, items }) {
   }
   return (
     <>
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>ربط ريأكشن برتبة</h2>
         <p className="muted" style={{ marginBottom: 10 }}>اختار رسالة موجودة في روم، وإيموجي، ورتبة. لما حد يضغط الريأكشن ياخد الرتبة، ولما يشيله بتتشال (إلا لو اخترت «إضافة فقط»). رتبة البوت لازم تكون أعلى من الرتبة.</p>
         <div className="item-grid">
@@ -53,8 +54,8 @@ export default function ReactionRolesForm({ guildId, channels, roles, items }) {
         <button className="btn primary" disabled={busy || !f.message_id || !f.emoji || !f.role_id} onClick={() => call(f)}>ربط</button>
         {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 8 }}>{msg.t}</div>}
         {last && <div className={`msg ${last.status === 'error' ? 'err' : 'ok'}`} style={{ marginTop: 8 }}>آخر ربط: {ST[last.status] || last.status}{last.result ? ` · ${last.result}` : ''}</div>}
-      </div>
-      <div className="card">
+      </AxCard>
+      <AxCard className="card">
         <h2>الربط الحالي</h2>
         {!items.length ? <div className="empty">مفيش ربط.</div> : (
           <div className="table-wrap"><table>
@@ -66,7 +67,7 @@ export default function ReactionRolesForm({ guildId, channels, roles, items }) {
             ))}</tbody>
           </table></div>
         )}
-      </div>
+      </AxCard>
     </>
   );
 }

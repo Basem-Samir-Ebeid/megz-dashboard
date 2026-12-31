@@ -1,3 +1,4 @@
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import Topbar from '@/components/Topbar';
@@ -54,17 +55,17 @@ async function LiveStats({ id, bg }) {
   const map = Object.fromEntries(week.rows.map((r) => [r.d, Number(r.messages)]));
   const series = Array.from({ length: 7 }, (_, i) => { const d = new Date(Date.now() - (6 - i) * 864e5).toISOString().slice(0, 10); return { label: d, value: map[d] || 0 }; });
   return (
-    <div className="card" style={{ marginBottom: 16 }}>
+    <AxCard className="card" style={{ marginBottom: 16 }}>
       <h2>🔴 مباشر الآن</h2>
       <div className="grid g3">
-        <div className="card stat"><div className="label">🟢 أونلاين دلوقتي</div><div className="value">{online != null ? fmt(online) : '—'}</div><div className="sub">من {fmt(info.ok ? info.data?.approximate_member_count : bg.member_count)} عضو</div></div>
-        <div className="card stat"><div className="label">💬 رسائل النهاردة</div><div className="value">{fmt(t.messages || 0)}</div><div className="sub">دخول {fmt(t.joins || 0)} · خروج {fmt(t.leaves || 0)}</div></div>
-        <div className="card stat"><div className="label">🔥 أنشط روم النهاردة</div><div className="value" style={{ fontSize: '1.3rem' }}>{chName ? `#${chName}` : '—'}</div><div className="sub">{top ? `${fmt(top.m)} رسالة` : 'لسه مفيش نشاط'}</div></div>
+        <AxCard className="card stat"><div className="label">🟢 أونلاين دلوقتي</div><div className="value">{online != null ? fmt(online) : '—'}</div><div className="sub">من {fmt(info.ok ? info.data?.approximate_member_count : bg.member_count)} عضو</div></AxCard>
+        <AxCard className="card stat"><div className="label">💬 رسائل النهاردة</div><div className="value">{fmt(t.messages || 0)}</div><div className="sub">دخول {fmt(t.joins || 0)} · خروج {fmt(t.leaves || 0)}</div></AxCard>
+        <AxCard className="card stat"><div className="label">🔥 أنشط روم النهاردة</div><div className="value" style={{ fontSize: '1.3rem' }}>{chName ? `#${chName}` : '—'}</div><div className="sub">{top ? `${fmt(top.m)} رسالة` : 'لسه مفيش نشاط'}</div></AxCard>
       </div>
       <h3 style={{ margin: '16px 0 8px' }}>💬 الرسائل آخر 7 أيام</h3>
       <Bars data={series} />
       <div style={{ marginTop: 10 }}><Link href={`/dashboard/${id}/stats`} className="btn sm ghost">كل الإحصائيات ←</Link></div>
-    </div>
+    </AxCard>
   );
 }
 
@@ -76,7 +77,7 @@ async function HealthCard({ id }) {
   const color = h.score >= 70 ? 'var(--green, #2ecc71)' : h.score >= 40 ? 'var(--gold, #f5b301)' : 'var(--red)';
   const parts = [['💬 النشاط', h.parts.activity], ['📈 النمو', h.parts.growth], ['🎙️ الصوت', h.parts.voice], ['🧭 الاتساع', h.parts.breadth], ['🛡️ الإشراف', h.parts.moderation]];
   return (
-    <div className="card" style={{ marginBottom: 16 }}>
+    <AxCard className="card" style={{ marginBottom: 16 }}>
       <h2>🩺 درجة صحة السيرفر</h2>
       <div style={{ display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap' }}>
         <div style={{ textAlign: 'center', minWidth: 110 }}>
@@ -101,7 +102,7 @@ async function HealthCard({ id }) {
           <ul style={{ margin: '6px 0 0', paddingInlineStart: 18 }}>{h.tips.map((t, i) => <li key={i} style={{ marginBottom: 4 }}>{t}</li>)}</ul>
         </div>
       )}
-    </div>
+    </AxCard>
   );
 }
 
@@ -117,7 +118,7 @@ async function SetupCompletion({ id }) {
   const pct = eligible.length ? Math.round((done.length / eligible.length) * 100) : 100;
   const color = pct >= 70 ? 'var(--green, #2ecc71)' : pct >= 40 ? 'var(--gold, #f5b301)' : 'var(--red)';
   return (
-    <div className="card" style={{ marginBottom: 16 }}>
+    <AxCard className="card" style={{ marginBottom: 16 }}>
       <h2>🧭 اكتمال الإعداد <span className="sub" style={{ fontSize: '.8rem', fontWeight: 400 }}>{done.length} من {eligible.length} خدمة اتظبطت</span></h2>
       <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
         <div style={{ textAlign: 'center', minWidth: 90 }}>
@@ -141,7 +142,7 @@ async function SetupCompletion({ id }) {
           )}
         </div>
       </div>
-    </div>
+    </AxCard>
   );
 }
 
@@ -192,22 +193,22 @@ async function Overview({ id, bg }) {
       <HealthCard id={id} />
       <LiveStats id={id} bg={bg} />
       <div className="grid g3">
-        {stats.map(([l, v]) => <div key={l} className="card stat"><div className="label">{l}</div><div className="value">{v}</div></div>)}
-        <div className="card stat"><div className="label">🎁 سحوبات شغالة</div><div className="value">{fmt(gws.rows[0].c)}</div></div>
-        <div className="card stat">
+        {stats.map(([l, v]) => <AxCard key={l} className="card stat"><div className="label">{l}</div><div className="value">{v}</div></AxCard>)}
+        <AxCard className="card stat"><div className="label">🎁 سحوبات شغالة</div><div className="value">{fmt(gws.rows[0].c)}</div></AxCard>
+        <AxCard className="card stat">
           <div className="label">🤖 حالة البوت</div>
           <div className="value" style={{ fontSize: '1.3rem' }}><span className={`badge ${online ? 'green' : 'red'}`}>{online ? 'متصل' : 'غير متصل'}</span></div>
           <div className="sub">{online ? `${b.ping}ms · شغال من ${uptime(b.started_at)}` : b ? `آخر ظهور ${ago(b.last_heartbeat)}` : 'لسه مبعتش إشارة'}</div>
-        </div>
+        </AxCard>
       </div>
-      <div className="card" style={{ marginTop: 16 }}>
+      <AxCard className="card" style={{ marginTop: 16 }}>
         <h2>✅ حالة الإعداد <span className="sub" style={{ fontSize: '.8rem', fontWeight: 400 }}>{doneN} من {checks.length}</span></h2>
         <div style={{ height: 6, borderRadius: 3, background: 'var(--panel2)', overflow: 'hidden', margin: '4px 0 8px' }}><div style={{ height: '100%', width: `${Math.round((doneN / checks.length) * 100)}%`, background: 'linear-gradient(90deg,var(--accent),var(--accent2))' }} /></div>
         {checks.map(([l, v, href, hint]) => (
           <div key={l} className="check"><span>{v ? '✅' : '⬜'} {l}{!v && hint ? <span className="sub" style={{ marginInlineStart: 8 }}>{hint}</span> : null}</span>{v ? <span className="st badge green">مفعّل</span> : <Link href={href} className="st btn sm">إعداد</Link>}</div>
         ))}
         <div style={{ marginTop: 14, display: 'flex', gap: 8, flexWrap: 'wrap' }}><Link href={`/dashboard/${id}/setup`} className="btn sm primary">🚀 الإعداد السريع</Link><Link href={`/dashboard/${id}?tab=settings`} className="btn sm">فتح الإعدادات</Link></div>
-      </div>
+      </AxCard>
     </>
   );
 }
@@ -228,7 +229,7 @@ async function Settings({ id }) {
   };
   return (
     <>
-      {!channels && <div className="card" style={{ marginBottom: 16, borderColor: 'var(--red)' }}>مقدرتش أجيب الرومات والرتب — اتأكد من DISCORD_BOT_TOKEN في إعدادات الداشبورد.</div>}
+      {!channels && <AxCard className="card" style={{ marginBottom: 16, borderColor: 'var(--red)' }}>مقدرتش أجيب الرومات والرتب — اتأكد من DISCORD_BOT_TOKEN في إعدادات الداشبورد.</AxCard>}
       <OwnerRecoveryCard guildId={id} />
       <SettingsForm guildId={id} initial={initial} textChannels={textChannels} categories={categories} roles={roleList} />
     </>
@@ -241,7 +242,7 @@ async function Channels({ id }) {
     q('SELECT channels_default_off FROM guild_settings WHERE guild_id=$1', [id]),
     getChannels(id),
   ]);
-  if (!chans) return <div className="card" style={{ borderColor: 'var(--red)' }}>مقدرتش أجيب الرومات — اتأكد من DISCORD_BOT_TOKEN في إعدادات الداشبورد.</div>;
+  if (!chans) return <AxCard className="card" style={{ borderColor: 'var(--red)' }}>مقدرتش أجيب الرومات — اتأكد من DISCORD_BOT_TOKEN في إعدادات الداشبورد.</AxCard>;
   const defaultOff = !!st?.channels_default_off;
   const saved = Object.fromEntries(rows.map((r) => [r.channel_id, r.services || []]));
   const cats = Object.fromEntries(chans.filter((c) => c.type === 4).map((c) => [c.id, c]));
@@ -259,7 +260,7 @@ async function Coverage({ id }) {
     getChannels(id),
     scanBindings(id).catch(() => ({ byChannel: {}, valuesByService: {} })),
   ]);
-  if (!chans) return <div className="card" style={{ borderColor: 'var(--red)' }}>مقدرتش أجيب الرومات — اتأكد من DISCORD_BOT_TOKEN في إعدادات الداشبورد.</div>;
+  if (!chans) return <AxCard className="card" style={{ borderColor: 'var(--red)' }}>مقدرتش أجيب الرومات — اتأكد من DISCORD_BOT_TOKEN في إعدادات الداشبورد.</AxCard>;
   const defaultOff = !!st?.channels_default_off;
   const saved = Object.fromEntries(rows.map((r) => [r.channel_id, r.services || []]));
   const cats = Object.fromEntries(chans.filter((c) => c.type === 4).map((c) => [c.id, c]));
@@ -306,12 +307,12 @@ async function Leaderboard({ id }) {
   const medal = (n) => ['🥇', '🥈', '🥉'][n] || n + 1;
   return (
     <>
-    <div className="card" style={{ marginBottom: 14 }}>
+    <AxCard className="card" style={{ marginBottom: 14 }}>
       <b>🔗 الصفحة العامة للمتصدرين</b>
       <div className="muted" style={{ marginTop: 4 }}>{pub ? <>مفعّلة. اللينك: <a href={`/lb/${id}`} target="_blank" rel="noreferrer"><code>{`/lb/${id}`}</code></a> (ضيف دومين الموقع قبله وشاركه).</> : <>مقفولة. فعّلها من <a href={`/dashboard/${id}/s/levels`}>إعدادات المستويات</a> (خيار «صفحة المتصدرين العامة»).</>}</div>
-    </div>
+    </AxCard>
     <div className="grid g2">
-      <div className="card">
+      <AxCard className="card">
         <h2>⭐ أعلى المستويات</h2>
         {!lv.rows.length ? <div className="empty">لسه مفيش نشاط.</div> : (
           <div className="table-wrap"><table><tbody>
@@ -320,8 +321,8 @@ async function Leaderboard({ id }) {
             ))}
           </tbody></table></div>
         )}
-      </div>
-      <div className="card">
+      </AxCard>
+      <AxCard className="card">
         <h2>💰 أغنى الأعضاء</h2>
         {!co.rows.length ? <div className="empty">لسه مفيش بيانات.</div> : (
           <div className="table-wrap"><table><tbody>
@@ -330,7 +331,7 @@ async function Leaderboard({ id }) {
             ))}
           </tbody></table></div>
         )}
-      </div>
+      </AxCard>
     </div>
     </>
   );
@@ -340,7 +341,7 @@ async function Warnings({ id }) {
   const { rows } = await q('SELECT * FROM warnings WHERE guild_id=$1 ORDER BY id DESC LIMIT 50', [id]);
   const names = await getUsers(rows.flatMap((r) => [r.user_id, r.mod_id]));
   return (
-    <div className="card">
+    <AxCard className="card">
       <h2>⚠️ آخر التحذيرات</h2>
       {!rows.length ? <div className="empty">مفيش تحذيرات 🎉</div> : (
         <div className="table-wrap"><table>
@@ -358,7 +359,7 @@ async function Warnings({ id }) {
           </tbody>
         </table></div>
       )}
-    </div>
+    </AxCard>
   );
 }
 
@@ -399,10 +400,10 @@ export default async function GuildPage({ params, searchParams }) {
           <Link href="/dashboard" className="btn ghost sm">→ كل السيرفرات</Link>
         </div>
         {!bg ? (
-          <div className="card empty">
+          <AxCard className="card empty">
             <p style={{ marginBottom: 14 }}>M̷e̷G̷z̷ مش موجود في السيرفر ده لسه.</p>
             <a className="btn primary" href={`/invite?guild_id=${g.id}`}>إضافة العيلة</a>
-          </div>
+          </AxCard>
         ) : (
           <>
             {tab === 'services' && <><p className="muted" style={{ margin: '0 0 14px' }}>الخدمات المجانية هنا، وخدمات الاشتراك 👑 تحكمها من زرار «خدمات الاشتراك» في السايد بار.</p><ServicesHub guildId={g.id} categories={CATEGORIES} services={Object.entries(SVC).filter(([key, v]) => serviceInScope('main', key) && !(!!plat && isPremium(plat, key)) && (!v.only || v.only.includes(g.id))).map(([key, v]) => ({ key, cat: v.cat, icon: v.icon, title: v.title, desc: v.desc, soon: !!v.soon, premium: false, locked: false }))} /></>}

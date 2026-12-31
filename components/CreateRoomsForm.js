@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useState } from 'react';
 
 export default function CreateRoomsForm({ guildId, categories }) {
@@ -34,7 +35,7 @@ export default function CreateRoomsForm({ guildId, categories }) {
 
   return (
     <>
-      <div className="card">
+      <AxCard className="card">
         <h2>➕ إنشاء الرومات</h2>
         <p className="muted" style={{ marginBottom: 14, fontSize: '.9rem' }}>
           اختار نوع الرومات وعددها وطريقة تسميتها، والبوت هيعملهم كلهم مرة واحدة (حد أقصى 50 روم في المرة).
@@ -81,7 +82,7 @@ export default function CreateRoomsForm({ guildId, categories }) {
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </div>
-      </div>
+      </AxCard>
 
       <div className="savebar">
         <span className={`msg ${msg ? (msg.ok ? 'ok' : 'err') : ''}`}>{msg?.t || 'الإنشاء بيتم بالبوت، فمحتاج صلاحية إدارة القنوات (Manage Channels).'}</span>
@@ -89,7 +90,7 @@ export default function CreateRoomsForm({ guildId, categories }) {
       </div>
 
       {result && (
-        <div className="card" style={{ marginTop: 16 }}>
+        <AxCard className="card" style={{ marginTop: 16 }}>
           <h2>نتيجة الإنشاء</h2>
           <p style={{ marginBottom: 10 }}>
             تم إنشاء <b>{result.created}</b> من <b>{result.results.length}</b> روم
@@ -120,7 +121,7 @@ export default function CreateRoomsForm({ guildId, categories }) {
               </div>
             </>
           )}
-        </div>
+        </AxCard>
       )}
     </>
   );

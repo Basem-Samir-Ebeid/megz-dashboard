@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -50,27 +51,27 @@ export default function PaymentForm({ guildId, plans, instapay, pending, rejecte
   if (!instapay.number) return <p className="muted">الدفع غير متاح حاليًا. تواصل مع مالك البوت.</p>;
   return (
     <div>
-      <div className="card" style={{ marginBottom: 12 }}>
+      <AxCard className="card" style={{ marginBottom: 12 }}>
         <div className="muted" style={{ fontSize: '.85rem' }}>حوّل على InstaPay للرقم:</div>
         <div style={{ fontSize: '1.4rem', fontWeight: 700, direction: 'ltr', textAlign: 'start' }}>{instapay.number}</div>
         {instapay.name && <div className="muted">باسم: {instapay.name}</div>}
         {instapay.note && <p className="muted" style={{ marginTop: 6 }}>{instapay.note}</p>}
-      </div>
+      </AxCard>
       {rejected && !done && !pending && (
-        <div className="card" style={{ textAlign: 'center', padding: '20px 16px', marginBottom: 12, borderColor: 'var(--danger, #e5484d)' }}>
+        <AxCard className="card" style={{ textAlign: 'center', padding: '20px 16px', marginBottom: 12, borderColor: 'var(--danger, #e5484d)' }}>
           <div style={{ fontSize: '2rem' }}>❌</div>
           <h3 style={{ margin: '8px 0 4px' }}>تم الرفض</h3>
           <p className="muted" style={{ margin: 0 }}>الرجاء التأكد من التحويل والإيصال المرفق، ثم أعد إرسال الطلب برقم العملية وصورة الإيصال الصحيحين.</p>
           {rejected.note ? <p style={{ marginTop: 8, fontSize: '.9rem' }}>ملاحظة المراجعة: {rejected.note}</p> : null}
-        </div>
+        </AxCard>
       )}
       {done || pending ? (
-        <div className="card" style={{ textAlign: 'center', padding: '22px 16px' }}>
+        <AxCard className="card" style={{ textAlign: 'center', padding: '22px 16px' }}>
           <div style={{ fontSize: '2.2rem' }}>✅</div>
           <h3 style={{ margin: '8px 0 4px' }}>تم الإرسال بنجاح</h3>
           <p className="muted" style={{ margin: 0 }}>استلمنا بيانات التحويل وإيصاله{pending ? ` (طلب #${pending.id})` : ''}. انتظر التفعيل، هيتم بعد مراجعة التحويل وهيوصلك إشعار أول ما الاشتراك يشتغل.</p>
           <p style={{ marginTop: 10 }}><span className="badge">بانتظار التفعيل</span></p>
-        </div>
+        </AxCard>
       ) : (
         <>
           <div className="item-grid">

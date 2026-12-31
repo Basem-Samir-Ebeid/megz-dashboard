@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useRef, useState } from 'react';
 import { ask } from './Dialog';
 
@@ -74,7 +75,7 @@ export default function BadgeGrant({ guildId }) {
   const ownedSet = new Set(owned);
   const sel = BADGES.find((b) => b[0] === badge);
   return (
-    <div className="card" style={{ marginTop: 16 }}>
+    <AxCard className="card" style={{ marginTop: 16 }}>
       <h2>🎖️ منح وسحب الشارات يدويًا</h2>
       <div className="hint" style={{ marginBottom: 10 }}>
         اختار عضو وشارة وامنحها أو اسحبها بنفسك. المنح بيعلن عنه البوت بنفس إعدادات الإعلان فوق،
@@ -139,6 +140,6 @@ export default function BadgeGrant({ guildId }) {
           </tbody></table></div>
         </>
       )}
-    </div>
+    </AxCard>
   );
 }

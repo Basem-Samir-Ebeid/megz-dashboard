@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useCallback, useEffect, useState } from 'react';
 
 // باقات الوكالات: العميل يدفع فاتورة InstaPay واحدة للباقة كلها من هنا،
@@ -57,7 +58,7 @@ export function AgencyCheckout() {
   }
 
   return (
-    <div className="card">
+    <AxCard className="card">
       <h2 style={{ marginTop: 0 }}>🏢 باقات الوكالات</h2>
       <p className="muted">
         باقة واحدة بتغطي كل سيرفراتك بفاتورة واحدة: حوّل InstaPay مرة واحدة،
@@ -95,7 +96,7 @@ export function AgencyCheckout() {
           )}
         </div>
       ))}
-    </div>
+    </AxCard>
   );
 }
 
@@ -124,7 +125,7 @@ export function AgencyAdmin() {
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
   return (
-    <div className="card">
+    <AxCard className="card">
       <h2 style={{ marginTop: 0 }}>🏢 باقات الوكالات (للمالك)</h2>
       <p className="muted">
         أنشئ باقة تغطي N سيرفر بفاتورة InstaPay واحدة. العميل بيدفع من صفحة /agency،
@@ -178,6 +179,6 @@ export function AgencyAdmin() {
           </button>
         </div>
       ))}
-    </div>
+    </AxCard>
   );
 }

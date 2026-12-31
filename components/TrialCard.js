@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -20,7 +21,7 @@ export default function TrialCard({ guildId, isOwner, trialUsed, hasSub }) {
     setBusy(false);
   }
   return (
-    <div className="card" style={{ marginBottom: 16 }}>
+    <AxCard className="card" style={{ marginBottom: 16 }}>
       <h2>🎁 تجربة مجانية 7 أيام</h2>
       {trialUsed ? (
         <p className="muted">السيرفر ده استخدم التجربة المجانية قبل كده — التجربة مرة واحدة بس لكل سيرفر.</p>
@@ -33,6 +34,6 @@ export default function TrialCard({ guildId, isOwner, trialUsed, hasSub }) {
       ) : (
         <p className="muted">مالك السيرفر يقدر يفعّل تجربة مجانية 7 أيام لكل الخدمات المدفوعة من هنا — مرة واحدة بس لكل سيرفر.</p>
       )}
-    </div>
+    </AxCard>
   );
 }

@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useState } from 'react';
 import { ask } from './Dialog';
 
@@ -22,7 +23,7 @@ export default function CoinsAdmin({ call }) {
     if (r) { setAmount(''); setNote(''); look(uid); loadTop(); }
   }
   return (
-    <div className="card">
+    <AxCard className="card">
       <h3>عملات المستخدمين</h3>
       <p className="muted">بتعدّل رصيد أي مستخدم للبوت (حسابك أو غيرك) بالـDiscord ID. كل تعديل بيتسجّل في الدفتر مع ملاحظة.</p>
       <div className="btns" style={{ margin: '10px 0' }}>
@@ -70,6 +71,6 @@ export default function CoinsAdmin({ call }) {
           ))}
         </div>
       )}
-    </div>
+    </AxCard>
   );
 }
