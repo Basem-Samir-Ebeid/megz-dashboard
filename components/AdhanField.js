@@ -1,4 +1,5 @@
 'use client';
+import { AxFileInput } from './AstryxFields';
 import { useEffect, useRef, useState } from 'react';
 
 const MAX_SECONDS = 300, MAX_BYTES = 12 * 1024 * 1024;
@@ -76,7 +77,7 @@ export default function AdhanField({ guildId, f, value, onChange }) {
         </div>
       ) : (
         <div className="item-actions" style={{ justifyContent: 'flex-start' }}>
-          <input ref={fileRef} type="file" accept="audio/*" disabled={busy} onChange={up} />
+          <AxFileInput type="file" accept="audio/*" disabled={busy} onChange={up} />
         </div>
       )}
       {value && !cur && !busy && <div className="muted" style={{ fontSize: '.8rem' }}>الملف المربوط مش موجود، ارفع ملف جديد.</div>}

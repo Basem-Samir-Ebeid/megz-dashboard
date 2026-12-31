@@ -1,5 +1,5 @@
 'use client';
-import { AxSelect, AxTable, AxTextArea, AxTextInput } from './AstryxFields';
+import { AxSelect, AxTable, AxTextArea, AxTextInput, AxDateTimeInput, AxColorInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useState } from 'react';
 import { ask } from './Dialog';
@@ -46,7 +46,7 @@ export default function ScheduledForm({ guildId, channels }) {
         <div className="item-grid">
           <div className="field"><label className="lbl">الروم</label>
             <AxSelect value={f.channel_id} onChange={(e) => setF({ ...f, channel_id: e.target.value })}>{channels.map((c) => <option key={c.id} value={c.id}>#{c.name}</option>)}</AxSelect></div>
-          <div className="field"><label className="lbl">التاريخ والوقت (بتوقيت جهازك)</label><input type="datetime-local" value={f.when} onChange={(e) => setF({ ...f, when: e.target.value })} /></div>
+          <div className="field"><label className="lbl">التاريخ والوقت (بتوقيت جهازك)</label><AxDateTimeInput type="datetime-local" value={f.when} onChange={(e) => setF({ ...f, when: e.target.value })} /></div>
           <div className="field"><label className="lbl">التكرار</label>
             <AxSelect value={f.repeat} onChange={(e) => setF({ ...f, repeat: e.target.value })}>{Object.entries(REP).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</AxSelect></div>
         </div>
@@ -54,7 +54,7 @@ export default function ScheduledForm({ guildId, channels }) {
         <h3 className="sec">إمبد (اختياري)</h3>
         <div className="item-grid">
           <div className="field"><label className="lbl">العنوان</label><AxTextInput type="text" maxLength={250} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
-          <div className="field"><label className="lbl">اللون</label><input type="color" value={f.color} onChange={(e) => setF({ ...f, color: e.target.value })} /></div>
+          <div className="field"><label className="lbl">اللون</label><AxColorInput type="color" value={f.color} onChange={(e) => setF({ ...f, color: e.target.value })} /></div>
         </div>
         <div className="field"><label className="lbl">الوصف</label><AxTextArea maxLength={3500} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></div>
         <div className="hint">المنشن (@everyone والرتب) متعطّل. البوت بيفحص كل 20 ثانية تقريبًا، فالإرسال ممكن يتأخر لحد نص دقيقة.</div>

@@ -1,5 +1,5 @@
 'use client';
-import { AxSelect, AxTable, AxTextArea, AxTextInput } from './AstryxFields';
+import { AxSelect, AxTable, AxTextArea, AxTextInput, AxRangeInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useRef, useState } from 'react';
 import { ask } from './Dialog';
@@ -105,7 +105,7 @@ export default function MusicControl({ guildId }) {
             </div>
             <div className="item-grid" style={{ marginTop: 14 }}>
               <div className="field"><label className="lbl">الصوت: {volume}%</label>
-                <input type="range" min="1" max="100" value={volume}
+                <AxRangeInput type="range" min="1" max="100" value={volume}
                   onChange={(e) => { const v = Number(e.target.value); setVol(v); clearTimeout(volTimer.current); volTimer.current = setTimeout(() => { act('volume', { value: v }); setTimeout(() => setVol(null), 4000); }, 500); }} /></div>
               <div className="field"><label className="lbl">التكرار</label>
                 <AxSelect value={st.repeat ?? 0} onChange={(e) => act('loop', { value: ['off', 'track', 'queue'][Number(e.target.value)] })}>

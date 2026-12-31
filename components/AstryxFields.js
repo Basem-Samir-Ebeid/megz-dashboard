@@ -11,6 +11,12 @@ import { TextArea } from '@astryxdesign/core/TextArea';
 import { Selector } from '@astryxdesign/core/Selector';
 import { MultiSelector } from '@astryxdesign/core/MultiSelector';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
+import { Switch } from '@astryxdesign/core/Switch';
+import { FileInput } from '@astryxdesign/core/FileInput';
+import { Slider } from '@astryxdesign/core/Slider';
+import { DateTimeInput } from '@astryxdesign/core/DateTimeInput';
+import { TimeInput } from '@astryxdesign/core/TimeInput';
+import { ToggleButton } from '@astryxdesign/core/ToggleButton';
 import { Table, TableHeader, TableBody, TableFooter, TableRow, TableCell, TableHeaderCell } from '@astryxdesign/core/Table';
 
 const fakeEvent = (value, checked) => {
@@ -181,4 +187,104 @@ export function AxTable(props) {
   const body = hasSection ? convertTableNode(children, false) : <TableBody>{convertTableNode(children, false)}</TableBody>;
   const table = <Table hasHover dividers="rows">{body}</Table>;
   return (className || style) ? <div className={className} style={style}>{table}</div> : table;
+}
+
+// المرحلة الخامسة Astryx (2026-12-31): مفاتيح تبديل وملفات ومدى وتاريخ-وقت
+// ووقت بمكوّنات Astryx الفعلية، ولون مغلف بثيمه (لا مكوّن منتقي لون في
+// Astryx 0.7.36) بنفس حدث e.target.value/files حتى لا يتغير منطق الحفظ.
+export function AxSwitchInput(props) {
+  const { checked, defaultChecked, onChange, disabled, name } = props;
+  const [inner, setInner] = useState(!!defaultChecked);
+  const controlled = checked !== undefined;
+  return (
+    <Switch label={labelOf(props)} isLabelHidden
+      value={controlled ? !!checked : inner}
+      onChange={(v) => { if (!controlled) setInner(v); onChange?.(fakeEvent(undefined, v)); }}
+      isDisabled={!!disabled} htmlName={name} />
+  );
+}
+
+export function AxFileInput(props) {
+  const { onChange, accept, disabled, className, style, multiple, name } = props;
+  const [file, setFile] = useState(null);
+  return (
+    <FileInput label={labelOf(props)} isLabelHidden value={file}
+      onChange={(f) => {
+        setFile(f);
+        const files = f == null ? [] : (Array.isArray(f) ? f : [f]);
+        const ev = fakeEvent('');
+        ev.target.files = files; ev.currentTarget.files = files;
+        onChange?.(ev);
+      }}
+      accept={accept} isMultiple={!!multiple} isDisabled={!!disabled} htmlName={name}
+      placeholder="اختر ملفًا"
+      containerClassName={className} containerStyle={containerStyle(props)} />
+  );
+}
+
+export function AxRangeInput(props) {
+  const { value, defaultValue, onChange, min = 0, max = 100, step = 1, disabled, className, name } = props;
+  const [inner, setInner] = useState(Number(defaultValue ?? min));
+  const controlled = value !== undefined;
+  const cur = controlled ? Number(value) : inner;
+  return (
+    <Slider label={labelOf(props)} isLabelHidden value={Number.isFinite(cur) ? cur : Number(min)}
+      min={Number(min)} max={Number(max)} step={Number(step)}
+      onChange={(v) => { if (!controlled) setInner(v); onChange?.(fakeEvent(String(v))); }}
+      isDisabled={!!disabled} htmlName={name} valueDisplay="none" width="100%"
+      containerClassName={className} containerStyle={containerStyle(props)} />
+  );
+}
+
+export function AxDateTimeInput(props) {
+  const { value, defaultValue, onChange, disabled, className, name, required } = props;
+  const [inner, setInner] = useState(defaultValue || undefined);
+  const controlled = value !== undefined;
+  const cur = controlled ? (value || undefined) : inner;
+  return (
+    <DateTimeInput label={labelOf(props)} isLabelHidden value={cur} hasClear
+      onChange={(v) => { if (!controlled) setInner(v); onChange?.(fakeEvent(v || '')); }}
+      isDisabled={!!disabled} isRequired={!!required} width="100%"
+      containerClassName={className} containerStyle={containerStyle(props)} />
+  );
+}
+
+export function AxTimeInput(props) {
+  const { value, defaultValue, onChange, disabled, className, required } = props;
+  const [inner, setInner] = useState(defaultValue || undefined);
+  const controlled = value !== undefined;
+  const cur = controlled ? (value || undefined) : inner;
+  return (
+    <TimeInput label={labelOf(props)} isLabelHidden value={cur}
+      onChange={(v) => { if (!controlled) setInner(v); onChange?.(fakeEvent(v || '')); }}
+      isDisabled={!!disabled} isRequired={!!required}
+      containerClassName={className} containerStyle={containerStyle(props)} />
+  );
+}
+
+// منتقي اللون: لا مقابل في Astryx، فالعنصر الأصلي مغلف بتوكنز الثيم
+// (حدود ونصف قطر وخلفية لوحة) مع عرض قيمة hex، ونفس حدث التغيير.
+export function AxColorInput(props) {
+  const { value, defaultValue, onChange, disabled, className, style, title, name } = props;
+  const [inner, setInner] = useState(defaultValue || '#7c5cff');
+  const controlled = value !== undefined;
+  const cur = controlled ? (value || '#7c5cff') : inner;
+  return (
+    <span className={className} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, ...(style || {}) }}>
+      <input type="color" value={cur} disabled={disabled} title={title} name={name}
+        aria-label={labelOf(props)}
+        onChange={(e) => { if (!controlled) setInner(e.target.value); onChange?.(e); }}
+        style={{ width: 56, height: 36, minWidth: 56, padding: 3, border: '1px solid var(--border)', borderRadius: 'var(--r-sm, 8px)', background: 'var(--panel2)', cursor: disabled ? 'not-allowed' : 'pointer' }} />
+      <code dir="ltr" style={{ fontSize: '.8rem', color: 'var(--muted)' }}>{cur}</code>
+    </span>
+  );
+}
+
+// شرائح اختيار متعدد: ToggleButton من Astryx بدل label.chip بمربع مخفي،
+// بنفس حالة الاختيار ودالة التبديل.
+export function AxChipToggle({ label, checked, onChange, disabled }) {
+  return (
+    <ToggleButton label={String(label)} size="sm" isPressed={!!checked} isDisabled={!!disabled}
+      onPressedChange={() => onChange?.(fakeEvent(undefined, !checked))} />
+  );
 }

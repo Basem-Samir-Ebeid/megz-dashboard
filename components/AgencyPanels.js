@@ -1,5 +1,5 @@
 'use client';
-import { AxNumberInput, AxSelect, AxTextArea, AxTextInput } from './AstryxFields';
+import { AxNumberInput, AxSelect, AxTextArea, AxTextInput, AxFileInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -85,7 +85,7 @@ export function AgencyCheckout() {
                   onChange={(e) => setForm((s) => ({ ...s, [b.id]: { ...s[b.id], reference: e.target.value } }))} />
               </label>
               <label>صورة الإيصال
-                <input type="file" accept="image/png,image/jpeg,image/webp" style={{ width: '100%' }}
+                <AxFileInput type="file" accept="image/png,image/jpeg,image/webp" style={{ width: '100%' }}
                   onChange={(e) => onReceipt(b.id, e.target.files?.[0])} />
               </label>
               <div>

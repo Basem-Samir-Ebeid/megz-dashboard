@@ -1,5 +1,5 @@
 'use client';
-import { AxCheckbox, AxNumberInput, AxSelect, AxTable, AxTextArea, AxTextInput } from './AstryxFields';
+import { AxCheckbox, AxNumberInput, AxSelect, AxTable, AxTextArea, AxTextInput, AxDateTimeInput, AxSwitchInput, AxChipToggle } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -335,13 +335,13 @@ function PlanCard({ plan, services, call, supportRoles = [], platform = {} }) {
         ) : (
           <AxTextInput type="text" dir="ltr" placeholder="ID الرتبة (حدد سيرفر الدعم في الإعدادات الأول)" value={f.role_id || ''} onChange={(e) => set('role_id')(e.target.value)} />
         )}</div>
-      <div className="row"><b>تشمل كل الخدمات المدفوعة</b><label className="switch"><input type="checkbox" checked={all} onChange={(e) => set('features')(e.target.checked ? ['*'] : [])} /><span /></label></div>
+      <div className="row"><b>تشمل كل الخدمات المدفوعة</b><AxSwitchInput type="checkbox" checked={all} onChange={(e) => set('features')(e.target.checked ? ['*'] : [])} /></div>
       {!all && (() => {
         const isPrem = (k) => !!platform.all_premium || (platform.premium_services || []).includes(k);
         const prem = services.filter((s) => isPrem(s.key));
         const free = services.filter((s) => !isPrem(s.key));
         const chip = (s) => (
-          <label key={s.key} className={`chip ${f.features.includes(s.key) ? 'on' : ''}`}><input type="checkbox" checked={f.features.includes(s.key)} onChange={() => toggle(s.key)} />{s.icon} {s.title}</label>
+          <AxChipToggle key={s.key} label={`${s.icon} ${s.title}`} checked={f.features.includes(s.key)} onChange={() => toggle(s.key)} />
         );
         const chosen = prem.filter((s) => f.features.includes(s.key)).length;
         return (
@@ -355,8 +355,8 @@ function PlanCard({ plan, services, call, supportRoles = [], platform = {} }) {
           </div>
         );
       })()}
-      <div className="row"><b>خطة مميزة (بادج الأفضل قيمة)</b><label className="switch"><input type="checkbox" checked={!!f.highlighted} onChange={(e) => set('highlighted')(e.target.checked)} /><span /></label></div>
-      <div className="row"><b>الخطة ظاهرة للمستخدمين</b><label className="switch"><input type="checkbox" checked={f.active !== false} onChange={(e) => set('active')(e.target.checked)} /><span /></label></div>
+      <div className="row"><b>خطة مميزة (بادج الأفضل قيمة)</b><AxSwitchInput type="checkbox" checked={!!f.highlighted} onChange={(e) => set('highlighted')(e.target.checked)} /></div>
+      <div className="row"><b>الخطة ظاهرة للمستخدمين</b><AxSwitchInput type="checkbox" checked={f.active !== false} onChange={(e) => set('active')(e.target.checked)} /></div>
       <div className="item-actions" style={{ justifyContent: 'flex-start' }}>
         <button className="btn primary sm" onClick={() => call('save_plan', f)}>{plan.id ? 'حفظ' : 'إضافة'}</button>
         {plan.id && <button className="btn sm ghost" onClick={async () => (await ask('تحذف الخطة وكل الاشتراكات عليها؟')) && call('delete_plan', { id: plan.id })}>🗑️ حذف</button>}
@@ -376,7 +376,7 @@ function Services({ services, platform, call }) {
       <h2>إيه اللي بإشتراك وإيه المجاني؟</h2>
       <div className="row">
         <div><b>كل الخدمات بإشتراك</b><div className="hint muted" style={{ fontSize: '.8rem' }}>لو شغّلتها، كل الخدمات بتتقفل لغير المشتركين بغض النظر عن الاختيارات تحت.</div></div>
-        <label className="switch"><input type="checkbox" checked={allPrem} onChange={(e) => setAllPrem(e.target.checked)} /><span /></label>
+        <AxSwitchInput type="checkbox" checked={allPrem} onChange={(e) => setAllPrem(e.target.checked)} />
       </div>
       <div className="item-actions" style={{ justifyContent: 'flex-start' }}>
         <button className="btn sm" onClick={() => { setAllPrem(false); setPrem([]); }}>كل الخدمات مجانية</button>
@@ -390,9 +390,7 @@ function Services({ services, platform, call }) {
           <tr key={`h-${ck}`}><td colSpan={3} style={{ fontWeight: 700, background: 'var(--card2, rgba(127,127,127,.08))' }}>{cl}</td></tr>,
           ...list.map((s) => (
             <tr key={s.key}><td>{s.icon} {s.title}{disabled.includes(s.key) ? <span className="badge red" style={{ marginInlineStart: 6 }}>⛔ معطّلة عامًا</span> : null}</td>
-              <td style={{ textAlign: 'center' }}><label className="switch" style={{ display: 'inline-block' }}>
-                <input type="checkbox" checked={allPrem || prem.includes(s.key)} disabled={allPrem} onChange={() => toggle(s.key)} /><span />
-              </label></td>
+              <td style={{ textAlign: 'center' }}><AxSwitchInput type="checkbox" checked={allPrem || prem.includes(s.key)} disabled={allPrem} onChange={() => toggle(s.key)} /></td>
               <td style={{ textAlign: 'center' }}><label className="switch danger" style={{ display: 'inline-block' }} title="تعطيل عام">
                 <input type="checkbox" checked={disabled.includes(s.key)} onChange={() => toggleDisabled(s.key)} /><span style={disabled.includes(s.key) ? { background: '#c0392b' } : undefined} />
               </label></td></tr>
@@ -634,7 +632,7 @@ function Settings({ platform, call, roleGrants = [], loginLog = [], adminRoles =
       <h2 style={{ marginTop: 16 }}>وضع الصيانة</h2>
       <div className="row">
         <div><b>تفعيل وضع الصيانة</b><div className="hint muted" style={{ fontSize: '.8rem' }}>بيظهر شريط صيانة في الصفحة الرئيسية ولوحات السيرفرات، والبوت بيرد على أوامر الأعضاء برسالة الصيانة (أوامرك إنت كمالك بتشتغل عادي).</div></div>
-        <label className="switch"><input type="checkbox" checked={!!f.maintenance_on} onChange={(e) => setF({ ...f, maintenance_on: e.target.checked })} /><span /></label>
+        <AxSwitchInput type="checkbox" checked={!!f.maintenance_on} onChange={(e) => setF({ ...f, maintenance_on: e.target.checked })} />
       </div>
       <div className="field"><label className="lbl">رسالة الصيانة</label>
         <AxTextInput type="text" maxLength={300} placeholder="مثال: البوت في صيانة دلوقتي، هنرجع خلال ساعات 🙏" value={f.maintenance_msg} onChange={(e) => setF({ ...f, maintenance_msg: e.target.value })} />
@@ -752,7 +750,7 @@ function Announcements({ list, call, platform = {}, botGuilds = [] }) {
         {chErr && <div className="hint">⚠️ مقدرتش أجيب رومات السيرفر ده — اتأكد إن البوت لسه موجود فيه وحاول تاني.</div>}
         <div className="row" style={{ marginTop: 12 }}>
           <div><b>إنشاء روم إعلانات تلقائياً</b><div className="hint muted" style={{ fontSize: '.8rem' }}>لو سيرفر مفيهوش روم إعلانات، البوت ينشئ روم «📣・إعلانات» لوحده ويستخدمها للإعلانات (محتاج صلاحية إدارة الرومات في السيرفر). مفعّل افتراضياً.</div></div>
-          <label className="switch"><input type="checkbox" checked={autoCreate} onChange={(e) => setAutoCreate(e.target.checked)} /><span /></label>
+          <AxSwitchInput type="checkbox" checked={autoCreate} onChange={(e) => setAutoCreate(e.target.checked)} />
         </div>
         <button className="btn primary" onClick={() => call('save_settings', { announce_guild_id: gid, announce_channel_id: cid, announce_autocreate: autoCreate })}>حفظ</button>
         <p className="muted" style={{ marginTop: 10 }}>إزاي البوت بيختار الروم تلقائياً؟ في كل سيرفر بيدوّر على روم اسمها باين إنه للإعلانات (زي «إعلانات» أو announcements أو أخبار/news) وبيبعت فيها. لو ملقاش روم كده ومفتاح الإنشاء التلقائي مفعّل، بينشئ روم «📣・إعلانات» جديدة؛ ولو الإنشاء مش مفعّل أو فشل، بيستخدم روم النظام بتاعة السيرفر، وبعدها رسالة خاصة لمالك السيرفر. والروم اللي اخترتها فوق بتتقدّم على كل ده في السيرفر المختار بس.</p>
@@ -762,7 +760,7 @@ function Announcements({ list, call, platform = {}, botGuilds = [] }) {
         <p className="muted" style={{ marginBottom: 10 }}>البوت هيبعت الإعلان في كل سيرفر موجود فيه، في روم إعلانات واحدة مخصصة لكل سيرفر (بيكتشفها من اسمها أو بينشئ «📣・إعلانات» لو الإنشاء التلقائي مفعّل، وخاص لمالك السيرفر لو مفيش روم مناسبة). الإرسال بيتم خلال ثواني من الحفظ.</p>
         <div className="field"><label className="lbl">العنوان</label><AxTextInput type="text" maxLength={120} placeholder="مثال: تحديث جديد في M̷e̷G̷z̷ 🎉" value={title} onChange={(e) => setTitle(e.target.value)} /></div>
         <div className="field"><label className="lbl">النص</label><AxTextArea rows={4} maxLength={2000} placeholder="اكتب نص الإعلان…" value={body} onChange={(e) => setBody(e.target.value)} /></div>
-        <div className="field"><label className="lbl">الإرسال في وقت معين (اختياري — فاضي = فورًا)</label><input type="datetime-local" value={sendAt} onChange={(e) => setSendAt(e.target.value)} /></div>
+        <div className="field"><label className="lbl">الإرسال في وقت معين (اختياري — فاضي = فورًا)</label><AxDateTimeInput type="datetime-local" value={sendAt} onChange={(e) => setSendAt(e.target.value)} /></div>
         <button className="btn primary" disabled={!title.trim()} onClick={send}>📣 إرسال الإعلان</button>
       </AxCard>
       <AxCard className="card">
@@ -861,9 +859,9 @@ function UserGrants({ grants, services, call, onProfile }) {
           <div className="field"><label className="lbl">المدة (أيام، فاضي = دايم)</label><AxNumberInput type="number" min="1" value={g.days} onChange={(e) => setG({ ...g, days: e.target.value })} /></div>
           <div className="field"><label className="lbl">ملاحظة</label><AxTextInput type="text" maxLength={120} value={g.note} onChange={(e) => setG({ ...g, note: e.target.value })} /></div>
         </div>
-        <div className="row"><b>كل الخدمات المدفوعة</b><label className="switch"><input type="checkbox" checked={g.all} onChange={(e) => setG({ ...g, all: e.target.checked })} /><span /></label></div>
+        <div className="row"><b>كل الخدمات المدفوعة</b><AxSwitchInput type="checkbox" checked={g.all} onChange={(e) => setG({ ...g, all: e.target.checked })} /></div>
         {!g.all && <div className="chips" style={{ margin: '8px 0' }}>{services.map((s) => (
-          <label key={s.key} className={`chip ${g.services.includes(s.key) ? 'on' : ''}`}><input type="checkbox" checked={g.services.includes(s.key)} onChange={() => toggle(s.key)} />{s.icon} {s.title}</label>
+          <AxChipToggle key={s.key} label={`${s.icon} ${s.title}`} checked={g.services.includes(s.key)} onChange={() => toggle(s.key)} />
         ))}</div>}
         <button className="btn primary" disabled={!g.user_id.trim()} onClick={() => call('grant_user', { ...g, services: g.all ? ['*'] : g.services })}>حفظ</button>
       </AxCard>
@@ -1482,7 +1480,7 @@ function Growth({ extra, monthly = [], call, role = 'owner' }) {
           <h2>📌 مهام داخلية</h2>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
             <AxTextInput type="text" value={task.title} onChange={(e) => setTask({ ...task, title: e.target.value })} placeholder="مهمة جديدة…" maxLength={300} style={{ flex: '1 1 180px' }} />
-            <input type="datetime-local" value={task.due_at} onChange={(e) => setTask({ ...task, due_at: e.target.value })} title="معاد التذكير" />
+            <AxDateTimeInput type="datetime-local" value={task.due_at} onChange={(e) => setTask({ ...task, due_at: e.target.value })} title="معاد التذكير" />
             <button type="button" className="btn sm primary" disabled={!task.title.trim()} onClick={async () => {
               const j = await call('add_task', { title: task.title.trim(), due_at: task.due_at || null });
               if (j) setTask({ title: '', due_at: '' });

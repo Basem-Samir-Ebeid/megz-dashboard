@@ -1,5 +1,5 @@
 'use client';
-import { AxTextArea, AxTextInput } from './AstryxFields';
+import { AxTextArea, AxTextInput, AxColorInput } from './AstryxFields';
 import { useRef } from 'react';
 import ImageUrlInput from './ImageUrlInput';
 
@@ -54,7 +54,7 @@ export default function MessageEditor({ f, value, onChange, guildName, guildId }
             <div key={i} className="embed-form">
               <div className="embed-head">
                 <b>أمبد {i + 1}</b>
-                <input type="color" value={e.color || '#7c5cff'} onChange={(ev) => setEmbed(i, 'color', ev.target.value)} title="اللون" />
+                <AxColorInput type="color" value={e.color || '#7c5cff'} onChange={(ev) => setEmbed(i, 'color', ev.target.value)} title="اللون" />
                 <button className="btn sm ghost" onClick={() => onChange({ ...m, embeds: embeds.filter((_, n) => n !== i) })}>🗑️</button>
               </div>
               <AxTextInput type="text" maxLength={256} placeholder="العنوان" value={e.title || ''} onChange={(ev) => setEmbed(i, 'title', ev.target.value)} />

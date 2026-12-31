@@ -1,5 +1,5 @@
 'use client';
-import { AxSelect, AxTable, AxTextArea, AxTextInput } from './AstryxFields';
+import { AxSelect, AxTable, AxTextArea, AxTextInput, AxColorInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useState } from 'react';
 import MessagePreview from './MessagePreview';
@@ -64,7 +64,7 @@ export default function SendForm({ guildId, channels }) {
         <h3 className="sec">إمبد (اختياري)</h3>
         <div className="item-grid">
           <div className="field"><label className="lbl">العنوان</label><AxTextInput type="text" maxLength={250} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
-          <div className="field"><label className="lbl">اللون</label><input type="color" value={f.color} onChange={(e) => setF({ ...f, color: e.target.value })} /></div>
+          <div className="field"><label className="lbl">اللون</label><AxColorInput type="color" value={f.color} onChange={(e) => setF({ ...f, color: e.target.value })} /></div>
         </div>
         <div className="field"><label className="lbl">الوصف</label>
           <AxTextArea maxLength={3500} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></div>
