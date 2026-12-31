@@ -1,5 +1,5 @@
 'use client';
-import { AxTable, AxTextInput } from './AstryxFields';
+import { AxTable, AxTextInput, AxChipToggle } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -37,7 +37,7 @@ export default function StaffForm({ guildId, sections, staff }) {
           <div className="field"><label className="lbl">ملاحظة (اختياري)</label><AxTextInput type="text" maxLength={80} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></div>
         </div>
         <div className="field"><label className="lbl">الأقسام المسموحة</label>
-          <div className="chips">{sections.map(([k, l]) => <label key={k} className={`chip ${f.sections.includes(k) ? 'on' : ''}`}><input type="checkbox" checked={f.sections.includes(k)} onChange={() => toggle(k)} />{l}</label>)}</div></div>
+          <div className="chips">{sections.map(([k, l]) => <AxChipToggle key={k} label={l} checked={f.sections.includes(k)} onChange={() => toggle(k)} />)}</div></div>
         <div className="hint">تحذير: «إرسال رسالة» و«رسائل مجدولة» و«تحكم الموسيقى» بتخلّي الشخص يتصرف بالبوت في السيرفر، فاديهم لحد تثق فيه.</div>
         <button className="btn primary" disabled={busy || !f.user_id} onClick={() => call(f)}>حفظ</button>
         {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 8 }}>{msg.t}</div>}

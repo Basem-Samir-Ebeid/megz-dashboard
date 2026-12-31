@@ -1,5 +1,5 @@
 'use client';
-import { AxCheckbox, AxTable } from './AstryxFields';
+import { AxCheckbox, AxTable, AxSwitchInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useState } from 'react';
 
@@ -51,7 +51,7 @@ export default function ChannelsForm({ guildId, services, channels, initial, def
             <b>الرومات الجديدة تبدأ مقفولة</b>
             <div className="muted" style={{ fontSize: '.8rem' }}>لو شغّلتها، أي روم تعمله بعد كده مش هيشتغل فيه أي خدمة لحد ما تفعّلها.</div>
           </div>
-          <label className="switch"><input type="checkbox" checked={defOff} onChange={(e) => setDefOff(e.target.checked)} /><span /></label>
+          <AxSwitchInput type="checkbox" checked={defOff} onChange={(e) => setDefOff(e.target.checked)} />
         </div>
       </AxCard>
 

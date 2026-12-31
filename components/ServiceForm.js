@@ -1,5 +1,5 @@
 'use client';
-import { AxNumberInput, AxSelect, AxTextArea, AxTextInput } from './AstryxFields';
+import { AxNumberInput, AxSelect, AxTextArea, AxTextInput, AxFileInput, AxColorInput, AxTimeInput, AxSwitchInput, AxChipToggle } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { Button as AxButton } from '@astryxdesign/core/Button';
 import { Switch as AxSwitch } from '@astryxdesign/core/Switch';
@@ -23,9 +23,7 @@ function ChipsPicker({ f, value, onChange, items }) {
     <div className="field"><label className="lbl">{f.label}</label>
       <div className="chips">
         {items.map((r) => (
-          <label key={r.id} className={`chip ${cur.has(r.id) ? 'on' : ''}`}>
-            <input type="checkbox" checked={cur.has(r.id)} onChange={() => toggle(r.id)} />{cur.has(r.id) ? "✓ " : ""}{r.name}
-          </label>
+          <AxChipToggle key={r.id} label={`${cur.has(r.id) ? '✓ ' : ''}${r.name}`} checked={cur.has(r.id)} onChange={() => toggle(r.id)} />
         ))}
         {!items.length && <span className="muted" style={{ fontSize: '.85rem' }}>مفيش عناصر متاحة.</span>}
       </div><Hint f={f} /></div>
@@ -47,7 +45,7 @@ function ImagePicker({ f, value, onChange }) {
     <div className="field"><label className="lbl">{f.label}</label>
       {value && <img src={value} alt="" className="img-prev" />}
       <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 4 }}>
-        <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={onFile} />
+        <AxFileInput type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={onFile} />
         {value && <button className="btn sm ghost" onClick={() => onChange('')}>إزالة</button>}
       </div>
       {err && <div className="msg err">{err}</div>}</div>
@@ -84,12 +82,12 @@ function LogEvents({ f, value, onChange, ctx }) {
               return (
                 <AxCard key={k} className="card log-ev">
                   <div className="row" style={{ padding: 0 }}><b>{l}</b>
-                    <label className="switch"><input type="checkbox" checked={e.on} onChange={(ev) => set(k, { on: ev.target.checked })} /><span /></label></div>
+                    <AxSwitchInput type="checkbox" checked={e.on} onChange={(ev) => set(k, { on: ev.target.checked })} /></div>
                   <AxSelect value={e.channel || ''} onChange={(ev) => set(k, { channel: ev.target.value || null })}>
                     <option value="">الروم الافتراضي</option>
                     {ctx.text.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
                   </AxSelect>
-                  <input type="color" value={e.color} onChange={(ev) => set(k, { color: ev.target.value })} title="لون الأمبد" />
+                  <AxColorInput type="color" value={e.color} onChange={(ev) => set(k, { color: ev.target.value })} title="لون الأمبد" />
                 </AxCard>
               );
             })}
@@ -202,12 +200,12 @@ function Field({ f, value, onChange, ctx, all, onItemAction }) {
     case 'time':
       return (
         <div className="field"><label className="lbl">{f.label}</label>
-          <input type="time" value={value || f.def || ''} onChange={(e) => onChange(e.target.value)} /><Hint f={f} /></div>
+          <AxTimeInput type="time" value={value || f.def || ''} onChange={(e) => onChange(e.target.value)} /><Hint f={f} /></div>
       );
     case 'color':
       return (
         <div className="field"><label className="lbl">{f.label}</label>
-          <input type="color" value={value || '#7c5cff'} onChange={(e) => onChange(e.target.value)} /></div>
+          <AxColorInput type="color" value={value || '#7c5cff'} onChange={(e) => onChange(e.target.value)} /></div>
       );
     case 'textarea':
       return (

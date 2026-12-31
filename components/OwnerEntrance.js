@@ -1,5 +1,5 @@
 'use client';
-import { AxTextInput } from './AstryxFields';
+import { AxTextInput, AxFileInput, AxSwitchInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useRef, useState } from 'react';
 import { ask } from './Dialog';
@@ -84,7 +84,7 @@ export default function OwnerEntrance() {
               <b>تفعيل الدخلة العالمية</b>
               <div className="hint muted" style={{ fontSize: '.8rem' }}>{st.has_clip ? 'مقطعك جاهز وبيتطبق في كل السيرفرات.' : 'ارفع مقطع الأول وبعدين فعّل.'}</div>
             </div>
-            <label className="switch"><input type="checkbox" disabled={busy || !st.has_clip} checked={!!st.enabled} onChange={(e) => post({ op: 'set_enabled', enabled: e.target.checked }, e.target.checked ? 'اتفعّلت الدخلة ✅' : 'اتوقّفت الدخلة')} /><span /></label>
+            <AxSwitchInput type="checkbox" disabled={busy || !st.has_clip} checked={!!st.enabled} onChange={(e) => post({ op: 'set_enabled', enabled: e.target.checked }, e.target.checked ? 'اتفعّلت الدخلة ✅' : 'اتوقّفت الدخلة')} />
           </div>
           {st.has_clip ? (
             <div style={{ padding: '10px 0', borderTop: '1px dashed var(--border)' }}>
@@ -99,7 +99,7 @@ export default function OwnerEntrance() {
             <div className="item-grid">
               <div className="field"><label className="lbl">اسم المقطع (اختياري)</label><AxTextInput type="text" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="هيتاخد من اسم الملف لو سبته فاضي" /></div>
               <div className="field"><label className="lbl">{st.has_clip ? 'استبدال المقطع' : 'الملف'} (mp3 / ogg / m4a / wav، حد أقصى 3 دقايق و12 ميجا)</label>
-                <input ref={fileRef} type="file" accept="audio/*" onChange={(e) => setFile(e.target.files?.[0] || null)} /></div>
+                <AxFileInput type="file" accept="audio/*" onChange={(e) => setFile(e.target.files?.[0] || null)} /></div>
             </div>
             <button className="btn primary" disabled={busy || !file} onClick={upload}>{busy ? 'جارٍ الرفع…' : st.has_clip ? '🔁 رفع واستبدال' : '➕ رفع المقطع'}</button>
           </div>

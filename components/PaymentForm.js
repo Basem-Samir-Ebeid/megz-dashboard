@@ -1,5 +1,5 @@
 'use client';
-import { AxSelect, AxTextInput } from './AstryxFields';
+import { AxSelect, AxTextInput, AxFileInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -88,7 +88,7 @@ export default function PaymentForm({ guildId, plans, instapay, pending, rejecte
             <div className="field"><label className="lbl">رقم العملية (مطلوب)</label>
               <AxTextInput type="text" maxLength={120} value={ref} onChange={(e) => setRef(e.target.value)} /></div>
             <div className="field"><label className="lbl">صورة إيصال التحويل (مطلوبة)</label>
-              <input type="file" accept="image/png,image/jpeg,image/webp" onChange={pick} />
+              <AxFileInput type="file" accept="image/png,image/jpeg,image/webp" onChange={pick} />
               {file && <img src={file.dataUrl} alt="الإيصال" style={{ marginTop: 8, maxWidth: '100%', maxHeight: 180, borderRadius: 10, border: '1px solid var(--border, #444)' }} />}</div>
           </div>
           {cp ? <p className="muted">خصم {cp.percent}% 🏷️ المبلغ المطلوب: <b>{cp.price}</b> <s style={{ opacity: .6 }}>{cp.old}</s></p> : cur?.price && <p className="muted">المبلغ المطلوب: <b>{cur.price}</b></p>}

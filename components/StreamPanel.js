@@ -1,5 +1,5 @@
 'use client';
-import { AxNumberInput, AxSelect, AxTable, AxTextArea, AxTextInput } from './AstryxFields';
+import { AxNumberInput, AxSelect, AxTable, AxTextArea, AxTextInput, AxSwitchInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ask } from './Dialog';
@@ -23,10 +23,7 @@ function Switch({ checked, onChange, label, hint }) {
         <div style={{ fontWeight: 700 }}>{label}</div>
         {hint && <div className="muted" style={{ fontSize: '.8rem' }}>{hint}</div>}
       </div>
-      <label className="switch">
-        <input type="checkbox" aria-label={label} checked={!!checked} onChange={(e) => onChange(e.target.checked)} />
-        <span />
-      </label>
+      <AxSwitchInput type="checkbox" aria-label={label} checked={!!checked} onChange={(e) => onChange(e.target.checked)} />
     </div>
   );
 }

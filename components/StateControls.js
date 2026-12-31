@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { AxSwitchInput } from './AstryxFields';
 import FCard from './FCard';
 
 export default function StateControls({ guildId, service, enabled, commands, disabledCommands }) {
@@ -23,7 +24,7 @@ export default function StateControls({ guildId, service, enabled, commands, dis
     <FCard icon="⚡" title="التفعيل والأوامر" style={{ marginBottom: 16 }}>
       <div className="row state-row">
         <div><b>تفعيل الخدمة</b><div className="muted" style={{ fontSize: '.8rem' }}>لو اتقفلت، البوت بيتجاهل الخدمة دي بالكامل في السيرفر.</div></div>
-        <label className="switch"><input type="checkbox" checked={on} onChange={(e) => toggleService(e.target.checked)} /><span /></label>
+        <AxSwitchInput type="checkbox" checked={on} onChange={(e) => toggleService(e.target.checked)} />
       </div>
       {commands?.length > 0 && (
         <>
@@ -31,7 +32,7 @@ export default function StateControls({ guildId, service, enabled, commands, dis
           {commands.map((c) => (
             <div key={c.name} className="row cmd">
               <code>/{c.label}</code>
-              <label className="switch"><input type="checkbox" checked={!dis.includes(c.name)} onChange={() => toggleCmd(c.name)} /><span /></label>
+              <AxSwitchInput type="checkbox" checked={!dis.includes(c.name)} onChange={() => toggleCmd(c.name)} />
             </div>
           ))}
           <p className="muted" style={{ fontSize: '.8rem', marginTop: 6 }}>تقدر كمان تحدد الرومات اللي الخدمة تشتغل فيها من «القنوات».</p>
