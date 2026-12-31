@@ -1,4 +1,5 @@
 'use client';
+import { AxTable, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useRef, useState } from 'react';
 import { ask } from './Dialog';
@@ -86,7 +87,7 @@ export default function BadgeGrant({ guildId }) {
 
       <div className="field">
         <label className="lbl">ابحث عن عضو</label>
-        <input type="text" value={query} maxLength={60} placeholder="اكتب اسم العضو…"
+        <AxTextInput type="text" value={query} maxLength={60} placeholder="اكتب اسم العضو…"
           onChange={(e) => search(e.target.value)} />
       </div>
       {!!members.length && (
@@ -127,7 +128,7 @@ export default function BadgeGrant({ guildId }) {
       {!!log.length && (
         <>
           <div className="lbl" style={{ margin: '18px 0 6px' }}>آخر الحركات اليدوية</div>
-          <div className="table-wrap"><table><tbody>
+          <div className="table-wrap"><AxTable><tbody>
             {log.map((r, i) => (
               <tr key={i}>
                 <td>{r.action === 'grant' ? '🎁 منح' : '↩️ سحب'}</td>
@@ -137,7 +138,7 @@ export default function BadgeGrant({ guildId }) {
                 <td className="muted">{r.at ? new Date(r.at).toLocaleString('ar-EG') : ''}</td>
               </tr>
             ))}
-          </tbody></table></div>
+          </tbody></AxTable></div>
         </>
       )}
     </AxCard>

@@ -1,3 +1,4 @@
+import { AxTable } from '../../../components/AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -315,21 +316,21 @@ async function Leaderboard({ id }) {
       <AxCard className="card">
         <h2>⭐ أعلى المستويات</h2>
         {!lv.rows.length ? <div className="empty">لسه مفيش نشاط.</div> : (
-          <div className="table-wrap"><table><tbody>
+          <div className="table-wrap"><AxTable><tbody>
             {lv.rows.map((r, n) => (
               <tr key={r.user_id}><td className="rank">{medal(n)}</td><td><User u={names[r.user_id]} id={r.user_id} /></td><td>لفل <b>{r.level}</b></td><td className="muted">{fmt(r.xp)} XP</td></tr>
             ))}
-          </tbody></table></div>
+          </tbody></AxTable></div>
         )}
       </AxCard>
       <AxCard className="card">
         <h2>💰 أغنى الأعضاء</h2>
         {!co.rows.length ? <div className="empty">لسه مفيش بيانات.</div> : (
-          <div className="table-wrap"><table><tbody>
+          <div className="table-wrap"><AxTable><tbody>
             {co.rows.map((r, n) => (
               <tr key={r.user_id}><td className="rank">{medal(n)}</td><td><User u={names[r.user_id]} id={r.user_id} /></td><td><b>{fmt(r.balance)}</b></td></tr>
             ))}
-          </tbody></table></div>
+          </tbody></AxTable></div>
         )}
       </AxCard>
     </div>
@@ -344,7 +345,7 @@ async function Warnings({ id }) {
     <AxCard className="card">
       <h2>⚠️ آخر التحذيرات</h2>
       {!rows.length ? <div className="empty">مفيش تحذيرات 🎉</div> : (
-        <div className="table-wrap"><table>
+        <div className="table-wrap"><AxTable>
           <thead><tr><th>#</th><th>العضو</th><th>السبب</th><th>المشرف</th><th>الوقت</th></tr></thead>
           <tbody>
             {rows.map((r) => (
@@ -357,7 +358,7 @@ async function Warnings({ id }) {
               </tr>
             ))}
           </tbody>
-        </table></div>
+        </AxTable></div>
       )}
     </AxCard>
   );

@@ -1,4 +1,5 @@
 'use client';
+import { AxNumberInput, AxSelect, AxTextArea, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -79,7 +80,7 @@ export function AgencyCheckout() {
           {b.status === 'active' && !b.pending_payments && (
             <div style={{ display: 'grid', gap: 8, maxWidth: 480, marginBottom: 16 }}>
               <label>رقم عملية التحويل
-                <input style={{ width: '100%' }} dir="ltr"
+                <AxTextInput style={{ width: '100%' }} dir="ltr"
                   value={form[b.id]?.reference || ''}
                   onChange={(e) => setForm((s) => ({ ...s, [b.id]: { ...s[b.id], reference: e.target.value } }))} />
               </label>
@@ -134,20 +135,20 @@ export function AgencyAdmin() {
       </p>
       {msg && <p>{msg}</p>}
       <div style={{ display: 'grid', gap: 10, maxWidth: 560, marginBottom: 20 }}>
-        <label>اسم الباقة<input style={{ width: '100%' }} value={form.name} onChange={set('name')} placeholder="وكالة فلان — 5 سيرفرات" /></label>
-        <label>Discord ID صاحب الوكالة<input style={{ width: '100%' }} dir="ltr" value={form.owner_user_id} onChange={set('owner_user_id')} /></label>
-        <label>اسم صاحب الوكالة (اختياري)<input style={{ width: '100%' }} value={form.owner_name} onChange={set('owner_name')} /></label>
+        <label>اسم الباقة<AxTextInput style={{ width: '100%' }} value={form.name} onChange={set('name')} placeholder="وكالة فلان — 5 سيرفرات" /></label>
+        <label>Discord ID صاحب الوكالة<AxTextInput style={{ width: '100%' }} dir="ltr" value={form.owner_user_id} onChange={set('owner_user_id')} /></label>
+        <label>اسم صاحب الوكالة (اختياري)<AxTextInput style={{ width: '100%' }} value={form.owner_name} onChange={set('owner_name')} /></label>
         <label>الخطة
-          <select style={{ width: '100%' }} value={form.plan_id} onChange={set('plan_id')}>
+          <AxSelect style={{ width: '100%' }} value={form.plan_id} onChange={set('plan_id')}>
             <option value="">— اختار خطة —</option>
             {(data?.plans || []).map((p) => <option key={p.id} value={p.id}>{p.name} ({p.price})</option>)}
-          </select>
+          </AxSelect>
         </label>
-        <label>الأيام<input type="number" style={{ width: '100%' }} value={form.days} onChange={set('days')} /></label>
-        <label>سعر الباقة (نص للعرض)<input style={{ width: '100%' }} value={form.price_text} onChange={set('price_text')} placeholder="750 جنيه / شهر للباقة كلها" /></label>
-        <label>السعر الرقمي (اختياري)<input type="number" style={{ width: '100%' }} value={form.price_num} onChange={set('price_num')} /></label>
+        <label>الأيام<AxNumberInput type="number" style={{ width: '100%' }} value={form.days} onChange={set('days')} /></label>
+        <label>سعر الباقة (نص للعرض)<AxTextInput style={{ width: '100%' }} value={form.price_text} onChange={set('price_text')} placeholder="750 جنيه / شهر للباقة كلها" /></label>
+        <label>السعر الرقمي (اختياري)<AxNumberInput type="number" style={{ width: '100%' }} value={form.price_num} onChange={set('price_num')} /></label>
         <label>IDs السيرفرات (كل سيرفر في سطر — لازم البوت يكون موجود فيها)
-          <textarea rows={5} style={{ width: '100%' }} dir="ltr" value={form.guild_ids} onChange={set('guild_ids')} />
+          <AxTextArea rows={5} style={{ width: '100%' }} dir="ltr" value={form.guild_ids} onChange={set('guild_ids')} />
         </label>
         <div>
           <button type="button" className="btn" disabled={busy}

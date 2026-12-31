@@ -1,4 +1,5 @@
 'use client';
+import { AxCheckbox, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -85,18 +86,18 @@ export default function AdminTemplates({ initial }) {
         </p>
         <div style={{ display: 'grid', gap: 10, maxWidth: 640 }}>
           <label>كود القالب أو الرابط
-            <input value={code} onChange={(e) => setCode(e.target.value)} style={{ width: '100%' }}
+            <AxTextInput value={code} onChange={(e) => setCode(e.target.value)} style={{ width: '100%' }}
               placeholder="discord.new/xxxx أو الكود بس" dir="ltr" />
           </label>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'end' }}>
             <label>الأيقونة
-              <input value={icon} onChange={(e) => setIcon(e.target.value)} maxLength={8} style={{ width: 70 }} />
+              <AxTextInput value={icon} onChange={(e) => setIcon(e.target.value)} maxLength={8} style={{ width: 70 }} />
             </label>
             <label>التصنيف
-              <input value={cat} onChange={(e) => setCat(e.target.value)} maxLength={40} style={{ width: 140 }} />
+              <AxTextInput value={cat} onChange={(e) => setCat(e.target.value)} maxLength={40} style={{ width: 140 }} />
             </label>
             <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-              <input type="checkbox" checked={premium} onChange={(e) => setPremium(e.target.checked)} />
+              <AxCheckbox type="checkbox" checked={premium} onChange={(e) => setPremium(e.target.checked)} />
               مدفوع (للمشتركين بس)
             </label>
           </div>

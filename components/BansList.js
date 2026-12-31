@@ -1,4 +1,5 @@
 'use client';
+import { AxTable, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useMemo, useState } from 'react';
 import { ask } from './Dialog';
@@ -40,11 +41,11 @@ export default function BansList({ guildId }) {
         <h2 style={{ margin: 0 }}>🚫 المحظورين{bans ? ` (${bans.length})` : ''}</h2>
         <button type="button" className="btn sm ghost" onClick={() => { setBans(null); load(); }}>🔄 تحديث</button>
       </div>
-      <div className="field"><input type="text" value={qy} placeholder="ابحث بالاسم أو الـ ID أو السبب" onChange={(e) => setQy(e.target.value)} /></div>
+      <div className="field"><AxTextInput type="text" value={qy} placeholder="ابحث بالاسم أو الـ ID أو السبب" onChange={(e) => setQy(e.target.value)} /></div>
       {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ margin: '10px 0' }}>{msg.t}</div>}
       {trunc && <div className="muted" style={{ marginBottom: 8 }}>معروض أول 10000 محظور.</div>}
       {bans === null ? <div className="empty">بيحمّل…</div> : !shown.length ? <div className="empty">{bans.length ? 'مفيش نتايج.' : 'مفيش محظورين 🎉'}</div> : (
-        <div className="table-wrap"><table>
+        <div className="table-wrap"><AxTable>
           <thead><tr><th>المستخدم</th><th>السبب</th><th></th></tr></thead>
           <tbody>{shown.slice(0, 300).map((b) => (
             <tr key={b.id}>
@@ -55,7 +56,7 @@ export default function BansList({ guildId }) {
               <td className="muted">{b.reason || '—'}{b.until ? <div>⏱️ بيتفك: {new Date(b.until).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' })}</div> : null}</td>
               <td><button type="button" className="btn sm ghost" disabled={busy === b.id} onClick={() => unban(b)}>🔓 فك الحظر</button></td>
             </tr>))}</tbody>
-        </table></div>
+        </AxTable></div>
       )}
       {shown.length > 300 && <div className="muted" style={{ marginTop: 8 }}>معروض أول 300، استخدم البحث.</div>}
     </AxCard>

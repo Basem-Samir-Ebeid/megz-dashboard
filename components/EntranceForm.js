@@ -1,4 +1,5 @@
 'use client';
+import { AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useRef, useState } from 'react';
 import { ask } from './Dialog';
@@ -73,7 +74,7 @@ export default function EntranceForm({ guildId }) {
       <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>إضافة مقطع</h2>
         <div className="item-grid">
-          <div className="field"><label className="lbl">اسم المقطع</label><input type="text" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} /></div>
+          <div className="field"><label className="lbl">اسم المقطع</label><AxTextInput type="text" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} /></div>
           <div className="field"><label className="lbl">الملف (mp3 / ogg / m4a / wav، حد أقصى 3 دقايق و12 ميجا)</label>
             <input ref={fileRef} type="file" accept="audio/*" onChange={(e) => setFile(e.target.files?.[0] || null)} /></div>
         </div>

@@ -1,3 +1,4 @@
+import { AxTable } from '../../../../components/AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { redirect } from 'next/navigation';
 import { getSession, hasGuild } from '@/lib/session';
@@ -23,12 +24,12 @@ export default async function Activity({ params }) {
       </div>
       <AxCard className="card">
         {!rows.length ? <div className="empty">مفيش نشاط لسه.</div> : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap"><AxTable>
             <thead><tr><th>المستخدم</th><th>الخدمة</th><th>الإجراء</th><th>الوقت</th></tr></thead>
             <tbody>{rows.map((r) => (
               <tr key={r.id}><td>{r.user_name || r.user_id || '—'}</td><td>{SVC[r.service] ? `${SVC[r.service].icon} ${SVC[r.service].title}` : r.service || '—'}</td><td>{r.action}</td><td className="muted">{ago(r.created_at)}</td></tr>
             ))}</tbody>
-          </table></div>
+          </AxTable></div>
         )}
       </AxCard>
     </div>

@@ -1,4 +1,5 @@
 'use client';
+import { AxSelect, AxTable, AxTextArea, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useState } from 'react';
 import { ask } from './Dialog';
@@ -44,18 +45,18 @@ export default function ScheduledForm({ guildId, channels }) {
         <h2>جدولة رسالة جديدة</h2>
         <div className="item-grid">
           <div className="field"><label className="lbl">الروم</label>
-            <select value={f.channel_id} onChange={(e) => setF({ ...f, channel_id: e.target.value })}>{channels.map((c) => <option key={c.id} value={c.id}>#{c.name}</option>)}</select></div>
+            <AxSelect value={f.channel_id} onChange={(e) => setF({ ...f, channel_id: e.target.value })}>{channels.map((c) => <option key={c.id} value={c.id}>#{c.name}</option>)}</AxSelect></div>
           <div className="field"><label className="lbl">التاريخ والوقت (بتوقيت جهازك)</label><input type="datetime-local" value={f.when} onChange={(e) => setF({ ...f, when: e.target.value })} /></div>
           <div className="field"><label className="lbl">التكرار</label>
-            <select value={f.repeat} onChange={(e) => setF({ ...f, repeat: e.target.value })}>{Object.entries(REP).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+            <AxSelect value={f.repeat} onChange={(e) => setF({ ...f, repeat: e.target.value })}>{Object.entries(REP).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</AxSelect></div>
         </div>
-        <div className="field"><label className="lbl">نص الرسالة</label><textarea maxLength={1900} value={f.content} onChange={(e) => setF({ ...f, content: e.target.value })} /></div>
+        <div className="field"><label className="lbl">نص الرسالة</label><AxTextArea maxLength={1900} value={f.content} onChange={(e) => setF({ ...f, content: e.target.value })} /></div>
         <h3 className="sec">إمبد (اختياري)</h3>
         <div className="item-grid">
-          <div className="field"><label className="lbl">العنوان</label><input type="text" maxLength={250} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
+          <div className="field"><label className="lbl">العنوان</label><AxTextInput type="text" maxLength={250} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
           <div className="field"><label className="lbl">اللون</label><input type="color" value={f.color} onChange={(e) => setF({ ...f, color: e.target.value })} /></div>
         </div>
-        <div className="field"><label className="lbl">الوصف</label><textarea maxLength={3500} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></div>
+        <div className="field"><label className="lbl">الوصف</label><AxTextArea maxLength={3500} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></div>
         <div className="hint">المنشن (@everyone والرتب) متعطّل. البوت بيفحص كل 20 ثانية تقريبًا، فالإرسال ممكن يتأخر لحد نص دقيقة.</div>
         <MessagePreview content={f.content} title={f.title} description={f.description} color={f.color} channel={chName(f.channel_id)} />
         <button className="btn primary" disabled={busy || !f.channel_id} onClick={add}>{busy ? 'بيحفظ…' : 'جدولة'}</button>
@@ -64,7 +65,7 @@ export default function ScheduledForm({ guildId, channels }) {
       <AxCard className="card">
         <h2>الرسائل المجدولة</h2>
         {!list.length ? <div className="empty">مفيش رسائل مجدولة.</div> : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap"><AxTable>
             <thead><tr><th>الروم</th><th>الرسالة</th><th>الميعاد</th><th>التكرار</th><th>الحالة</th><th /></tr></thead>
             <tbody>{list.map((r) => (
               <tr key={r.id}><td>#{chName(r.channel_id)}</td>
@@ -73,7 +74,7 @@ export default function ScheduledForm({ guildId, channels }) {
                 <td><span className={`badge ${ST[r.status]?.[1] || ''}`}>{ST[r.status]?.[0] || r.status}</span>{r.result && r.status !== 'active' ? <div className="muted" style={{ fontSize: '.75rem' }}>{r.result}</div> : null}</td>
                 <td>{r.status === 'active' && <button className="btn sm ghost" onClick={async () => (await ask('إلغاء الرسالة؟')) && post({ action: 'cancel', id: r.id }).then(load)}>🗑️</button>}</td></tr>
             ))}</tbody>
-          </table></div>
+          </AxTable></div>
         )}
       </AxCard>
     </>

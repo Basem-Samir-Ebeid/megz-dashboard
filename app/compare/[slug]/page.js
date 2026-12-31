@@ -1,3 +1,4 @@
+import { AxTable } from '../../../components/AstryxFields';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { COMPARE, COMPARE_LIST, VERIFIED_AT, scoreOf } from '@/lib/compare';
@@ -97,7 +98,7 @@ export default async function Page({ params }) {
 
       <h2 style={S.h2}>جدول المقارنة</h2>
       <div style={S.tableWrap}>
-        <table style={S.table}>
+        <AxTable style={S.table}>
           <thead>
             <tr>
               <th style={S.cell}>الميزة</th>
@@ -118,7 +119,7 @@ export default async function Page({ params }) {
               </tr>
             ))}
           </tbody>
-        </table>
+        </AxTable>
       </div>
       <p style={S.muted}>
         ملاحظات: «غير منشور/غير مؤكد» تعني أن المعلومة لم تكن مؤكدة من الصفحات العامة للمنافس بتاريخ {VERIFIED_AT}،

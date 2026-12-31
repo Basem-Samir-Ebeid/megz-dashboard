@@ -1,4 +1,5 @@
 'use client';
+import { AxNumberInput, AxTable } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useState } from 'react';
 import { ask } from './Dialog';
@@ -37,7 +38,7 @@ export default function EconomyForm({ guildId }) {
     setBusy(false);
   }
   const inp = (p, field, mode, ph) => (
-    <input type="number" placeholder={ph} value={vals[`${p.id}:${field}:${mode}`] ?? ''} onChange={(e) => setVals({ ...vals, [`${p.id}:${field}:${mode}`]: e.target.value })} style={{ width: 110 }} />
+    <AxNumberInput type="number" placeholder={ph} value={vals[`${p.id}:${field}:${mode}`] ?? ''} onChange={(e) => setVals({ ...vals, [`${p.id}:${field}:${mode}`]: e.target.value })} style={{ width: 110 }} />
   );
   return (
     <>
@@ -48,7 +49,7 @@ export default function EconomyForm({ guildId }) {
         {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 12 }}>{msg.t}</div>}
       </form>
       {list && (!list.length ? <AxCard className="card empty">مفيش نتايج.</AxCard> : (
-        <AxCard className="card"><div className="table-wrap"><table>
+        <AxCard className="card"><div className="table-wrap"><AxTable>
           <thead><tr><th>العضو</th><th>الرصيد</th><th>اللفل</th><th>تعديل الرصيد</th><th>تعديل اللفل</th><th>تعديل الـ XP</th></tr></thead>
           <tbody>{list.map((p) => (
             <tr key={p.id}>
@@ -59,7 +60,7 @@ export default function EconomyForm({ guildId }) {
               <td><div style={{ display: 'flex', gap: 6 }}>{inp(p, 'level', 'set', 'لفل')}<button className="btn sm ghost" disabled={busy} onClick={() => save(p, 'level', 'set', 'ضبط اللفل (بيصفّر الـ XP)')}>ضبط</button></div></td>
               <td><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{inp(p, 'xp', 'set', 'XP')}<button className="btn sm ghost" disabled={busy} onClick={() => save(p, 'xp', 'set', 'ضبط الـ XP', 'set')}>ضبط</button><button className="btn sm" disabled={busy} onClick={() => save(p, 'xp', 'add', 'إضافة XP', 'set')}>+ زوّد</button><button className="btn sm ghost" disabled={busy} onClick={() => save(p, 'xp', 'remove', 'خصم XP', 'set')}>− خصم</button></div></td>
             </tr>))}</tbody>
-        </table></div></AxCard>
+        </AxTable></div></AxCard>
       ))}
     </>
   );

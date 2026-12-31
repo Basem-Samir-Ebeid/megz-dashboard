@@ -1,4 +1,5 @@
 'use client';
+import { AxSelect, AxTextArea } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useRef, useState } from 'react';
 
@@ -74,14 +75,14 @@ export default function AiBuilder({ guilds }) {
         </p>
         {guilds.length ? (
           <label>السيرفر:{' '}
-            <select value={gid} onChange={(e) => { setGid(e.target.value); setPreview(null); }}>
+            <AxSelect value={gid} onChange={(e) => { setGid(e.target.value); setPreview(null); }}>
               {guilds.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
-            </select>
+            </AxSelect>
           </label>
         ) : <p className="muted">سجّل دخولك بحساب ديسكورد عشان تبني سيرفرك.</p>}
         <div style={{ display: 'grid', gap: 10, marginTop: 12 }}>
           <label>وصف السيرفر
-            <textarea value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={1500} rows={4}
+            <AxTextArea value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={1500} rows={4}
               style={{ width: '100%' }}
               placeholder="مثال: سيرفر كلان ببجي موبايل، عايز أقسام للبطولات والتدريب والشات العام والميمز، ورتب للكابتن والمشرفين والعضو المميز، ورومات صوتية للسكوادات…" />
           </label>

@@ -1,3 +1,4 @@
+import { AxTable } from '../../../../components/AstryxFields';
 import { redirect } from 'next/navigation';
 import FCard from '@/components/FCard';
 import { getSession } from '@/lib/session';
@@ -37,7 +38,7 @@ export default async function BadgesPage({ params }) {
       </FCard>
       <FCard icon="🕒" title={t('آخر الأوسمة المكتسبة')} style={{ marginTop: 16 }}>
         {!rows.length ? <div className="empty">{t('لسه مفيش أوسمة اتسجلت. فعّل خدمة الإنجازات والأوسمة والبوت هيسجل أوسمة الأعضاء تلقائيًا.')}</div> : (
-          <div className="table-wrap"><table><tbody>
+          <div className="table-wrap"><AxTable><tbody>
             {rows.map((r, i) => {
               const b = BADGES[r.badge] || ['🏅', r.badge, ''];
               return (
@@ -49,7 +50,7 @@ export default async function BadgesPage({ params }) {
                 </tr>
               );
             })}
-          </tbody></table></div>
+          </tbody></AxTable></div>
         )}
       </FCard>
     </>

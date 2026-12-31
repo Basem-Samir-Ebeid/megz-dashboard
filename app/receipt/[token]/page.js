@@ -1,3 +1,4 @@
+import { AxTable } from '../../../components/AstryxFields';
 import { q, ensure } from '@/lib/db';
 import { ensureAdminExtra } from '@/lib/adminExtra';
 
@@ -63,13 +64,13 @@ export default async function Receipt({ params }) {
           <div style={{ fontSize: '1.6rem', fontWeight: 800 }}>🧾 إيصال دفع</div>
           <div className="muted">M̷e̷G̷z̷ — اشتراك بوت ديسكورد</div>
         </div>
-        <div className="table-wrap"><table>
+        <div className="table-wrap"><AxTable>
           <tbody>
             {rows.map(([k, v]) => (
               <tr key={k}><td className="muted" style={{ width: '40%' }}>{k}</td><td><b>{v}</b></td></tr>
             ))}
           </tbody>
-        </table></div>
+        </AxTable></div>
         <p className="muted" style={{ fontSize: '.85rem', marginTop: 14 }}>
           شكراً لاشتراكك في M̷e̷G̷z̷ 💜 الإيصال ده إثبات تفعيل اشتراكك. للطباعة أو الحفظ PDF استخدم زر الطباعة في متصفحك (Ctrl+P).
         </p>

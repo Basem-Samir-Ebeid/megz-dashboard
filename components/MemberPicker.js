@@ -1,4 +1,5 @@
 'use client';
+import { AxCheckbox, AxTextInput } from './AstryxFields';
 import { useRef, useState } from 'react';
 
 // اختيار عضو/أعضاء بالاسم مع صورة. multi=true: شيك بوكس + تحديد الكل + مسح + شيبس.
@@ -59,7 +60,7 @@ export default function MemberPicker({ guildId, sec = 'manager', multi = false, 
           ))}
         </div>
       )}
-      <input type="text" value={qy} placeholder={placeholder || (multi ? 'اختار أعضاء أو ابحث بالاسم / الـ ID…' : 'اختار عضو أو ابحث بالاسم / الـ ID…')} onFocus={openDd} onChange={(e) => { if (!dd) openDd(); search(e.target.value); }} />
+      <AxTextInput type="text" value={qy} placeholder={placeholder || (multi ? 'اختار أعضاء أو ابحث بالاسم / الـ ID…' : 'اختار عضو أو ابحث بالاسم / الـ ID…')} onFocus={openDd} onChange={(e) => { if (!dd) openDd(); search(e.target.value); }} />
       {dd && (
         <div style={{ marginTop: 6, border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden' }}>
           <div className="row" style={{ padding: '6px 12px', borderBottom: '1px solid var(--border)', gap: 8 }}>
@@ -76,7 +77,7 @@ export default function MemberPicker({ guildId, sec = 'manager', multi = false, 
             {[...(idRow ? [idRow] : []), ...shown].map((m) => (
               <label key={m.id} className="row" onClick={multi ? undefined : (e) => { e.preventDefault(); pick(m); }} style={{ padding: '7px 12px', cursor: 'pointer', borderBottom: '1px dashed var(--border)' }}>
                 <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                  {multi && <input type="checkbox" checked={has(m.id)} onChange={() => pick(m)} />}
+                  {multi && <AxCheckbox type="checkbox" checked={has(m.id)} onChange={() => pick(m)} />}
                   {m.avatar ? <img src={m.avatar} alt="" width={24} height={24} style={{ borderRadius: '50%' }} /> : <span style={{ width: 24 }} />}
                   <span>{m.name}{m.username === 'ID' ? ' (استخدم الـ ID)' : ''}</span>
                 </span><span className="muted">@{m.username}</span>

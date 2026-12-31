@@ -1,4 +1,5 @@
 'use client';
+import { AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -37,7 +38,7 @@ export default function ReferralCard({ guildId }) {
         ? <p className="muted">السيرفر ده اتسجل بإحالة من كود <b>{referral.code}</b>{referral.rewarded ? ' والمكافأة اتدفعت ✅' : ''}</p>
         : (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="كود اللي دعاك (لو فيه)" style={{ flex: '1 1 200px' }} />
+            <AxTextInput value={input} onChange={(e) => setInput(e.target.value)} placeholder="كود اللي دعاك (لو فيه)" style={{ flex: '1 1 200px' }} />
             <button type="button" className="btn" onClick={submit} disabled={!input.trim()}>تسجيل الكود</button>
           </div>
         )}

@@ -1,4 +1,5 @@
 'use client';
+import { AxSelect, AxTextArea, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { Button as AxButton } from '@astryxdesign/core/Button';
 import { Switch as AxSwitch } from '@astryxdesign/core/Switch';
@@ -8,10 +9,10 @@ function Select({ label, hint, value, onChange, items }) {
   return (
     <div className="field">
       <label className="lbl">{label}</label>
-      <select value={value || ''} onChange={(e) => onChange(e.target.value || null)}>
+      <AxSelect value={value || ''} onChange={(e) => onChange(e.target.value || null)}>
         <option value="">— مش مفعّل —</option>
         {items.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-      </select>
+      </AxSelect>
       {hint && <div className="hint">{hint}</div>}
     </div>
   );
@@ -52,7 +53,7 @@ export default function SettingsForm({ guildId, initial, textChannels, categorie
           <Select label="روم الترحيب" value={f.welcome_channel} onChange={set('welcome_channel')} items={textChannels} />
           <div className="field">
             <label className="lbl">رسالة الترحيب</label>
-            <textarea maxLength={500} value={f.welcome_message} onChange={(e) => set('welcome_message')(e.target.value)}
+            <AxTextArea maxLength={500} value={f.welcome_message} onChange={(e) => set('welcome_message')(e.target.value)}
               placeholder="أهلاً {user} في **{server}**! أنت العضو رقم {count}" />
             <div className="hint">المتغيرات: {'{user}'} {'{server}'} {'{count}'} — سيبها فاضية للرسالة الافتراضية.</div>
           </div>
@@ -71,7 +72,7 @@ export default function SettingsForm({ guildId, initial, textChannels, categorie
           <Toggle label="منع السبام" hint="6 رسايل في 5 ثواني = حذف وتايم أوت دقيقة" checked={f.automod_spam} onChange={set('automod_spam')} />
           <div className="field" style={{ marginTop: 8 }}>
             <label className="lbl">كلمات ممنوعة</label>
-            <input type="text" maxLength={1000} value={f.automod_words} onChange={(e) => set('automod_words')(e.target.value)} placeholder="كلمة1, كلمة2, كلمة3" />
+            <AxTextInput type="text" maxLength={1000} value={f.automod_words} onChange={(e) => set('automod_words')(e.target.value)} placeholder="كلمة1, كلمة2, كلمة3" />
             <div className="hint">افصل بينهم بفاصلة.</div>
           </div>
         </AxCard>

@@ -1,4 +1,5 @@
 'use client';
+import { AxTextInput } from './AstryxFields';
 import { Button as AxButton } from '@astryxdesign/core/Button';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
@@ -58,9 +59,9 @@ export default function AdminLogin() {
       <h2>Admin</h2>
       <p className="muted">سجّل دخولك عشان تفتح اللوحة.</p>
       <div className="field"><label className="lbl">اسم المستخدم</label>
-        <input type="text" autoComplete="username" value={u} onChange={(e) => setU(e.target.value)} autoFocus required /></div>
+        <AxTextInput type="text" autoComplete="username" value={u} onChange={(e) => setU(e.target.value)} autoFocus required /></div>
       <div className="field"><label className="lbl">كلمة السر</label>
-        <input type="password" autoComplete="current-password" value={p} onChange={(e) => setP(e.target.value)} required /></div>
+        <AxTextInput type="password" autoComplete="current-password" value={p} onChange={(e) => setP(e.target.value)} required /></div>
       {TS_KEY && <div ref={tsBox} style={{ marginBottom: 10 }} />}
       {err && <div className="msg err" style={{ marginBottom: 10 }}>{err}</div>}
       <AxButton type="submit" label={busy ? 'بيتحقق…' : 'دخول'} variant="primary" isDisabled={busy || (!!TS_KEY && !tsToken)} style={{ width: '100%', minHeight: 44 }} />

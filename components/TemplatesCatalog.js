@@ -1,4 +1,5 @@
 'use client';
+import { AxSelect, AxTextArea, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { Button as AxButton } from '@astryxdesign/core/Button';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -89,9 +90,9 @@ export default function TemplatesCatalog({ guilds, templates }) {
         </p>
         {guilds.length ? (
           <label>السيرفر:{' '}
-            <select value={gid} onChange={(e) => setGid(e.target.value)}>
+            <AxSelect value={gid} onChange={(e) => setGid(e.target.value)}>
               {guilds.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
-            </select>
+            </AxSelect>
           </label>
         ) : <p className="muted">سجّل دخولك بحساب ديسكورد عشان تطبّق قالب على سيرفرك.</p>}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
@@ -221,16 +222,16 @@ function BotProfileCard({ guildId, poll }) {
       )}
       <div style={{ display: 'grid', gap: 10, maxWidth: 560 }}>
         <label>اسم البوت في السيرفر (حتى 32 حرف)
-          <input value={form.nick} onChange={set('nick')} maxLength={32} style={{ width: '100%' }} placeholder="مثال: مساعد الكلان" />
+          <AxTextInput value={form.nick} onChange={set('nick')} maxLength={32} style={{ width: '100%' }} placeholder="مثال: مساعد الكلان" />
         </label>
         <label>رابط صورة البوت (https — PNG/JPG/GIF)
-          <input value={form.avatar_url} onChange={set('avatar_url')} style={{ width: '100%' }} placeholder="https://…" dir="ltr" />
+          <AxTextInput value={form.avatar_url} onChange={set('avatar_url')} style={{ width: '100%' }} placeholder="https://…" dir="ltr" />
         </label>
         <label>رابط الغلاف (https — اختياري)
-          <input value={form.banner_url} onChange={set('banner_url')} style={{ width: '100%' }} placeholder="https://…" dir="ltr" />
+          <AxTextInput value={form.banner_url} onChange={set('banner_url')} style={{ width: '100%' }} placeholder="https://…" dir="ltr" />
         </label>
         <label>البايو (حتى 190 حرف)
-          <textarea value={form.bio} onChange={set('bio')} maxLength={190} rows={3} style={{ width: '100%' }}
+          <AxTextArea value={form.bio} onChange={set('bio')} maxLength={190} rows={3} style={{ width: '100%' }}
             placeholder="سطرين يعرفوا الأعضاء بالبوت في سيرفرك…" />
         </label>
         <div>

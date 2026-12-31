@@ -1,4 +1,5 @@
 'use client';
+import { AxSelect, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -76,16 +77,16 @@ export default function PaymentForm({ guildId, plans, instapay, pending, rejecte
         <>
           <div className="item-grid">
             <div className="field"><label className="lbl">الخطة</label>
-              <select value={plan} onChange={(e) => { setPlan(e.target.value); setCp(null); }}>
+              <AxSelect value={plan} onChange={(e) => { setPlan(e.target.value); setCp(null); }}>
                 {plans.map((p) => <option key={p.id} value={p.id}>{p.name}{p.price ? ` — ${p.price}` : ''} ({p.duration_days} يوم)</option>)}
-              </select></div>
+              </AxSelect></div>
             <div className="field"><label className="lbl">كود خصم (اختياري)</label>
               <div style={{ display: 'flex', gap: 8 }}>
-                <input type="text" dir="ltr" maxLength={30} value={coupon} onChange={(e) => { setCoupon(e.target.value); setCp(null); }} />
+                <AxTextInput type="text" dir="ltr" maxLength={30} value={coupon} onChange={(e) => { setCoupon(e.target.value); setCp(null); }} />
                 <button type="button" className="btn sm" disabled={!coupon.trim()} onClick={applyCoupon}>تطبيق</button>
               </div></div>
             <div className="field"><label className="lbl">رقم العملية (مطلوب)</label>
-              <input type="text" maxLength={120} value={ref} onChange={(e) => setRef(e.target.value)} /></div>
+              <AxTextInput type="text" maxLength={120} value={ref} onChange={(e) => setRef(e.target.value)} /></div>
             <div className="field"><label className="lbl">صورة إيصال التحويل (مطلوبة)</label>
               <input type="file" accept="image/png,image/jpeg,image/webp" onChange={pick} />
               {file && <img src={file.dataUrl} alt="الإيصال" style={{ marginTop: 8, maxWidth: '100%', maxHeight: 180, borderRadius: 10, border: '1px solid var(--border, #444)' }} />}</div>

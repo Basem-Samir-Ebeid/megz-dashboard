@@ -1,4 +1,5 @@
 'use client';
+import { AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useMemo, useState } from 'react';
 import { normalizeCommands, filterCommands } from '@/lib/commandsSearch';
@@ -18,7 +19,7 @@ export default function CommandsBrowser({ commands: raw }) {
   return (
     <>
       <div className="cmd-toolbar">
-        <input className="cmd-search" type="search" placeholder="🔍 دوّر على أمر... زي mute أو play" value={q} onChange={(e) => setQ(e.target.value)} />
+        <AxTextInput className="cmd-search" type="search" placeholder="🔍 دوّر على أمر... زي mute أو play" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       <div className="cmd-chips">
         <button className={`chip ${cat === '' ? 'on' : ''}`} onClick={() => setCat('')}>الكل <span className="chip-count">{commands.length}</span></button>

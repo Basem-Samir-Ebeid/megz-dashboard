@@ -1,4 +1,5 @@
 'use client';
+import { AxSelect, AxTextArea, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -79,7 +80,7 @@ export default function AdminBotUpdates({ initial, initialSettings, initialGuild
   });
   const field = (label, key, rowsN = 4, ph = '') => (
     <label>{label}
-      <textarea value={form[key]} rows={rowsN} placeholder={ph} style={{ width: '100%' }}
+      <AxTextArea value={form[key]} rows={rowsN} placeholder={ph} style={{ width: '100%' }}
         onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
     </label>
   );
@@ -94,17 +95,17 @@ export default function AdminBotUpdates({ initial, initialSettings, initialGuild
         </p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'end' }}>
           <label>السيرفر
-            <select value={guildId} onChange={(e) => loadChannels(e.target.value)} style={{ display: 'block', minWidth: 220 }}>
+            <AxSelect value={guildId} onChange={(e) => loadChannels(e.target.value)} style={{ display: 'block', minWidth: 220 }}>
               <option value="">اختر سيرفر…</option>
               {guilds.map((g) => <option key={g.guild_id} value={g.guild_id}>{g.name || g.guild_id}</option>)}
-            </select>
+            </AxSelect>
           </label>
           <label>روم الإشعارات
-            <select value={channelId} onChange={(e) => setChannelId(e.target.value)} disabled={!channels.length}
+            <AxSelect value={channelId} onChange={(e) => setChannelId(e.target.value)} disabled={!channels.length}
               style={{ display: 'block', minWidth: 220 }}>
               <option value="">{busy === 'channels' ? 'جارٍ جلب الرومات…' : 'اختر روم…'}</option>
               {channels.map((c) => <option key={c.id} value={c.id}>#{c.name}</option>)}
-            </select>
+            </AxSelect>
           </label>
           <button type="button" className="btn sm" onClick={saveSettings} disabled={busy === 'settings' || !channelId}>
             {busy === 'settings' ? 'جارٍ الحفظ…' : '💾 حفظ روم الإشعارات'}
@@ -118,11 +119,11 @@ export default function AdminBotUpdates({ initial, initialSettings, initialGuild
         <div style={{ display: 'grid', gap: 10, maxWidth: 720 }}>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <label style={{ flex: '1 1 320px' }}>عنوان التحديث
-              <input value={form.title} maxLength={160} style={{ width: '100%' }}
+              <AxTextInput value={form.title} maxLength={160} style={{ width: '100%' }}
                 onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="مثال: حارس الصوت واختيار العقوبة" />
             </label>
             <label>الإصدار (اختياري)
-              <input value={form.version} maxLength={40} style={{ width: 140 }}
+              <AxTextInput value={form.version} maxLength={40} style={{ width: 140 }}
                 onChange={(e) => setForm({ ...form, version: e.target.value })} placeholder="v2.4" dir="ltr" />
             </label>
           </div>

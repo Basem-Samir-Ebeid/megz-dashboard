@@ -1,4 +1,5 @@
 'use client';
+import { AxSelect, AxTextArea, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useRef, useState } from 'react';
 import MemberPicker from './MemberPicker';
@@ -75,15 +76,15 @@ export default function StaffDMForm({ guildId }) {
           <div className="field"><label className="lbl">الأعضاء ({sel.length}/{MAXP})</label>
             <MemberPicker guildId={guildId} sec="staffdm" multi max={MAXP} value={sel} onChange={setSel} />
           </div>
-          <div className="field"><label className="lbl">الموضوع (اختياري)</label><input type="text" maxLength={100} value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} /></div>
-          <div className="field"><label className="lbl">الرسالة</label><textarea maxLength={1800} rows={5} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} /></div>
+          <div className="field"><label className="lbl">الموضوع (اختياري)</label><AxTextInput type="text" maxLength={100} value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} /></div>
+          <div className="field"><label className="lbl">الرسالة</label><AxTextArea maxLength={1800} rows={5} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} /></div>
           <div className="item-grid">
             <div className="field"><label className="lbl">مدة الرد</label>
-              <select value={f.hours} onChange={(e) => setF({ ...f, hours: Number(e.target.value) })}>
+              <AxSelect value={f.hours} onChange={(e) => setF({ ...f, hours: Number(e.target.value) })}>
                 {HOURS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 {!HOURS.some(([v]) => v === f.hours) && <option value={f.hours}>{f.hours} ساعة</option>}
-              </select></div>
-            <div className="field"><label className="lbl">الاسم الظاهر</label><input type="text" maxLength={60} value={f.display} placeholder={info.display_name} onChange={(e) => setF({ ...f, display: e.target.value })} /></div>
+              </AxSelect></div>
+            <div className="field"><label className="lbl">الاسم الظاهر</label><AxTextInput type="text" maxLength={60} value={f.display} placeholder={info.display_name} onChange={(e) => setF({ ...f, display: e.target.value })} /></div>
           </div>
           {prev && (
             <div style={{ background: '#2b2d31', borderRight: '4px solid #5865f2', borderRadius: 6, padding: '12px 14px', margin: '10px 0', color: '#dbdee1', fontSize: 14, lineHeight: 1.6 }}>

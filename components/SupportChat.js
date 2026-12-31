@@ -1,4 +1,5 @@
 'use client';
+import { AxTextArea } from './AstryxFields';
 import { useEffect, useRef, useState } from 'react';
 
 // شات المستخدم مع الإدارة: تحديث تلقائي كل 5 ثواني (polling، من غير websockets).
@@ -58,7 +59,7 @@ export default function SupportChat() {
       </div>
       {err && <div className="msg err" style={{ marginTop: 8 }}>{err}</div>}
       <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-        <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} rows={2}
+        <AxTextArea value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} rows={2}
           placeholder="اكتب رسالتك للإدارة…" style={{ flex: 1, resize: 'vertical' }}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }} />
         <button type="button" className="btn primary" onClick={send} disabled={busy || !text.trim()}>{busy ? '…' : 'إرسال 📩'}</button>

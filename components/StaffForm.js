@@ -1,4 +1,5 @@
 'use client';
+import { AxTable, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -33,7 +34,7 @@ export default function StaffForm({ guildId, sections, staff }) {
           <div className="field"><label className="lbl">المستخدم</label>
             {f.user_id && <div className="row" style={{ padding: '4px 0' }}><span>{fName || staff.find((x) => x.user_id === f.user_id)?.name || f.user_id}</span><button type="button" className="btn ghost sm" onClick={() => { setF({ ...f, user_id: '' }); setFName(''); }}>تغيير</button></div>}
             {!f.user_id && <MemberPicker guildId={guildId} sec="manager" allowId value={[]} onChange={([m]) => { setF({ ...f, user_id: m.id }); setFName(m.name); }} />}</div>
-          <div className="field"><label className="lbl">ملاحظة (اختياري)</label><input type="text" maxLength={80} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></div>
+          <div className="field"><label className="lbl">ملاحظة (اختياري)</label><AxTextInput type="text" maxLength={80} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></div>
         </div>
         <div className="field"><label className="lbl">الأقسام المسموحة</label>
           <div className="chips">{sections.map(([k, l]) => <label key={k} className={`chip ${f.sections.includes(k) ? 'on' : ''}`}><input type="checkbox" checked={f.sections.includes(k)} onChange={() => toggle(k)} />{l}</label>)}</div></div>
@@ -44,7 +45,7 @@ export default function StaffForm({ guildId, sections, staff }) {
       <AxCard className="card">
         <h2>الطاقم الحالي</h2>
         {!staff.length ? <div className="empty">مفيش طاقم.</div> : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap"><AxTable>
             <thead><tr><th>المستخدم</th><th>الأقسام</th><th /></tr></thead>
             <tbody>{staff.map((s) => (
               <tr key={s.user_id}><td>{s.name || s.user_id}{s.note ? <div className="muted" style={{ fontSize: '.75rem' }}>{s.note}</div> : null}</td>
@@ -53,7 +54,7 @@ export default function StaffForm({ guildId, sections, staff }) {
                   <button className="btn sm" onClick={() => setF({ user_id: s.user_id, note: s.note || '', sections: s.sections || [] })}>تعديل</button>
                   <button className="btn sm ghost" disabled={busy} onClick={async () => (await ask('إزالة الصلاحيات؟')) && call({ action: 'remove', user_id: s.user_id })}>إزالة</button></div></td></tr>
             ))}</tbody>
-          </table></div>
+          </AxTable></div>
         )}
       </AxCard>
     </>

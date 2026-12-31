@@ -1,3 +1,4 @@
+import { AxTable } from '../../../../../components/AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import BackupRestore from '@/components/BackupRestore';
 import CreateRoomsForm from '@/components/CreateRoomsForm';
@@ -29,12 +30,12 @@ async function Backups({ id }) {
   return (
     <FCard icon="📦" title="النسخ المحفوظة" style={{ marginTop: 16 }}>
       {!rows.length ? <div className="empty">مفيش نسخ لسه.</div> : (
-        <div className="table-wrap"><table><tbody>
+        <div className="table-wrap"><AxTable><tbody>
           {rows.map((r) => (
             <tr key={r.id}><td>#{r.id}</td><td><span className="badge">{r.kind === 'auto' ? 'تلقائية' : 'يدوية'}</span></td><td className="muted">{ago(r.created_at)}</td>
               <td><a className="btn sm" href={`/api/guilds/${id}/backups/${r.id}`}>تحميل JSON</a></td></tr>
           ))}
-        </tbody></table></div>
+        </tbody></AxTable></div>
       )}
     </FCard>
   );
@@ -57,11 +58,11 @@ async function Giveaways({ id }) {
   return (
     <FCard icon="🎁" title="آخر السحوبات" style={{ marginTop: 16 }}>
       {!rows.length ? <div className="empty">مفيش سحوبات لسه.</div> : (
-        <div className="table-wrap"><table><tbody>
+        <div className="table-wrap"><AxTable><tbody>
           {rows.map((r) => (
             <tr key={r.id}><td>#{r.id}</td><td>{r.prize}</td><td><span className={`badge ${r.ended ? '' : 'green'}`}>{r.ended ? 'انتهى' : 'شغال'}</span></td></tr>
           ))}
-        </tbody></table></div>
+        </tbody></AxTable></div>
       )}
     </FCard>
   );
@@ -74,13 +75,13 @@ async function Reports({ id }) {
   return (
     <FCard icon="🚨" title="آخر البلاغات" style={{ marginTop: 16 }}>
       {!rows.length ? <div className="empty">مفيش بلاغات لسه.</div> : (
-        <div className="table-wrap"><table>
+        <div className="table-wrap"><AxTable>
           <thead><tr><th>#</th><th>المُبلِّغ</th><th>المُبلَّغ عنه</th><th>الحالة</th><th>الوقت</th></tr></thead>
           <tbody>{rows.map((r) => (
             <tr key={r.id}><td>{r.id}</td><td>{names[r.reporter_id]?.username || r.reporter_id}</td><td>{names[r.target_id]?.username || r.target_id}</td>
               <td><span className={`badge ${label[r.status]?.[1] || ''}`}>{label[r.status]?.[0] || r.status}</span></td><td className="muted">{ago(r.created_at)}</td></tr>
           ))}</tbody>
-        </table></div>
+        </AxTable></div>
       )}
     </FCard>
   );

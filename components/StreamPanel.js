@@ -1,4 +1,5 @@
 'use client';
+import { AxNumberInput, AxSelect, AxTable, AxTextArea, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ask } from './Dialog';
@@ -132,27 +133,27 @@ export default function StreamPanel({ guildId, channels, roles }) {
         <div className="item-grid" style={{ marginTop: 8 }}>
           <div className="field">
             <label className="lbl">قناة Kick</label>
-            <input type="text" dir="ltr" placeholder="megz" value={cfg.kick_channel}
+            <AxTextInput type="text" dir="ltr" placeholder="megz" value={cfg.kick_channel}
               onChange={(e) => setCfg({ ...cfg, kick_channel: e.target.value })} />
             <div className="hint">اسم القناة بس (أو رابط kick.com/…)</div>
           </div>
           <div className="field">
             <label className="lbl">قناة YouTube</label>
-            <input type="text" dir="ltr" placeholder="UC… أو @handle" value={cfg.youtube_channel_id}
+            <AxTextInput type="text" dir="ltr" placeholder="UC… أو @handle" value={cfg.youtube_channel_id}
               onChange={(e) => setCfg({ ...cfg, youtube_channel_id: e.target.value })} />
             <div className="hint">معرّف القناة اللي بيبدأ بـ UC أو الـ @handle</div>
           </div>
           <div className="field">
             <label className="lbl">روم إعلانات البث في ديسكورد</label>
-            <select value={cfg.discord_channel_id} onChange={(e) => setCfg({ ...cfg, discord_channel_id: e.target.value })}>
+            <AxSelect value={cfg.discord_channel_id} onChange={(e) => setCfg({ ...cfg, discord_channel_id: e.target.value })}>
               <option value="">— من غير إعلانات —</option>
               {channels.map((c) => <option key={c.id} value={c.id}>#{c.name}</option>)}
-            </select>
+            </AxSelect>
             <div className="hint">البوت هيعلن هنا أول ما البث يبدأ</div>
           </div>
           <div className="field">
             <label className="lbl">نقاط كل دقيقة مشاهدة</label>
-            <input type="number" min="0" max="10000" value={cfg.points_per_min}
+            <AxNumberInput type="number" min="0" max="10000" value={cfg.points_per_min}
               onChange={(e) => setCfg({ ...cfg, points_per_min: e.target.value })} />
           </div>
         </div>
@@ -167,9 +168,9 @@ export default function StreamPanel({ guildId, channels, roles }) {
         </p>
         {cfg.role_rewards.map((r, i) => (
           <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
-            <input type="number" min="1" max="1000" style={{ width: 110 }} value={r.level} aria-label="المستوى"
+            <AxNumberInput type="number" min="1" max="1000" style={{ width: 110 }} value={r.level} aria-label="المستوى"
               onChange={(e) => setCfg({ ...cfg, role_rewards: cfg.role_rewards.map((x, xi) => (xi === i ? { ...x, level: e.target.value } : x)) })} />
-            <select style={{ flex: 1, minWidth: 200 }} value={r.role_id} aria-label="الرتبة"
+            <AxSelect style={{ flex: 1, minWidth: 200 }} value={r.role_id} aria-label="الرتبة"
               onChange={(e) => setCfg({ ...cfg, role_rewards: cfg.role_rewards.map((x, xi) => (xi === i ? { ...x, role_id: e.target.value } : x)) })}>
               <option value="">— اختار رتبة —</option>
               {roles.map((role) => (
@@ -177,7 +178,7 @@ export default function StreamPanel({ guildId, channels, roles }) {
                   {role.name}{role.managed ? ' (مُدارة)' : role.risky ? ' (صلاحيات خطيرة)' : ''}
                 </option>
               ))}
-            </select>
+            </AxSelect>
             <button className="btn sm ghost" disabled={busy}
               onClick={() => setCfg({ ...cfg, role_rewards: cfg.role_rewards.filter((_, xi) => xi !== i) })}>حذف</button>
           </div>
@@ -201,7 +202,7 @@ export default function StreamPanel({ guildId, channels, roles }) {
           الرابط سري — أي حد معاه يقدر يشوف التنبيهات، فمتشاركوش. لو اتسرب، جدّد التوكن والرابط القديم هيوقف فورًا.
         </p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <input type="text" dir="ltr" readOnly value={overlayUrl} style={{ flex: 1, minWidth: 260 }} onFocus={(e) => e.target.select()} />
+          <AxTextInput type="text" dir="ltr" readOnly value={overlayUrl} style={{ flex: 1, minWidth: 260 }} onFocus={(e) => e.target.select()} />
           <button className="btn" disabled={!overlayUrl}
             onClick={async () => { try { await navigator.clipboard.writeText(overlayUrl); setMsg({ ok: true, t: 'اتنسخ رابط الأوفرلاي ✅' }); } catch { setMsg({ ok: false, t: 'انسخ الرابط يدويًا من الخانة' }); } }}>
             نسخ الرابط
@@ -241,7 +242,7 @@ export default function StreamPanel({ guildId, channels, roles }) {
       <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>🏆 المتصدرين من المشاهدين</h2>
         {!data.viewers?.length ? <div className="empty">لسه مفيش مشاهدين مسجلين — هيظهروا هنا وقت أول بث.</div> : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap"><AxTable>
             <thead><tr><th>#</th><th>المشاهد</th><th>المنصة</th><th>النقاط</th><th>وقت المشاهدة</th><th>المستوى</th><th>متابع من</th><th>ربط ديسكورد</th></tr></thead>
             <tbody>
               {data.viewers.map((v, i) => {
@@ -257,7 +258,7 @@ export default function StreamPanel({ guildId, channels, roles }) {
                     <td className="muted">{fmtDate(v.first_seen)}</td>
                     <td>
                       <div style={{ display: 'flex', gap: 6 }}>
-                        <input type="text" dir="ltr" placeholder="Discord ID" style={{ width: 150 }}
+                        <AxTextInput type="text" dir="ltr" placeholder="Discord ID" style={{ width: 150 }}
                           value={linkDraft[key] ?? (v.discord_id || '')}
                           onChange={(e) => setLinkDraft({ ...linkDraft, [key]: e.target.value })} />
                         <button className="btn sm" disabled={busy}
@@ -270,7 +271,7 @@ export default function StreamPanel({ guildId, channels, roles }) {
                 );
               })}
             </tbody>
-          </table></div>
+          </AxTable></div>
         )}
       </AxCard>
 
@@ -279,17 +280,17 @@ export default function StreamPanel({ guildId, channels, roles }) {
           <h2>🎵 طلبات الأغاني</h2>
           <div className="field">
             <label className="lbl">إضافة يدوية</label>
-            <input type="text" placeholder="اسم الأغنية" value={song.title} onChange={(e) => setSong({ ...song, title: e.target.value })} />
+            <AxTextInput type="text" placeholder="اسم الأغنية" value={song.title} onChange={(e) => setSong({ ...song, title: e.target.value })} />
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <input type="text" dir="ltr" placeholder="https://…" value={song.url} onChange={(e) => setSong({ ...song, url: e.target.value })} />
+            <AxTextInput type="text" dir="ltr" placeholder="https://…" value={song.url} onChange={(e) => setSong({ ...song, url: e.target.value })} />
             <button className="btn primary" disabled={busy || !song.url}
               onClick={async () => { if (await post({ action: 'song_add', ...song }, 'اتضافت الأغنية للقائمة 🎵')) setSong({ title: '', url: '' }); }}>
               إضافة
             </button>
           </div>
           {!data.songs?.length ? <div className="empty">مفيش طلبات أغاني.</div> : (
-            <div className="table-wrap" style={{ marginTop: 12 }}><table>
+            <div className="table-wrap" style={{ marginTop: 12 }}><AxTable>
               <thead><tr><th>الأغنية</th><th>طلبها</th><th>الحالة</th><th /></tr></thead>
               <tbody>
                 {data.songs.map((s) => (
@@ -305,14 +306,14 @@ export default function StreamPanel({ guildId, channels, roles }) {
                   </tr>
                 ))}
               </tbody>
-            </table></div>
+            </AxTable></div>
           )}
         </AxCard>
 
         <AxCard className="card">
           <h2>🎮 قائمة اللعب مع المشاهدين</h2>
           <div style={{ display: 'flex', gap: 8 }}>
-            <input type="text" placeholder="اسم المشاهد" value={queueName} onChange={(e) => setQueueName(e.target.value)} />
+            <AxTextInput type="text" placeholder="اسم المشاهد" value={queueName} onChange={(e) => setQueueName(e.target.value)} />
             <button className="btn" disabled={busy || !queueName}
               onClick={async () => { if (await post({ action: 'queue_add', username: queueName }, 'اتضاف للقائمة 🎮')) setQueueName(''); }}>
               إضافة
@@ -323,7 +324,7 @@ export default function StreamPanel({ guildId, channels, roles }) {
             </button>
           </div>
           {!data.queue?.length ? <div className="empty">القائمة فاضية.</div> : (
-            <div className="table-wrap" style={{ marginTop: 12 }}><table>
+            <div className="table-wrap" style={{ marginTop: 12 }}><AxTable>
               <thead><tr><th>#</th><th>المشاهد</th><th>الحالة</th><th /></tr></thead>
               <tbody>
                 {data.queue.map((qRow, i) => (
@@ -339,7 +340,7 @@ export default function StreamPanel({ guildId, channels, roles }) {
                   </tr>
                 ))}
               </tbody>
-            </table></div>
+            </AxTable></div>
           )}
         </AxCard>
       </div>
@@ -349,15 +350,15 @@ export default function StreamPanel({ guildId, channels, roles }) {
         <div className="item-grid">
           <div className="field">
             <label className="lbl">عنوان التوقع</label>
-            <input type="text" placeholder="هنكسب الجيم ده؟" value={pred.title} onChange={(e) => setPred({ ...pred, title: e.target.value })} />
+            <AxTextInput type="text" placeholder="هنكسب الجيم ده؟" value={pred.title} onChange={(e) => setPred({ ...pred, title: e.target.value })} />
           </div>
           <div className="field">
             <label className="lbl">الاختيارات (كل اختيار في سطر، 2-6)</label>
-            <textarea rows={3} placeholder={'أيوه\nلأ'} value={pred.options} onChange={(e) => setPred({ ...pred, options: e.target.value })} />
+            <AxTextArea rows={3} placeholder={'أيوه\nلأ'} value={pred.options} onChange={(e) => setPred({ ...pred, options: e.target.value })} />
           </div>
           <div className="field">
             <label className="lbl">يقفل بعد (دقيقة، اختياري)</label>
-            <input type="number" min="1" value={pred.closes_minutes} onChange={(e) => setPred({ ...pred, closes_minutes: e.target.value })} />
+            <AxNumberInput type="number" min="1" value={pred.closes_minutes} onChange={(e) => setPred({ ...pred, closes_minutes: e.target.value })} />
           </div>
         </div>
         <button className="btn primary" disabled={busy || !pred.title}
@@ -396,11 +397,11 @@ export default function StreamPanel({ guildId, channels, roles }) {
                   </div>
                   {p.status === 'open' && (
                     <div className="item-actions" style={{ justifyContent: 'flex-start' }}>
-                      <select style={{ width: 200 }} value={winnerPick[p.id] ?? ''} aria-label="الاختيار الفايز"
+                      <AxSelect style={{ width: 200 }} value={winnerPick[p.id] ?? ''} aria-label="الاختيار الفايز"
                         onChange={(e) => setWinnerPick({ ...winnerPick, [p.id]: e.target.value })}>
                         <option value="">— الاختيار الفايز —</option>
                         {opts.map((o, oi) => <option key={oi} value={oi}>{o}</option>)}
-                      </select>
+                      </AxSelect>
                       <button className="btn sm primary" disabled={busy || winnerPick[p.id] === undefined || winnerPick[p.id] === ''}
                         onClick={() => post({ action: 'prediction_close', id: p.id, winner: Number(winnerPick[p.id]) }, 'اتقفل التوقع والبوت هيدفع للفايزين 🔮')}>
                         إغلاق ودفع

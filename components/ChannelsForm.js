@@ -1,4 +1,5 @@
 'use client';
+import { AxCheckbox, AxTable } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useState } from 'react';
 
@@ -58,7 +59,7 @@ export default function ChannelsForm({ guildId, services, channels, initial, def
         <h2>📡 الخدمات لكل روم</h2>
         <p className="muted" style={{ marginBottom: 12, fontSize: '.9rem' }}>علّم الخدمة اللي عايزها تشتغل في كل روم. اضغط على اسم الخدمة فوق لتفعيل/تعطيل العمود كله.</p>
         <div className="table-wrap">
-          <table className="matrix">
+          <AxTable className="matrix">
             <thead>
               <tr>
                 <th>الروم</th>
@@ -74,7 +75,7 @@ export default function ChannelsForm({ guildId, services, channels, initial, def
                   <tr key={c.id}>
                     <td># {c.name}</td>
                     {services.map(([k]) => (
-                      <td key={k} className="c"><input type="checkbox" checked={!!has(c.id, k)} onChange={() => toggle(c.id, k)} /></td>
+                      <td key={k} className="c"><AxCheckbox type="checkbox" checked={!!has(c.id, k)} onChange={() => toggle(c.id, k)} /></td>
                     ))}
                     <td className="c nowrap">
                       <button className="linkbtn" onClick={() => setRow(c.id, true)}>الكل</button>
@@ -85,7 +86,7 @@ export default function ChannelsForm({ guildId, services, channels, initial, def
                 ];
               })}
             </tbody>
-          </table>
+          </AxTable>
         </div>
         {!channels.length && <div className="empty">مفيش رومات نصية.</div>}
       </AxCard>

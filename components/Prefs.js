@@ -1,4 +1,5 @@
 'use client';
+import { AxCheckbox } from './AstryxFields';
 import { useEffect, useRef, useState } from 'react';
 import { SKINS, SEASONS } from '@/lib/skins';
 import { LANGS } from '@/lib/i18n-extra';
@@ -63,7 +64,7 @@ export default function Prefs({ lang }) {
           <button type="button" className={`skin-opt wide ${skin === 'auto' ? 'on' : ''}`} onClick={() => applySkin('auto')}>
             <span className="skin-sw" style={{ background: 'conic-gradient(#d4a017, #dc2626, #f97316, #1fa89a, #d4a017)' }} />{en ? 'Auto seasons (Ramadan, Christmas, summer)' : 'مواسم تلقائي (رمضان، كريسماس، صيف)'}
           </button>
-          <label className="skin-auto"><input type="checkbox" checked={auto} onChange={(e) => applyAuto(e.target.checked)} /> {en ? 'Auto light/dark by time of day' : 'فاتح/داكن تلقائي حسب الوقت'}</label>
+          <label className="skin-auto"><AxCheckbox type="checkbox" checked={auto} onChange={(e) => applyAuto(e.target.checked)} /> {en ? 'Auto light/dark by time of day' : 'فاتح/داكن تلقائي حسب الوقت'}</label>
         </div>
       )}
       <button type="button" className="icon-btn" onClick={toggleTheme} title={lang === 'en' ? 'Light / dark mode' : 'الوضع الفاتح / الداكن'} aria-label="theme">

@@ -1,4 +1,5 @@
 'use client';
+import { AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { Button as AxButton } from '@astryxdesign/core/Button';
 import Link from 'next/link';
@@ -32,7 +33,7 @@ export default function ServicesHub({ guildId, categories, services }) {
   const pinned = services.filter((s) => pins.includes(s.key) && match(s));
   return (
     <>
-      <input type="text" className="search" placeholder="🔎 ابحث عن خدمة…" value={search} onChange={(e) => setSearch(e.target.value)} />
+      <AxTextInput type="text" className="search" placeholder="🔎 ابحث عن خدمة…" value={search} onChange={(e) => setSearch(e.target.value)} />
       {pinned.length > 0 && (
         <section><h3 className="sec">📌 المثبّتة</h3><div className="svc-grid">{pinned.map((s) => <SvcCard key={s.key} s={s} />)}</div></section>
       )}

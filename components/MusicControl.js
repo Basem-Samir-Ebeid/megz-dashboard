@@ -1,4 +1,5 @@
 'use client';
+import { AxSelect, AxTable, AxTextArea, AxTextInput } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useRef, useState } from 'react';
 import { ask } from './Dialog';
@@ -62,9 +63,9 @@ export default function MusicControl({ guildId }) {
     <>
       <AxCard className="card" style={{ marginBottom: 16, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
         <label className="lbl" style={{ margin: 0 }}>🎧 بوت الموسيقى</label>
-        <select value={targetBot} onChange={(e) => { setTargetBot(e.target.value); try { localStorage.setItem(`megz-music-bot-${guildId}`, e.target.value); } catch {} }}>
+        <AxSelect value={targetBot} onChange={(e) => { setTargetBot(e.target.value); try { localStorage.setItem(`megz-music-bot-${guildId}`, e.target.value); } catch {} }}>
           <option value="main">الرئيسي</option><option value="pop">MeGz Pop (مجاني)</option><option value="rock">MeGz Rock 👑</option><option value="jazz">MeGz Jazz 👑</option>
-        </select>
+        </AxSelect>
         <span className="hint">الأوامر بتروح للبوت المختار — Pop مجاني، وRock/Jazz للمشتركين 👑، وكل بوت يقدر يشغّل في روم مختلفة في نفس الوقت.</span>
         {data?.legacy_state && <span className="hint">حالة التشغيل المعروضة لسه من الصف المشترك القديم لحد ما يتحدث البوت.</span>}
       </AxCard>
@@ -107,8 +108,8 @@ export default function MusicControl({ guildId }) {
                 <input type="range" min="1" max="100" value={volume}
                   onChange={(e) => { const v = Number(e.target.value); setVol(v); clearTimeout(volTimer.current); volTimer.current = setTimeout(() => { act('volume', { value: v }); setTimeout(() => setVol(null), 4000); }, 500); }} /></div>
               <div className="field"><label className="lbl">التكرار</label>
-                <select value={st.repeat ?? 0} onChange={(e) => act('loop', { value: ['off', 'track', 'queue'][Number(e.target.value)] })}>
-                  <option value={0}>مقفول</option><option value={1}>الأغنية</option><option value={2}>القائمة</option></select></div>
+                <AxSelect value={st.repeat ?? 0} onChange={(e) => act('loop', { value: ['off', 'track', 'queue'][Number(e.target.value)] })}>
+                  <option value={0}>مقفول</option><option value={1}>الأغنية</option><option value={2}>القائمة</option></AxSelect></div>
             </div>
           </>
         )}
@@ -116,7 +117,7 @@ export default function MusicControl({ guildId }) {
       <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>إضافة أغنية</h2>
         <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 0 }}>
-          <input type="text" placeholder="اسم الأغنية أو رابط YouTube / SoundCloud / Spotify" maxLength={300} value={query} onChange={(e) => setQuery(e.target.value)} style={{ flex: 1 }}
+          <AxTextInput type="text" placeholder="اسم الأغنية أو رابط YouTube / SoundCloud / Spotify" maxLength={300} value={query} onChange={(e) => setQuery(e.target.value)} style={{ flex: 1 }}
             onKeyDown={(e) => { if (e.key === 'Enter' && query.trim()) { act('play', { query }); setQuery(''); } }} />
           <button className="btn primary" disabled={!query.trim()} onClick={() => { act('play', { query }); setQuery(''); }}>تشغيل</button>
         </div>
@@ -126,9 +127,9 @@ export default function MusicControl({ guildId }) {
         <h2>📻 بلاي ليستات السيرفر</h2>
         <div className="hint" style={{ marginBottom: 10 }}>ضيف أكتر من بلاي ليست كاملة: رابط قائمة YouTube / Spotify / SoundCloud، أو روابط/أسماء أغاني (سطر لكل عنصر). شغّلها فورًا في أي روم صوتية، أو من البوت بـ /playlist server.</div>
         <div className="field"><label className="lbl">اسم البلاي ليست</label>
-          <input type="text" maxLength={60} value={plName} onChange={(e) => setPlName(e.target.value)} placeholder="مثال: سهرة الخميس" /></div>
+          <AxTextInput type="text" maxLength={60} value={plName} onChange={(e) => setPlName(e.target.value)} placeholder="مثال: سهرة الخميس" /></div>
         <div className="field"><label className="lbl">العناصر (سطر لكل رابط قائمة أو أغنية)</label>
-          <textarea rows={4} value={plItems} onChange={(e) => setPlItems(e.target.value)} placeholder={'https://youtube.com/playlist?list=...\nأو اسم أغنية في كل سطر'} /></div>
+          <AxTextArea rows={4} value={plItems} onChange={(e) => setPlItems(e.target.value)} placeholder={'https://youtube.com/playlist?list=...\nأو اسم أغنية في كل سطر'} /></div>
         <div className="item-actions" style={{ justifyContent: 'flex-start' }}>
           <button className="btn primary" disabled={!plName.trim() || !plItems.trim()} onClick={async () => {
             if (await plAct({ action: 'save', id: plEditId, name: plName, items: plItems })) { setPlName(''); setPlItems(''); setPlEditId(null); }
@@ -136,10 +137,10 @@ export default function MusicControl({ guildId }) {
           {plEditId && <button className="btn ghost" onClick={() => { setPlEditId(null); setPlName(''); setPlItems(''); }}>إلغاء</button>}
         </div>
         <div className="field" style={{ marginTop: 14 }}><label className="lbl">الروم الصوتية للتشغيل الفوري</label>
-          <select value={plChannel} onChange={(e) => setPlChannel(e.target.value)}>
+          <AxSelect value={plChannel} onChange={(e) => setPlChannel(e.target.value)}>
             {!voiceChannels.length && <option value="">مفيش رومات صوتية</option>}
             {voiceChannels.map((c) => <option key={c.id} value={c.id}>🔊 {c.name}</option>)}
-          </select></div>
+          </AxSelect></div>
         {!playlists.length ? <div className="empty">مفيش بلاي ليستات سيرفر لسه.</div> : playlists.map((pl) => (
           <div key={pl.id} className="item-actions" style={{ justifyContent: 'space-between', flexWrap: 'wrap', borderTop: '1px solid var(--border)', paddingTop: 10 }}>
             <span><strong>{pl.name}</strong> <span className="muted">— {(pl.items || []).length} عنصر</span></span>
@@ -155,13 +156,13 @@ export default function MusicControl({ guildId }) {
         <AxCard className="card" style={{ marginBottom: 16 }}>
           <h2>القائمة ({st.size || 0})</h2>
           {!st.queue?.length ? <div className="empty">مفيش مقاطع تانية.</div> : (
-            <div className="table-wrap"><table>
+            <div className="table-wrap"><AxTable>
               <thead><tr><th>#</th><th>المقطع</th><th>المدة</th><th /></tr></thead>
               <tbody>{st.queue.map((t, i) => (
                 <tr key={i}><td>{i + 1}</td><td>{t.title}</td><td>{t.duration}</td>
                   <td><button className="btn sm ghost" onClick={() => act('remove', { index: i })}>🗑️</button></td></tr>
               ))}</tbody>
-            </table></div>
+            </AxTable></div>
           )}
           {st.size > 0 && <button className="btn sm ghost" style={{ marginTop: 8 }} onClick={async () => (await ask('مسح القائمة؟')) && act('clear')}>مسح القائمة</button>}
         </AxCard>

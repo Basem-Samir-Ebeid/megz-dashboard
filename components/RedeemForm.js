@@ -1,4 +1,5 @@
 'use client';
+import { AxTextInput } from './AstryxFields';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -16,7 +17,7 @@ export default function RedeemForm({ guildId }) {
     <div className="field">
       <label className="lbl">عندك كود اشتراك؟</label>
       <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 0 }}>
-        <input type="text" style={{ maxWidth: 320 }} placeholder="MEGZ-XXXX-XXXX-XXXX" value={code} onChange={(e) => setCode(e.target.value)} />
+        <AxTextInput type="text" style={{ maxWidth: 320 }} placeholder="MEGZ-XXXX-XXXX-XXXX" value={code} onChange={(e) => setCode(e.target.value)} />
         <button className="btn primary" disabled={!code.trim()} onClick={redeem}>تفعيل</button>
       </div>
       {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 8 }}>{msg.t}</div>}

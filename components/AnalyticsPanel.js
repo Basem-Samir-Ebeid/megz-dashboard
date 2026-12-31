@@ -1,4 +1,5 @@
 'use client';
+import { AxSelect } from './AstryxFields';
 import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -33,9 +34,9 @@ export default function AnalyticsPanel({ guilds }) {
         {guilds.length ? (
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
             <label>السيرفر:{' '}
-              <select value={gid} onChange={(e) => setGid(e.target.value)}>
+              <AxSelect value={gid} onChange={(e) => setGid(e.target.value)}>
                 {guilds.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
-              </select>
+              </AxSelect>
             </label>
             <span>
               {[7, 14, 30].map((d) => (
