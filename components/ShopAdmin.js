@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useState } from 'react';
 import { ask } from './Dialog';
 
@@ -32,7 +33,7 @@ export default function ShopAdmin({ guildId, channels, roles }) {
 
   return (
     <>
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>{f.id ? `تعديل العرض #${f.id}` : 'إضافة عرض'}</h2>
         <div className="item-grid">
           <div className="field"><label className="lbl">الاسم</label><input type="text" maxLength={80} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
@@ -52,9 +53,9 @@ export default function ShopAdmin({ guildId, channels, roles }) {
           {f.id && <button className="btn ghost" onClick={() => setF({ ...EMPTY, role_id: (roles.find((r) => !r.risky) || {}).id || '' })}>إلغاء التعديل</button>}
         </div>
         {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 8 }}>{msg.t}</div>}
-      </div>
+      </AxCard>
 
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>العروض</h2>
         {!data.items.length ? <div className="empty">مفيش عروض لسه.</div> : (
           <div className="table-wrap"><table>
@@ -71,17 +72,17 @@ export default function ShopAdmin({ guildId, channels, roles }) {
             ))}</tbody>
           </table></div>
         )}
-      </div>
+      </AxCard>
 
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>الإعدادات والرابط</h2>
         <div className="field"><label className="lbl">روم إشعارات المشتريات (اختياري)</label>
           <select value={data.log_channel} onChange={(e) => setData({ ...data, log_channel: e.target.value })}><option value="">بدون</option>{channels.map((c) => <option key={c.id} value={c.id}>#{c.name}</option>)}</select></div>
         <button className="btn" disabled={busy} onClick={() => post({ action: 'settings', log_channel: data.log_channel }).then(() => setBusy(false))}>حفظ</button>
         <div className="hint" style={{ marginTop: 10 }}>صفحة الشراء للأعضاء (من الموقع): <b dir="ltr">{link}</b><br />ومن ديسكورد: <b>/shop list</b> و <b>/shop buy</b> و <b>/points</b></div>
-      </div>
+      </AxCard>
 
-      <div className="card">
+      <AxCard className="card">
         <h2>آخر المشتريات</h2>
         {!data.purchases.length ? <div className="empty">لسه مفيش مشتريات.</div> : (
           <div className="table-wrap"><table>
@@ -94,7 +95,7 @@ export default function ShopAdmin({ guildId, channels, roles }) {
             ))}</tbody>
           </table></div>
         )}
-      </div>
+      </AxCard>
     </>
   );
 }

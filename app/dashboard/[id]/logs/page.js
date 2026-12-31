@@ -1,3 +1,4 @@
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { redirect } from 'next/navigation';
 import { getSession, hasGuild } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
@@ -38,7 +39,7 @@ export default async function Logs({ params, searchParams }) {
         </select>
         <button className="btn primary sm" type="submit">تطبيق</button>
       </form>
-      <div className="card">
+      <AxCard className="card">
         {!rows.length ? <div className="empty">مفيش أحداث مسجّلة.</div> : (
           <div className="table-wrap"><table>
             <thead><tr><th>النوع</th><th>المنفّذ</th><th>الهدف</th><th>التفاصيل</th><th>الوقت</th></tr></thead>
@@ -47,7 +48,7 @@ export default async function Logs({ params, searchParams }) {
             ))}</tbody>
           </table></div>
         )}
-      </div>
+      </AxCard>
     </div>
   );
 }

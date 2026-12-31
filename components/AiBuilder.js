@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useRef, useState } from 'react';
 
 // باني السيرفر بالذكاء الاصطناعي: اوصف بالمصري، شوف الخطة شجرة، أكّد،
@@ -62,7 +63,7 @@ export default function AiBuilder({ guilds }) {
   const plan = preview?.plan;
   return (
     <div>
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2 style={{ marginTop: 0 }}>🤖 ابني سيرفرك بالذكاء الاصطناعي</h2>
         <p className="muted">
           اوصف سيرفرك بالمصري زي ما بتتكلم، والذكاء الاصطناعي هيقترح بنية كاملة
@@ -91,10 +92,10 @@ export default function AiBuilder({ guilds }) {
           </div>
           {msg && <p>{msg}</p>}
         </div>
-      </div>
+      </AxCard>
 
       {plan && (
-        <div className="card" style={{ border: '2px solid #f39c12' }}>
+        <AxCard className="card" style={{ border: '2px solid #f39c12' }}>
           <h3 style={{ marginTop: 0 }}>🌳 خطة «{plan.title}» — فاضل {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')} للتأكيد</h3>
           {plan.summary && <p className="muted">{plan.summary}</p>}
           <p>📁 {plan.counts.categories} تصنيف · 💬 {plan.counts.channels} روم · 🎭 {plan.counts.roles} رتبة</p>
@@ -124,7 +125,7 @@ export default function AiBuilder({ guilds }) {
               إلغاء
             </button>
           </div>
-        </div>
+        </AxCard>
       )}
     </div>
   );

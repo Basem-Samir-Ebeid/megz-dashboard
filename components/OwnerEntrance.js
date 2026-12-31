@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useRef, useState } from 'react';
 import { ask } from './Dialog';
 
@@ -68,7 +69,7 @@ export default function OwnerEntrance() {
   }
 
   return (
-    <div className="card" style={{ marginBottom: 16 }}>
+    <AxCard className="card" style={{ marginBottom: 16 }}>
       <h2>🎙️ دخلة المالك العالمية</h2>
       <p className="muted" style={{ marginBottom: 10 }}>
         مقطع واحد خاص بيك إنت كمالك للبوت: لما تدخل أي روم صوتي في أي سيرفر البوت موجود فيه، البوت هيدخل ويشغّله مرة واحدة ويخرج —
@@ -103,6 +104,6 @@ export default function OwnerEntrance() {
           </div>
         </>
       )}
-    </div>
+    </AxCard>
   );
 }

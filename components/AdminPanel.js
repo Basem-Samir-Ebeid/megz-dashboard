@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ask } from './Dialog';
@@ -153,7 +154,7 @@ function AlertsCard({ pending, soon, recentErrors = [], suspendedCount = 0, chat
   if (suspendedCount) items.push({ icon: '⏸️', text: `${suspendedCount} اشتراك موقوف مؤقتًا`, tab: 'subs', cls: '' });
   if (fresh.length) items.push({ icon: '🚨', text: `${fresh.length} خطأ في آخر 24 ساعة (آخرها: ${fresh[0].source === 'bot' ? 'البوت' : 'الداشبورد'} — ${fresh[0].where_at || ''})`, tab: 'botops', cls: 'red' });
   return (
-    <div className="card" style={{ marginBottom: 16 }}>
+    <AxCard className="card" style={{ marginBottom: 16 }}>
       <h2>🔔 التنبيهات</h2>
       {!items.length ? <div className="empty">مفيش تنبيهات — كل حاجة تمام ✅</div> : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
@@ -164,7 +165,7 @@ function AlertsCard({ pending, soon, recentErrors = [], suspendedCount = 0, chat
           ))}
         </div>
       )}
-    </div>
+    </AxCard>
   );
 }
 
@@ -187,29 +188,29 @@ function Overview({ pays, monthly, subs, botGuilds, go, radar = null, growth = [
           <span className="adm-ico">{ICO.clock}</span>
           <span><span className="label" style={{ display: 'block' }}>طلبات دفع معلّقة</span><span className="value" style={{ display: 'block' }}>{fmt(pending.length)}</span><span className="sub" style={{ display: 'block' }}>{pending.length ? 'دوس للمراجعة والموافقة' : 'مفيش طلبات مستنية'}</span></span>
         </button>
-        <div className="card stat adm-stat">
+        <AxCard className="card stat adm-stat">
           <span className="adm-ico">{ICO.calendar}</span>
           <span><span className="label" style={{ display: 'block' }}>إيراد الشهر الحالي</span><span className="value" style={{ display: 'block' }}>{fmt(cur?.total)} ج</span><span className="sub" style={{ display: 'block' }}>{cur ? `${cur.month} · ${cur.n} عملية` : 'مفيش عمليات لسه'}</span></span>
-        </div>
-        <div className="card stat adm-stat">
+        </AxCard>
+        <AxCard className="card stat adm-stat">
           <span className="adm-ico">{ICO.card}</span>
           <span><span className="label" style={{ display: 'block' }}>إجمالي الإيرادات (12 شهر)</span><span className="value" style={{ display: 'block' }}>{fmt(total)} ج</span><span className="sub" style={{ display: 'block' }}>{approved.length} عملية مقبولة</span></span>
-        </div>
-        <div className="card stat adm-stat">
+        </AxCard>
+        <AxCard className="card stat adm-stat">
           <span className="adm-ico">{ICO.users}</span>
           <span><span className="label" style={{ display: 'block' }}>اشتراكات شغالة</span><span className="value" style={{ display: 'block' }}>{fmt(subs.length)}</span><span className="sub" style={{ display: 'block' }}>سيرفر مشترك دلوقتي</span></span>
-        </div>
-        <div className="card stat adm-stat">
+        </AxCard>
+        <AxCard className="card stat adm-stat">
           <span className="adm-ico">{ICO.alert}</span>
           <span><span className="label" style={{ display: 'block' }}>بتنتهي خلال 14 يوم</span><span className="value" style={{ display: 'block' }}>{fmt(soon.length)}</span><span className="sub" style={{ display: 'block' }}>{soon.length ? 'اشتراكات محتاجة متابعة' : 'مفيش اشتراكات قربت تخلص'}</span></span>
-        </div>
-        <div className="card stat adm-stat">
+        </AxCard>
+        <AxCard className="card stat adm-stat">
           <span className="adm-ico">{ICO.globe}</span>
           <span><span className="label" style={{ display: 'block' }}>السيرفرات</span><span className="value" style={{ display: 'block' }}>{fmt(botGuilds.length)}</span><span className="sub" style={{ display: 'block' }}>إجمالي الأعضاء {members.toLocaleString('ar-EG')}</span></span>
-        </div>
+        </AxCard>
       </div>
       <div className="adm-ov-grid">
-        <div className="card">
+        <AxCard className="card">
           <h2>أحدث طلبات الدفع</h2>
           {!recent.length ? <div className="empty">مفيش طلبات لسه.</div> : (
             <div className="table-wrap"><table>
@@ -224,8 +225,8 @@ function Overview({ pays, monthly, subs, botGuilds, go, radar = null, growth = [
             <button type="button" className="btn sm" onClick={() => go('pays')}>كل طلبات الدفع</button>
             <button type="button" className="btn sm ghost" onClick={() => go('revenue')}>تقارير الإيرادات</button>
           </div>
-        </div>
-        <div className="card">
+        </AxCard>
+        <AxCard className="card">
           <h2>بتنتهي خلال 14 يوم</h2>
           {!soon.length ? <div className="empty">مفيش اشتراكات قربت تخلص.</div> : (
             <div className="table-wrap"><table>
@@ -236,15 +237,15 @@ function Overview({ pays, monthly, subs, botGuilds, go, radar = null, growth = [
           <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 12 }}>
             <button type="button" className="btn sm" onClick={() => go('subs')}>إدارة الاشتراكات</button>
           </div>
-        </div>
+        </AxCard>
       </div>
       {radar && (
-        <div className="card" style={{ marginTop: 16 }}>
+        <AxCard className="card" style={{ marginTop: 16 }}>
           <h2>📡 رادار الاقتصاد</h2>
           <div className="adm-stats">
-            <div className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>عملات المنصة المتداولة</span><span className="value" style={{ display: 'block' }}>{fmt(radar.platformTotal)}</span><span className="sub" style={{ display: 'block' }}>{fmt(radar.platformWallets)} محفظة</span></span></div>
-            <div className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>عملات اقتصاد السيرفرات</span><span className="value" style={{ display: 'block' }}>{fmt(radar.guildTotal)}</span><span className="sub" style={{ display: 'block' }}>مجموع أرصدة كل السيرفرات</span></span></div>
-            <div className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>مؤشر التضخم</span>{radar.coinDelta ? <><span className="value" style={{ display: 'block' }}>{radar.coinDelta.pct > 0 ? '+' : ''}{radar.coinDelta.pct}%</span><span className="sub" style={{ display: 'block' }}>خلال {radar.coinDelta.days} يوم</span></> : <span className="sub" style={{ display: 'block' }}>بيانات التضخم بتتجمع — ارجع بعد أيام</span>}</span></div>
+            <AxCard className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>عملات المنصة المتداولة</span><span className="value" style={{ display: 'block' }}>{fmt(radar.platformTotal)}</span><span className="sub" style={{ display: 'block' }}>{fmt(radar.platformWallets)} محفظة</span></span></AxCard>
+            <AxCard className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>عملات اقتصاد السيرفرات</span><span className="value" style={{ display: 'block' }}>{fmt(radar.guildTotal)}</span><span className="sub" style={{ display: 'block' }}>مجموع أرصدة كل السيرفرات</span></span></AxCard>
+            <AxCard className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>مؤشر التضخم</span>{radar.coinDelta ? <><span className="value" style={{ display: 'block' }}>{radar.coinDelta.pct > 0 ? '+' : ''}{radar.coinDelta.pct}%</span><span className="sub" style={{ display: 'block' }}>خلال {radar.coinDelta.days} يوم</span></> : <span className="sub" style={{ display: 'block' }}>بيانات التضخم بتتجمع — ارجع بعد أيام</span>}</span></AxCard>
           </div>
           <h3 style={{ marginTop: 14 }}>أغنى 10 عبر السيرفرات</h3>
           {!(radar.topRich || []).length ? <div className="empty">مفيش أرصدة لسه.</div> : (
@@ -255,9 +256,9 @@ function Overview({ pays, monthly, subs, botGuilds, go, radar = null, growth = [
               ))}</tbody>
             </table></div>
           )}
-        </div>
+        </AxCard>
       )}
-      <div className="card" style={{ marginTop: 16 }}>
+      <AxCard className="card" style={{ marginTop: 16 }}>
         <h2>📈 النمو</h2>
         {(!growth || growth.length < 2) ? <div className="empty">لسه بنجمع بيانات</div> : (() => {
           const maxG = Math.max(1, ...growth.map((x) => x.guilds));
@@ -288,7 +289,7 @@ function Overview({ pays, monthly, subs, botGuilds, go, radar = null, growth = [
             </>
           );
         })()}
-      </div>
+      </AxCard>
     </>
   );
 }
@@ -297,10 +298,10 @@ function Plans({ plans, services, call, supportRoles = [], platform = {}, goServ
   const blank = { name: '', description: '', price: '', price_num: '', period: 'month', duration_days: 30, features: ['*'], sort: 0, active: true, highlighted: false };
   return (
     <div>
-      <div className="card plans-note">
+      <AxCard className="card plans-note">
         <b>إزاي الخطط بتشتغل؟</b>
         <p className="muted">كل خطة بتفتح الخدمات اللي تختارها بس. الاختيار بيشتغل على الخدمات اللي معلّمة «بإشتراك» في تبويب <button className="linkbtn" onClick={goServices}>الخدمات</button>؛ الخدمات المجانية متاحة لكل السيرفرات من غير خطة.</p>
-      </div>
+      </AxCard>
       <div className="grid g2">
         {[...plans, blank].map((p) => <PlanCard key={p.id || 'new'} plan={p} services={services} call={call} supportRoles={supportRoles} platform={platform} />)}
       </div>
@@ -314,7 +315,7 @@ function PlanCard({ plan, services, call, supportRoles = [], platform = {} }) {
   const all = f.features.includes('*');
   const toggle = (k) => set('features')(f.features.includes(k) ? f.features.filter((x) => x !== k) : [...f.features.filter((x) => x !== '*'), k]);
   return (
-    <div className="card">
+    <AxCard className="card">
       <h2>{plan.id ? `خطة #${plan.id}` : 'خطة جديدة'}</h2>
       <div className="field"><label className="lbl">اسم الخطة</label><input type="text" value={f.name} onChange={(e) => set('name')(e.target.value)} /></div>
       <div className="field"><label className="lbl">الوصف</label><input type="text" value={f.description} onChange={(e) => set('description')(e.target.value)} /></div>
@@ -359,7 +360,7 @@ function PlanCard({ plan, services, call, supportRoles = [], platform = {} }) {
         <button className="btn primary sm" onClick={() => call('save_plan', f)}>{plan.id ? 'حفظ' : 'إضافة'}</button>
         {plan.id && <button className="btn sm ghost" onClick={async () => (await ask('تحذف الخطة وكل الاشتراكات عليها؟')) && call('delete_plan', { id: plan.id })}>🗑️ حذف</button>}
       </div>
-    </div>
+    </AxCard>
   );
 }
 
@@ -370,7 +371,7 @@ function Services({ services, platform, call }) {
   const toggle = (k) => setPrem((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]));
   const toggleDisabled = (k) => setDisabled((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]));
   return (
-    <div className="card">
+    <AxCard className="card">
       <h2>إيه اللي بإشتراك وإيه المجاني؟</h2>
       <div className="row">
         <div><b>كل الخدمات بإشتراك</b><div className="hint muted" style={{ fontSize: '.8rem' }}>لو شغّلتها، كل الخدمات بتتقفل لغير المشتركين بغض النظر عن الاختيارات تحت.</div></div>
@@ -401,7 +402,7 @@ function Services({ services, platform, call }) {
         <button className="btn primary" onClick={() => call('save_services', { premium_services: prem, all_premium: allPrem, disabled_services: disabled })}>حفظ</button>
         <span className="muted" style={{ fontSize: '.85rem' }}>التغيير بيتطبق على البوت خلال 30 ثانية.</span>
       </div>
-    </div>
+    </AxCard>
   );
 }
 
@@ -411,7 +412,7 @@ function Subs({ subs, plans, guilds, call, role = 'owner' }) {
   const suspended = subs.filter((x) => x.suspended_at);
   return (
     <>
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>منح اشتراك لسيرفر</h2>
         <div className="item-grid">
           <div className="field"><label className="lbl">السيرفر</label>
@@ -425,8 +426,8 @@ function Subs({ subs, plans, guilds, call, role = 'owner' }) {
           <div className="field"><label className="lbl">المدة (أيام)</label><input type="number" min="1" value={g.days} onChange={(e) => setG({ ...g, days: e.target.value })} /></div>
         </div>
         <button className="btn primary" onClick={() => call('grant', g)}>منح الاشتراك</button>
-      </div>
-      <div className="card">
+      </AxCard>
+      <AxCard className="card">
         <h2>الاشتراكات الشغالة</h2>
         {!active.length ? <div className="empty">مفيش اشتراكات شغالة.</div> : (
           <div className="table-wrap"><table>
@@ -465,7 +466,7 @@ function Subs({ subs, plans, guilds, call, role = 'owner' }) {
             </table></div>
           </>
         )}
-      </div>
+      </AxCard>
     </>
   );
 }
@@ -482,7 +483,7 @@ function Codes({ codes, plans, call, newCodes, setNewCodes }) {
   async function gen() { const j = await call('gen_codes', g); if (j?.codes) setNewCodes(j.codes); }
   return (
     <>
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>إنشاء أكواد اشتراك</h2>
         <div className="item-grid">
           <div className="field"><label className="lbl">الخطة</label>
@@ -496,8 +497,8 @@ function Codes({ codes, plans, call, newCodes, setNewCodes }) {
         </div>
         <button className="btn primary" onClick={gen}>إنشاء</button>
         {newCodes.length > 0 && <textarea readOnly style={{ marginTop: 12 }} value={newCodes.join('\n')} onFocus={(e) => e.target.select()} />}
-      </div>
-      <div className="card">
+      </AxCard>
+      <AxCard className="card">
         <h2>آخر الأكواد</h2>
         {codes.length > 0 && (
           <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 0, marginBottom: 10 }}>
@@ -519,7 +520,7 @@ function Codes({ codes, plans, call, newCodes, setNewCodes }) {
             ); })}</tbody>
           </table></div>
         )}
-      </div>
+      </AxCard>
     </>
   );
 }
@@ -528,7 +529,7 @@ function Coupons({ coupons, plans, call }) {
   const [g, setG] = useState({ code: '', percent: 20, plan_id: '', max_uses: '', expires_days: '', note: '' });
   return (
     <>
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>إنشاء كود خصم</h2>
         <p className="muted" style={{ marginBottom: 10 }}>العميل بيكتب الكود في صفحة الاشتراك والسعر بيتخصم قبل التحويل. الاستخدام بيتحسب لما تعمل موافقة على الطلب.</p>
         <div className="item-grid">
@@ -541,8 +542,8 @@ function Coupons({ coupons, plans, call }) {
           <div className="field"><label className="lbl">ملاحظة (اختياري)</label><input type="text" maxLength={80} value={g.note} onChange={(e) => setG({ ...g, note: e.target.value })} /></div>
         </div>
         <button className="btn primary" onClick={async () => { const j = await call('save_coupon', g); if (j) setG({ ...g, code: '' }); }}>إنشاء</button>
-      </div>
-      <div className="card">
+      </AxCard>
+      <AxCard className="card">
         <h2>أكواد الخصم</h2>
         {!coupons.length ? <div className="empty">مفيش أكواد خصم.</div> : (
           <div className="table-wrap"><table>
@@ -554,7 +555,7 @@ function Coupons({ coupons, plans, call }) {
             ))}</tbody>
           </table></div>
         )}
-      </div>
+      </AxCard>
     </>
   );
 }
@@ -579,13 +580,13 @@ function Settings({ platform, call, roleGrants = [], loginLog = [], adminRoles =
   }
   return (
     <>
-    <div className="card" style={{ marginBottom: 16 }}>
+    <AxCard className="card" style={{ marginBottom: 16 }}>
       <h2>النسخة الاحتياطية للبيانات</h2>
       <p className="muted" style={{ marginBottom: 10 }}>تنزيل نسخة بيانات كاملة (JSON) من كل جداول المنصة. الاستعادة يدوية عند الحاجة — مفيش استعادة تلقائية.</p>
       {backupMsg && <div className={`msg ${backupMsg.ok ? 'ok' : 'err'}`} style={{ marginBottom: 10 }}>{backupMsg.t}</div>}
       <button className="btn primary" disabled={backupBusy} onClick={downloadBackup}>{backupBusy ? 'بنجهّز النسخة…' : '⬇️ تنزيل نسخة احتياطية'}</button>
-    </div>
-    <div className="card">
+    </AxCard>
+    <AxCard className="card">
       <h2 style={{ marginTop: 16 }}>الهدايا اليومية</h2>
       <div className="field"><label className="lbl">عدد الكوينز في اليوم</label><input type="number" min="1" max="100000" value={f.daily_checkin_amount} onChange={(e) => setF({ ...f, daily_checkin_amount: e.target.value })} />
         <div className="hint">العضو بيستلم هديته مرة في اليوم من قائمة البروفايل (🎁 الهدايا اليومية) أو من محفظته.</div></div>
@@ -638,13 +639,13 @@ function Settings({ platform, call, roleGrants = [], loginLog = [], adminRoles =
         <input type="text" maxLength={300} placeholder="مثال: البوت في صيانة دلوقتي، هنرجع خلال ساعات 🙏" value={f.maintenance_msg} onChange={(e) => setF({ ...f, maintenance_msg: e.target.value })} />
         <div className="hint">لو سبتها فاضية هتظهر رسالة افتراضية: «البوت في صيانة حاليًا، هنرجع قريب.»</div></div>
       <button className="btn primary" onClick={() => call('save_settings', f)}>حفظ</button>
-    </div>
-    <div className="card" style={{ marginTop: 16 }}>
+    </AxCard>
+    <AxCard className="card" style={{ marginTop: 16 }}>
       <h2>👥 أدوار الأدمن (مشرف / مشاهد)</h2>
       <p className="muted" style={{ marginBottom: 10 }}>المشرف يقدر يعرض اللوحة ويوافق/يرفض طلبات الدفع ويمدّد أو يوقف الاشتراكات مؤقتًا — من غير إعدادات ولا أسعار ولا حذف. المشاهد عرض بس. الدخول بحساب Discord بتاعهم (من غير كلمة سر اللوحة بتاعتك)، وكل عملية بتتسجل باسمهم في سجل العمليات.</p>
       <AdminRolesManager list={adminRoles} call={call} />
-    </div>
-    <div className="card" style={{ marginTop: 16 }}>
+    </AxCard>
+    <AxCard className="card" style={{ marginTop: 16 }}>
       <h2>🔐 محاولات الدخول للوحة</h2>
       <p className="muted" style={{ marginBottom: 10 }}>آخر 50 محاولة دخول بكلمة سر اللوحة — الناجحة والفاشلة. كلمة السر نفسها مش بتتسجل أبدًا.</p>
       {!loginLog.length ? <div className="empty">مفيش محاولات مسجلة لسه.</div> : (
@@ -657,7 +658,7 @@ function Settings({ platform, call, roleGrants = [], loginLog = [], adminRoles =
           ))}</tbody>
         </table></div>
       )}
-    </div>
+    </AxCard>
     </>
   );
 }
@@ -729,7 +730,7 @@ function Announcements({ list, call, platform = {}, botGuilds = [] }) {
   }
   return (
     <>
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>روم إعلانات الأدمن</h2>
         <p className="muted" style={{ marginBottom: 10 }}>اختار سيرفر وروم، وإعلانات الأدمن هتتبعت في الروم دي قبل أي روم تانية — الاختيار بيخص السيرفر المختار بس (عادةً سيرفرك الرئيسي/الدعم). في باقي السيرفرات البوت بيختار روم الإعلانات لوحده زي ما هو مشروح تحت.</p>
         <div className="item-grid">
@@ -754,16 +755,16 @@ function Announcements({ list, call, platform = {}, botGuilds = [] }) {
         </div>
         <button className="btn primary" onClick={() => call('save_settings', { announce_guild_id: gid, announce_channel_id: cid, announce_autocreate: autoCreate })}>حفظ</button>
         <p className="muted" style={{ marginTop: 10 }}>إزاي البوت بيختار الروم تلقائياً؟ في كل سيرفر بيدوّر على روم اسمها باين إنه للإعلانات (زي «إعلانات» أو announcements أو أخبار/news) وبيبعت فيها. لو ملقاش روم كده ومفتاح الإنشاء التلقائي مفعّل، بينشئ روم «📣・إعلانات» جديدة؛ ولو الإنشاء مش مفعّل أو فشل، بيستخدم روم النظام بتاعة السيرفر، وبعدها رسالة خاصة لمالك السيرفر. والروم اللي اخترتها فوق بتتقدّم على كل ده في السيرفر المختار بس.</p>
-      </div>
-      <div className="card" style={{ marginBottom: 16 }}>
+      </AxCard>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>إعلان جديد لكل السيرفرات</h2>
         <p className="muted" style={{ marginBottom: 10 }}>البوت هيبعت الإعلان في كل سيرفر موجود فيه، في روم إعلانات واحدة مخصصة لكل سيرفر (بيكتشفها من اسمها أو بينشئ «📣・إعلانات» لو الإنشاء التلقائي مفعّل، وخاص لمالك السيرفر لو مفيش روم مناسبة). الإرسال بيتم خلال ثواني من الحفظ.</p>
         <div className="field"><label className="lbl">العنوان</label><input type="text" maxLength={120} placeholder="مثال: تحديث جديد في M̷e̷G̷z̷ 🎉" value={title} onChange={(e) => setTitle(e.target.value)} /></div>
         <div className="field"><label className="lbl">النص</label><textarea rows={4} maxLength={2000} placeholder="اكتب نص الإعلان…" value={body} onChange={(e) => setBody(e.target.value)} /></div>
         <div className="field"><label className="lbl">الإرسال في وقت معين (اختياري — فاضي = فورًا)</label><input type="datetime-local" value={sendAt} onChange={(e) => setSendAt(e.target.value)} /></div>
         <button className="btn primary" disabled={!title.trim()} onClick={send}>📣 إرسال الإعلان</button>
-      </div>
-      <div className="card">
+      </AxCard>
+      <AxCard className="card">
         <h2>الإعلانات السابقة</h2>
         {!list.length ? <div className="empty">مفيش إعلانات لسه.</div> : (
           <div className="table-wrap"><table>
@@ -777,7 +778,7 @@ function Announcements({ list, call, platform = {}, botGuilds = [] }) {
             ))}</tbody>
           </table></div>
         )}
-      </div>
+      </AxCard>
     </>
   );
 }
@@ -785,7 +786,7 @@ function Announcements({ list, call, platform = {}, botGuilds = [] }) {
 function AuditLog({ entries }) {
   const OP_AR = { save_plan: 'حفظ خطة', delete_plan: 'حذف خطة', save_services: 'الخدمات المدفوعة', save_settings: 'إعدادات المنصة', approve_payment: 'موافقة دفع', reject_payment: 'رفض دفع', clear_payments: 'مسح الدفعات', reset_revenue: 'تصفير إيرادات', grant: 'منح اشتراك', revoke: 'إلغاء اشتراك', grant_user: 'صلاحية مستخدم', revoke_user: 'حذف صلاحية', gen_codes: 'توليد أكواد', delete_code: 'حذف كود', save_coupon: 'إنشاء كوبون', toggle_coupon: 'تبديل كوبون', delete_coupon: 'حذف كوبون', leave_guild: 'إخراج البوت', coins_adjust: 'تعديل عملات', coins_freeze: 'تجميد محفظة', coins_reverse: 'عكس عملية', create_announcement: 'إعلان جديد', delete_announcement: 'حذف إعلان', dm_owner: 'مراسلة مالك سيرفر', db_backup: 'نسخة احتياطية', create_backup: 'إنشاء نسخة مخزنة', restart_bot: 'إعادة تشغيل البوت', extend_sub: 'تمديد اشتراك', suspend_sub: 'إيقاف مؤقت لاشتراك', resume_sub: 'استئناف اشتراك', set_admin_role: 'تعيين دور أدمن', remove_admin_role: 'حذف دور أدمن', admin_chat_reply: 'رد رسائل الإدارة', canned_reply_add: 'إضافة رد جاهز', canned_reply_delete: 'حذف رد جاهز' };
   return (
-    <div className="card">
+    <AxCard className="card">
       <h2>سجل العمليات</h2>
       <p className="muted" style={{ marginBottom: 10 }}>آخر 100 عملية تعديل اتعملت من لوحة الأدمن (العمليات القديمة قبل التحديث ده مش مسجلة).</p>
       {!entries.length ? <div className="empty">مفيش عمليات مسجلة لسه.</div> : (
@@ -799,7 +800,7 @@ function AuditLog({ entries }) {
           ))}</tbody>
         </table></div>
       )}
-    </div>
+    </AxCard>
   );
 }
 
@@ -811,7 +812,7 @@ function Pays({ pays, call }) {
   const [amts, setAmts] = useState({});
   const label = { pending: ['بانتظار المراجعة', ''], approved: ['اتفعّل', 'green'], rejected: ['مرفوض', 'red'] };
   return (
-    <div className="card">
+    <AxCard className="card">
       <h2>طلبات الدفع (InstaPay)</h2>
       <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 0, marginBottom: 10 }}>
         <button className="btn sm ghost" onClick={async () => (await ask('⚠️ مسح كل طلبات الدفع (المعلّقة والمقبولة والمرفوضة) نهائيًا؟\nمش هيتلغي أي اشتراك شغّال. التراجع مش ممكن.')) && call('clear_payments')}>🗑️ مسح طلبات الدفع</button>
@@ -839,7 +840,7 @@ function Pays({ pays, call }) {
           ))}</tbody>
         </table></div>
       )}
-    </div>
+    </AxCard>
   );
 }
 
@@ -849,7 +850,7 @@ function UserGrants({ grants, services, call, onProfile }) {
   const title = (k) => (k === '*' ? 'كل الخدمات' : services.find((s) => s.key === k)?.title || k);
   return (
     <>
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>صلاحية خاصة لمستخدم</h2>
         <p className="muted" style={{ marginBottom: 10 }}>«سماح» بيخلي المستخدم يستخدم الخدمات المدفوعة (الأوامر والأزرار) في أي سيرفر حتى من غير اشتراك. «منع» بيمنعه منها حتى لو السيرفر مشترك. مش بتأثر على الخدمات التلقائية (الترحيب والسجلات وغيرها).</p>
         <div className="item-grid">
@@ -864,8 +865,8 @@ function UserGrants({ grants, services, call, onProfile }) {
           <label key={s.key} className={`chip ${g.services.includes(s.key) ? 'on' : ''}`}><input type="checkbox" checked={g.services.includes(s.key)} onChange={() => toggle(s.key)} />{s.icon} {s.title}</label>
         ))}</div>}
         <button className="btn primary" disabled={!g.user_id.trim()} onClick={() => call('grant_user', { ...g, services: g.all ? ['*'] : g.services })}>حفظ</button>
-      </div>
-      <div className="card">
+      </AxCard>
+      <AxCard className="card">
         <h2>المستخدمين اللي ليهم صلاحية خاصة</h2>
         {!grants.length ? <div className="empty">مفيش.</div> : (
           <div className="table-wrap"><table>
@@ -882,7 +883,7 @@ function UserGrants({ grants, services, call, onProfile }) {
             ))}</tbody>
           </table></div>
         )}
-      </div>
+      </AxCard>
     </>
   );
 }
@@ -895,11 +896,11 @@ function Insights({ pays, subs }) {
   return (
     <>
       <div className="grid g2" style={{ marginBottom: 16 }}>
-        <div className="card stat"><div className="label">نسبة التجديد</div><div className="value">{b.renewRate}%</div><div className="sub">{b.renew} تجديد · {b.fresh} عميل جديد</div></div>
-        <div className="card stat"><div className="label">متوسط الدفعة</div><div className="value">{fmt(b.avg)} ج</div><div className="sub">{b.disc ? `${b.disc} عملية بكود خصم` : 'مفيش خصومات مستخدمة'}</div></div>
+        <AxCard className="card stat"><div className="label">نسبة التجديد</div><div className="value">{b.renewRate}%</div><div className="sub">{b.renew} تجديد · {b.fresh} عميل جديد</div></AxCard>
+        <AxCard className="card stat"><div className="label">متوسط الدفعة</div><div className="value">{fmt(b.avg)} ج</div><div className="sub">{b.disc ? `${b.disc} عملية بكود خصم` : 'مفيش خصومات مستخدمة'}</div></AxCard>
       </div>
       <div className="grid g2" style={{ marginBottom: 16 }}>
-        <div className="card">
+        <AxCard className="card">
           <h2>أكتر خطة مبيعًا</h2>
           {!b.plans.length ? <div className="empty">مفيش بيانات.</div> : b.plans.map((x) => (
             <div key={x.name} style={{ marginBottom: 10 }}>
@@ -907,8 +908,8 @@ function Insights({ pays, subs }) {
               <div style={{ height: 8, borderRadius: 4, background: 'var(--accent)', width: `${Math.max(4, (x.n / mx) * 100)}%` }} />
             </div>
           ))}
-        </div>
-        <div className="card">
+        </AxCard>
+        <AxCard className="card">
           <h2>بتنتهي خلال 14 يوم</h2>
           {!b.soon.length ? <div className="empty">مفيش اشتراكات قربت تخلص.</div> : (
             <div className="table-wrap"><table>
@@ -916,16 +917,16 @@ function Insights({ pays, subs }) {
               <tbody>{b.soon.map((s) => <tr key={s.guild_id}><td>{s.name || s.guild_id}</td><td>{s.plan}</td><td><span className={`badge ${s.days <= 3 ? 'red' : ''}`}>{s.days} يوم</span></td></tr>)}</tbody>
             </table></div>
           )}
-        </div>
+        </AxCard>
       </div>
       {b.months.length > 0 && (
-        <div className="card" style={{ marginBottom: 16 }}>
+        <AxCard className="card" style={{ marginBottom: 16 }}>
           <h2>عملاء جدد مقابل تجديدات (شهريًا)</h2>
           <div className="table-wrap"><table>
             <thead><tr><th>الشهر</th><th>جدد</th><th>تجديدات</th></tr></thead>
             <tbody>{b.months.map((m) => <tr key={m.month}><td>{m.month}</td><td>{m.fresh}</td><td>{m.renew}</td></tr>)}</tbody>
           </table></div>
-        </div>
+        </AxCard>
       )}
     </>
   );
@@ -946,11 +947,11 @@ function Revenue({ pays, monthly, subs = [] }) {
   return (
     <>
       <div className="grid g2" style={{ marginBottom: 16 }}>
-        <div className="card stat"><div className="label">إجمالي الإيرادات (آخر 12 شهر)</div><div className="value">{fmt(total)} ج</div><div className="sub">{approved.length} عملية مقبولة</div></div>
-        <div className="card stat"><div className="label">الشهر الحالي</div><div className="value">{fmt(cur?.total)} ج</div><div className="sub">{cur ? `${cur.month} · ${cur.n} عملية` : 'مفيش عمليات'}</div></div>
+        <AxCard className="card stat"><div className="label">إجمالي الإيرادات (آخر 12 شهر)</div><div className="value">{fmt(total)} ج</div><div className="sub">{approved.length} عملية مقبولة</div></AxCard>
+        <AxCard className="card stat"><div className="label">الشهر الحالي</div><div className="value">{fmt(cur?.total)} ج</div><div className="sub">{cur ? `${cur.month} · ${cur.n} عملية` : 'مفيش عمليات'}</div></AxCard>
       </div>
       <Insights pays={pays} subs={subs} />
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>تقرير الإيرادات الشهري</h2>
         {monthly.length >= 2 && (
           <div style={{ marginBottom: 14 }}>
@@ -967,8 +968,8 @@ function Revenue({ pays, monthly, subs = [] }) {
             ))}</tbody>
           </table></div>
         )}
-      </div>
-      <div className="card">
+      </AxCard>
+      <AxCard className="card">
         <h2>سجل المدفوعات</h2>
         <div className="item-grid">
           <div className="field"><label className="lbl">الشهر</label>
@@ -997,7 +998,7 @@ function Revenue({ pays, monthly, subs = [] }) {
             ))}</tbody>
           </table></div>
         )}
-      </div>
+      </AxCard>
     </>
   );
 }
@@ -1011,7 +1012,7 @@ function BotGuilds({ list, call, churn = [] }) {
   const subscribed = list.filter((g) => g.plan).length;
   const d = (x) => (x ? new Date(x).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }) : '—');
   return (
-    <div className="card">
+    <AxCard className="card">
       <h2>السيرفرات اللي البوت فيها ({list.length})</h2>
       <div className="chips" style={{ marginBottom: 12 }}>
         <span className="chip on">إجمالي الأعضاء: {total.toLocaleString()}</span>
@@ -1062,7 +1063,7 @@ function BotGuilds({ list, call, churn = [] }) {
           ))}</tbody>
         </table></div>
       )}
-    </div>
+    </AxCard>
   );
 }
 
@@ -1083,8 +1084,8 @@ function BotOps({ status, call, dbHealth = null, recentErrors = [], role = 'owne
   const sysCards = (
     <>
       <div className="adm-stats" style={{ marginTop: 12, marginBottom: 4 }}>
-        <div className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>قاعدة البيانات</span><span style={{ display: 'block', marginTop: 4 }}><span className={`badge ${dbHealth?.ok ? 'green' : 'red'}`}>{dbHealth?.ok ? '🟢 شغالة' : '🔴 مش بترد'}</span></span><span className="sub" style={{ display: 'block' }}>{dbHealth?.ms != null ? `زمن الاستعلام ${dbHealth.ms}ms` : '—'}</span></span></div>
-        <div className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>أخطاء حديثة</span><span className="value" style={{ display: 'block', fontSize: '1.35rem' }}>{recentErrors.length}</span><span className="sub" style={{ display: 'block' }}>آخر {recentErrors.length} خطأ مسجل (بوت + داشبورد)</span></span></div>
+        <AxCard className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>قاعدة البيانات</span><span style={{ display: 'block', marginTop: 4 }}><span className={`badge ${dbHealth?.ok ? 'green' : 'red'}`}>{dbHealth?.ok ? '🟢 شغالة' : '🔴 مش بترد'}</span></span><span className="sub" style={{ display: 'block' }}>{dbHealth?.ms != null ? `زمن الاستعلام ${dbHealth.ms}ms` : '—'}</span></span></AxCard>
+        <AxCard className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>أخطاء حديثة</span><span className="value" style={{ display: 'block', fontSize: '1.35rem' }}>{recentErrors.length}</span><span className="sub" style={{ display: 'block' }}>آخر {recentErrors.length} خطأ مسجل (بوت + داشبورد)</span></span></AxCard>
       </div>
       <h3 style={{ marginTop: 14 }}>آخر الأخطاء</h3>
       {!recentErrors.length ? <div className="empty">مفيش أخطاء مسجلة 🎉</div> : (
@@ -1102,11 +1103,11 @@ function BotOps({ status, call, dbHealth = null, recentErrors = [], role = 'owne
   );
   if (!status) {
     return (
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>🖥️ تشغيل البوت</h2>
         <div className="empty">مفيش بيانات نبض من البوت لسه.</div>
         {sysCards}
-      </div>
+      </AxCard>
     );
   }
   const online = status.last_heartbeat && (Date.now() - new Date(status.last_heartbeat).getTime() < 150000);
@@ -1119,21 +1120,21 @@ function BotOps({ status, call, dbHealth = null, recentErrors = [], role = 'owne
     setBusy(false);
   }
   return (
-    <div className="card" style={{ marginBottom: 16 }}>
+    <AxCard className="card" style={{ marginBottom: 16 }}>
       <h2>🖥️ تشغيل البوت</h2>
       <div className="adm-stats" style={{ marginTop: 12, marginBottom: 4 }}>
-        <div className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>الحالة</span><span style={{ display: 'block', marginTop: 4 }}><span className={`badge ${online ? 'green' : 'red'}`}>{online ? '🟢 متصل' : '🔴 غير متصل'}</span></span><span className="sub" style={{ display: 'block' }}>{status.tag || '—'}</span></span></div>
-        <div className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>مدة التشغيل</span><span className="value" style={{ display: 'block', fontSize: '1.35rem' }}>{fmtDur(uptimeSec)}</span><span className="sub" style={{ display: 'block' }}>من آخر إقلاع</span></span></div>
-        <div className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>الذاكرة (RSS)</span><span className="value" style={{ display: 'block', fontSize: '1.35rem' }}>{status.mem_mb != null ? `${Number(status.mem_mb).toLocaleString('ar-EG')} MB` : '—'}</span><span className="sub" style={{ display: 'block' }}>استهلاك عملية البوت</span></span></div>
-        <div className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>السيرفرات</span><span className="value" style={{ display: 'block', fontSize: '1.35rem' }}>{Number(status.guild_count || 0).toLocaleString('ar-EG')}</span><span className="sub" style={{ display: 'block' }}>Ping: {status.ping != null ? `${Number(status.ping).toLocaleString('ar-EG')}ms` : '—'}</span></span></div>
-        <div className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>آخر نبض</span><span className="value" style={{ display: 'block', fontSize: '1.05rem' }}>{fmtDT(status.last_heartbeat)}</span><span className="sub" style={{ display: 'block' }}>النبض بيتحدث كل 30 ثانية</span></span></div>
+        <AxCard className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>الحالة</span><span style={{ display: 'block', marginTop: 4 }}><span className={`badge ${online ? 'green' : 'red'}`}>{online ? '🟢 متصل' : '🔴 غير متصل'}</span></span><span className="sub" style={{ display: 'block' }}>{status.tag || '—'}</span></span></AxCard>
+        <AxCard className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>مدة التشغيل</span><span className="value" style={{ display: 'block', fontSize: '1.35rem' }}>{fmtDur(uptimeSec)}</span><span className="sub" style={{ display: 'block' }}>من آخر إقلاع</span></span></AxCard>
+        <AxCard className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>الذاكرة (RSS)</span><span className="value" style={{ display: 'block', fontSize: '1.35rem' }}>{status.mem_mb != null ? `${Number(status.mem_mb).toLocaleString('ar-EG')} MB` : '—'}</span><span className="sub" style={{ display: 'block' }}>استهلاك عملية البوت</span></span></AxCard>
+        <AxCard className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>السيرفرات</span><span className="value" style={{ display: 'block', fontSize: '1.35rem' }}>{Number(status.guild_count || 0).toLocaleString('ar-EG')}</span><span className="sub" style={{ display: 'block' }}>Ping: {status.ping != null ? `${Number(status.ping).toLocaleString('ar-EG')}ms` : '—'}</span></span></AxCard>
+        <AxCard className="card stat adm-stat"><span><span className="label" style={{ display: 'block' }}>آخر نبض</span><span className="value" style={{ display: 'block', fontSize: '1.05rem' }}>{fmtDT(status.last_heartbeat)}</span><span className="sub" style={{ display: 'block' }}>النبض بيتحدث كل 30 ثانية</span></span></AxCard>
       </div>
       <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 10 }}>
         {role === 'owner' && <button type="button" className="btn sm" disabled={busy} onClick={restart}>{busy ? 'جارٍ الإرسال…' : '🔄 إعادة تشغيل البوت'}</button>}
         <span className="hint">الريستارت بيتنفّذ بأمر من البوت نفسه (خروج نضيف)، والواتش دوج على الجهاز بيرجّعه تلقائيًا.</span>
       </div>
       {sysCards}
-    </div>
+    </AxCard>
   );
 }
 
@@ -1151,7 +1152,7 @@ function Backups({ list, call }) {
   return (
     <>
       {stale && <div className="msg err" style={{ marginBottom: 12 }}>⚠️ {latest ? 'أحدث نسخة احتياطية مخزنة أقدم من 7 أيام — اعمل نسخة جديدة.' : 'مفيش أي نسخة احتياطية مخزنة لسه — اعمل أول نسخة دلوقتي.'}</div>}
-      <div className="card">
+      <AxCard className="card">
         <h2>💾 النسخ الاحتياطي</h2>
         <p className="muted" style={{ marginBottom: 10 }}>نسخ كاملة من قاعدة البيانات (JSON) متخزنة في جدول <code>backup_exports</code> — الكرون الأسبوعي بيعمل واحدة تلقائيًا، وبيتفضل آخر 4 نسخ بس. زرار التنزيل في الإعدادات بيعمل نسخة فورية للتنزيل بس؛ اللي هنا دي النسخ المخزنة نفسها.</p>
         <button type="button" className="btn primary" disabled={busy} onClick={create}>{busy ? 'بنجهّز النسخة…' : '💾 إنشاء نسخة الآن'}</button>
@@ -1165,7 +1166,7 @@ function Backups({ list, call }) {
             ))}</tbody>
           </table></div>
         )}
-      </div>
+      </AxCard>
     </>
   );
 }
@@ -1294,22 +1295,22 @@ function CmdStats({ stats }) {
   );
   return (
     <>
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>📊 استخدام الأوامر آخر 14 يوم</h2>
         <p className="muted" style={{ marginBottom: 10 }}>إجمالي الاستخدامات في الفترة: <b>{fmt(total)}</b></p>
         <LineChart labels={daily.map((d) => d.day.slice(5))} series={[{ label: 'استخدامات الأوامر', color: '#d8b45a', values: daily.map((d) => d.uses) }]} />
-      </div>
+      </AxCard>
       <div className="adm-ov-grid">
-        <div className="card">
+        <AxCard className="card">
           <h2>أكتر أوامر مستخدمة (30 يوم)</h2>
           {!top.length ? <div className="empty">مفيش بيانات استخدام لسه.</div> :
             top.map((c) => bar(c.command, c.uses, Math.max(1, ...top.map((x) => x.uses))))}
-        </div>
-        <div className="card">
+        </AxCard>
+        <AxCard className="card">
           <h2>أنشط السيرفرات (30 يوم)</h2>
           {!guilds.length ? <div className="empty">مفيش بيانات استخدام لسه.</div> :
             guilds.map((g) => bar(g.guild_name || g.guild_id, g.uses, Math.max(1, ...guilds.map((x) => x.uses))))}
-        </div>
+        </AxCard>
       </div>
     </>
   );
@@ -1328,7 +1329,7 @@ function Growth({ extra, monthly = [], call, role = 'owner' }) {
   const [task, setTask] = useState({ title: '', due_at: '' });
   const [term, setTerm] = useState('');
   const [results, setResults] = useState(null);
-  if (!extra) return <div className="card empty">البيانات دي مش متاحة لصلاحيتك.</div>;
+  if (!extra) return <AxCard className="card empty">البيانات دي مش متاحة لصلاحيتك.</AxCard>;
   const { funnel, winback, notes = [], tasks = [], refunds = [], renewals = [] } = extra;
   const curRevenue = monthly[0]?.total || 0;
   const goalNum = Number(extra.revenueGoal) || 0;
@@ -1348,20 +1349,20 @@ function Growth({ extra, monthly = [], call, role = 'owner' }) {
   return (
     <>
       {funnel && (
-        <div className="card" style={{ marginBottom: 16 }}>
+        <AxCard className="card" style={{ marginBottom: 16 }}>
           <h2>🎯 قمع التجريبي ← المدفوع</h2>
           <div className="grid g3">
-            <div className="card stat"><div className="label">أكواد تجريبية</div><div className="value">{fmt(funnel.trialCodes)}</div><div className="sub">اتفعّل منها {fmt(funnel.trialUsed)}</div></div>
-            <div className="card stat"><div className="label">سيرفرات جرّبت</div><div className="value">{fmt(funnel.trialGuilds)}</div><div className="sub">سيرفرات فريدة</div></div>
-            <div className="card stat"><div className="label">اتحوّلوا لمدفوع</div><div className="value">{fmt(funnel.converted)}</div><div className="sub">نسبة التحويل {funnel.rate}%</div></div>
+            <AxCard className="card stat"><div className="label">أكواد تجريبية</div><div className="value">{fmt(funnel.trialCodes)}</div><div className="sub">اتفعّل منها {fmt(funnel.trialUsed)}</div></AxCard>
+            <AxCard className="card stat"><div className="label">سيرفرات جرّبت</div><div className="value">{fmt(funnel.trialGuilds)}</div><div className="sub">سيرفرات فريدة</div></AxCard>
+            <AxCard className="card stat"><div className="label">اتحوّلوا لمدفوع</div><div className="value">{fmt(funnel.converted)}</div><div className="sub">نسبة التحويل {funnel.rate}%</div></AxCard>
           </div>
           <div style={{ height: 10, borderRadius: 5, background: 'var(--card2, rgba(127,127,127,.15))', marginTop: 12 }}>
             <div style={{ height: '100%', borderRadius: 5, background: 'var(--accent)', width: `${Math.min(100, funnel.rate)}%` }} />
           </div>
-        </div>
+        </AxCard>
       )}
 
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>🔎 بحث في الرسائل وطلبات الدفع</h2>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <input type="text" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="كلمة من رسالة شات أو مرجع تحويل أو ملاحظة…" style={{ flex: '1 1 260px' }}
@@ -1389,9 +1390,9 @@ function Growth({ extra, monthly = [], call, role = 'owner' }) {
             )}
           </div>
         )}
-      </div>
+      </AxCard>
 
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>📅 تقويم التجديدات (31 يوم جايين){role === 'owner' && ' + هدف الإيراد'}</h2>
         {role === 'owner' && (
           <div style={{ marginBottom: 14 }}>
@@ -1416,9 +1417,9 @@ function Growth({ extra, monthly = [], call, role = 'owner' }) {
             </div>
           </div>
         ))}
-      </div>
+      </AxCard>
 
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>🧲 استرجاع العملاء (Win-back)</h2>
         <h3>اشتراكات انتهت آخر 90 يوم</h3>
         {!winback?.expired?.length ? <div className="empty">مفيش.</div> : (
@@ -1445,9 +1446,9 @@ function Growth({ extra, monthly = [], call, role = 'owner' }) {
           </table></div>
         )}
         <p className="muted" style={{ fontSize: '.82rem' }}>كوبون الاسترجاع بيتبعت لمالك السيرفر على الخاص من البوت (لو البوت لسه في السيرفر).</p>
-      </div>
+      </AxCard>
 
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>📣 إجراءات جماعية بشرائح</h2>
         <div className="item-grid">
           <div className="field"><label className="lbl">الشريحة</label>
@@ -1473,10 +1474,10 @@ function Growth({ extra, monthly = [], call, role = 'owner' }) {
           }}>➕ تمديد الشريحة</button>
         </div>) : <p className="muted" style={{ fontSize: '.82rem' }}>الإجراءات الجماعية (مراسلة/تمديد) للمالك بس.</p>}
         <p className="muted" style={{ fontSize: '.82rem' }}>سقف 100 سيرفر في العملية الواحدة، وكل عملية بتتسجل في سجل العمليات. الشريحة المجانية للمراسلة بس.</p>
-      </div>
+      </AxCard>
 
       <div className="grid g2" style={{ marginBottom: 16 }}>
-        <div className="card">
+        <AxCard className="card">
           <h2>📌 مهام داخلية</h2>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
             <input type="text" value={task.title} onChange={(e) => setTask({ ...task, title: e.target.value })} placeholder="مهمة جديدة…" maxLength={300} style={{ flex: '1 1 180px' }} />
@@ -1499,8 +1500,8 @@ function Growth({ extra, monthly = [], call, role = 'owner' }) {
               </div>
             );
           })}
-        </div>
-        <div className="card">
+        </AxCard>
+        <AxCard className="card">
           <h2>🗒️ ملاحظات CRM</h2>
           <div className="item-grid">
             <div className="field"><label className="lbl">النوع</label>
@@ -1526,11 +1527,11 @@ function Growth({ extra, monthly = [], call, role = 'owner' }) {
               </div>
             ))}
           </div>
-        </div>
+        </AxCard>
       </div>
 
       {role === 'owner' && (
-        <div className="card">
+        <AxCard className="card">
           <h2>↩️ سجل الاستردادات</h2>
           {!refunds.length ? <div className="empty">مفيش استردادات مسجلة. الاسترداد بيتم من تبويب «الاشتراكات» بزر «استرداد».</div> : (
             <div className="table-wrap"><table>
@@ -1542,7 +1543,7 @@ function Growth({ extra, monthly = [], call, role = 'owner' }) {
               ))}</tbody>
             </table></div>
           )}
-        </div>
+        </AxCard>
       )}
     </>
   );
@@ -1564,7 +1565,7 @@ function UserProfileModal({ userId, onClose }) {
   return (
     <div role="dialog" aria-modal="true" onClick={onClose}
       style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.55)', zIndex: 60, display: 'grid', placeItems: 'center', padding: 16 }}>
-      <div className="card" onClick={(e) => e.stopPropagation()}
+      <AxCard className="card" onClick={(e) => e.stopPropagation()}
         style={{ width: 'min(760px, 100%)', maxHeight: '88vh', overflowY: 'auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
           <h2 style={{ margin: 0 }}>👤 ملف المستخدم</h2>
@@ -1612,7 +1613,7 @@ function UserProfileModal({ userId, onClose }) {
             ))}
           </>
         )}
-      </div>
+      </AxCard>
     </div>
   );
 }

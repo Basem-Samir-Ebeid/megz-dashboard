@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useState } from 'react';
 import MessagePreview from './MessagePreview';
 
@@ -51,7 +52,7 @@ export default function SendForm({ guildId, channels }) {
 
   return (
     <>
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>إرسال رسالة من البوت</h2>
         <div className="field"><label className="lbl">الروم</label>
           <select value={f.channel_id} onChange={(e) => setF({ ...f, channel_id: e.target.value })}>
@@ -70,8 +71,8 @@ export default function SendForm({ guildId, channels }) {
         <MessagePreview content={f.content} title={f.title} description={f.description} color={f.color} channel={chName(f.channel_id)} />
         <button className="btn primary" disabled={busy || !f.channel_id} onClick={send}>{busy ? 'بيبعت…' : 'إرسال'}</button>
         {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 8 }}>{msg.t}</div>}
-      </div>
-      <div className="card">
+      </AxCard>
+      <AxCard className="card">
         <h2>آخر الأوامر</h2>
         {!list.length ? <div className="empty">مفيش أوامر لسه.</div> : (
           <div className="table-wrap"><table>
@@ -83,7 +84,7 @@ export default function SendForm({ guildId, channels }) {
             ))}</tbody>
           </table></div>
         )}
-      </div>
+      </AxCard>
     </>
   );
 }

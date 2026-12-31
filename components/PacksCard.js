@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useCallback, useEffect, useState } from 'react';
 
 // حزم إعداد جاهزة: تفعيل مجموعة خدمات بزرار واحد. الحزمة بتفعّل الخدمات المقفولة بس،
@@ -41,12 +42,12 @@ export default function PacksCard({ guildId }) {
 
   if (!packs) return null;
   return (
-    <div className="card" style={{ marginBottom: 16 }}>
+    <AxCard className="card" style={{ marginBottom: 16 }}>
       <h3 style={{ marginTop: 0 }}>📦 حزم إعداد جاهزة</h3>
       <p className="muted">زرار واحد بيجهّز سيرفرك بمجموعة خدمات متناسقة. الحزمة بتفعّل الخدمات المقفولة بس، ومش بتغيّر إعدادات أي خدمة شغالة عندك.</p>
       <div className="grid g3">
         {packs.map((p) => (
-          <div key={p.key} className="card" style={{ margin: 0 }}>
+          <AxCard key={p.key} className="card" style={{ margin: 0 }}>
             <h4 style={{ margin: '0 0 6px' }}>{p.icon} {p.title}</h4>
             <p className="muted" style={{ fontSize: '.85rem', minHeight: 40 }}>{p.desc}</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 10 }}>
@@ -60,7 +61,7 @@ export default function PacksCard({ guildId }) {
             <button type="button" className="btn primary" disabled={busy === p.key} onClick={() => apply(p)}>
               {busy === p.key ? 'بيتطبّق…' : 'تطبيق الحزمة'}
             </button>
-          </div>
+          </AxCard>
         ))}
       </div>
       {results && (
@@ -71,6 +72,6 @@ export default function PacksCard({ guildId }) {
           </ul>
         </div>
       )}
-    </div>
+    </AxCard>
   );
 }

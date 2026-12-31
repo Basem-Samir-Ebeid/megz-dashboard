@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useState } from 'react';
 
 // 👨‍👩‍👧 عائلة البوتات (أدمن/مالك بس): حالة الستة + Client ID + رابط دعوة لكل بوت.
@@ -23,7 +24,7 @@ export default function FamilyBots() {
   }
   if (!family) return null;
   return (
-    <div className="card" style={{ marginBottom: 16 }}>
+    <AxCard className="card" style={{ marginBottom: 16 }}>
       <h2>👨‍👩‍👧 عائلة البوتات</h2>
       <div className="hint" style={{ marginBottom: 10 }}>حالة كل بوت من نبضه (أونلاين = نبض آخر 3 دقايق). حط الـ Client ID بتاع كل بوت عشان يتولّد رابط دعوته بصلاحيات دوره.</div>
       {msg && <div className="msg" style={{ marginBottom: 10 }}>{msg}</div>}
@@ -31,7 +32,7 @@ export default function FamilyBots() {
         {family.map((bot) => {
           const d = draft[bot.bot_id] || {};
           return (
-            <div key={bot.bot_id} className="card" style={{ margin: 0 }}>
+            <AxCard key={bot.bot_id} className="card" style={{ margin: 0 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <b>{bot.online ? '🟢' : '🔴'} {bot.label}</b>{bot.gate === 'free' ? ' 🆓 مجاني' : bot.gate === 'subscription' ? ' 👑 للمشتركين' : bot.gate === 'service' ? ' 👑 حسب اشتراك الخدمة' : ''}<code>{bot.bot_id}</code>
               </div>
@@ -49,10 +50,10 @@ export default function FamilyBots() {
                   <button className="btn ghost" onClick={() => { navigator.clipboard?.writeText(bot.invite); setMsg('📋 اتنسخ رابط الدعوة'); }}>نسخ الرابط</button>
                 </>}
               </div>
-            </div>
+            </AxCard>
           );
         })}
       </div>
-    </div>
+    </AxCard>
   );
 }

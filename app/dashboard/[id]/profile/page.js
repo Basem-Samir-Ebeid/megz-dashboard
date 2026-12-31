@@ -1,3 +1,4 @@
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import ProfilePicker from '@/components/ProfilePicker';
@@ -52,13 +53,13 @@ export default async function Profile({ params, searchParams }) {
     <div>
       <h1>🪪 ملف العضو</h1>
       <p className="muted" style={{ margin: '4px 0 20px' }}>كل معلومات العضو في مكان واحد: الليفل والرصيد والتحذيرات والرتب والتذاكر ورسائل الإدارة وآخر الأحداث.</p>
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <div className="field"><label className="lbl">اختار عضو</label><ProfilePicker guildId={id} /></div>
-      </div>
-      {!uid && <div className="card empty">اختار عضو من فوق (بالاسم أو الـ ID).</div>}
+      </AxCard>
+      {!uid && <AxCard className="card empty">اختار عضو من فوق (بالاسم أو الـ ID).</AxCard>}
       {body && (
         <>
-          <div className="card" style={{ marginBottom: 16 }}>
+          <AxCard className="card" style={{ marginBottom: 16 }}>
             <div style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
               {body.user && <img src={avatarOf(body.user)} alt="" width={64} height={64} style={{ borderRadius: '50%' }} />}
               <div>
@@ -85,18 +86,18 @@ export default async function Profile({ params, searchParams }) {
               <Link className="btn sm" href={`/dashboard/${id}/staffdm`}>💬 رسالة رسمية</Link>
               <Link className="btn sm" href={`/dashboard/${id}/members`}>👥 إدارة الأعضاء</Link>
             </div>
-          </div>
+          </AxCard>
 
-          <div className="card" style={{ marginBottom: 16 }}>
+          <AxCard className="card" style={{ marginBottom: 16 }}>
             <h2>الرتب ({body.mine.length})</h2>
             {!body.mine.length ? <div className="empty">مفيش رتب.</div> : (
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {body.mine.map((r) => <span key={r.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '3px 10px', border: '1px solid var(--border)', borderRadius: 999, fontSize: '.85rem' }}><span style={{ width: 10, height: 10, borderRadius: '50%', background: r.color ? `#${r.color.toString(16).padStart(6, '0')}` : '#8d8daa' }} />{r.name}</span>)}
               </div>
             )}
-          </div>
+          </AxCard>
 
-          <div className="card" style={{ marginBottom: 16 }}>
+          <AxCard className="card" style={{ marginBottom: 16 }}>
             <h2>التحذيرات ({body.warns.length})</h2>
             {!body.warns.length ? <div className="empty">مفيش تحذيرات.</div> : (
               <div className="table-wrap"><table>
@@ -104,9 +105,9 @@ export default async function Profile({ params, searchParams }) {
                 <tbody>{body.warns.map((w) => <tr key={w.id}><td>{w.reason}</td><td>{body.modNames[w.mod_id]?.username || w.mod_id || '—'}</td><td className="muted">{when(w.created_at)}</td></tr>)}</tbody>
               </table></div>
             )}
-          </div>
+          </AxCard>
 
-          <div className="card" style={{ marginBottom: 16 }}>
+          <AxCard className="card" style={{ marginBottom: 16 }}>
             <h2>رسائل الإدارة الرسمية</h2>
             {!body.dms.length ? <div className="empty">مفيش رسائل.</div> : (
               <div className="table-wrap"><table>
@@ -114,9 +115,9 @@ export default async function Profile({ params, searchParams }) {
                 <tbody>{body.dms.map((d) => <tr key={d.id}><td>{d.subject || `S-${d.id}`}</td><td>{d.status}</td><td className="muted">{when(d.created_at)}</td></tr>)}</tbody>
               </table></div>
             )}
-          </div>
+          </AxCard>
 
-          <div className="card">
+          <AxCard className="card">
             <h2>آخر الأحداث</h2>
             {!body.ev.length ? <div className="empty">مفيش أحداث مسجّلة.</div> : (
               <div className="table-wrap"><table>
@@ -124,7 +125,7 @@ export default async function Profile({ params, searchParams }) {
                 <tbody>{body.ev.map((e, i) => <tr key={i}><td>{e.kind}</td><td>{e.summary}</td><td className="muted">{when(e.created_at)}</td></tr>)}</tbody>
               </table></div>
             )}
-          </div>
+          </AxCard>
         </>
       )}
     </div>

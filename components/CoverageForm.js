@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useState } from 'react';
 
 export default function CoverageForm({ guildId, services, channels, bindValues: bindValuesProp, bindTargets }) {
@@ -238,7 +239,7 @@ export default function CoverageForm({ guildId, services, channels, bindValues: 
   let lastCat = null;
   return (
     <>
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>🔍 فحص الرومات</h2>
         <p className="muted" style={{ marginBottom: 12, fontSize: '.9rem' }}>
           الصفحة دي بتفحص كل رومات السيرفر وتبيّن حاجتين مختلفتين: «خدمات مفعّلة فيها» وهي خدمات البوابة اللي بتشتغل جوه الروم (موسيقى، اقتصاد، مستويات...)،
@@ -248,21 +249,21 @@ export default function CoverageForm({ guildId, services, channels, bindValues: 
           وكل روم قدامها زر «📣 إعلان الروم» عشان تنشر فيها بانر دليل بعنوان ونص من اختيارك، وبيبيّن خدمة الروم تلقائيًا.
         </p>
         <div className="grid g3">
-          <div className="card stat"><div className="label">📡 إجمالي الرومات</div><div className="value">{channels.length}</div><div className="sub">نصية وإعلانات وصوتية وكاتيجوريات</div></div>
-          <div className="card stat"><div className="label">🟢 شغالة</div><div className="value">{covered.length}</div><div className="sub">مربوطة بخدمة واحدة على الأقل</div></div>
-          <div className="card stat"><div className="label">🔴 بدون خدمات</div><div className="value">{uncovered.length}</div><div className="sub">البوت مش بيقدم فيها أي خدمة</div></div>
+          <AxCard className="card stat"><div className="label">📡 إجمالي الرومات</div><div className="value">{channels.length}</div><div className="sub">نصية وإعلانات وصوتية وكاتيجوريات</div></AxCard>
+          <AxCard className="card stat"><div className="label">🟢 شغالة</div><div className="value">{covered.length}</div><div className="sub">مربوطة بخدمة واحدة على الأقل</div></AxCard>
+          <AxCard className="card stat"><div className="label">🔴 بدون خدمات</div><div className="value">{uncovered.length}</div><div className="sub">البوت مش بيقدم فيها أي خدمة</div></AxCard>
         </div>
         <div className="grid g2" style={{ marginTop: 12 }}>
-          <div className="card stat"><div className="label">🏷️ ليها خدمة مستقلة</div><div className="value">{withBind.length}</div><div className="sub">الروم مربوطة بخدمة بعينها (ترحيب، مغادرة، سجلات...)</div></div>
-          <div className="card stat"><div className="label">⚪ ملهاش خدمة مستقلة</div><div className="value">{channels.length - withBind.length}</div><div className="sub">مش مربوطة بأي خدمة بعينها من إعداداتها</div></div>
+          <AxCard className="card stat"><div className="label">🏷️ ليها خدمة مستقلة</div><div className="value">{withBind.length}</div><div className="sub">الروم مربوطة بخدمة بعينها (ترحيب، مغادرة، سجلات...)</div></AxCard>
+          <AxCard className="card stat"><div className="label">⚪ ملهاش خدمة مستقلة</div><div className="value">{channels.length - withBind.length}</div><div className="sub">مش مربوطة بأي خدمة بعينها من إعداداتها</div></AxCard>
         </div>
         <p className="muted" style={{ marginTop: 12, fontSize: '.85rem' }}>
           🔊 الرومات الصوتية بتظهر هنا كمان: تفعيل خدمة في روم صوتية بيتحكم في الأوامر اللي الأعضاء بيكتبوها في شات الروم الصوتية نفسها.
         </p>
-      </div>
+      </AxCard>
 
       {!!uncovered.length && (
-        <div className="card" style={{ marginBottom: 16 }}>
+        <AxCard className="card" style={{ marginBottom: 16 }}>
           <h2>🔴 رومات بدون خدمات</h2>
           <p className="muted" style={{ marginBottom: 8, fontSize: '.9rem' }}>دوس على الخدمات عشان تعدّل الاقتراح، وبعدين فعّله.</p>
           {uncovered.map((c) => (
@@ -290,10 +291,10 @@ export default function CoverageForm({ guildId, services, channels, bindValues: 
               {c.suggestion?.general && <div className="muted" style={{ fontSize: '.8rem', marginTop: 6 }}>معرفناش نحدد نوع الروم من اسمها، فاقترحنا كل الخدمات — شيل اللي مش مناسب.</div>}
             </div>
           ))}
-        </div>
+        </AxCard>
       )}
 
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <h2>🟢 رومات شغالة</h2>
         <div className="table-wrap">
           <table className="matrix">
@@ -320,10 +321,10 @@ export default function CoverageForm({ guildId, services, channels, bindValues: 
         </div>
         {!covered.length && <div className="empty">مفيش رومات شغالة لسه.</div>}
         {!channels.length && <div className="empty">مفيش رومات.</div>}
-      </div>
+      </AxCard>
 
       {!!catRows.length && (
-        <div className="card">
+        <AxCard className="card">
           <h2>📂 الكاتيجوريات</h2>
           <p className="muted" style={{ marginBottom: 8, fontSize: '.9rem' }}>الكاتيجوريات ملهاش خدمات بوابة، لكن ممكن تكون مربوطة بخدمة مستقلة (زي كاتيجوري التذاكر).</p>
           <div className="table-wrap">
@@ -339,7 +340,7 @@ export default function CoverageForm({ guildId, services, channels, bindValues: 
               </tbody>
             </table>
           </div>
-        </div>
+        </AxCard>
       )}
 
       <div className="savebar">

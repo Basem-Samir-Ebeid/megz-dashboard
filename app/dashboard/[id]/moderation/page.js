@@ -1,3 +1,4 @@
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { redirect } from 'next/navigation';
 import { getSession, hasGuild } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
@@ -56,10 +57,10 @@ export default async function Moderation({ params }) {
     <div>
       <h1>🛡️ الإشراف والتذاكر</h1>
       <p className="muted" style={{ margin: '4px 0 20px' }}>ملخص نشاط الإشراف والتذاكر. الأحداث بتتسجّل لما تكون خدمة «السجلات» مفعّلة.</p>
-      <div className="grid g3">{cards.map(([l, v]) => <div key={l} className="card stat"><div className="label">{l}</div><div className="value">{v}</div></div>)}</div>
+      <div className="grid g3">{cards.map(([l, v]) => <AxCard key={l} className="card stat"><div className="label">{l}</div><div className="value">{v}</div></AxCard>)}</div>
 
       <div className="grid g2" style={{ marginTop: 16 }}>
-        <div className="card">
+        <AxCard className="card">
           <h2>🎫 التذاكر</h2>
           <p className="muted" style={{ marginBottom: 10 }}>مقفولة: {fmt(t.closed || 0)} · آخر 30 يوم: {fmt(t.recent || 0)} · متوسط وقت الإقفال: {t.avg_ms ? dur(t.avg_ms) : '—'}</p>
           {!tickets.rows.length ? <div className="empty">مفيش تذاكر.</div> : (
@@ -71,17 +72,17 @@ export default async function Moderation({ params }) {
               ))}</tbody>
             </table></div>
           )}
-        </div>
-        <div className="card">
+        </AxCard>
+        <AxCard className="card">
           <h2>⚠️ الأكثر تحذيرًا والأنشط إشرافًا</h2>
           <h3 className="sec">أكتر أعضاء عليهم تحذيرات</h3>
           {!topWarned.rows.length ? <div className="empty">مفيش تحذيرات.</div> : topWarned.rows.map((r) => <div key={r.user_id} className="hbar"><span>{who(r.user_id)}</span><div className="hbar-t"><div style={{ width: `${(r.n / topWarned.rows[0].n) * 100}%` }} /></div><b>{r.n}</b></div>)}
           <h3 className="sec" style={{ marginTop: 14 }}>أكتر مشرفين أصدروا تحذيرات</h3>
           {!topMods.rows.length ? <div className="empty">مفيش بيانات.</div> : topMods.rows.map((r) => <div key={r.mod_id} className="hbar"><span>{who(r.mod_id)}</span><div className="hbar-t"><div style={{ width: `${(r.n / topMods.rows[0].n) * 100}%` }} /></div><b>{r.n}</b></div>)}
-        </div>
+        </AxCard>
       </div>
 
-      <div className="card" style={{ marginTop: 16 }}>
+      <AxCard className="card" style={{ marginTop: 16 }}>
         <h2>⭐ تقييم الدعم</h2>
         {!(ratSum.rows[0]?.asked) ? <div className="empty">مفيش تقييمات لسه. لما تذكرة تتقفل، صاحبها بيتبعتله طلب تقييم في الخاص (خدمة «تقييم التذاكر»).</div> : (() => {
           const r = ratSum.rows[0];
@@ -102,7 +103,7 @@ export default async function Moderation({ params }) {
             </>
           );
         })()}
-      </div>
+      </AxCard>
 
       <div className="item-actions" style={{ justifyContent: 'flex-start', margin: '16px 0 0' }}>
         <a className="btn sm ghost" href={`/api/guilds/${id}/export?type=warnings`} download>⬇️ تصدير التحذيرات (CSV)</a>
@@ -110,7 +111,7 @@ export default async function Moderation({ params }) {
       <WarningsLog guildId={id} counts={Object.fromEntries(warnCounts.rows.map((r) => [r.user_id, r.n]))}
         rows={warnList.rows.map((r) => ({ id: r.id, user_id: r.user_id, user_name: who(r.user_id), mod_name: who(r.mod_id), reason: r.reason, ago: ago(r.created_at) }))} />
 
-      <div className="card" style={{ marginTop: 16 }}>
+      <AxCard className="card" style={{ marginTop: 16 }}>
         <h2>🔨 آخر إجراءات الإشراف</h2>
         {!actions.rows.length ? <div className="empty">مفيش إجراءات مسجّلة.</div> : (
           <div className="table-wrap"><table>
@@ -120,7 +121,7 @@ export default async function Moderation({ params }) {
             ))}</tbody>
           </table></div>
         )}
-      </div>
+      </AxCard>
     </div>
   );
 }

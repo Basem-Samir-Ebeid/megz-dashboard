@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useRef, useState } from 'react';
 import MemberPicker from './MemberPicker';
 
@@ -64,12 +65,12 @@ export default function StaffDMForm({ guildId }) {
   return (
     <>
       {!info.enabled && (
-        <div className="card" style={{ marginBottom: 16, borderColor: '#f0b232' }}>
+        <AxCard className="card" style={{ marginBottom: 16, borderColor: '#f0b232' }}>
           الخدمة مش متفعّلة أو روم الإدارة مش متحدد. <a href={`/dashboard/${guildId}/s/staffdm`} style={{ textDecoration: 'underline' }}>افتح إعدادات الخدمة</a> وفعّلها وحدد الروم.
-        </div>
+        </AxCard>
       )}
       <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-        <div className="card" style={{ flex: '1.2 1 360px' }}>
+        <AxCard className="card" style={{ flex: '1.2 1 360px' }}>
           <h2>رسالة جديدة</h2>
           <div className="field"><label className="lbl">الأعضاء ({sel.length}/{MAXP})</label>
             <MemberPicker guildId={guildId} sec="staffdm" multi max={MAXP} value={sel} onChange={setSel} />
@@ -104,9 +105,9 @@ export default function StaffDMForm({ guildId }) {
               {res.map((x) => <div key={x.id} style={{ color: x.ok ? undefined : '#ff5c7a' }}>{x.ok ? '✅' : '❌'} {x.name}{x.ok ? '' : `: ${x.error}`}</div>)}
             </div>
           )}
-        </div>
+        </AxCard>
 
-        <div className="card" style={{ flex: '1 1 320px' }}>
+        <AxCard className="card" style={{ flex: '1 1 320px' }}>
           <h2>آخر الرسائل</h2>
           {!threads.length ? <div className="empty">مفيش رسائل لسه.</div> : threads.map((t) => {
             const s = ST[t.shown] || [t.shown, '#8d8daa'];
@@ -130,7 +131,7 @@ export default function StaffDMForm({ guildId }) {
               </div>
             );
           })}
-        </div>
+        </AxCard>
       </div>
     </>
   );

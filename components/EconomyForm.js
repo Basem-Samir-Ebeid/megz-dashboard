@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useState } from 'react';
 import { ask } from './Dialog';
 import MemberPicker from './MemberPicker';
@@ -46,8 +47,8 @@ export default function EconomyForm({ guildId }) {
         <button className="btn primary" disabled={busy} onClick={(e) => { e.preventDefault(); setQy(''); load(''); }}>🏆 أغنى 25</button>
         {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 12 }}>{msg.t}</div>}
       </form>
-      {list && (!list.length ? <div className="card empty">مفيش نتايج.</div> : (
-        <div className="card"><div className="table-wrap"><table>
+      {list && (!list.length ? <AxCard className="card empty">مفيش نتايج.</AxCard> : (
+        <AxCard className="card"><div className="table-wrap"><table>
           <thead><tr><th>العضو</th><th>الرصيد</th><th>اللفل</th><th>تعديل الرصيد</th><th>تعديل اللفل</th><th>تعديل الـ XP</th></tr></thead>
           <tbody>{list.map((p) => (
             <tr key={p.id}>
@@ -58,7 +59,7 @@ export default function EconomyForm({ guildId }) {
               <td><div style={{ display: 'flex', gap: 6 }}>{inp(p, 'level', 'set', 'لفل')}<button className="btn sm ghost" disabled={busy} onClick={() => save(p, 'level', 'set', 'ضبط اللفل (بيصفّر الـ XP)')}>ضبط</button></div></td>
               <td><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{inp(p, 'xp', 'set', 'XP')}<button className="btn sm ghost" disabled={busy} onClick={() => save(p, 'xp', 'set', 'ضبط الـ XP', 'set')}>ضبط</button><button className="btn sm" disabled={busy} onClick={() => save(p, 'xp', 'add', 'إضافة XP', 'set')}>+ زوّد</button><button className="btn sm ghost" disabled={busy} onClick={() => save(p, 'xp', 'remove', 'خصم XP', 'set')}>− خصم</button></div></td>
             </tr>))}</tbody>
-        </table></div></div>
+        </table></div></AxCard>
       ))}
     </>
   );

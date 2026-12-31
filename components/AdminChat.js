@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useRef, useState } from 'react';
 
 // تبويب «رسائل الإدارة» في لوحة الأدمن: قائمة محادثات (غير المقروء الأول) + فتح محادثة والرد.
@@ -94,7 +95,7 @@ export default function AdminChat({ role = 'owner', onUnread }) {
   const fmt = (d) => new Date(d).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' });
   const selConv = convs.find((c) => c.user_id === sel);
   return (
-    <div className="card">
+    <AxCard className="card">
       <h2>💬 رسائل الإدارة</h2>
       <p className="muted" style={{ marginTop: 4 }}>رسائل المستخدمين للإدارة من صفحة «رسائل الإدارة». غير المقروء بيظهر الأول.</p>
       {stats && (
@@ -176,6 +177,6 @@ export default function AdminChat({ role = 'owner', onUnread }) {
           )}
         </div>
       </div>
-    </div>
+    </AxCard>
   );
 }

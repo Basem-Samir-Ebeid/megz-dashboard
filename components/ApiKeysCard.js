@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useCallback, useEffect, useState } from 'react';
 
 // بطاقة مفاتيح الـAPI + الويبهوكات لسيرفر واحد. بتت mount في أي صفحة إعدادات
@@ -56,7 +57,7 @@ export default function ApiKeysCard({ guildId }) {
   }
 
   return (
-    <div className="card">
+    <AxCard className="card">
       <h3>🔑 مفاتيح الـAPI والويبهوكات</h3>
       <p className="muted">مفاتيح قراءة بس لسيرفرك: <code>GET /api/public/v1/guild</code> · <code>/leaderboard</code> · <code>/member/&lt;userId&gt;</code> بهيدر <code>Authorization: Bearer &lt;key&gt;</code>.</p>
       {msg && <p className="hint">{msg}</p>}
@@ -106,6 +107,6 @@ export default function ApiKeysCard({ guildId }) {
           </tr>
         ))}
       </tbody></table>
-    </div>
+    </AxCard>
   );
 }

@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useCallback, useEffect, useState } from 'react';
 
 // 🧠 محرر الأوامر الذكية والإشراف — واجهة عربية سهلة فوق نفس تخزين الأوامر المخصصة:
@@ -82,7 +83,7 @@ export default function SmartStudio({ guildId }) {
     </select>
   );
 
-  if (!data) return <div className="card"><p className="muted">{msg || '⏳ جارٍ التحميل…'}</p></div>;
+  if (!data) return <AxCard className="card"><p className="muted">{msg || '⏳ جارٍ التحميل…'}</p></AxCard>;
 
   return (
     <div>
@@ -96,7 +97,7 @@ export default function SmartStudio({ guildId }) {
       {msg && <p className="muted" style={{ marginBottom: 12 }}>{msg}</p>}
 
       {tab === 'commands' && (
-        <div className="card">
+        <AxCard className="card">
           <h3 style={{ marginTop: 0 }}>🧩 أوامرك الخاصة — من غير أكواد ولا قوالب معقدة</h3>
           <p className="muted">اكتب الرد عادي، ودوس على أي متغير يتحط في النص. الشروط بتفرّع الرد (لو الشرط اتحقق رد، ولو لأ رد تاني)،
             والأزرار بتظهر تحت الرد، وأمر «الدخل» بيدّي عملات بكولداون ومضاعفات حسب الرتبة. جرّب أي قالب في ديسكورد بـ <code>/customcmd preview</code>.</p>
@@ -241,11 +242,11 @@ export default function SmartStudio({ guildId }) {
             </details>
           ))}
           {!cmds.length && <p className="muted">لسه مفيش أوامر — دوس «أمر جديد» واعمل أول أمر (مثال: <code>{prefix}شغل</code> كأمر دخل كل ساعة).</p>}
-        </div>
+        </AxCard>
       )}
 
       {tab === 'automod' && (
-        <div className="card">
+        <AxCard className="card">
           <h3 style={{ marginTop: 0 }}>🤖 سلّم التصعيد + استثناءات لكل قاعدة</h3>
           <p className="muted">المخالفات بتتسجل بقضية مرقمة في سجل الإشراف. السلّم: تحذير عند العتبة الأولى، تايم أوت عند التانية،
             وحظر عند التالتة <b>لو فعّلته بنفسك</b> (مقفول افتراضيًا، ومستحيل من الرقابة الذكية لوحدها).
@@ -272,11 +273,11 @@ export default function SmartStudio({ guildId }) {
             </div>
           ))}
           <button type="button" className="btn primary" onClick={() => post({ action: 'save_automod', ...esc, exemptions }, '✅ اتحفظت إعدادات الأوتومود')}>💾 حفظ الأوتومود</button>
-        </div>
+        </AxCard>
       )}
 
       {tab === 'appeals' && (
-        <div className="card">
+        <AxCard className="card">
           <h3 style={{ marginTop: 0 }}>⚖️ مراجعة استئنافات الحظر</h3>
           <p className="muted">العضو المحظور بيقدّم من رسالة خاصة من البوت (نموذج أسئلة)، والقرار من هنا أو من أزرار روم الإدارة —
             القبول بيفك الحظر ويبعت دعوة، والرفض بيبلّغ العضو بالسبب. لازم تكون معاك صلاحية Ban Members أو رتبة الإدارة المضبوطة في خدمة الاستئناف.</p>
@@ -300,11 +301,11 @@ export default function SmartStudio({ guildId }) {
             </div>
           ))}
           {!(data.appeals || []).length && <p className="muted">مفيش طلبات استئناف لسه. فعّل خدمة «استئناف الحظر» من صفحة الخدمات وحدد روم الإدارة.</p>}
-        </div>
+        </AxCard>
       )}
 
       {tab === 'bulk' && (
-        <div className="card">
+        <AxCard className="card">
           <h3 style={{ marginTop: 0 }}>👥 عمليات رتب جماعية</h3>
           <p className="muted">منح/إزالة رتبة من مجموعة أعضاء دفعة واحدة، بسقف أمان (حتى 500) وقضية مرقمة وسجل تدقيق.
             الرتب الخطرة (صلاحيات إدارية) ممنوع منحها جماعيًا، والبوت بيتحقق حيًا من صلاحيتك وترتيب الرتب قبل التنفيذ.</p>
@@ -340,11 +341,11 @@ export default function SmartStudio({ guildId }) {
               #{o.id} · {o.status} · {o.result || 'جارٍ التنفيذ…'} · بواسطة {o.created_by_name || '-'}
             </div>
           ))}
-        </div>
+        </AxCard>
       )}
 
       {tab === 'rep' && (
-        <div className="card">
+        <AxCard className="card">
           <h3 style={{ marginTop: 0 }}>⭐ سمّي نظام السمعة على مزاجك</h3>
           <p className="muted">الاسم والإيموجي بيظهروا في /rep ولوحة المتصدرين وسجل الشكر وريأكشن الشكر التلقائي.
             النظام منفصل تمامًا عن XP والعملات — تغيير الاسم مش بيأثر على النقاط.</p>
@@ -357,7 +358,7 @@ export default function SmartStudio({ guildId }) {
             <button type="button" className="btn primary"
               onClick={() => post({ action: 'save_reputation', ...rep }, '✅ اتحفظ الاسم — بيظهر في البوت خلال نص دقيقة')}>💾 حفظ</button>
           </div>
-        </div>
+        </AxCard>
       )}
     </div>
   );

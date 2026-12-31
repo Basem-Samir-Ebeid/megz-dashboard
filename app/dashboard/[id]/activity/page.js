@@ -1,3 +1,4 @@
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { redirect } from 'next/navigation';
 import { getSession, hasGuild } from '@/lib/session';
 import { q, ensure } from '@/lib/db';
@@ -20,7 +21,7 @@ export default async function Activity({ params }) {
       <div className="item-actions" style={{ justifyContent: 'flex-start', marginTop: 0, marginBottom: 14 }}>
         <a className="btn sm ghost" href={`/api/guilds/${params.id}/export?type=activity`} download>⬇️ تصدير السجل (CSV)</a>
       </div>
-      <div className="card">
+      <AxCard className="card">
         {!rows.length ? <div className="empty">مفيش نشاط لسه.</div> : (
           <div className="table-wrap"><table>
             <thead><tr><th>المستخدم</th><th>الخدمة</th><th>الإجراء</th><th>الوقت</th></tr></thead>
@@ -29,7 +30,7 @@ export default async function Activity({ params }) {
             ))}</tbody>
           </table></div>
         )}
-      </div>
+      </AxCard>
     </div>
   );
 }

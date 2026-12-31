@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useCallback, useEffect, useState } from 'react';
 
 // بطاقة إحالة الاشتراكات: رابط مشاركة خاص بالسيرفر — لما سيرفر جديد يشترك عن طريقه
@@ -20,7 +21,7 @@ export default function SubReferralCard({ guildId }) {
   }
 
   return (
-    <div className="card" style={{ marginBottom: 16 }}>
+    <AxCard className="card" style={{ marginBottom: 16 }}>
       <h3 style={{ marginTop: 0 }}>🔗 إحالة الاشتراكات — اكسب {data.rewardDays} يوم</h3>
       <p className="muted">شارك رابط سيرفرك مع أصحاب سيرفرات تانية. لو سيرفر جديد ضاف M̷e̷G̷z̷ من رابطك واشترك لأول مرة، بيوصلك <b>{data.rewardDays} يوم</b> زيادة على اشتراكك — تمديد فوري لو اشتراكك شغال، أو رصيد بيُطبق مع أول تجديد.</p>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -33,6 +34,6 @@ export default function SubReferralCard({ guildId }) {
         <span>📅 أيام كسبتها: <b>{st.earnedDays || 0}</b></span>
         {(st.pendingDays || 0) > 0 && <span>⏳ رصيد بانتظار التفعيل: <b>{st.pendingDays}</b> يوم</span>}
       </div>
-    </div>
+    </AxCard>
   );
 }

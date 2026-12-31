@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useEffect, useState } from 'react';
 import { ask } from './Dialog';
 
@@ -97,7 +98,7 @@ export default function BackupRestore({ guildId, guildName, backups }) {
   }
   const running = cmd && ['pending', 'running'].includes(cmd.status);
   return (
-    <div className="card" style={{ marginTop: 16 }}>
+    <AxCard className="card" style={{ marginTop: 16 }}>
       <h2>♻️ استعادة من نسخة</h2>
       <p className="muted" style={{ marginBottom: 10 }}>الإعداد الآمن بيضيف الرتب والرومات اللي اتحذفت (بالاسم) من غير حذف أو تعديل. الإعدادات الكاملة (Prime+) بتعدّل الموجود لتطابق النسخة، وحذف الزائد بيحذف اللي مش في النسخة. اعمل «معاينة» الأول.</p>
       {!backups.length ? <div className="empty">مفيش نسخ.</div> : (
@@ -159,6 +160,6 @@ export default function BackupRestore({ guildId, guildName, backups }) {
           {cmd.result ? `\n${cmd.result}` : ''}
         </div>
       )}
-    </div>
+    </AxCard>
   );
 }

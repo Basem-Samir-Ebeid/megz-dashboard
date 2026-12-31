@@ -1,4 +1,5 @@
 'use client';
+import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useState } from 'react';
 
 export default function ChannelsForm({ guildId, services, channels, initial, defaultOff }) {
@@ -43,7 +44,7 @@ export default function ChannelsForm({ guildId, services, channels, initial, def
   let lastCat = null;
   return (
     <>
-      <div className="card" style={{ marginBottom: 16 }}>
+      <AxCard className="card" style={{ marginBottom: 16 }}>
         <div className="row">
           <div>
             <b>الرومات الجديدة تبدأ مقفولة</b>
@@ -51,9 +52,9 @@ export default function ChannelsForm({ guildId, services, channels, initial, def
           </div>
           <label className="switch"><input type="checkbox" checked={defOff} onChange={(e) => setDefOff(e.target.checked)} /><span /></label>
         </div>
-      </div>
+      </AxCard>
 
-      <div className="card">
+      <AxCard className="card">
         <h2>📡 الخدمات لكل روم</h2>
         <p className="muted" style={{ marginBottom: 12, fontSize: '.9rem' }}>علّم الخدمة اللي عايزها تشتغل في كل روم. اضغط على اسم الخدمة فوق لتفعيل/تعطيل العمود كله.</p>
         <div className="table-wrap">
@@ -87,7 +88,7 @@ export default function ChannelsForm({ guildId, services, channels, initial, def
           </table>
         </div>
         {!channels.length && <div className="empty">مفيش رومات نصية.</div>}
-      </div>
+      </AxCard>
 
       <div className="savebar">
         <span className={`msg ${msg ? (msg.ok ? 'ok' : 'err') : ''}`}>{msg?.t || 'أوامر الإدارة والإعدادات مش بتتقفل بالقواعد دي.'}</span>
