@@ -3,6 +3,7 @@ import { Card as AxCard } from '@astryxdesign/core/Card';
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ask } from './Dialog';
+import { AxHiddenFileInput } from './AstryxFields';
 
 export default function TransferForm({ guildId }) {
   const router = useRouter();
@@ -38,7 +39,7 @@ export default function TransferForm({ guildId }) {
         <h2>⬆️ استيراد</h2>
         <p className="muted" style={{ marginBottom: 12 }}>ارفع ملف إعدادات اتصدّر من M̷e̷G̷z̷. الأفضل يكون من نفس السيرفر.</p>
         <button className="btn" disabled={busy} onClick={() => ref.current?.click()}>اختيار ملف</button>
-        <input ref={ref} type="file" accept="application/json,.json" hidden onChange={onFile} />
+        <AxHiddenFileInput ref={ref} accept="application/json,.json" onChange={onFile} aria-label="اختيار ملف إعدادات" />
         {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 12 }}>{msg.t}</div>}
       </AxCard>
     </div>

@@ -1,5 +1,5 @@
 'use client';
-import { AxTextInput } from './AstryxFields';
+import { AxTextInput, AxHiddenFileInput } from './AstryxFields';
 import { useRef, useState } from 'react';
 
 const MAX_SIDE = 1024;
@@ -55,7 +55,7 @@ export default function ImageUrlInput({ guildId, value, onChange, placeholder, l
         <AxTextInput type="text" maxLength={500} placeholder={placeholder || 'رابط صورة (https)'} value={value || ''} onChange={(e) => onChange(e.target.value)} style={{ flex: 1, minWidth: 160 }} />
         <button type="button" className="btn sm" disabled={busy} onClick={() => file.current?.click()}>{busy ? 'بيرفع…' : '📁 اختيار من الجهاز'}</button>
         {value && <button type="button" className="btn sm ghost" onClick={() => onChange('')}>إزالة</button>}
-        <input ref={file} type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={onFile} style={{ display: 'none' }} />
+        <AxHiddenFileInput ref={file} accept="image/png,image/jpeg,image/gif,image/webp" onChange={onFile} aria-label="اختيار صورة من الجهاز" />
       </div>
       {/^https?:\/\//.test(value || '') && <img src={value} alt="" className="img-prev" style={{ maxHeight: 120, marginTop: 6 }} />}
       {hint && <div className="hint">{hint}</div>}

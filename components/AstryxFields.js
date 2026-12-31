@@ -193,16 +193,49 @@ export function AxTable(props) {
 // ووقت بمكوّنات Astryx الفعلية، ولون مغلف بثيمه (لا مكوّن منتقي لون في
 // Astryx 0.7.36) بنفس حدث e.target.value/files حتى لا يتغير منطق الحفظ.
 export function AxSwitchInput(props) {
-  const { checked, defaultChecked, onChange, disabled, name } = props;
+  const { checked, defaultChecked, onChange, disabled, name, danger, title } = props;
   const [inner, setInner] = useState(!!defaultChecked);
   const controlled = checked !== undefined;
-  return (
+  const sw = (
     <Switch label={labelOf(props)} isLabelHidden
       value={controlled ? !!checked : inner}
       onChange={(v) => { if (!controlled) setInner(v); onChange?.(fakeEvent(undefined, v)); }}
       isDisabled={!!disabled} htmlName={name} />
   );
+  // المرحلة السادسة: مفتاح الخطر (تعطيل عام) — Switch Astryx نفسه لكن
+  // بتوكن accent أحمر محليًا على الغلاف، فمسار المفتاح وهو شغال يبقى
+  // أحمر بدل دهبي الثيم، ودلالة التحذير ما تضيعش. لا متغير خطر في
+  // Switch 0.7.36، وتجاوز التوكن على الغلاف هو الطريقة الآمنة.
+  if (!danger) return sw;
+  return (
+    <span title={title} style={{ display: 'inline-block', '--color-accent': '#c0392b', '--color-accent-muted': 'rgba(192,57,43,.16)' }}>{sw}</span>
+  );
 }
+
+// المرحلة السادسة: حقل ملف مخفي يُفتح برمجيًا من زرار آخر (ImageUrlInput
+// وTransferForm). FileInput في Astryx 0.7.36 يمرر ref لحقل الملف الأصلي
+// نفسه، فالزرار الخارجي ينادي ref.current.click() زي ما كان بالضبط،
+// والحاوية مخفية بصريًا (1px وشفافة) بدل display:none حتى يفضل الفتح
+// البرمجي شغال في كل المتصفحات. بعد كل اختيار نصفّر القيمة حتى اختيار
+// نفس الملف تاني يولّد حدث، زي e.target.value='' في الأصلي.
+export const AxHiddenFileInput = React.forwardRef(function AxHiddenFileInput(props, ref) {
+  const { onChange, accept, disabled, multiple, name } = props;
+  const [file, setFile] = useState(null);
+  return (
+    <FileInput ref={ref} label={labelOf(props)} isLabelHidden value={file}
+      onChange={(f) => {
+        setFile(null);
+        const files = f == null ? [] : (Array.isArray(f) ? f : [f]);
+        if (!files.length) return;
+        const ev = fakeEvent('');
+        ev.target.files = files; ev.currentTarget.files = files;
+        onChange?.(ev);
+      }}
+      accept={accept} isMultiple={!!multiple} isDisabled={!!disabled} htmlName={name}
+      placeholder="اختر ملفًا"
+      containerStyle={{ position: 'absolute', width: 1, height: 1, opacity: 0, overflow: 'hidden', pointerEvents: 'none' }} />
+  );
+});
 
 export function AxFileInput(props) {
   const { onChange, accept, disabled, className, style, multiple, name } = props;
